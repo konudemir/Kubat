@@ -76,20 +76,21 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Pinned: CLI flags changed in v3 (--remote/--yes). Bump deliberately.
+          version: 3.2.0
 
       - name: Link project
-        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
 
       - name: Apply new migrations
         run: |
-          supabase migration list --password "$SUPABASE_DB_PASSWORD" || true
-          supabase db push --include-all --password "$SUPABASE_DB_PASSWORD"
+          supabase migration list --remote --password "$SUPABASE_DB_PASSWORD" || true
+          supabase db push --remote --include-all --password "$SUPABASE_DB_PASSWORD" --yes
 
       - name: Generated DB types (compare with src/lib/database.types.ts)
         continue-on-error: true
         run: |
-          supabase gen types typescript --linked --schema public > generated-types.ts
+          supabase gen types --lang typescript --remote --schema public > generated-types.ts
           echo "::group::supabase gen types output"
           cat generated-types.ts
           echo "::endgroup::"
@@ -120,7 +121,7 @@ jobs:
 
       - uses: expo/expo-github-action@v8
         with:
-          eas-version: latest
+          eas-version: 27.11.0 # pinned: flags verified; bump deliberately
           token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Commit info

@@ -67,7 +67,7 @@
     "check": "npm run typecheck && npm run lint && npm test -- --ci",
     "icons": "node scripts/generate-icons.mjs",
     "exercises": "node scripts/fetch-exercises.mjs",
-    "db:types": "supabase gen types typescript --linked --schema public > src/lib/database.types.ts"
+    "db:types": "supabase gen types --lang typescript --remote --schema public > src/lib/database.types.ts"
   },
   "private": true,
   "jest": {

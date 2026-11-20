@@ -90,7 +90,7 @@ RPC `delete_my_data()` deletes all of the caller's rows.
 
 `.github/workflows/deploy.yml`, on push to `main` / `claude/**` (+ manual dispatch):
 1. **checks** — `npm ci`, `tsc`, `expo lint`, `jest`, `expo-doctor` (3 tries), `expo export --platform android`.
-2. **database** — Supabase CLI `link` + `db push --include-all` (applies new migrations). Prints `supabase gen types` output to the log.
+2. **database** — Supabase CLI 3.2.0 (pinned; v3 needs `--remote`) `link` + `db push --remote --include-all --yes` (applies new migrations). Prints `supabase gen types` output to the log.
 3. **app** — syncs `EXPO_PUBLIC_SUPABASE_*` secrets into the EAS `preview` environment; computes the runtime fingerprint (`expo-updates runtimeversion:resolve`); if **no Android preview build exists for that fingerprint** → `eas build --profile preview --no-wait` (summary says **NEW APK REQUIRED** + link); then always `eas update --channel preview --environment preview`.
    The commit subject and short SHA are embedded as `EXPO_PUBLIC_UPDATE_MESSAGE` / `EXPO_PUBLIC_COMMIT_SHA` (shown in Profile).
 
