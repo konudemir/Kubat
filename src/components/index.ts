@@ -12,3 +12,8 @@ export * from './States';
 export * from './Text';
 export * from './Toasts';
 export * from './UpdateBanner';
+export * from './AnimatedNumber';
+export * from './PressableScale';
+export * from './TabScreen';
+export * from './Avatar';
+export * from './MetricTile';

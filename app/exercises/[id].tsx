@@ -17,12 +17,12 @@ import { spacing } from '@/theme';
 type Tab = 'about' | 'history' | 'progress';
 
 export default function ExerciseDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, tab: initialTab } = useLocalSearchParams<{ id: string; tab?: Tab }>();
   const unit = useSettings((s) => s.units.weight);
   const { byId } = useExerciseLibrary();
   const ex = byId.get(id);
   const sets = useExerciseSets(id);
-  const [tab, setTab] = useState<Tab>('about');
+  const [tab, setTab] = useState<Tab>(initialTab === 'history' || initialTab === 'progress' ? initialTab : 'about');
   const history = useMemo(() => (sets.data ?? []).map((s) => ({ ...s, weight_kg: Number(s.weight_kg) })), [sets.data]);
   const timeline = useMemo(() => e1rmTimeline(history), [history]);
   const best = bestSet(history);

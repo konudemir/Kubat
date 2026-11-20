@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 
 import { font, radius, spacing, touch, useTheme } from '@/theme';
-import { Label, Text } from './Text';
+import { Label, Text, useFontStyle } from './Text';
 
 type Props = TextInputProps & { label?: string; error?: string | null; suffix?: string };
 
 export function Input({ label, error, suffix, style, ...rest }: Props) {
   const { c } = useTheme();
+  const ff = useFontStyle('medium');
   return (
     <View style={{ gap: spacing.xs }}>
       {label ? <Label>{label}</Label> : null}
@@ -16,7 +17,7 @@ export function Input({ label, error, suffix, style, ...rest }: Props) {
           flexDirection: 'row',
           alignItems: 'center',
           backgroundColor: c.surfaceRaised,
-          borderRadius: radius.md,
+          borderRadius: radius.lg,
           borderWidth: 1,
           borderColor: error ? c.danger : c.border,
           paddingHorizontal: spacing.md,
@@ -25,7 +26,7 @@ export function Input({ label, error, suffix, style, ...rest }: Props) {
           placeholderTextColor={c.textMuted}
           selectionColor={c.accent}
           {...rest}
-          style={[{ flex: 1, minHeight: touch.min + 4, color: c.text, fontSize: font.md, paddingVertical: spacing.sm }, style]}
+          style={[{ flex: 1, minHeight: touch.min + 4, color: c.text, fontSize: font.md, paddingVertical: spacing.sm }, ff, style]}
         />
         {suffix ? <Text color="textSecondary">{suffix}</Text> : null}
       </View>
@@ -57,6 +58,7 @@ export function NumberCell({
   selectTextOnFocus?: boolean;
 }) {
   const { c } = useTheme();
+  const ff = useFontStyle('semibold');
   // Keep the raw text while typing ("62." / "62,") and only resync when the
   // numeric value changes from outside.
   const [text, setText] = useState(value);
@@ -79,13 +81,13 @@ export function NumberCell({
       style={{
         width,
         height: 40,
-        borderRadius: radius.sm,
+        borderRadius: radius.md,
         backgroundColor: done ? c.successSoft : c.surfaceRaised,
         color: c.text,
         textAlign: 'center',
         fontSize: font.md,
-        fontWeight: '600',
         padding: 0,
+        ...ff,
       }}
     />
   );

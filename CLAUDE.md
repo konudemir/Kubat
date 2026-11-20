@@ -1,7 +1,8 @@
 # CLAUDE.md — Kubat
 
 Kubat is the owner's **personal all-in-one fitness app** (Android first, iOS-compatible):
-**Workouts** (Strong-style), **Diet** (Fuel Log AI-prompt flow + extras), **Runs** (Strava-style GPS), **Profile/Settings**.
+**Today** (home dashboard), **Workouts** (Strong-style), **Diet** (Fuel Log AI-prompt flow + extras), **Progress** (charts),
+**Profile/Settings** (pushed from the avatar), **Runs** (Strava-style GPS — currently hidden behind `FEATURES.runs`).
 The owner updates it almost exclusively by prompting Claude Code **from a phone, with no computer**.
 Every push to `main` or `claude/**` deploys automatically to their phone. Optimize for: *it keeps launching*, *updates arrive*, *the next session understands the code*.
 
@@ -9,6 +10,7 @@ Every push to `main` or `claude/**` deploys automatically to their phone. Optimi
 
 1. **Before every push run:** `npx tsc --noEmit` and `npm test` (also `npx expo lint`). CI runs these plus `expo-doctor` and `expo export`; a failure blocks the deploy.
 2. **Bump the build label** in `src/lib/version.ts` (`BUILD_LABEL = 'YYYY-MM-DD.N'`) on every change — it's how the owner confirms an update arrived (Profile → App & updates).
+   **And add a release-notes entry** for that label at the top of `src/lib/releaseNotes.ts` (3–6 plain-language bullets written for the user, e.g. "New floating navbar with a + button for quick logging"). A test fails if the current label has no entry. The app shows them once in the "What's new in Kubat" sheet after the update lands, and in Profile → What's new.
 3. **Prefer JS-only changes.** Anything that changes the native fingerprint needs a **new APK** (owner must install it manually):
    - adding/removing/upgrading a package with native code, `npx expo install --fix` bumps, Expo SDK upgrades
    - editing `app.config.ts` (except `extra`), config plugins, icons/splash files, `fingerprint.config.js`
@@ -34,24 +36,32 @@ react-native-svg (charts/rings) · expo-notifications (rest timer) · expo-hapti
 
 ```
 app/                      Routes only (Expo Router). Thin screens that compose feature components.
-  _layout.tsx             Providers, auth gate (Stack.Protected), update checks, toasts, background task import
-  index.tsx               Redirect -> /workouts or /sign-in
+  _layout.tsx             Providers, Inter font loading, auth gate (Stack.Protected), update checks, What's new, toasts, background task import
+  index.tsx               Redirect -> /today or /sign-in
   (auth)/                 sign-in, sign-up, forgot-password
-  (tabs)/                 workouts, diet, runs, profile (bottom tabs)
+  (tabs)/                 today, workouts, diet, progress (custom floating tab bar, + button in the middle)
+  profile.tsx             Profile/settings (pushed from the avatar on Today)
   workout/                active, summary, history, [id], template/[id]
   exercises/              index (library, ?pick=1 mode), [id] (about/history/progress), new
   diet/                   add (AI prompt + quick add), review (edit before save), weight, weekly, foods, saved-meals, saved-meal/[id]
-  run/                    permissions, active (live map), [id] (summary/detail)
+  run/                    index (runs home), permissions, active (live map), [id] — only reachable when FEATURES.runs
 src/
-  components/             Shared UI kit (Text, Button, Card, Input, Sheet, Charts, Progress, CalendarSheet, States, Toasts, UpdateBanner)
-  theme/                  colors.ts (ONLY place for colors), tokens.ts (spacing/radius/font), index.tsx (useTheme)
-  lib/                    supabase client, db access layer, offline queue, session, settings, units, dates, updates, version, toast
+  components/             Shared UI kit (Text, Button, Card, PressableScale, Input, Sheet, TabScreen, Charts, Progress, AnimatedNumber,
+                          MetricTile, Avatar, CalendarSheet, States, Toasts, UpdateBanner)
+  theme/                  colors.ts (ONLY place for colors), tokens.ts (spacing/radius/font/tabBar/motion), fonts.ts (Inter), index.tsx (useTheme)
+  lib/                    supabase client, db access layer, offline queue, session, settings, units, dates, updates, version,
+                          releaseNotes, features (flags), haptics, chart (pure chart math), toast
   features/
     auth/                 api.ts, AuthShell
     diet/                 api/{queries,mutations}, components/, logic/{prompt,parse,totals,weight}, state/{draft,day}
     workouts/             api/, components/, logic/{strength,restNotifications}, state/{active,restPrefs,picker}, data/exercises.generated.ts
     runs/                 api.ts, components/, logic/geo.ts, state/run.ts, tracking.ts, task.ts, config.ts
     profile/              sync.ts (settings <-> profiles row), account.ts, components/
+    today/                Today dashboard: logic/today.ts (greeting, streak, week strip, template suggestion), components/
+    progress/             logic/aggregate.ts (ranges, weekly buckets, nutrition summary, heatmap), components/ (Body/Strength/Nutrition, Heatmap)
+    navigation/           TabBar.tsx (floating pill bar + animated indicator + center +)
+    quickadd/             QuickAddSheet.tsx (+ button: start workout, log meal, weigh-in, water +250 ml, repeat last meal, templates)
+    whatsnew/             logic.ts (which notes to show), store.ts (last seen label), WhatsNew.tsx (sheet + host)
 assets/exercises/<id>/    Bundled free-exercise-db images (0.jpg start, 1.jpg end)
 scripts/                  generate-icons.mjs, fetch-exercises.mjs
 supabase/                 config.toml, migrations/
@@ -96,6 +106,31 @@ RPC `delete_my_data()` deletes all of the caller's rows.
 
 In the app (`src/lib/updates.ts`): on launch and on every return to foreground it checks/fetches updates and shows **"Update ready — tap to restart"**. Profile shows build label, update id, message, created-at, channel, runtime version and a *Check for updates* button. expo-updates also loads downloaded updates on the next cold start, so "close & reopen twice" always works.
 
+## Navigation, feature flags & design system
+
+- **Tabs**: Today · Workouts · [ + ] · Diet · Progress (`app/(tabs)/_layout.tsx`, `TAB_ITEMS` in `features/navigation/TabBar.tsx`).
+  The bar is a custom `tabBar` for `expo-router/js-tabs`, absolutely positioned (floating) — **every tab screen must use
+  `<TabScreen>` or `<Screen tabs>`** so content gets bottom padding (`useTabBarSpace()`). The center + is not a route; it opens `QuickAddSheet`.
+  Default tab = Today (`unstable_settings.initialRouteName` + `app/index.tsx`). Profile = `app/profile.tsx`, pushed from the avatar.
+- **Feature flags**: `src/lib/features.ts`. `FEATURES.runs = false` hides Runs completely (no UI entry, no permission prompts, the
+  background location task is not defined, `stopTracking` skipped on sign-out). Code, routes (`app/run/*`), tables and data stay.
+  Turn it back on with one line → entry points appear on Today (card) and in the quick-add sheet ("Start run").
+- **Design system** (Ocean palette, 2026 premium look):
+  - **Inter** via `@expo-google-fonts/inter` loaded at runtime with `useFonts` (OTA-safe; NOT in the expo-font config plugin, which
+    would change the fingerprint). Android ignores `fontWeight` for custom fonts → `<Text weight>` maps to a family (`theme/fonts.ts`);
+    raw `TextInput`/SVG text use `useFontStyle()` / `FONT_FAMILY`. Splash waits for fonts max 2.5 s, then falls back to system font.
+  - Cards: `surface`, radius 20 (`radius.card`), 1px `border`, 16 padding, no heavy shadows. Spacing scale 16/24.
+  - Press feedback: `PressableScale` (spring scale 0.97) for cards/buttons/tiles; `haptic.tap()` on primary actions (`lib/haptics.ts`).
+  - Entrance: `Card enterIndex={i}` / `<Enter index>` = staggered FadeInDown (reanimated layout animations respect reduce-motion).
+  - `Sheet`: reanimated spring slide-in, drag handle to dismiss, fading backdrop, Android back closes; stays mounted while animating out.
+  - `TabScreen`: large title that collapses into a compact top bar on scroll (Android native-stack has no large titles).
+  - Charts (`components/Charts.tsx`): monotone smooth curves (`lib/chart.ts`), gradient fill, dashed grid, tap/drag tooltip
+    (LineChart), tap-to-show-value bars, `Sparkline`. Ring/ProgressBar animate (reanimated), numbers count up (`AnimatedNumber`).
+  - Loading = skeleton cards (`SkeletonList`); empty = `EmptyState` (icon + one line + CTA). Toasts: pill above the tab bar, optional action (Undo).
+  - Icons: `@expo/vector-icons` Ionicons, outline variants (filled only for the active tab).
+  - Reanimated: write shared values from JS handlers with `sv.set(...)` (the React-compiler lint rule rejects `sv.value =` there);
+    call JS from worklets with `scheduleOnRN` (react-native-worklets).
+
 ## Feature notes
 
 - **Diet AI flow**: `logic/prompt.ts` builds the prompt (exact JSON shape `{"items":[{"name","amount","calories","protein_g","carbs_g","fat_g"}],"total":{…}}`); `logic/parse.ts` is the robust parser (code fences, prose, string numbers, alt keys, recomputes totals) — heavily tested. Draft state is persisted so it survives switching to ChatGPT/Claude.
@@ -103,6 +138,13 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **Exercise library**: 29 exercises from free-exercise-db (public domain). Add more: append ids in `scripts/fetch-exercises.mjs`, run `npm run exercises` (JS/asset-only → OTA).
 - **Runs**: one GPS path for foreground+background (`task.ts` → `useRunStore.addLocations`), filters bad fixes (accuracy > 25 m, impossible speed, jitter < 2 m). Pauses start a new segment (no distance across gaps). Foreground-service notification text refreshes every 60 s (`config.ts`). Map style URL in `runs/config.ts`.
 - **Units default** from device region (`defaultUnitsForRegion`): US → imperial, GB → km+mi…, else metric.
+- **Today**: greeting with name (`settings.name`, else from e-mail), week strip (dots = any log), calorie hero (tap → Diet for that day),
+  workout card (resume / next template = least recently used), water +250/+500, weight + 30-day sparkline, streak = consecutive
+  days with any log (meal, water, weigh-in, workout); still alive if today is empty. Shared start helper: `features/workouts/start.ts`.
+- **Progress**: Body / Strength / Nutrition × 1W/1M/3M/1Y/All. Strength PRs come from `sets.is_pr` (`usePRSets`); tapping opens
+  `/exercises/[id]?tab=progress`. Heatmap intensity is scaled between the month's min and max volume.
+- **What's new**: `WhatsNewHost` (root layout, signed-in only) compares `BUILD_LABEL` with the persisted last-seen label
+  (`kubat-whatsnew`) and shows every entry since then (first run: only the current one).
 
 ## Decisions & assumptions (made autonomously)
 
@@ -118,9 +160,27 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - Favorites: logged meal entries can be starred (`is_favorite`) and re-logged from the ★ tab; saved meals and foods have their own favorite flag.
 - Weigh-ins: one per date (logging again for the same date updates it).
 
+## Roadmap
+
+- **Premium (later, do NOT build yet): built-in AI meal logging** — type a meal → macros via a Supabase Edge Function that calls the
+  Anthropic API (key server-side only). Will be a premium feature; the current copy/paste AI prompt flow stays free.
+
+## Needs next APK
+
+Native-only ideas parked until a new APK is acceptable (nothing here is required today):
+- (none yet)
+
+## TODO
+
+(Unfinished items from long sessions go here.)
+
 ## Common tasks (recipes)
 
 - *New screen*: add `app/<area>/<name>.tsx`; use `<Stack.Screen options={{ title }} />` inside it; build UI from `@/components`.
+- *New tab*: add `app/(tabs)/<name>.tsx` using `<TabScreen>`, then add it to `TAB_ITEMS` (keep 4 tabs + the center +).
+- *Visual check without a phone*: `EXPO_PUBLIC_SUPABASE_URL=https://abcdefghijklmnop.supabase.co EXPO_PUBLIC_SUPABASE_ANON_KEY=x npx expo export --platform web`,
+  serve the folder (SPA fallback), and drive it with the pre-installed Playwright: put a fake session JSON in localStorage
+  `sb-abcdefghijklmnop-auth-token` and mock `/rest/v1/*` with fixture rows (see `scripts/visual/`).
 - *New table*: migration + RLS (copy pattern) → `database.types.ts` → `db-types.ts` alias → queries with `useRows` + mutations with `save/remove`.
 - *Change colors*: edit `src/theme/colors.ts` only.
 - *Change the AI prompt*: `src/features/diet/logic/prompt.ts` (keep the JSON shape; update tests).

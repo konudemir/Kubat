@@ -1,0 +1,79 @@
+import { addDays, startOfWeek, toDay } from '@/lib/dates';
+
+/** "Good morning" / "Good afternoon" / "Good evening" / "Good night" for an hour 0-23. */
+export function greeting(hour: number): string {
+  if (hour < 5) return 'Good night';
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+/** Friendly first name: explicit name, else from the e-mail ("demir.konu@x" -> "Demir"). */
+export function displayName(name: string | null | undefined, email: string | null | undefined): string {
+  const n = (name ?? '').trim();
+  if (n) return n.split(/\s+/)[0];
+  const local = (email ?? '').split('@')[0] ?? '';
+  const first = local.split(/[._\-+0-9]+/).find((p) => p.length > 0) ?? '';
+  if (!first) return '';
+  return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+}
+
+/** One or two initials for the avatar ("Demir Konu" -> "DK", "demir" -> "D"). */
+export function initials(name: string | null | undefined, email?: string | null): string {
+  const n = (name ?? '').trim();
+  if (n) {
+    const parts = n.split(/\s+/).filter(Boolean);
+    return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '')).toUpperCase();
+  }
+  const d = displayName(null, email);
+  return d ? d[0].toUpperCase() : '?';
+}
+
+/** The 7 days (Mon–Sun) of the week containing `day`. */
+export function weekDays(day: string): string[] {
+  const start = startOfWeek(day);
+  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
+}
+
+/**
+ * Consecutive days with any log, ending today. If today has nothing yet the
+ * streak is still alive and counts back from yesterday.
+ */
+export function computeStreak(logged: ReadonlySet<string>, ref: string): number {
+  let d = logged.has(ref) ? ref : addDays(ref, -1);
+  let n = 0;
+  while (logged.has(d)) {
+    n++;
+    d = addDays(d, -1);
+  }
+  return n;
+}
+
+/** Local day ('YYYY-MM-DD') of an ISO timestamp. */
+export function dayOfIso(iso: string): string {
+  return toDay(new Date(iso));
+}
+
+/** Set of days that have any log in the given sources. */
+export function loggedDaySet(sources: { dates?: readonly string[]; isoTimes?: readonly string[] }[]): Set<string> {
+  const out = new Set<string>();
+  for (const s of sources) {
+    for (const d of s.dates ?? []) out.add(d);
+    for (const t of s.isoTimes ?? []) out.add(dayOfIso(t));
+  }
+  return out;
+}
+
+/**
+ * Template to suggest next: rotates through routines by picking the one used
+ * least recently (never-used first, then by position).
+ */
+export function suggestTemplate<T extends { last_used_at: string | null; position: number }>(templates: readonly T[]): T | null {
+  if (!templates.length) return null;
+  return [...templates].sort((a, b) => {
+    if (!a.last_used_at && b.last_used_at) return -1;
+    if (a.last_used_at && !b.last_used_at) return 1;
+    if (a.last_used_at && b.last_used_at && a.last_used_at !== b.last_used_at) return a.last_used_at.localeCompare(b.last_used_at);
+    return a.position - b.position;
+  })[0];
+}

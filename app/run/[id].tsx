@@ -107,7 +107,7 @@ export default function RunDetail() {
             })
           )}
         </Card>
-        <Button title="Back to runs" variant="secondary" onPress={() => router.dismissTo('/runs')} />
+        <Button title="Back to runs" variant="secondary" onPress={() => router.dismissTo('/run')} />
       </Screen>
     </>
   );

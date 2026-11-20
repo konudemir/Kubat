@@ -3,9 +3,16 @@ import { Pressable, View } from 'react-native';
 
 import { Card, IconButton, Text } from '@/components';
 import type { MealEntryItemRow, MealEntryRow } from '@/lib/db-types';
-import { spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 import { sumMacros } from '../logic/totals';
 import { SLOT_LABEL, type MealSlot } from '../types';
+
+const SLOT_ICON: Record<MealSlot, keyof typeof Ionicons.glyphMap> = {
+  breakfast: 'sunny-outline',
+  lunch: 'partly-sunny-outline',
+  dinner: 'moon-outline',
+  snacks: 'cafe-outline',
+};
 
 export function MealSlotSection({
   slot,
@@ -14,7 +21,9 @@ export function MealSlotSection({
   onAdd,
   onOpenEntry,
   onEntryActions,
+  enterIndex,
 }: {
+  enterIndex?: number;
   slot: MealSlot;
   entries: MealEntryRow[];
   items: MealEntryItemRow[];
@@ -24,9 +33,13 @@ export function MealSlotSection({
 }) {
   const slotItems = items.filter((i) => entries.some((e) => e.id === i.meal_entry_id));
   const total = sumMacros(slotItems.map((i) => ({ ...i, calories: Number(i.calories) })));
+  const { c } = useTheme();
   return (
-    <Card padded={false}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.lg, paddingRight: spacing.xs, paddingVertical: spacing.xs }}>
+    <Card padded={false} enterIndex={enterIndex}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingLeft: spacing.lg, paddingRight: spacing.xs, paddingVertical: spacing.sm }}>
+        <View style={{ width: 34, height: 34, borderRadius: radius.md, backgroundColor: c.surfaceRaised, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={SLOT_ICON[slot]} size={18} color={c.calories} />
+        </View>
         <Text weight="bold" style={{ flex: 1 }}>
           {SLOT_LABEL[slot]}
         </Text>

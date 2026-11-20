@@ -1,13 +1,17 @@
 /**
- * Small SVG charts (react-native-svg). Pure JS, themed by tokens.
+ * SVG charts (react-native-svg). Pure JS, themed by tokens.
  * Chosen over a chart library to avoid extra native peer deps and keep
  * full control of colors (see CLAUDE.md "Decisions").
+ * Smooth monotone curves, soft gradient fill, subtle grid, tap/drag tooltip.
  */
-import { useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
-import Svg, { Circle, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
-import { spacing, useTheme, type ColorTokens } from '@/theme';
+import { monotonePath, nearestIndex, niceRange } from '@/lib/chart';
+import { radius, spacing, useTheme, type ColorTokens } from '@/theme';
+import { FONT_FAMILY, useFontsReady } from '@/theme/fonts';
 import { Text } from './Text';
 
 export type Point = { x: number; y: number };
@@ -17,133 +21,234 @@ function useWidth(initial = 300) {
   return { w, onLayout: (e: LayoutChangeEvent) => setW(Math.max(100, e.nativeEvent.layout.width)) };
 }
 
-function niceRange(min: number, max: number): [number, number] {
-  if (!Number.isFinite(min) || !Number.isFinite(max)) return [0, 1];
-  if (min === max) return [min - 1, max + 1];
-  const pad = (max - min) * 0.1;
-  return [min - pad, max + pad];
+const svgId = (raw: string) => `g${raw.replace(/[^a-zA-Z0-9]/g, '')}`;
+
+/** Inter for SVG labels once loaded. */
+function useSvgFont(): string | undefined {
+  return useFontsReady((s) => s.ready) ? FONT_FAMILY.medium : undefined;
 }
 
+export type LineSeries = { points: Point[]; color: keyof ColorTokens; dots?: boolean; width?: number; dashed?: boolean; fill?: boolean; smooth?: boolean; /** false = dots only */ line?: boolean };
+
 /**
- * Line chart: one or two series sharing axes.
- * `points` x values are arbitrary numbers (e.g. timestamps), rendered proportionally.
+ * Line chart: one or more series sharing axes. `x` values are arbitrary
+ * numbers (e.g. timestamps), rendered proportionally. Tap or drag to see a
+ * value tooltip for `tooltipSeries` (default: first series).
  */
 export function LineChart({
   series,
   height = 180,
   formatY = (v) => String(Math.round(v)),
   formatX,
+  formatTooltip,
+  tooltipSeries = 0,
   emptyText = 'Not enough data yet',
 }: {
-  series: { points: Point[]; color: keyof ColorTokens; dots?: boolean; width?: number; dashed?: boolean }[];
+  series: LineSeries[];
   height?: number;
   formatY?: (v: number) => string;
   formatX?: (v: number) => string;
+  formatTooltip?: (p: Point) => string;
+  tooltipSeries?: number;
   emptyText?: string;
 }) {
   const { c } = useTheme();
+  const ff = useSvgFont();
   const { w, onLayout } = useWidth();
+  const gid = svgId(useId());
+  const [sel, setSel] = useState<number | null>(null);
   const all = series.flatMap((s) => s.points);
-  if (all.length < 2) {
-    return (
-      <View onLayout={onLayout} style={{ height, alignItems: 'center', justifyContent: 'center' }}>
-        <Text color="textMuted">{emptyText}</Text>
-      </View>
-    );
-  }
-  const padL = 40;
-  const padB = formatX ? 20 : 6;
-  const padT = 8;
+  const padL = 36;
+  const padR = 10;
+  const padB = formatX ? 22 : 8;
+  const padT = 30;
   const xs = all.map((p) => p.x);
   const ys = all.map((p) => p.y);
   const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
   const [y0, y1] = niceRange(Math.min(...ys), Math.max(...ys));
-  const sx = (x: number) => padL + ((x - x0) / (x1 - x0 || 1)) * (w - padL - 8);
+  const sx = (x: number) => padL + ((x - x0) / (x1 - x0 || 1)) * (w - padL - padR);
   const sy = (y: number) => padT + (1 - (y - y0) / (y1 - y0 || 1)) * (height - padT - padB);
-  const ticks = [y0 + (y1 - y0) * 0.1, (y0 + y1) / 2, y1 - (y1 - y0) * 0.1];
+  const tipPts = useMemo(() => [...(series[tooltipSeries]?.points ?? [])].sort((a, b) => a.x - b.x), [series, tooltipSeries]);
+
+  const pick = (px: number) => {
+    if (!tipPts.length) return;
+    const xVal = x0 + ((px - padL) / (w - padL - padR || 1)) * (x1 - x0);
+    setSel(nearestIndex(tipPts.map((p) => p.x), xVal));
+  };
+  const pan = Gesture.Pan()
+    .runOnJS(true)
+    .activeOffsetX([-6, 6])
+    .failOffsetY([-14, 14])
+    .onBegin((e) => pick(e.x))
+    .onUpdate((e) => pick(e.x))
+    .onFinalize(() => setSel(null));
+  const tap = Gesture.Tap()
+    .runOnJS(true)
+    .onEnd((e) => pick(e.x));
+  const gesture = Gesture.Race(pan, tap);
+
+  if (all.length < 2) {
+    return (
+      <View onLayout={onLayout} style={{ height, alignItems: 'center', justifyContent: 'center' }}>
+        <Text color="textMuted" size="sm">
+          {emptyText}
+        </Text>
+      </View>
+    );
+  }
+  const ticks = [y0 + (y1 - y0) * 0.15, (y0 + y1) / 2, y1 - (y1 - y0) * 0.15];
+  const selPt = sel !== null ? tipPts[sel] : null;
+  const tipColor = c[series[tooltipSeries]?.color ?? 'accent'];
+  const tipText = selPt ? (formatTooltip ? formatTooltip(selPt) : `${formatY(selPt.y)}${formatX ? ` · ${formatX(selPt.x)}` : ''}`) : '';
+  const tipW = Math.max(60, tipText.length * 6.6 + 16);
+  const tipX = selPt ? Math.min(Math.max(sx(selPt.x) - tipW / 2, 0), w - tipW) : 0;
   return (
-    <View onLayout={onLayout}>
-      <Svg width={w} height={height}>
-        {ticks.map((t, i) => (
-          <Line key={i} x1={padL} x2={w - 8} y1={sy(t)} y2={sy(t)} stroke={c.border} strokeWidth={1} strokeDasharray="4 4" />
-        ))}
-        {ticks.map((t, i) => (
-          <SvgText key={`l${i}`} x={padL - 6} y={sy(t) + 4} fontSize={10} fill={c.textMuted} textAnchor="end">
-            {formatY(t)}
-          </SvgText>
-        ))}
-        {formatX ? (
-          <>
-            <SvgText x={padL} y={height - 4} fontSize={10} fill={c.textMuted}>
-              {formatX(x0)}
+    <GestureDetector gesture={gesture}>
+      <View onLayout={onLayout} collapsable={false}>
+        <Svg width={w} height={height}>
+          <Defs>
+            {series.map((s, i) => (
+              <LinearGradient key={i} id={`${gid}${i}`} x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={c[s.color]} stopOpacity={0.28} />
+                <Stop offset="1" stopColor={c[s.color]} stopOpacity={0} />
+              </LinearGradient>
+            ))}
+          </Defs>
+          {ticks.map((t, i) => (
+            <Line key={i} x1={padL} x2={w - padR} y1={sy(t)} y2={sy(t)} stroke={c.border} strokeWidth={1} strokeDasharray="3 5" />
+          ))}
+          {ticks.map((t, i) => (
+            <SvgText fontFamily={ff} key={`l${i}`} x={padL - 6} y={sy(t) + 4} fontSize={10} fill={c.textMuted} textAnchor="end">
+              {formatY(t)}
             </SvgText>
-            <SvgText x={w - 8} y={height - 4} fontSize={10} fill={c.textMuted} textAnchor="end">
-              {formatX(x1)}
-            </SvgText>
-          </>
-        ) : null}
-        {series.map((s, i) => {
-          if (!s.points.length) return null;
-          const pts = [...s.points].sort((a, b) => a.x - b.x);
-          const d = pts.map((p, j) => `${j ? 'L' : 'M'}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ');
-          return (
-            <Path key={i} d={d} stroke={c[s.color]} strokeWidth={s.width ?? 2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dashed ? '6 4' : undefined} />
-          );
-        })}
-        {series.map((s, i) =>
-          s.dots ? s.points.map((p, j) => <Circle key={`${i}-${j}`} cx={sx(p.x)} cy={sy(p.y)} r={3} fill={c[s.color]} />) : null,
-        )}
-      </Svg>
-    </View>
+          ))}
+          {formatX ? (
+            <>
+              <SvgText fontFamily={ff} x={padL} y={height - 5} fontSize={10} fill={c.textMuted}>
+                {formatX(x0)}
+              </SvgText>
+              <SvgText fontFamily={ff} x={w - padR} y={height - 5} fontSize={10} fill={c.textMuted} textAnchor="end">
+                {formatX(x1)}
+              </SvgText>
+            </>
+          ) : null}
+          {series.map((s, i) => {
+            if (!s.points.length) return null;
+            const pts = [...s.points].sort((a, b) => a.x - b.x).map((p) => ({ x: sx(p.x), y: sy(p.y) }));
+            const d = s.smooth === false ? pts.map((p, j) => `${j ? 'L' : 'M'}${p.x},${p.y}`).join(' ') : monotonePath(pts);
+            const base = height - padB;
+            return (
+              <G key={i}>
+                {s.fill && pts.length > 1 ? <Path d={`${d} L${pts[pts.length - 1].x},${base} L${pts[0].x},${base} Z`} fill={`url(#${gid}${i})`} /> : null}
+                {s.line === false ? null : <Path d={d} stroke={c[s.color]} strokeWidth={s.width ?? 2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dashed ? '6 4' : undefined} />}
+              </G>
+            );
+          })}
+          {series.map((s, i) =>
+            s.dots ? s.points.map((p, j) => <Circle key={`${i}-${j}`} cx={sx(p.x)} cy={sy(p.y)} r={2.5} fill={c[s.color]} />) : null,
+          )}
+          {selPt ? (
+            <>
+              <Line x1={sx(selPt.x)} x2={sx(selPt.x)} y1={padT - 4} y2={height - padB} stroke={c.textMuted} strokeWidth={1} />
+              <Circle cx={sx(selPt.x)} cy={sy(selPt.y)} r={6} fill={c.surface} stroke={tipColor} strokeWidth={3} />
+              <Rect x={tipX} y={0} width={tipW} height={22} rx={11} fill={c.surfaceRaised} stroke={c.border} />
+              <SvgText fontFamily={ff} x={tipX + tipW / 2} y={15} fontSize={11} fontWeight="700" fill={c.text} textAnchor="middle">
+                {tipText}
+              </SvgText>
+            </>
+          ) : null}
+        </Svg>
+      </View>
+    </GestureDetector>
   );
 }
 
-/** Vertical bar chart with labels under each bar. Optional target line. */
+/** Tiny trend line (no axes) with a soft gradient fill. */
+export function Sparkline({ values, width = 96, height = 36, color = 'accent' }: { values: number[]; width?: number; height?: number; color?: keyof ColorTokens }) {
+  const { c } = useTheme();
+  const gid = svgId(useId());
+  if (values.length < 2) return <View style={{ width, height }} />;
+  const [lo, hi] = niceRange(Math.min(...values), Math.max(...values), 0.15);
+  const pts = values.map((v, i) => ({ x: 2 + (i / (values.length - 1)) * (width - 4), y: 2 + (1 - (v - lo) / (hi - lo || 1)) * (height - 4) }));
+  const d = monotonePath(pts);
+  const last = pts[pts.length - 1];
+  return (
+    <Svg width={width} height={height}>
+      <Defs>
+        <LinearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={c[color]} stopOpacity={0.3} />
+          <Stop offset="1" stopColor={c[color]} stopOpacity={0} />
+        </LinearGradient>
+      </Defs>
+      <Path d={`${d} L${last.x},${height} L${pts[0].x},${height} Z`} fill={`url(#${gid})`} />
+      <Path d={d} stroke={c[color]} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <Circle cx={last.x} cy={last.y} r={3} fill={c[color]} />
+    </Svg>
+  );
+}
+
+/** Vertical bar chart with rounded bars, labels, optional target line; tap a bar to see its value. */
 export function BarChart({
   bars,
   height = 160,
   color = 'accent',
   target,
   formatValue = (v) => String(Math.round(v)),
+  showValues = 'auto',
 }: {
   bars: { label: string; value: number; highlight?: boolean }[];
   height?: number;
   color?: keyof ColorTokens;
   target?: number;
   formatValue?: (v: number) => string;
+  showValues?: 'auto' | 'always' | 'never';
 }) {
   const { c } = useTheme();
+  const ff = useSvgFont();
   const { w, onLayout } = useWidth();
-  const max = Math.max(1, target ?? 0, ...bars.map((b) => b.value)) * 1.15;
-  const padB = 18;
-  const gap = 6;
+  const [sel, setSel] = useState<number | null>(null);
+  const max = Math.max(1, target ?? 0, ...bars.map((b) => b.value)) * 1.18;
+  const padB = 20;
+  const gap = bars.length > 10 ? 4 : 8;
   const bw = bars.length ? (w - gap * (bars.length - 1)) / bars.length : 0;
   const sy = (v: number) => (1 - v / max) * (height - padB);
+  const valuesOn = showValues === 'always' || (showValues === 'auto' && bars.length <= 8);
+  const tap = Gesture.Tap()
+    .runOnJS(true)
+    .onEnd((e) => {
+      const i = Math.floor(e.x / (bw + gap));
+      setSel((s) => (i >= 0 && i < bars.length && s !== i ? i : null));
+    });
+  const labelEvery = bars.length > 14 ? Math.ceil(bars.length / 7) : 1;
   return (
-    <View onLayout={onLayout}>
-      <Svg width={w} height={height}>
-        {bars.map((b, i) => {
-          const x = i * (bw + gap);
-          const y = sy(b.value);
-          return (
-            <Rect key={i} x={x} y={y} width={bw} height={Math.max(0, height - padB - y)} rx={4} fill={b.highlight ? c[color] : c.surfaceRaised} stroke={c[color]} strokeWidth={b.highlight ? 0 : 1} />
-          );
-        })}
-        {target ? <Line x1={0} x2={w} y1={sy(target)} y2={sy(target)} stroke={c.warning} strokeWidth={1.5} strokeDasharray="5 4" /> : null}
-        {bars.map((b, i) => (
-          <SvgText key={`t${i}`} x={i * (bw + gap) + bw / 2} y={height - 4} fontSize={10} fill={c.textSecondary} textAnchor="middle">
-            {b.label}
-          </SvgText>
-        ))}
-        {bars.map((b, i) =>
-          b.value > 0 ? (
-            <SvgText key={`v${i}`} x={i * (bw + gap) + bw / 2} y={sy(b.value) - 4} fontSize={9} fill={c.textMuted} textAnchor="middle">
-              {formatValue(b.value)}
-            </SvgText>
-          ) : null,
-        )}
-      </Svg>
-    </View>
+    <GestureDetector gesture={tap}>
+      <View onLayout={onLayout} collapsable={false}>
+        <Svg width={w} height={height}>
+          {bars.map((b, i) => {
+            const x = i * (bw + gap);
+            const y = sy(b.value);
+            const h = Math.max(b.value > 0 ? 3 : 0, height - padB - y);
+            const on = b.highlight || sel === i;
+            return <Rect key={i} x={x} y={height - padB - h} width={bw} height={h} rx={Math.min(bw / 2, 6)} fill={on ? c[color] : c.surfaceRaised} />;
+          })}
+          {target ? <Line x1={0} x2={w} y1={sy(target)} y2={sy(target)} stroke={c.warning} strokeWidth={1.5} strokeDasharray="5 4" /> : null}
+          {bars.map((b, i) =>
+            i % labelEvery === 0 || i === bars.length - 1 ? (
+              <SvgText fontFamily={ff} key={`t${i}`} x={i * (bw + gap) + bw / 2} y={height - 5} fontSize={10} fill={c.textSecondary} textAnchor="middle">
+                {b.label}
+              </SvgText>
+            ) : null,
+          )}
+          {bars.map((b, i) =>
+            b.value > 0 && (valuesOn || sel === i) ? (
+              <SvgText fontFamily={ff} key={`v${i}`} x={i * (bw + gap) + bw / 2} y={sy(b.value) - 5} fontSize={sel === i ? 11 : 9} fontWeight={sel === i ? '700' : '400'} fill={sel === i ? c.text : c.textMuted} textAnchor="middle">
+                {formatValue(b.value)}
+              </SvgText>
+            ) : null,
+          )}
+        </Svg>
+      </View>
+    </GestureDetector>
   );
 }
 
@@ -153,7 +258,7 @@ export function Legend({ items }: { items: { label: string; color: keyof ColorTo
     <View style={{ flexDirection: 'row', gap: spacing.lg, flexWrap: 'wrap' }}>
       {items.map((i) => (
         <View key={i.label} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c[i.color] }} />
+          <View style={{ width: 10, height: 10, borderRadius: radius.pill, backgroundColor: c[i.color] }} />
           <Text size="xs" color="textSecondary">
             {i.label}
           </Text>

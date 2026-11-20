@@ -1,6 +1,8 @@
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { radius, spacing, useTheme } from '@/theme';
+import { motion, radius, spacing, useTheme } from '@/theme';
+import { PressableScale } from './PressableScale';
 
 type Props = {
   children: React.ReactNode;
@@ -9,24 +11,41 @@ type Props = {
   style?: StyleProp<ViewStyle>;
   raised?: boolean;
   padded?: boolean;
+  /** Accent-tinted card (active workout, highlights). */
+  tone?: 'default' | 'accent';
+  /** Staggered fade/slide-in on mount: pass the card's index on the screen. */
+  enterIndex?: number;
+  haptics?: boolean;
 };
 
-export function Card({ children, onPress, onLongPress, style, raised, padded = true }: Props) {
+/** Surface card: 20px radius, thin border, 16px padding, press-scale when tappable. */
+export function Card({ children, onPress, onLongPress, style, raised, padded = true, tone = 'default', enterIndex, haptics }: Props) {
   const { c } = useTheme();
   const base: ViewStyle = {
-    backgroundColor: raised ? c.surfaceRaised : c.surface,
-    borderRadius: radius.lg,
+    backgroundColor: tone === 'accent' ? c.accentSoft : raised ? c.surfaceRaised : c.surface,
+    borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: c.border,
+    borderColor: tone === 'accent' ? c.accent : c.border,
     padding: padded ? spacing.lg : 0,
+    overflow: 'hidden',
   };
-  if (!onPress && !onLongPress) return <View style={[base, style]}>{children}</View>;
+  const body =
+    !onPress && !onLongPress ? (
+      <View style={[base, style]}>{children}</View>
+    ) : (
+      <PressableScale onPress={onPress} onLongPress={onLongPress} haptics={haptics} style={[base, style]}>
+        {children}
+      </PressableScale>
+    );
+  if (enterIndex === undefined) return body;
+  return <Animated.View entering={FadeInDown.duration(420).delay(enterIndex * motion.stagger).springify().damping(18)}>{body}</Animated.View>;
+}
+
+/** Fade/slide-in wrapper for any block (same motion as Card enterIndex). */
+export function Enter({ index = 0, children, style }: { index?: number; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <Pressable
-      onPress={onPress}
-      onLongPress={onLongPress}
-      style={({ pressed }) => [base, pressed && { backgroundColor: c.surfaceRaised }, style]}>
+    <Animated.View style={style} entering={FadeInDown.duration(420).delay(index * motion.stagger).springify().damping(18)}>
       {children}
-    </Pressable>
+    </Animated.View>
   );
 }

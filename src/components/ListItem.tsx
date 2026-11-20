@@ -1,15 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, View } from 'react-native';
 
-import { spacing, touch, useTheme } from '@/theme';
+import { radius, spacing, touch, useTheme, type ColorTokens } from '@/theme';
 import { Text } from './Text';
 
-/** Settings-style list row. */
+/** Settings-style list row with an optional tinted icon tile. */
 export function ListItem({
   title,
   subtitle,
   value,
   icon,
+  tint,
   onPress,
   onLongPress,
   right,
@@ -20,6 +21,8 @@ export function ListItem({
   subtitle?: string;
   value?: string;
   icon?: keyof typeof Ionicons.glyphMap;
+  /** Icon tile color (defaults to accent). */
+  tint?: keyof ColorTokens;
   onPress?: () => void;
   onLongPress?: () => void;
   right?: React.ReactNode;
@@ -27,6 +30,7 @@ export function ListItem({
   chevron?: boolean;
 }) {
   const { c } = useTheme();
+  const color = danger ? c.danger : c[tint ?? 'accent'];
   return (
     <Pressable
       onPress={onPress}
@@ -38,11 +42,15 @@ export function ListItem({
         alignItems: 'center',
         gap: spacing.md,
         paddingVertical: spacing.sm,
-        backgroundColor: pressed ? c.surfaceRaised : c.transparent,
+        opacity: pressed ? 0.6 : 1,
       })}>
-      {icon ? <Ionicons name={icon} size={22} color={danger ? c.danger : c.accent} /> : null}
+      {icon ? (
+        <View style={{ width: 34, height: 34, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surfaceRaised }}>
+          <Ionicons name={icon} size={19} color={color} />
+        </View>
+      ) : null}
       <View style={{ flex: 1 }}>
-        <Text color={danger ? 'danger' : 'text'} weight="medium">
+        <Text color={danger ? 'danger' : 'text'} weight="medium" numberOfLines={1}>
           {title}
         </Text>
         {subtitle ? (
@@ -51,7 +59,11 @@ export function ListItem({
           </Text>
         ) : null}
       </View>
-      {value ? <Text color="textSecondary">{value}</Text> : null}
+      {value ? (
+        <Text color="textSecondary" size="sm" numberOfLines={1} style={{ maxWidth: '45%' }}>
+          {value}
+        </Text>
+      ) : null}
       {right}
       {chevron ? <Ionicons name="chevron-forward" size={18} color={c.textMuted} /> : null}
     </Pressable>

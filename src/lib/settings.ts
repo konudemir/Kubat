@@ -15,6 +15,8 @@ export type DietTargets = {
 };
 
 export type SettingsState = {
+  /** Display name ("Demir"); empty = derived from the e-mail. */
+  name: string;
   units: Units;
   theme: ThemePref;
   targets: DietTargets;
@@ -36,6 +38,7 @@ function initialUnits(): Units {
 }
 
 const defaults = () => ({
+  name: '',
   units: initialUnits(),
   theme: 'dark' as ThemePref,
   targets: { calories: 2200, protein_g: 150, carbs_g: 230, fat_g: 70 },

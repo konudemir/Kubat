@@ -1,43 +1,25 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router/js-tabs';
 
+import { FloatingTabBar, TAB_ITEMS } from '@/features/navigation/TabBar';
 import { useProfileSync } from '@/features/profile/sync';
 import { useTheme } from '@/theme';
 
-type IconName = keyof typeof Ionicons.glyphMap;
+export const unstable_settings = { initialRouteName: 'today' };
 
-const TABS: { name: string; title: string; icon: IconName; iconActive: IconName }[] = [
-  { name: 'workouts', title: 'Workouts', icon: 'barbell-outline', iconActive: 'barbell' },
-  { name: 'diet', title: 'Diet', icon: 'restaurant-outline', iconActive: 'restaurant' },
-  { name: 'runs', title: 'Runs', icon: 'walk-outline', iconActive: 'walk' },
-  { name: 'profile', title: 'Profile', icon: 'person-circle-outline', iconActive: 'person-circle' },
-];
-
+/** Bottom tabs: Today · Workouts · [+] · Diet · Progress (floating custom bar). */
 export default function TabLayout() {
   const { c } = useTheme();
   useProfileSync();
   return (
     <Tabs
+      tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
-        headerStyle: { backgroundColor: c.surface },
-        headerTintColor: c.text,
-        headerTitleStyle: { fontWeight: '700' },
-        headerShadowVisible: false,
-        tabBarStyle: { backgroundColor: c.tabBar, borderTopColor: c.border, height: 64, paddingTop: 6 },
-        tabBarActiveTintColor: c.tabActive,
-        tabBarInactiveTintColor: c.tabInactive,
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600', marginBottom: 6 },
+        headerShown: false,
         sceneStyle: { backgroundColor: c.bg },
+        animation: 'fade',
       }}>
-      {TABS.map((t) => (
-        <Tabs.Screen
-          key={t.name}
-          name={t.name}
-          options={{
-            title: t.title,
-            tabBarIcon: ({ focused, color, size }) => <Ionicons name={focused ? t.iconActive : t.icon} color={color as string} size={size} />,
-          }}
-        />
+      {TAB_ITEMS.map((t) => (
+        <Tabs.Screen key={t.name} name={t.name} options={{ title: t.title }} />
       ))}
     </Tabs>
   );

@@ -1,17 +1,20 @@
-// Background tasks must be defined at module scope, before anything renders.
+// Background tasks must be defined at module scope, before anything renders
+// (the run task only registers when FEATURES.runs is on).
 import '@/features/runs/task';
 
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Text, ToastHost, UpdateBanner } from '@/components';
+import { WhatsNewHost } from '@/features/whatsnew/WhatsNew';
 import { setupNotifications } from '@/features/workouts/logic/restNotifications';
 import { isSupabaseConfigured } from '@/lib/env';
 import { QUERY_CACHE_BUSTER, queryClient, queryPersister } from '@/lib/query';
@@ -19,15 +22,33 @@ import { startSyncLoop } from '@/lib/queue/sync';
 import { startSessionListener, useSession } from '@/lib/session';
 import { useUpdateChecks } from '@/lib/updates';
 import { AppThemeProvider, spacing, useTheme } from '@/theme';
+import { FONT_FAMILY, INTER_FONTS, useFontsReady } from '@/theme/fonts';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 startSessionListener();
 startSyncLoop();
 setupNotifications();
 
+/** Load Inter at runtime (OTA-safe). Never blocks launch for more than 2.5 s. */
+function useInter(): boolean {
+  const [loaded, error] = useFonts(INTER_FONTS);
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setTimedOut(true), 2500);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (loaded) useFontsReady.setState({ ready: true });
+  }, [loaded]);
+  return loaded || !!error || timedOut;
+}
+
 function RootNavigator() {
   const { c, dark } = useTheme();
-  const { session, loading } = useSession();
+  const { session, loading: sessionLoading } = useSession();
+  const fontsDone = useInter();
+  const fontsReady = useFontsReady((s) => s.ready);
+  const loading = sessionLoading || !fontsDone;
   useUpdateChecks();
 
   useEffect(() => {
@@ -74,17 +95,22 @@ function RootNavigator() {
         screenOptions={{
           headerStyle: { backgroundColor: c.surface },
           headerTintColor: c.text,
-          headerTitleStyle: { fontWeight: '700' },
+          headerTitleStyle: fontsReady ? { fontFamily: FONT_FAMILY.bold } : { fontWeight: '700' },
+          headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: c.bg },
           headerShadowVisible: false,
+          animation: 'slide_from_right',
+          animationDuration: 280,
         }}>
         <Stack.Protected guard={signedIn}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen name="profile" options={{ title: 'Profile' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>
+      {signedIn ? <WhatsNewHost /> : null}
       <UpdateBanner />
       <ToastHost />
     </ThemeProvider>

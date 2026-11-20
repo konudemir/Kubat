@@ -1,0 +1,88 @@
+import { router } from 'expo-router';
+import { useMemo } from 'react';
+import { View } from 'react-native';
+
+import { BarChart, Card, EmptyState, SkeletonList, Label, LineChart, ListItem, MetricTile, Text } from '@/components';
+import { usePRSets, useWorkouts } from '@/features/workouts/api/queries';
+import { useExerciseLibrary } from '@/features/workouts/exercises';
+import { estimate1RM } from '@/features/workouts/logic/strength';
+import { startWorkout } from '@/features/workouts/start';
+import { formatShortDate, fromDay } from '@/lib/dates';
+import { useSettings } from '@/lib/settings';
+import { trimNumber, weightToDisplay } from '@/lib/units';
+import { spacing } from '@/theme';
+import { latestPRs, volumeByDay, weeklyWorkouts } from '../logic/aggregate';
+import { WorkoutHeatmap } from './Heatmap';
+
+const compact = (n: number) => (n >= 10000 ? `${trimNumber(n / 1000, 0)}k` : n >= 1000 ? `${trimNumber(n / 1000, 1)}k` : String(Math.round(n)));
+
+/** Progress → Strength: workouts/week, volume trend, recent PRs, heatmap. */
+export function StrengthSection({ start, end }: { start: string; end: string }) {
+  const unit = useSettings((s) => s.units.weight);
+  const workouts = useWorkouts();
+  const prs = usePRSets();
+  const { byId } = useExerciseLibrary();
+  const list = useMemo(() => workouts.data ?? [], [workouts.data]);
+  const weeks = useMemo(() => weeklyWorkouts(list, start, end).slice(-26), [list, start, end]);
+  const volume = useMemo(() => volumeByDay(list), [list]);
+  const recent = useMemo(() => latestPRs(prs.data ?? []), [prs.data]);
+  const total = weeks.reduce((s, w) => s + w.count, 0);
+  const totalVol = weeks.reduce((s, w) => s + w.volume, 0);
+  const avg = weeks.length ? total / weeks.length : 0;
+
+  if (workouts.isLoading && list.length === 0) return <SkeletonList rows={3} height={120} />;
+  if (list.length === 0) {
+    return (
+      <Card>
+        <EmptyState icon="barbell-outline" title="No workouts yet" message="Finish your first workout to see strength progress here." action="Start workout" onAction={() => void startWorkout()} />
+      </Card>
+    );
+  }
+  return (
+    <View style={{ gap: spacing.lg }}>
+      <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <MetricTile label="Workouts" value={String(total)} />
+        <MetricTile label="Per week" value={trimNumber(avg, 1)} />
+        <MetricTile label="Volume" value={compact(weightToDisplay(totalVol, unit))} unit={unit} />
+      </View>
+      <Card style={{ gap: spacing.md }}>
+        <Label>Workouts per week</Label>
+        <BarChart height={140} bars={weeks.map((w, i) => ({ label: formatShortDate(fromDay(w.week)), value: w.count, highlight: i === weeks.length - 1 }))} />
+      </Card>
+      <Card style={{ gap: spacing.md }}>
+        <Label>Weekly volume</Label>
+        <LineChart
+          height={170}
+          series={[{ points: weeks.map((w) => ({ x: fromDay(w.week).getTime(), y: weightToDisplay(w.volume, unit) })), color: 'accent', fill: true, width: 3 }]}
+          formatY={compact}
+          formatX={(x) => formatShortDate(new Date(x))}
+          formatTooltip={(p) => `${compact(p.y)} ${unit} · wk of ${formatShortDate(new Date(p.x))}`}
+          emptyText="Train for two weeks to see a trend"
+        />
+      </Card>
+      <Card style={{ gap: spacing.sm }}>
+        <Label>Recent PRs</Label>
+        {recent.length === 0 ? (
+          <Text size="sm" color="textSecondary">
+            Beat your best set on any exercise to earn a PR 🏆
+          </Text>
+        ) : (
+          recent.map((s) => (
+            <ListItem
+              key={s.id}
+              icon="trophy-outline"
+              tint="warning"
+              title={byId.get(s.exercise_id)?.name ?? 'Exercise'}
+              subtitle={`${trimNumber(weightToDisplay(Number(s.weight_kg), unit), 1)} ${unit} × ${s.reps} · e1RM ${trimNumber(weightToDisplay(estimate1RM(Number(s.weight_kg), s.reps), unit), 0)} ${unit}`}
+              value={formatShortDate(s.performed_at)}
+              onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: s.exercise_id, tab: 'progress' } })}
+            />
+          ))
+        )}
+      </Card>
+      <Card>
+        <WorkoutHeatmap volume={volume} />
+      </Card>
+    </View>
+  );
+}

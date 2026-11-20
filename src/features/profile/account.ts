@@ -2,6 +2,7 @@ import { useActiveWorkout } from '@/features/workouts/state/active';
 import { useRunStore } from '@/features/runs/state/run';
 import { stopTracking } from '@/features/runs/tracking';
 import { useMealDraft } from '@/features/diet/state/draft';
+import { FEATURES } from '@/lib/features';
 import { queryClient, queryPersister } from '@/lib/query';
 import { useQueue } from '@/lib/queue/store';
 import { flushQueue } from '@/lib/queue/sync';
@@ -14,7 +15,7 @@ async function clearLocal() {
   await queryPersister.removeClient();
   useQueue.getState().clearAll();
   useActiveWorkout.getState().discard();
-  await stopTracking().catch(() => {});
+  if (FEATURES.runs) await stopTracking().catch(() => {});
   useRunStore.getState().reset();
   useMealDraft.getState().reset('', 'breakfast');
   useSettings.getState().set({ hydratedForUser: null });

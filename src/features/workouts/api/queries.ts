@@ -69,3 +69,14 @@ export function useTemplateExercises() {
 }
 
 export type { WorkoutExerciseRow };
+
+/** Most recent PR sets (any exercise) for Progress → Strength. */
+export function usePRSets() {
+  return useRows({
+    table: 'sets',
+    key: ['prs'],
+    fetch: async () => unwrap(await supabase.from('sets').select('*').eq('is_pr', true).order('performed_at', { ascending: false }).limit(100)),
+    match: (r) => r.is_pr,
+    sort: (a, b) => b.performed_at.localeCompare(a.performed_at),
+  });
+}

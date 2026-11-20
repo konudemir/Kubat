@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
@@ -42,6 +42,7 @@ export default function RunsHome() {
 
   return (
     <Screen onRefresh={() => runs.refetch()} refreshing={runs.isRefetching}>
+      <Stack.Screen options={{ title: 'Runs' }} />
       {run.status !== 'idle' ? (
         <Card raised onPress={() => router.push('/run/active')} style={{ gap: spacing.xs }}>
           <Row>

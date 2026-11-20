@@ -1,0 +1,87 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { IconButton, Text } from '@/components';
+import { monthGrid, monthName, today } from '@/lib/dates';
+import { radius, spacing, useTheme } from '@/theme';
+import { heatLevel } from '../logic/aggregate';
+
+const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const ALPHA = [0, 0.25, 0.5, 0.75, 1];
+
+/** Month calendar heatmap: accent intensity by training volume per day. */
+export function WorkoutHeatmap({ volume }: { volume: ReadonlyMap<string, number> }) {
+  const { c } = useTheme();
+  const now = new Date();
+  const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
+  const weeks = monthGrid(ym.y, ym.m);
+  const monthDays = weeks.flat().filter((d): d is string => !!d);
+  const vals = monthDays.map((d) => volume.get(d) ?? 0).filter((v) => v > 0);
+  const max = Math.max(0, ...vals);
+  const min = vals.length > 1 ? Math.min(...vals) : 0;
+  const count = monthDays.filter((d) => (volume.get(d) ?? 0) > 0).length;
+  const t = today();
+  const shift = (n: number) => {
+    const d = new Date(ym.y, ym.m + n, 1);
+    setYm({ y: d.getFullYear(), m: d.getMonth() });
+  };
+  const isCurrent = ym.y === now.getFullYear() && ym.m === now.getMonth();
+  return (
+    <View style={{ gap: spacing.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <IconButton icon="chevron-back" size={18} onPress={() => shift(-1)} label="Previous month" />
+        <View style={{ flex: 1, alignItems: 'center' }}>
+          <Text weight="bold">
+            {monthName(ym.m)} {ym.y}
+          </Text>
+          <Text size="xs" color="textSecondary">
+            {count} workout day{count === 1 ? '' : 's'}
+          </Text>
+        </View>
+        <IconButton icon="chevron-forward" size={18} onPress={() => shift(1)} disabled={isCurrent} label="Next month" />
+      </View>
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {DOW.map((d, i) => (
+          <Text key={i} size="xs" color="textMuted" align="center" style={{ flex: 1 }}>
+            {d}
+          </Text>
+        ))}
+      </View>
+      {weeks.map((w, i) => (
+        <View key={i} style={{ flexDirection: 'row', gap: 6 }}>
+          {w.map((d, j) => {
+            const lvl = d ? heatLevel(volume.get(d) ?? 0, max, min) : 0;
+            return (
+              <View
+                key={j}
+                style={{
+                  flex: 1,
+                  aspectRatio: 1,
+                  borderRadius: radius.sm,
+                  backgroundColor: d ? c.surfaceRaised : c.transparent,
+                  borderWidth: d === t ? 1.5 : 0,
+                  borderColor: c.accent,
+                  overflow: 'hidden',
+                }}>
+                {lvl > 0 ? <View style={{ flex: 1, backgroundColor: c.accent, opacity: ALPHA[lvl] }} /> : null}
+              </View>
+            );
+          })}
+        </View>
+      ))}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
+        <Text size="xs" color="textMuted">
+          Less
+        </Text>
+        {ALPHA.map((a, i) => (
+          <View key={i} style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
+            {a ? <View style={{ flex: 1, backgroundColor: c.accent, opacity: a }} /> : null}
+          </View>
+        ))}
+        <Text size="xs" color="textMuted">
+          More
+        </Text>
+      </View>
+    </View>
+  );
+}

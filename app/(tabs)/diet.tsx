@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler';
 
-import { Button, Card, ListItem, Row, Screen, SkeletonList, Text } from '@/components';
+import { Button, Card, ListItem, Row, SkeletonList, TabScreen, Text } from '@/components';
 import { useEntries, useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
 import { copyDay } from '@/features/diet/api/mutations';
 import { DateNav } from '@/features/diet/components/DateNav';
@@ -68,15 +68,16 @@ export default function DietToday() {
     <>
       <GestureDetector gesture={swipe}>
         <View style={{ flex: 1 }}>
-          <Screen onRefresh={refresh} refreshing={entriesQ.isRefetching}>
+          <TabScreen title="Diet" onRefresh={refresh} refreshing={entriesQ.isRefetching}>
             <DateNav day={day} onChange={setDay} />
             {entriesQ.isLoading || itemsQ.isLoading ? (
               <SkeletonList rows={3} />
             ) : (
               <>
                 <DaySummary total={total} targets={settings.targets} />
-                {MEAL_SLOTS.map((slot) => (
+                {MEAL_SLOTS.map((slot, i) => (
                   <MealSlotSection
+                    enterIndex={i + 1}
                     key={slot}
                     slot={slot}
                     entries={entries.filter((e) => e.slot === slot)}
@@ -94,21 +95,22 @@ export default function DietToday() {
             <WaterCard day={day} logs={waterQ.data ?? []} goalMl={settings.waterGoalMl} unit={settings.units.water} />
             <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
               <ListItem
+                tint="fat"
                 icon="scale-outline"
                 title="Weight"
                 subtitle={latestWeight ? `${formatWeight(latestWeight.weight_kg, settings.units.weight)} · ${formatDayLabel(latestWeight.date)}` : 'Log your first weigh-in'}
                 onPress={() => router.push('/diet/weight')}
               />
-              <ListItem icon="stats-chart-outline" title="Weekly summary" onPress={() => router.push('/diet/weekly')} />
-              <ListItem icon="bookmark-outline" title="Saved meals" onPress={() => router.push('/diet/saved-meals')} />
-              <ListItem icon="nutrition-outline" title="My foods" onPress={() => router.push('/diet/foods')} />
+              <ListItem icon="stats-chart-outline" tint="success" title="Weekly summary" onPress={() => router.push('/diet/weekly')} />
+              <ListItem icon="bookmark-outline" tint="warning" title="Saved meals" onPress={() => router.push('/diet/saved-meals')} />
+              <ListItem icon="nutrition-outline" tint="protein" title="My foods" onPress={() => router.push('/diet/foods')} />
             </Card>
             <Row style={{ justifyContent: 'center' }}>
               <Text size="xs" color="textMuted">
                 Swipe left/right to change day
               </Text>
             </Row>
-          </Screen>
+          </TabScreen>
         </View>
       </GestureDetector>
       <EntryActionsSheet entry={actionsFor} items={items} onClose={() => setActionsFor(null)} />

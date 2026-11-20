@@ -4,6 +4,9 @@ import { Button, Card, Label, ListItem, Screen, Text } from '@/components';
 import { deleteAllMyData, signOutEverywhere } from '@/features/profile/account';
 import { TargetsSection, ThemeSection, UnitsSection, WorkoutSection } from '@/features/profile/components/SettingsSections';
 import { UpdateInfoCard } from '@/features/profile/components/UpdateInfoCard';
+import { WhatsNewSheet } from '@/features/whatsnew/WhatsNew';
+import { RELEASE_NOTES } from '@/lib/releaseNotes';
+import { BUILD_LABEL } from '@/lib/version';
 import { confirm } from '@/lib/confirm';
 import { useQueue } from '@/lib/queue/store';
 import { flushQueue } from '@/lib/queue/sync';
@@ -17,6 +20,7 @@ export default function Profile() {
   const failed = useQueue((s) => s.failed);
   const lastSync = useQueue((s) => s.lastSyncAt);
   const [busy, setBusy] = useState(false);
+  const [notes, setNotes] = useState(false);
 
   const signOut = async () => {
     const warn = pending ? `${pending} change(s) haven't synced yet and will be lost.` : '';
@@ -25,7 +29,7 @@ export default function Profile() {
   };
 
   const deleteData = async () => {
-    if (!(await confirm('Delete ALL your data?', 'Workouts, meals, weigh-ins and runs will be permanently deleted from the server. This cannot be undone.', 'Delete'))) return;
+    if (!(await confirm('Delete ALL your data?', 'Workouts, meals, weigh-ins and all other logs will be permanently deleted from the server. This cannot be undone.', 'Delete'))) return;
     if (!(await confirm('Are you absolutely sure?', 'Last chance.', 'Delete everything'))) return;
     setBusy(true);
     try {
@@ -63,6 +67,10 @@ export default function Profile() {
         <Button title="Sync now" variant="secondary" icon="sync" onPress={() => void flushQueue().then(() => toast.info('Sync finished'))} />
         {failed.length ? <Button title="Clear rejected changes" variant="ghost" onPress={() => useQueue.getState().clearFailed()} /> : null}
       </Card>
+      <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
+        <ListItem icon="sparkles-outline" title="What's new" subtitle={`About Kubat · build ${BUILD_LABEL}`} onPress={() => setNotes(true)} />
+      </Card>
+      <WhatsNewSheet visible={notes} onClose={() => setNotes(false)} notes={RELEASE_NOTES} history />
       <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
         <ListItem icon="log-out-outline" title="Sign out" onPress={signOut} chevron={false} />
         <ListItem icon="trash-outline" title={busy ? 'Deleting…' : 'Delete all my data'} danger onPress={deleteData} chevron={false} />

@@ -28,7 +28,7 @@ export default function SignIn() {
   };
 
   return (
-    <AuthShell title="Welcome back" subtitle="Workouts, food and runs — all in Kubat.">
+    <AuthShell title="Welcome back" subtitle="Workouts, food and progress — all in Kubat.">
       <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" />
       <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" onSubmitEditing={submit} />
       {error ? <Text color="danger">{error}</Text> : null}

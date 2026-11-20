@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Card, MacroBar, Ring, Text } from '@/components';
+import { AnimatedNumber, Card, MacroBar, Ring, Text } from '@/components';
 import type { DietTargets } from '@/lib/settings';
 import { spacing } from '@/theme';
 import type { Macros } from '../types';
@@ -11,10 +11,8 @@ export function DaySummary({ total, targets }: { total: Macros; targets: DietTar
   return (
     <Card>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
-        <Ring value={total.calories} max={targets.calories} size={124} stroke={12} color="calories">
-          <Text size="xl" weight="heavy" tabular color={remaining < 0 ? 'danger' : 'text'}>
-            {Math.abs(remaining)}
-          </Text>
+        <Ring value={total.calories} max={targets.calories} size={124} stroke={12} color="calories" overColor="warning">
+          <AnimatedNumber value={Math.abs(remaining)} size="xl" weight="heavy" color={remaining < 0 ? 'warning' : 'text'} />
           <Text size="xs" color="textSecondary">
             {remaining < 0 ? 'kcal over' : 'kcal left'}
           </Text>
@@ -28,9 +26,9 @@ export function DaySummary({ total, targets }: { total: Macros; targets: DietTar
               {Math.round(total.calories)} / {targets.calories} kcal
             </Text>
           </View>
-          <MacroBar label="Protein" value={total.protein_g} target={targets.protein_g} color="protein" />
-          <MacroBar label="Carbs" value={total.carbs_g} target={targets.carbs_g} color="carbs" />
-          <MacroBar label="Fat" value={total.fat_g} target={targets.fat_g} color="fat" />
+          <MacroBar label="Protein" value={total.protein_g} target={targets.protein_g} color="protein" mode="left" />
+          <MacroBar label="Carbs" value={total.carbs_g} target={targets.carbs_g} color="carbs" mode="left" />
+          <MacroBar label="Fat" value={total.fat_g} target={targets.fat_g} color="fat" mode="left" />
         </View>
       </View>
       {total.fiber_g !== null || total.sugar_g !== null ? (

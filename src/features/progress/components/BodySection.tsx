@@ -1,0 +1,65 @@
+import { router } from 'expo-router';
+import { useMemo } from 'react';
+import { View } from 'react-native';
+
+import { Button, Card, EmptyState, Label, Legend, LineChart, MetricTile, SkeletonList } from '@/components';
+import { useWeighIns } from '@/features/diet/api/queries';
+import { dailyWeights, movingAverage } from '@/features/diet/logic/weight';
+import { formatShortDate, fromDay } from '@/lib/dates';
+import { useSettings } from '@/lib/settings';
+import { trimNumber, weightToDisplay } from '@/lib/units';
+import { spacing } from '@/theme';
+import { bodyStats } from '../logic/aggregate';
+
+/** Progress → Body: weight trend with 7-day average and start/current/change. */
+export function BodySection({ start, end }: { start: string; end: string }) {
+  const unit = useSettings((s) => s.units.weight);
+  const q = useWeighIns();
+  const daily = useMemo(() => dailyWeights(q.data ?? []), [q.data]);
+  const ma = useMemo(() => movingAverage(daily), [daily]);
+  const stats = bodyStats(daily, start, end);
+  const pts = (list: { date: string; weight_kg: number }[]) =>
+    list.filter((p) => p.date >= start && p.date <= end).map((p) => ({ x: fromDay(p.date).getTime(), y: weightToDisplay(p.weight_kg, unit) }));
+  const w = (kg: number) => trimNumber(weightToDisplay(kg, unit), 1);
+
+  if (q.isLoading && daily.length === 0) return <SkeletonList rows={2} height={120} />;
+  if (daily.length === 0) {
+    return (
+      <Card>
+        <EmptyState icon="scale-outline" title="No weigh-ins yet" message="Log your weight a few times a week to see your trend." action="Log weight" onAction={() => router.push('/diet/weight')} />
+      </Card>
+    );
+  }
+  return (
+    <View style={{ gap: spacing.lg }}>
+      <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <MetricTile label="Start" value={stats ? w(stats.start) : '—'} unit={stats ? unit : undefined} />
+        <MetricTile label="Current" value={stats ? w(stats.current) : '—'} unit={stats ? unit : undefined} />
+        <MetricTile
+          label="Change"
+          value={stats ? `${stats.change > 0 ? '+' : ''}${w(stats.change)}` : '—'}
+          unit={stats ? unit : undefined}
+          sub={stats ? (stats.change < 0 ? '▼ down' : stats.change > 0 ? '▲ up' : 'steady') : undefined}
+          subColor={stats && stats.change !== 0 ? 'accent' : 'textSecondary'}
+        />
+      </View>
+      <Card style={{ gap: spacing.md }}>
+        <Label>Weight trend</Label>
+        <LineChart
+          height={200}
+          tooltipSeries={1}
+          series={[
+            { points: pts(daily), color: 'textMuted', dots: true, line: false },
+            { points: pts(ma), color: 'accent', width: 3, fill: true },
+          ]}
+          formatY={(v) => trimNumber(v, 1)}
+          formatX={(x) => formatShortDate(new Date(x))}
+          formatTooltip={(p) => `${trimNumber(p.y, 1)} ${unit} · ${formatShortDate(new Date(p.x))}`}
+          emptyText="Log at least two weigh-ins in this range"
+        />
+        <Legend items={[{ label: 'Weigh-ins', color: 'textMuted' }, { label: '7-day average', color: 'accent' }]} />
+        <Button title="Log weight" icon="add" variant="secondary" small onPress={() => router.push('/diet/weight')} />
+      </Card>
+    </View>
+  );
+}
