@@ -17,7 +17,7 @@ The workflow copies the two `EXPO_PUBLIC_*` values into the EAS **preview** envi
 
 ## 2. Expo / EAS
 
-- Project `konudemir/kubat`, id `6400c0bb-1a54-4a28-8673-a7610e393cfa` (already in `app.config.ts`).
+- Project `kubat`, id `6400c0bb-1a54-4a28-8673-a7610e393cfa`, owned by the Expo account **`konudemirs-team`** (that is where the project id lives; `owner` in `app.config.ts` must match). Builds/updates: expo.dev → konudemirs-team → kubat.
 - The first CI run creates the Android keystore automatically (stored on EAS) and starts the first APK build.
 
 ## 3. Supabase settings

@@ -23,7 +23,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Kubat',
   slug: 'kubat',
-  owner: 'konudemir',
+  // The EAS project 6400c0bb-… lives under the "konudemirs-team" Expo account
+  // (verified in CI: owner must match the project id's account).
+  owner: 'konudemirs-team',
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',

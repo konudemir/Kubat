@@ -31,7 +31,7 @@ if [ -n "$MATCH" ]; then
   {
     echo "build_exists=true"
     echo "build_status=$STATUS"
-    echo "build_url=https://expo.dev/accounts/konudemir/projects/kubat/builds/$ID"
+    echo "build_url=https://expo.dev/accounts/${EXPO_ACCOUNT:-konudemirs-team}/projects/kubat/builds/$ID"
   } >> "$GITHUB_OUTPUT"
 else
   echo "No build for runtime $RV — a new APK is needed"

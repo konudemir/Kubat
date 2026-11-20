@@ -22,6 +22,8 @@ permissions:
 
 env:
   NODE_VERSION: '22'
+  # Expo account that owns the EAS project (see app.config.ts `owner`).
+  EXPO_ACCOUNT: konudemirs-team
   EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
   EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
 
@@ -155,7 +157,7 @@ jobs:
           cat build.json
           ID=$(jq -r '.[0].id' build.json)
           echo "id=$ID" >> "$GITHUB_OUTPUT"
-          echo "url=https://expo.dev/accounts/konudemir/projects/kubat/builds/$ID" >> "$GITHUB_OUTPUT"
+          echo "url=https://expo.dev/accounts/$EXPO_ACCOUNT/projects/kubat/builds/$ID" >> "$GITHUB_OUTPUT"
 
       - name: Publish OTA update (channel preview)
         id: update
@@ -169,7 +171,7 @@ jobs:
           cat update.json
           GROUP=$(jq -r '.[0].group // empty' update.json)
           echo "group=$GROUP" >> "$GITHUB_OUTPUT"
-          echo "url=https://expo.dev/accounts/konudemir/projects/kubat/updates/$GROUP" >> "$GITHUB_OUTPUT"
+          echo "url=https://expo.dev/accounts/$EXPO_ACCOUNT/projects/kubat/updates/$GROUP" >> "$GITHUB_OUTPUT"
 
       - name: Job summary
         if: always()

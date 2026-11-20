@@ -106,6 +106,7 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 
 ## Decisions & assumptions (made autonomously)
 
+- **Expo owner = `konudemirs-team`**: the given EAS project id belongs to that account (not the personal `konudemir` account); EAS refuses a mismatched `owner`.
 - **Expo SDK 58** (latest stable at creation). `typedRoutes` off so `tsc` gives the same result locally and in CI.
 - **Charts are custom SVG** (`src/components/Charts.tsx`) instead of react-native-gifted-charts: no extra native peer deps (it wants linear-gradient libs), full token theming, pure JS. Swap later if desired (OTA if pure JS).
 - **Theme default = dark** (dark-first); user can choose System/Light/Dark.

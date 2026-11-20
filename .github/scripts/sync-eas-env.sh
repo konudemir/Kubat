@@ -9,7 +9,7 @@ set_var () {
     echo "::error::$name is empty — add it to GitHub Actions secrets"; exit 1
   fi
   # env:set = create or update (newer eas-cli); fall back to env:create --force.
-  if ! eas env:set preview --name "$name" --value "$value" --visibility "$visibility" --type string --non-interactive >/dev/null 2>&1; then
+  if ! eas env:set preview --name "$name" --value "$value" --visibility "$visibility" --type string --non-interactive; then
     eas env:create preview --name "$name" --value "$value" --visibility "$visibility" --type string --force --non-interactive >/dev/null
   fi
   echo "synced $name"
