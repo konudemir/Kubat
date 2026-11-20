@@ -1,5 +1,6 @@
 import { router, Stack } from 'expo-router';
 import { FlatList, RefreshControl, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Card, EmptyState, SkeletonList, Text } from '@/components';
 import { useWorkouts } from '@/features/workouts/api/queries';
@@ -10,6 +11,7 @@ import { spacing, useTheme } from '@/theme';
 
 export default function WorkoutHistory() {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const q = useWorkouts();
   const unit = useSettings((s) => s.units.weight);
   return (
@@ -23,7 +25,7 @@ export default function WorkoutHistory() {
         <FlatList
           data={q.data ?? []}
           keyExtractor={(w) => w.id}
-          contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
+          contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.lg + insets.bottom, gap: spacing.md }}
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={c.accent} colors={[c.accent]} />}
           ListEmptyComponent={<EmptyState icon="time-outline" title="No workouts yet" message="Finished workouts show up here." />}
           renderItem={({ item: w }) => (

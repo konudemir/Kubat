@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router/js-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useProfileSync } from '@/features/profile/sync';
 import { useTheme } from '@/theme';
@@ -15,6 +16,9 @@ const TABS: { name: string; title: string; icon: IconName; iconActive: IconName 
 
 export default function TabLayout() {
   const { c } = useTheme();
+  // Android is edge-to-edge: the tab bar must sit ABOVE the system navigation
+  // bar (gesture pill or 3-button bar), so add the bottom inset to its height.
+  const insets = useSafeAreaInsets();
   useProfileSync();
   return (
     <Tabs
@@ -23,10 +27,10 @@ export default function TabLayout() {
         headerTintColor: c.text,
         headerTitleStyle: { fontWeight: '700' },
         headerShadowVisible: false,
-        tabBarStyle: { backgroundColor: c.tabBar, borderTopColor: c.border, height: 64, paddingTop: 6 },
+        tabBarStyle: { backgroundColor: c.tabBar, borderTopColor: c.border, height: 60 + insets.bottom, paddingTop: 6, paddingBottom: insets.bottom },
         tabBarActiveTintColor: c.tabActive,
         tabBarInactiveTintColor: c.tabInactive,
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600', marginBottom: 6 },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '600', marginBottom: 4 },
         sceneStyle: { backgroundColor: c.bg },
       }}>
       {TABS.map((t) => (

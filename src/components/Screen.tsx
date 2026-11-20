@@ -30,7 +30,7 @@ export function Screen({ children, scroll = true, onRefresh, refreshing = false,
       {scroll ? (
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[pad, { paddingBottom: spacing.xxxl * 2 }, contentStyle]}
+          contentContainerStyle={[pad, { paddingBottom: spacing.xxxl * 2 + insets.bottom }, contentStyle]}
           refreshControl={
             onRefresh ? (
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.accent} colors={[c.accent]} progressBackgroundColor={c.surface} />
@@ -41,7 +41,7 @@ export function Screen({ children, scroll = true, onRefresh, refreshing = false,
       ) : (
         <View style={[{ flex: 1 }, pad, contentStyle]}>{children}</View>
       )}
-      {footer}
+      {footer ? <View style={{ paddingBottom: insets.bottom, backgroundColor: c.surface }}>{footer}</View> : null}
     </View>
   );
 }
