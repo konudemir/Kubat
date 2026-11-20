@@ -58,7 +58,7 @@ export default function DayDetail() {
                   entries={(entries.data ?? []).filter((e) => e.slot === slot)}
                   items={items.data ?? []}
                   onAdd={() => add(slot)}
-                  onOpenEntry={(e) => router.push({ pathname: '/diet/review', params: { entryId: e.id } })}
+                  onOpenEntry={(e) => router.push({ pathname: '/diet/review', params: { entryId: e.id, date: e.date } })}
                   onEntryActions={setActionsFor}
                 />
               ))}

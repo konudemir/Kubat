@@ -2,7 +2,8 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, CalendarSheet, Card, EmptyState, IconButton, Input, Label, Legend, LineChart, ListItem, Row, Screen, Segmented, SkeletonList, Text } from '@/components';
+import { Button, CalendarSheet, Card, EmptyState, IconButton, Input, Label, Legend, LineChart, ListItem, Odometer, Row, Screen, Segmented, SkeletonList, Text, TrendArrow } from '@/components';
+import { haptic } from '@/lib/haptics';
 import { deleteWeight, logWeight } from '@/features/diet/api/mutations';
 import { useWeighIns } from '@/features/diet/api/queries';
 import { dailyWeights, movingAverage, weightChange } from '@/features/diet/logic/weight';
@@ -17,6 +18,7 @@ type RangeKey = '30' | '90' | '365' | 'all';
 
 export default function WeightScreen() {
   const unit = useSettings((s) => s.units.weight);
+  const goal = useSettings((s) => s.body.goal);
   const q = useWeighIns();
   const params = useLocalSearchParams<{ date?: string }>();
   const [date, setDate] = useState(params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : today());
@@ -37,6 +39,7 @@ export default function WeightScreen() {
     const n = parseDecimal(value);
     if (!n || n <= 0) return toast.error('Enter a weight');
     logWeight(date, weightFromDisplay(n, unit), q.data ?? []);
+    haptic.success();
     setValue('');
     toast.success(`Logged ${trimNumber(n, 1)} ${unit} for ${formatDayLabel(date)}`);
   };
@@ -45,6 +48,24 @@ export default function WeightScreen() {
     <>
       <Stack.Screen options={{ title: 'Weight' }} />
       <Screen onRefresh={() => q.refetch()} refreshing={q.isRefetching}>
+        {daily.length ? (
+          <Card tone="accent" style={{ gap: spacing.xs }}>
+            <Label>Current · {formatDayLabel(daily[daily.length - 1].date)}</Label>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm }}>
+              <Odometer value={weightToDisplay(daily[daily.length - 1].weight_kg, unit).toFixed(1)} size={44} />
+              <Text color="textSecondary" style={{ marginBottom: 9 }}>
+                {unit}
+              </Text>
+              <View style={{ flex: 1 }} />
+              <View style={{ alignItems: 'center', marginBottom: 6 }}>
+                <TrendArrow delta={week} good={goal === 'gain' ? 'up' : goal === 'lose' ? 'down' : 'none'} size={26} />
+                <Text size="xs" color="textSecondary">
+                  {fmtChange(week)} / 7d
+                </Text>
+              </View>
+            </View>
+          </Card>
+        ) : null}
         <Card style={{ gap: spacing.md }}>
           <Row>
             <View style={{ flex: 1 }}>

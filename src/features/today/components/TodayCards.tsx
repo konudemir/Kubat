@@ -2,8 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import { Button, Card, Label, ProgressBar, Sparkline, Text } from '@/components';
+import { Button, Card, IconButton, Label, Odometer, Sparkline, Text, TrendArrow } from '@/components';
+import { useSettings } from '@/lib/settings';
 import { addWater, deleteWater } from '@/features/diet/api/mutations';
+import { WaterGlass } from '@/features/diet/components/WaterGlass';
 import { ElapsedTimer } from '@/features/workouts/components/Timers';
 import { startWorkout } from '@/features/workouts/start';
 import type { ActiveWorkout } from '@/features/workouts/types';
@@ -100,29 +102,29 @@ export function WaterTodayCard({ day, logs, goalMl, unit, enterIndex }: { day: s
   const add = (ml: number) => {
     haptic.tap();
     addWater(day, ml);
-    if (total < goalMl && total + ml >= goalMl) haptic.success();
   };
   return (
-    <Card enterIndex={enterIndex} style={{ gap: spacing.md }}>
-      <CardTitle
-        icon="water-outline"
-        tint="water"
-        title="Water"
-        right={
-          <Text size="sm" color="textSecondary" tabular>
-            <Text size="sm" weight="bold" tabular>
-              {formatWater(total, unit)}
+    <Card enterIndex={enterIndex}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
+        <WaterGlass fraction={goalMl > 0 ? total / goalMl : 0} />
+        <View style={{ flex: 1, gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+            <Text weight="bold">Water</Text>
+            <Text size="xs" color="textSecondary">
+              {goalMl > 0 ? `${Math.min(999, Math.round((total / goalMl) * 100))}%` : ''}
             </Text>
-            {` / ${formatWater(goalMl, unit)}`}
+          </View>
+          <Text size="xl" weight="heavy" tabular numberOfLines={1}>
+            {formatWater(total, unit)}
+            <Text size="sm" color="textSecondary">{` / ${formatWater(goalMl, unit)}`}</Text>
           </Text>
-        }
-      />
-      <ProgressBar value={total} max={goalMl} color="water" height={10} />
-      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        {quick.map((ml) => (
-          <Button key={ml} small title={`+${formatWater(ml, unit)}`} variant="secondary" onPress={() => add(ml)} style={{ flex: 1 }} />
-        ))}
-        {last ? <Button small title="Undo" variant="ghost" icon="arrow-undo" onPress={() => deleteWater(last.id)} /> : null}
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            {quick.map((ml) => (
+              <Button key={ml} small title={`+${formatWater(ml, unit)}`} variant="secondary" onPress={() => add(ml)} style={{ flex: 1, paddingHorizontal: spacing.xs }} />
+            ))}
+            {last ? <IconButton icon="arrow-undo" color="accent" size={18} onPress={() => deleteWater(last.id)} label="Undo water" /> : null}
+          </View>
+        </View>
       </View>
     </Card>
   );
@@ -143,6 +145,7 @@ export function WeightTodayCard({
   enterIndex?: number;
 }) {
   const { c } = useTheme();
+  const goal = useSettings((s) => s.body.goal);
   const ch = change7 === null ? null : weightToDisplay(change7, unit);
   return (
     <Card enterIndex={enterIndex} onPress={() => router.push('/diet/weight')} style={{ gap: spacing.md }}>
@@ -150,13 +153,18 @@ export function WeightTodayCard({
       {latest ? (
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md }}>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text size="xxl" weight="heavy" tabular numberOfLines={1}>
-              {trimNumber(weightToDisplay(latest.weight_kg, unit), 1)}
-              <Text size="sm" color="textSecondary">{` ${unit}`}</Text>
-            </Text>
-            <Text size="xs" color={ch === null ? 'textMuted' : 'textSecondary'}>
-              {ch === null ? `Logged ${formatShortDate(latest.date + 'T12:00:00')}` : `${ch > 0 ? '▲ +' : ch < 0 ? '▼ ' : ''}${trimNumber(ch, 1)} ${unit} vs last week`}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
+              <Odometer value={weightToDisplay(latest.weight_kg, unit).toFixed(1)} size={28} />
+              <Text size="sm" color="textSecondary" style={{ marginBottom: 5 }}>
+                {unit}
+              </Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              {ch !== null ? <TrendArrow delta={ch} good={goal === 'gain' ? 'up' : goal === 'lose' ? 'down' : 'none'} size={14} /> : null}
+              <Text size="xs" color={ch === null ? 'textMuted' : 'textSecondary'}>
+                {ch === null ? `Logged ${formatShortDate(latest.date + 'T12:00:00')}` : `${ch > 0 ? '+' : ''}${trimNumber(ch, 1)} ${unit} vs last week`}
+              </Text>
+            </View>
           </View>
           <Sparkline values={spark.map((v) => weightToDisplay(v, unit))} width={110} height={44} color="fat" />
         </View>

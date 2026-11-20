@@ -1,20 +1,27 @@
 import { TextInput, View } from 'react-native';
+import Animated, { FadeInDown, LinearTransition, ZoomOut } from 'react-native-reanimated';
 
-import { Button, IconButton, Text } from '@/components';
+import { AnimatedNumber, Button, IconButton, Text, useFontStyle } from '@/components';
 import { font, radius, spacing, useTheme } from '@/theme';
 import { sumMacros } from '../logic/totals';
 import { emptyDraftItem, fromDraftItem, type DraftItem } from '../state/draft';
 
 type Field = keyof Omit<DraftItem, 'key'>;
 
-/** Editable list of meal items (review screen, saved meals). */
-export function MealItemsEditor({ items, onChange }: { items: DraftItem[]; onChange: (items: DraftItem[]) => void }) {
+/** Editable list of meal items (review screen, saved meals). `stagger`: items pop in one by one (fresh AI parse). */
+export function MealItemsEditor({ items, onChange, stagger }: { items: DraftItem[]; onChange: (items: DraftItem[]) => void; stagger?: boolean }) {
   const update = (key: string, field: Field, value: string) => onChange(items.map((i) => (i.key === key ? { ...i, [field]: value } : i)));
   const total = sumMacros(items.map(fromDraftItem));
   return (
     <View style={{ gap: spacing.md }}>
-      {items.map((it) => (
-        <ItemCard key={it.key} item={it} onField={(f, v) => update(it.key, f, v)} onDelete={() => onChange(items.filter((i) => i.key !== it.key))} />
+      {items.map((it, i) => (
+        <Animated.View
+          key={it.key}
+          entering={FadeInDown.delay(stagger ? 120 + i * 110 : 0).springify().damping(13).mass(0.8)}
+          exiting={ZoomOut.duration(180)}
+          layout={LinearTransition.springify().damping(18)}>
+          <ItemCard item={it} onField={(f, v) => update(it.key, f, v)} onDelete={() => onChange(items.filter((x) => x.key !== it.key))} />
+        </Animated.View>
       ))}
       <Button title="Add item" icon="add" variant="secondary" onPress={() => onChange([...items, emptyDraftItem()])} />
       <TotalsLine total={total} />
@@ -24,16 +31,19 @@ export function MealItemsEditor({ items, onChange }: { items: DraftItem[]; onCha
 
 function ItemCard({ item, onField, onDelete }: { item: DraftItem; onField: (f: Field, v: string) => void; onDelete: () => void }) {
   const { c } = useTheme();
+  const ff = useFontStyle('semibold');
+  const kcal = Number(item.calories.replace(',', '.')) || 0;
   return (
-    <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, padding: spacing.md, gap: spacing.sm }}>
+    <View style={{ backgroundColor: c.surface, borderRadius: radius.card, borderWidth: 1, borderColor: c.border, padding: spacing.md, gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
         <TextInput
           value={item.name}
           onChangeText={(v) => onField('name', v)}
           placeholder="Food name"
           placeholderTextColor={c.textMuted}
-          style={{ flex: 1, color: c.text, fontSize: font.md, fontWeight: '600', paddingVertical: spacing.xs }}
+          style={[{ flex: 1, color: c.text, fontSize: font.md, paddingVertical: spacing.xs }, ff]}
         />
+        <AnimatedNumber value={kcal} weight="heavy" color="calories" format={(n) => `${Math.round(n)} kcal`} duration={900} numberOfLines={1} />
         <IconButton icon="trash-outline" color="danger" onPress={onDelete} label="Delete item" size={20} />
       </View>
       <TextInput

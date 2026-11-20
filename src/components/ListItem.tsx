@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, View } from 'react-native';
 
 import { radius, spacing, touch, useTheme, type ColorTokens } from '@/theme';
+import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
 /** Settings-style list row with an optional tinted icon tile. */
@@ -17,7 +18,10 @@ export function ListItem({
   danger,
   chevron = !!onPress,
   tinted,
+  bounce,
 }: {
+  /** Springy press-and-bounce (one-tap actions like re-logging a meal). */
+  bounce?: boolean;
   /** Tint the icon tile background with the icon color. */
   tinted?: boolean;
   title: string;
@@ -34,19 +38,8 @@ export function ListItem({
 }) {
   const { c } = useTheme();
   const color = danger ? c.danger : c[tint ?? 'accent'];
-  return (
-    <Pressable
-      onPress={onPress}
-      onLongPress={onLongPress}
-      disabled={!onPress && !onLongPress}
-      style={({ pressed }) => ({
-        minHeight: touch.large,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
-        paddingVertical: spacing.sm,
-        opacity: pressed ? 0.6 : 1,
-      })}>
+  const content = (
+    <>
       {icon ? (
         <View style={{ width: 34, height: 34, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
           {tinted ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: color, opacity: 0.16 }} /> : null}
@@ -70,6 +63,35 @@ export function ListItem({
       ) : null}
       {right}
       {chevron ? <Ionicons name="chevron-forward" size={18} color={c.textMuted} /> : null}
+    </>
+  );
+  if (bounce) {
+    return (
+      <PressableScale
+        onPress={onPress}
+        onLongPress={onLongPress}
+        disabled={!onPress && !onLongPress}
+        scaleTo={0.94}
+        style={{ minHeight: touch.large, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm }}>
+        {content}
+      </PressableScale>
+    );
+  }
+  return (
+    <Pressable
+      onPress={onPress}
+      onLongPress={onLongPress}
+      disabled={!onPress && !onLongPress}
+      style={({ pressed }) => ({
+        minHeight: touch.large,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+        paddingVertical: spacing.sm,
+        opacity: pressed ? 0.75 : 1,
+        transform: [{ scale: pressed ? 0.97 : 1 }],
+      })}>
+      {content}
     </Pressable>
   );
 }

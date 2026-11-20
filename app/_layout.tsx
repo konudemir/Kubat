@@ -13,7 +13,7 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { Text, ToastHost, UpdateBanner } from '@/components';
+import { FloatChipHost, Text, ToastHost, UpdateBanner } from '@/components';
 import { WhatsNewHost } from '@/features/whatsnew/WhatsNew';
 import { setupNotifications } from '@/features/workouts/logic/restNotifications';
 import { isSupabaseConfigured } from '@/lib/env';
@@ -125,6 +125,7 @@ function RootNavigator() {
       </Stack>
       {signedIn ? <WhatsNewHost blocked={needsOnboarding || onOnboarding} /> : null}
       <UpdateBanner />
+      <FloatChipHost />
       <ToastHost />
     </ThemeProvider>
   );

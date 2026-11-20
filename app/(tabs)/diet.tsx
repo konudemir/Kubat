@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { SlideInLeft, SlideInRight } from 'react-native-reanimated';
 
 import { Button, Card, ListItem, Row, SkeletonList, TabScreen, Text } from '@/components';
 import { useEntries, useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
@@ -10,7 +11,7 @@ import { DateNav } from '@/features/diet/components/DateNav';
 import { DaySummary } from '@/features/diet/components/DaySummary';
 import { EntryActionsSheet } from '@/features/diet/components/EntryActionsSheet';
 import { MealSlotSection } from '@/features/diet/components/MealSlotSection';
-import { WaterCard } from '@/features/diet/components/WaterCard';
+import { WaterTodayCard } from '@/features/today/components/TodayCards';
 import { sumMacros } from '@/features/diet/logic/totals';
 import { dailyWeights } from '@/features/diet/logic/weight';
 import { useDietDay } from '@/features/diet/state/day';
@@ -24,7 +25,7 @@ import { formatWeight } from '@/lib/units';
 import { spacing } from '@/theme';
 
 export default function DietToday() {
-  const { day, setDay } = useDietDay();
+  const { day, dir, setDay } = useDietDay();
   const settings = useSettings();
   const entriesQ = useEntries(day);
   const itemsQ = useEntryItems(day);
@@ -73,7 +74,7 @@ export default function DietToday() {
             {entriesQ.isLoading || itemsQ.isLoading ? (
               <SkeletonList rows={3} />
             ) : (
-              <>
+              <Animated.View key={day} entering={(dir > 0 ? SlideInRight : SlideInLeft).springify().damping(20).mass(0.7)} style={{ gap: spacing.lg }}>
                 <DaySummary total={total} targets={settings.targets} />
                 {MEAL_SLOTS.map((slot, i) => (
                   <MealSlotSection
@@ -83,16 +84,16 @@ export default function DietToday() {
                     entries={entries.filter((e) => e.slot === slot)}
                     items={items}
                     onAdd={() => add(slot)}
-                    onOpenEntry={(e) => router.push({ pathname: '/diet/review', params: { entryId: e.id } })}
+                    onOpenEntry={(e) => router.push({ pathname: '/diet/review', params: { entryId: e.id, date: e.date } })}
                     onEntryActions={setActionsFor}
                   />
                 ))}
                 {entries.length === 0 && (prevEntries.data?.length ?? 0) > 0 ? (
                   <Button title={`Same as ${formatDayLabel(addDays(day, -1)).toLowerCase()}`} icon="copy-outline" variant="secondary" onPress={copyYesterday} />
                 ) : null}
-              </>
+              </Animated.View>
             )}
-            <WaterCard day={day} logs={waterQ.data ?? []} goalMl={settings.waterGoalMl} unit={settings.units.water} />
+            <WaterTodayCard day={day} logs={waterQ.data ?? []} goalMl={settings.waterGoalMl} unit={settings.units.water} />
             <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
               <ListItem
                 tint="fat"

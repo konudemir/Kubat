@@ -13,6 +13,7 @@ import { resumeOrStartWorkout, startWorkout } from '@/features/workouts/start';
 import { useActiveWorkout } from '@/features/workouts/state/active';
 import { today } from '@/lib/dates';
 import { FEATURES } from '@/lib/features';
+import { floatChip } from '@/lib/floatChip';
 import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
@@ -93,8 +94,10 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
   const repeatLast = () => {
     if (!lastMeal) return;
     const slot = slotForTime();
+    const mine = (recentItems.data ?? []).filter((i) => i.meal_entry_id === lastMeal.id);
     copyMeal(lastMeal, recentItems.data ?? [], t, slot);
     haptic.success();
+    floatChip(`+${Math.round(mine.reduce((s, i) => s + Number(i.calories), 0))} kcal`);
     toast.success(`Logged “${lastMeal.title || 'Meal'}” to ${SLOT_LABEL[slot].toLowerCase()}`);
     close();
   };

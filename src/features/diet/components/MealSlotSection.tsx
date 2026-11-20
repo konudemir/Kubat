@@ -1,7 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeOut, LinearTransition, ZoomIn, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { useEffect } from 'react';
 
-import { Card, IconButton, Text } from '@/components';
+import { Card, IconButton, SwipeToDelete, Text } from '@/components';
+import { toast } from '@/lib/toast';
+import { deleteMeal, restoreMeal } from '../api/mutations';
+import { isFresh, useJustLogged } from '../state/justLogged';
 import type { MealEntryItemRow, MealEntryRow } from '@/lib/db-types';
 import { radius, spacing, useTheme } from '@/theme';
 import { sumMacros } from '../logic/totals';
@@ -35,7 +40,7 @@ export function MealSlotSection({
   const total = sumMacros(slotItems.map((i) => ({ ...i, calories: Number(i.calories) })));
   const { c } = useTheme();
   return (
-    <Card padded={false} enterIndex={enterIndex}>
+    <Card padded={false} enterIndex={enterIndex} animateLayout>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingLeft: spacing.lg, paddingRight: spacing.xs, paddingVertical: spacing.sm }}>
         <View style={{ width: 34, height: 34, borderRadius: radius.md, backgroundColor: c.surfaceRaised, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name={SLOT_ICON[slot]} size={18} color={c.calories} />
@@ -51,7 +56,16 @@ export function MealSlotSection({
         <IconButton icon="add-circle" color="accent" size={28} onPress={onAdd} label={`Add ${SLOT_LABEL[slot]}`} />
       </View>
       {entries.map((e) => (
-        <EntryRow key={e.id} entry={e} items={items.filter((i) => i.meal_entry_id === e.id)} onPress={() => onOpenEntry(e)} onLongPress={() => onEntryActions(e)} onMore={() => onEntryActions(e)} />
+        <Animated.View key={e.id} exiting={FadeOut.duration(160)} layout={LinearTransition.springify().damping(18)}>
+          <SwipeToDelete
+            onDelete={() => {
+              const mine = items.filter((i) => i.meal_entry_id === e.id);
+              deleteMeal(e, items);
+              toast.info(`Deleted “${e.title || 'Meal'}”`, { label: 'Undo', onPress: () => restoreMeal(e, mine) });
+            }}>
+            <EntryRow entry={e} items={items.filter((i) => i.meal_entry_id === e.id)} onPress={() => onOpenEntry(e)} onLongPress={() => onEntryActions(e)} onMore={() => onEntryActions(e)} />
+          </SwipeToDelete>
+        </Animated.View>
       ))}
     </Card>
   );
@@ -60,7 +74,13 @@ export function MealSlotSection({
 function EntryRow({ entry, items, onPress, onLongPress, onMore }: { entry: MealEntryRow; items: MealEntryItemRow[]; onPress: () => void; onLongPress: () => void; onMore: () => void }) {
   const { c } = useTheme();
   const t = sumMacros(items.map((i) => ({ ...i })));
-  return (
+  const fresh = useJustLogged((s) => isFresh(entry.id, s));
+  const flash = useSharedValue(fresh ? 1 : 0);
+  useEffect(() => {
+    if (fresh) flash.value = withDelay(500, withTiming(0, { duration: 1600 }));
+  }, [fresh, flash]);
+  const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value }));
+  const row = (
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
@@ -90,5 +110,11 @@ function EntryRow({ entry, items, onPress, onLongPress, onMore }: { entry: MealE
       </View>
       <IconButton icon="ellipsis-vertical" color="textSecondary" size={18} onPress={onMore} label="Entry actions" />
     </Pressable>
+  );
+  return (
+    <Animated.View entering={fresh ? ZoomIn.springify().damping(12) : undefined}>
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: c.accentSoft }, flashStyle]} />
+      {row}
+    </Animated.View>
   );
 }

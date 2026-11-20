@@ -3,7 +3,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, Input, Label, Text } from '@/components';
+import { Button, Card, Input, Label, ShimmerCard, Text } from '@/components';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { toast } from '@/lib/toast';
 import { spacing, useTheme } from '@/theme';
 import { buildMealPrompt } from '../logic/prompt';
@@ -19,6 +20,7 @@ export function AiDescribe() {
   const draft = useMealDraft();
   const [error, setError] = useState<{ message: string; raw: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [reading, setReading] = useState(false);
 
   const copyPrompt = async () => {
     await Clipboard.setStringAsync(buildMealPrompt(draft.description, draft.slot));
@@ -43,7 +45,12 @@ export function AiDescribe() {
     draft.loadItems(r.items);
     if (!draft.title.trim()) draft.set({ title: draft.description.trim().slice(0, 60) });
     r.warnings.forEach((w) => toast.info(w));
-    router.push('/diet/review');
+    // short "reading your meal…" moment, then the items pop in on the review screen
+    setReading(true);
+    setTimeout(() => {
+      setReading(false);
+      router.push({ pathname: '/diet/review', params: { fresh: '1' } });
+    }, 750);
   };
 
   return (
@@ -72,7 +79,15 @@ export function AiDescribe() {
           multiline
           style={{ minHeight: 80, textAlignVertical: 'top', fontSize: 12 }}
         />
-        <Button title="Parse & review" icon="checkmark-done" onPress={() => parse()} disabled={!draft.pasted.trim()} />
+        <Button title="Parse & review" icon="checkmark-done" onPress={() => parse()} disabled={!draft.pasted.trim() || reading} />
+        {reading ? (
+          <Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(150)} style={{ gap: spacing.sm }}>
+            <Text weight="semibold" color="accent">
+              Reading your meal…
+            </Text>
+            <ShimmerCard lines={3} height={96} />
+          </Animated.View>
+        ) : null}
         {error ? (
           <View style={{ gap: spacing.sm, backgroundColor: c.dangerSoft, borderRadius: 10, padding: spacing.md }}>
             <Text color="danger" weight="semibold">

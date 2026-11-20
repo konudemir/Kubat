@@ -50,7 +50,8 @@ app/                      Routes only (Expo Router). Thin screens that compose f
   run/                    index (runs home), permissions, active (live map), [id] — only reachable when FEATURES.runs
 src/
   components/             Shared UI kit (Text, Button, Card, PressableScale, Input, Sheet, TabScreen, Charts, Progress, AnimatedNumber,
-                          MetricTile, Avatar, CalendarSheet, States, Toasts, UpdateBanner)
+                          Odometer, TrendArrow, Shimmer, SwipeToDelete, FloatChips, MetricTile, Avatar, MonthGrid, CalendarSheet,
+                          States, Toasts, UpdateBanner)
   theme/                  colors.ts (ONLY place for colors), tokens.ts (spacing/radius/font/tabBar/motion), fonts.ts (Inter), index.tsx (useTheme)
   lib/                    supabase client, db access layer, offline queue, session, settings, units, dates, updates, version,
                           releaseNotes, features (flags), haptics, chart (pure chart math), toast
@@ -171,6 +172,15 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   Logging a past workout: `logPastWorkout(startedAt, minutes, template?)` opens the normal editor with a backdated `startedAt`
   and `durationOverride`; `finishWorkout` uses them, so sets get that date. Saving a new meal returns to where logging started
   (`router.dismiss(2)`), editing goes back one screen.
+- **Food-logging motion** (reanimated + svg only; reduce-motion: springs/timings jump, confetti/splash/wave skipped):
+  AI parse → `ShimmerCard` "reading your meal…" (750 ms) → review with `?fresh=1` (items stagger in, kcal counts up,
+  total card uses `Odometer`). Save → button morphs into a check, total card flies down, success haptic, navigate after ~600 ms;
+  `logMeal` sets `useJustLogged` so the new row zooms in + flashes in its slot (`MealSlotSection`, `Card animateLayout`).
+  `Ring` fades to `overColor` past 105 % and pulses a glow + haptic when the target is reached during the session (`celebrate`);
+  `MacroBar badge` pops a check (protein). `WaterGlass`: springy level + sine wave (animated SVG path) + splash at the goal.
+  Quick re-logs: `ListItem bounce` + `floatChip('+520 kcal')` (`FloatChipHost` in the root layout). Swipe-to-delete
+  (`SwipeToDelete`) with an Undo toast (`restoreMeal` re-saves the rows). Diet day change slides in the swipe direction
+  (`useDietDay.dir`). Weight: `Odometer` + `TrendArrow` (goal-aware color).
 - **Body measurements**: metric in DB (cm, %); displayed in cm or inches following the weight unit (`lengthUnitFor`). One row per
   date — logging again merges into that date's row (`mergeForDate`); deleting a value clears just that column.
 - **Local DB check**: Postgres 16 exists in cloud sessions — apply all migrations to a scratch DB with a stub `auth` schema

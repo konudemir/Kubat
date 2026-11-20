@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { today } from '@/lib/dates';
 import { zustandStorage } from '@/lib/storage';
 import type { MealItem, MealSlot } from '../types';
 
@@ -92,8 +93,9 @@ export const useMealDraft = create<DraftState>()(
       saveAsMeal: false,
       set: (patch) => set(patch),
       loadItems: (items) => set({ items: items.map(toDraftItem) }),
+      // An empty date (e.g. after sign-out cleared the draft) falls back to today.
       reset: (date, slot) =>
-        set({ date, slot, description: '', pasted: '', title: '', note: '', items: [], entryId: null, saveAsMeal: false }),
+        set({ date: date || today(), slot, description: '', pasted: '', title: '', note: '', items: [], entryId: null, saveAsMeal: false }),
     }),
     { name: 'kubat-meal-draft', storage: zustandStorage },
   ),

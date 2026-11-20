@@ -21,7 +21,7 @@ export function EntryActionsSheet({ entry, items, onClose }: { entry: MealEntryR
   return (
     <>
       <Sheet visible={!pickDate} onClose={onClose} title={entry.title || 'Meal'}>
-        <ListItem icon="create-outline" title="Edit" onPress={() => (onClose(), router.push({ pathname: '/diet/review', params: { entryId: entry.id } }))} />
+        <ListItem icon="create-outline" title="Edit" onPress={() => (onClose(), router.push({ pathname: '/diet/review', params: { entryId: entry.id, date: entry.date } }))} />
         <ListItem
           icon={entry.is_favorite ? 'star' : 'star-outline'}
           title={entry.is_favorite ? 'Remove from favorites' : 'Add to favorites'}

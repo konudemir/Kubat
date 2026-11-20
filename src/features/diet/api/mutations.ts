@@ -4,6 +4,7 @@ import type { FoodRow, MealEntryItemRow, MealEntryRow, SavedMealItemRow, SavedMe
 import { newId } from '@/lib/id';
 import { currentUserId } from '@/lib/session';
 import { scaleAmount, scaleMacros } from '../logic/totals';
+import { useJustLogged } from '../state/justLogged';
 import type { MealItem, MealSlot } from '../types';
 
 const now = () => new Date().toISOString();
@@ -70,7 +71,14 @@ export function logMeal(input: LogMealInput): string {
   };
   save('meal_entries', entry);
   save('meal_entry_items', input.items.map((it, i) => itemRow(id, input.date, it, i)));
+  useJustLogged.getState().set(id);
   return id;
+}
+
+/** Undo a delete: re-save the entry and its items exactly as they were. */
+export function restoreMeal(entry: MealEntryRow, items: MealEntryItemRow[]) {
+  save('meal_entries', entry);
+  save('meal_entry_items', items.filter((i) => i.meal_entry_id === entry.id));
 }
 
 /** Replace an entry's fields + items (deletes items that were removed). */

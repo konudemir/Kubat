@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-20.9',
+    title: 'Logging food feels great now',
+    notes: [
+      'Pasting an AI answer shows a quick “reading your meal…” moment, then your items pop in one by one',
+      'Saving a meal: the card flies into its meal slot and the button turns into a checkmark',
+      '“kcal left” rolls like an odometer, and the ring glows when you hit your target',
+      'A water glass fills up with every +250 ml — and splashes when you reach your goal',
+      'Swipe a meal left to delete it (with Undo), and re-logged meals float “+520 kcal” toward your ring',
+    ],
+  },
+  {
     label: '2026-11-20.8',
     title: 'Calendar',
     notes: [

@@ -6,6 +6,8 @@ import { View } from 'react-native';
 import { Button, Card, EmptyState, ListItem, Sheet, SkeletonList, Text } from '@/components';
 import type { FoodRow, MealEntryItemRow, MealEntryRow, SavedMealRow } from '@/lib/db-types';
 import { formatDayLabel } from '@/lib/dates';
+import { floatChip } from '@/lib/floatChip';
+import { haptic } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import { spacing, useTheme } from '@/theme';
 import { copyMeal, logFood, logSavedMeal } from '../api/mutations';
@@ -19,10 +21,15 @@ function kcalLine(items: { calories: number; protein_g: number; carbs_g: number;
   return `${Math.round(t.calories)} kcal · P ${Math.round(t.protein_g)} · C ${Math.round(t.carbs_g)} · F ${Math.round(t.fat_g)}`;
 }
 
-function done(day: string, what: string) {
+/** After a one-tap log: "+520 kcal" chip floats toward the ring, success haptic, back to where you came from. */
+function done(day: string, what: string, kcal: number) {
+  haptic.success();
+  floatChip(`+${Math.round(kcal)} kcal`);
   toast.success(`Logged ${what} · ${formatDayLabel(day)}`);
   router.back();
 }
+
+const kcalOf = (items: { calories: number | string }[], mult = 1) => items.reduce((s, i) => s + Number(i.calories) * mult, 0);
 
 /** Re-log one of the entries from the last 3 weeks (unique by title). */
 export function RecentList({ day, slot }: { day: string; slot: MealSlot }) {
@@ -68,9 +75,10 @@ function EntryList({ entries, items, day, slot }: { entries: MealEntryRow[]; ite
             subtitle={kcalLine(mine)}
             right={<Ionicons name="add-circle" size={26} color={c.accent} />}
             chevron={false}
+            bounce
             onPress={() => {
               copyMeal(e, mine, day, slot);
-              done(day, e.title || 'meal');
+              done(day, e.title || 'meal', kcalOf(mine));
             }}
           />
         );
@@ -92,7 +100,7 @@ export function SavedMealsList({ day, slot }: { day: string; slot: MealSlot }) {
     <>
       <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
         {meals.data.map((m) => (
-          <ListItem key={m.id} title={`${m.is_favorite ? '★ ' : ''}${m.name}`} subtitle={kcalLine(mine(m))} onPress={() => (setMult(1), setPicked(m))} />
+          <ListItem key={m.id} bounce title={`${m.is_favorite ? '★ ' : ''}${m.name}`} subtitle={kcalLine(mine(m))} onPress={() => (setMult(1), setPicked(m))} />
         ))}
       </Card>
       <Sheet visible={!!picked} onClose={() => setPicked(null)} title={picked?.name}>
@@ -106,7 +114,7 @@ export function SavedMealsList({ day, slot }: { day: string; slot: MealSlot }) {
               onPress={() => {
                 logSavedMeal(picked, items.data ?? [], mult, day, slot);
                 setPicked(null);
-                done(day, picked.name);
+                done(day, picked.name, kcalOf(mine(picked), mult));
               }}
             />
           </>
@@ -143,7 +151,7 @@ export function FoodsList({ day, slot }: { day: string; slot: MealSlot }) {
               onPress={() => {
                 logFood(picked, mult, day, slot);
                 setPicked(null);
-                done(day, picked.name);
+                done(day, picked.name, Number(picked.calories) * mult);
               }}
             />
           </View>
