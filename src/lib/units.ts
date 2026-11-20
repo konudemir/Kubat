@@ -78,3 +78,21 @@ export function parseDecimal(input: string): number | null {
   const n = Number(s);
   return Number.isFinite(n) ? n : null;
 }
+
+// ---- body lengths (measurements) -------------------------------------------
+export type LengthUnit = 'cm' | 'in';
+export const CM_PER_IN = 2.54;
+
+/** Body measurements follow the weight unit: lb -> inches, kg -> cm. */
+export function lengthUnitFor(weight: WeightUnit): LengthUnit {
+  return weight === 'lb' ? 'in' : 'cm';
+}
+export function lengthToDisplay(cm: number, unit: LengthUnit): number {
+  return unit === 'cm' ? cm : cm / CM_PER_IN;
+}
+export function lengthFromDisplay(value: number, unit: LengthUnit): number {
+  return unit === 'cm' ? value : value * CM_PER_IN;
+}
+export function formatLength(cm: number, unit: LengthUnit, dp = 1): string {
+  return `${trimNumber(lengthToDisplay(cm, unit), dp)} ${unit}`;
+}

@@ -16,7 +16,10 @@ export function ListItem({
   right,
   danger,
   chevron = !!onPress,
+  tinted,
 }: {
+  /** Tint the icon tile background with the icon color. */
+  tinted?: boolean;
   title: string;
   subtitle?: string;
   value?: string;
@@ -45,7 +48,8 @@ export function ListItem({
         opacity: pressed ? 0.6 : 1,
       })}>
       {icon ? (
-        <View style={{ width: 34, height: 34, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surfaceRaised }}>
+        <View style={{ width: 34, height: 34, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
+          {tinted ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: color, opacity: 0.16 }} /> : null}
           <Ionicons name={icon} size={19} color={color} />
         </View>
       ) : null}

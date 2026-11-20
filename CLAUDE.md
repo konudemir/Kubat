@@ -44,6 +44,7 @@ app/                      Routes only (Expo Router). Thin screens that compose f
   workout/                active, summary, history, [id], template/[id]
   exercises/              index (library, ?pick=1 mode), [id] (about/history/progress), new
   diet/                   add (AI prompt + quick add), review (edit before save), weight, weekly, foods, saved-meals, saved-meal/[id]
+  body/                   log (log measurements for a date), [key] (one measurement: trend + history)
   run/                    index (runs home), permissions, active (live map), [id] — only reachable when FEATURES.runs
 src/
   components/             Shared UI kit (Text, Button, Card, PressableScale, Input, Sheet, TabScreen, Charts, Progress, AnimatedNumber,
@@ -56,7 +57,8 @@ src/
     diet/                 api/{queries,mutations}, components/, logic/{prompt,parse,totals,weight}, state/{draft,day}
     workouts/             api/, components/, logic/{strength,restNotifications}, state/{active,restPrefs,picker}, data/exercises.generated.ts
     runs/                 api.ts, components/, logic/geo.ts, state/run.ts, tracking.ts, task.ts, config.ts
-    profile/              sync.ts (settings <-> profiles row), account.ts, components/
+    profile/              sync.ts (settings <-> profiles row), account.ts, components/ (ProfileHero, StatsRow, GoalsCard, SettingsGroups, SettingsSections)
+    body/                 body measurements: api.ts, logic/measurements.ts (series/summary/merge), components/ (BodyCard, MeasurementsChart), types.ts
     today/                Today dashboard: logic/today.ts (greeting, streak, week strip, template suggestion), components/
     progress/             logic/aggregate.ts (ranges, weekly buckets, nutrition summary, heatmap), components/ (Body/Strength/Nutrition, Heatmap)
     navigation/           TabBar.tsx (floating pill bar + animated indicator + center +)
@@ -83,7 +85,7 @@ supabase/                 config.toml, migrations/
 
 | table | notes |
 |---|---|
-| profiles | one row per user, `id = user_id`; units, theme, diet targets, water goal, default rest, `exercise_rest` jsonb |
+| profiles | one row per user, `id = user_id`; `display_name`, units, theme, diet targets, water goal, default rest, `exercise_rest` jsonb |
 | exercises | custom exercises only (built-ins are bundled in the app) |
 | workout_templates → template_exercises | `sets` jsonb `[{reps, weight_kg}]`; `exercise_id` is text (bundled id or custom uuid) |
 | workouts → workout_exercises → sets | sets carry denormalized `workout_id`, `exercise_id`, `performed_at`, `is_pr` |
@@ -92,6 +94,7 @@ supabase/                 config.toml, migrations/
 | meal_entries → meal_entry_items | `date`, `slot` (breakfast/lunch/dinner/snacks); items carry denormalized `date` |
 | water_logs | `date`, `amount_ml` |
 | weigh_ins | `date`, `weight_kg` (one per date by convention) |
+| body_measurements | `date` (one per date by convention), `waist_cm`, `chest_cm`, `hips_cm`, `arms_cm`, `thighs_cm`, `neck_cm`, `body_fat_pct` — all nullable |
 | runs | `polyline` (Google encoded, precision 5), `splits` jsonb (per km), `points` jsonb `[[t_ms, lat, lng, alt, seg], …]` |
 
 RPC `delete_my_data()` deletes all of the caller's rows.
@@ -143,6 +146,14 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   days with any log (meal, water, weigh-in, workout); still alive if today is empty. Shared start helper: `features/workouts/start.ts`.
 - **Progress**: Body / Strength / Nutrition × 1W/1M/3M/1Y/All. Strength PRs come from `sets.is_pr` (`usePRSets`); tapping opens
   `/exercises/[id]?tab=progress`. Heatmap intensity is scaled between the month's min and max volume.
+- **Profile** (`app/profile.tsx`, header hidden): SVG-gradient hero with glow + big avatar (name editable → `settings.name` →
+  `profiles.display_name`), collapses into a compact bar on scroll; stats row (workouts, streak, days logged, weight Δ/month);
+  goals card (mini rings = today's progress, Edit sheet); Body card; settings grouped into Preferences / Account / App (technical
+  details collapsed) / Danger zone; footer "Kubat · <build label>". "Member since" = auth user `created_at`.
+- **Body measurements**: metric in DB (cm, %); displayed in cm or inches following the weight unit (`lengthUnitFor`). One row per
+  date — logging again merges into that date's row (`mergeForDate`); deleting a value clears just that column.
+- **Local DB check**: Postgres 16 exists in cloud sessions — apply all migrations to a scratch DB with a stub `auth` schema
+  (`auth.users`, `auth.uid()` from `request.jwt.claim.sub`, roles `authenticated`/`anon`) to test SQL + RLS before pushing.
 - **What's new**: `WhatsNewHost` (root layout, signed-in only) compares `BUILD_LABEL` with the persisted last-seen label
   (`kubat-whatsnew`) and shows every entry since then (first run: only the current one).
 

@@ -18,3 +18,4 @@ export type MealEntryItemRow = Row<'meal_entry_items'>;
 export type WaterLogRow = Row<'water_logs'>;
 export type WeighInRow = Row<'weigh_ins'>;
 export type RunRow = Row<'runs'>;
+export type BodyMeasurementRow = Row<'body_measurements'>;

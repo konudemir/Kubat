@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import { Button, Card, EmptyState, Label, Legend, LineChart, MetricTile, SkeletonList } from '@/components';
+import { MeasurementsChart } from '@/features/body/components/MeasurementsChart';
 import { useWeighIns } from '@/features/diet/api/queries';
 import { dailyWeights, movingAverage } from '@/features/diet/logic/weight';
 import { formatShortDate, fromDay } from '@/lib/dates';
@@ -25,9 +26,12 @@ export function BodySection({ start, end }: { start: string; end: string }) {
   if (q.isLoading && daily.length === 0) return <SkeletonList rows={2} height={120} />;
   if (daily.length === 0) {
     return (
-      <Card>
-        <EmptyState icon="scale-outline" title="No weigh-ins yet" message="Log your weight a few times a week to see your trend." action="Log weight" onAction={() => router.push('/diet/weight')} />
-      </Card>
+      <View style={{ gap: spacing.lg }}>
+        <Card>
+          <EmptyState icon="scale-outline" title="No weigh-ins yet" message="Log your weight a few times a week to see your trend." action="Log weight" onAction={() => router.push('/diet/weight')} />
+        </Card>
+        <MeasurementsChart start={start} end={end} />
+      </View>
     );
   }
   return (
@@ -60,6 +64,7 @@ export function BodySection({ start, end }: { start: string; end: string }) {
         <Legend items={[{ label: 'Weigh-ins', color: 'textMuted' }, { label: '7-day average', color: 'accent' }]} />
         <Button title="Log weight" icon="add" variant="secondary" small onPress={() => router.push('/diet/weight')} />
       </Card>
+      <MeasurementsChart start={start} end={end} />
     </View>
   );
 }

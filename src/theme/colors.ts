@@ -30,6 +30,15 @@ export type ColorTokens = {
   tabActive: string;
   tabInactive: string;
   overlay: string;
+  /** Profile hero gradient (top -> bottom) and the soft glow behind the avatar. */
+  heroFrom: string;
+  heroTo: string;
+  glow: string;
+  /** Section tints for settings icon tiles. */
+  tintBlue: string;
+  tintPurple: string;
+  tintGreen: string;
+  tintOrange: string;
   transparent: string;
   white: string;
   black: string;
@@ -62,6 +71,13 @@ export const darkColors: ColorTokens = {
   tabActive: '#22D3EE',
   tabInactive: '#55627A',
   overlay: 'rgba(5, 9, 18, 0.7)',
+  heroFrom: '#17305A',
+  heroTo: '#0B1220',
+  glow: '#22D3EE',
+  tintBlue: '#38BDF8',
+  tintPurple: '#A78BFA',
+  tintGreen: '#34D399',
+  tintOrange: '#FB923C',
   transparent: 'transparent',
   white: '#FFFFFF',
   black: '#000000',
@@ -94,6 +110,13 @@ export const lightColors: ColorTokens = {
   tabActive: '#0891B2',
   tabInactive: '#8A96AB',
   overlay: 'rgba(11, 18, 32, 0.45)',
+  heroFrom: '#CDEFF7',
+  heroTo: '#F5F8FC',
+  glow: '#22D3EE',
+  tintBlue: '#0284C7',
+  tintPurple: '#7C3AED',
+  tintGreen: '#059669',
+  tintOrange: '#EA580C',
   transparent: 'transparent',
   white: '#FFFFFF',
   black: '#000000',

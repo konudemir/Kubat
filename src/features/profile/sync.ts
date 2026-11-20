@@ -13,6 +13,7 @@ export function settingsToProfile(userId: string, s: SettingsState, exerciseRest
   return {
     id: userId,
     user_id: userId,
+    display_name: s.name.trim(),
     weight_unit: s.units.weight,
     distance_unit: s.units.distance,
     water_unit: s.units.water,
@@ -47,6 +48,7 @@ export function useProfileSync() {
       if (cancelled || error) return;
       if (data) {
         useSettings.getState().set({
+          name: data.display_name || useSettings.getState().name,
           units: { weight: data.weight_unit as 'kg' | 'lb', distance: data.distance_unit as 'km' | 'mi', water: data.water_unit as 'ml' | 'floz' },
           theme: data.theme as 'system' | 'light' | 'dark',
           targets: { calories: data.calorie_target, protein_g: data.protein_target_g, carbs_g: data.carbs_target_g, fat_g: data.fat_target_g },

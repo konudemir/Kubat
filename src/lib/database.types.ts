@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      body_measurements: {
+        Row: {
+          arms_cm: number | null
+          body_fat_pct: number | null
+          chest_cm: number | null
+          created_at: string
+          date: string
+          hips_cm: number | null
+          id: string
+          neck_cm: number | null
+          note: string | null
+          thighs_cm: number | null
+          updated_at: string
+          user_id: string
+          waist_cm: number | null
+        }
+        Insert: {
+          arms_cm?: number | null
+          body_fat_pct?: number | null
+          chest_cm?: number | null
+          created_at?: string
+          date: string
+          hips_cm?: number | null
+          id?: string
+          neck_cm?: number | null
+          note?: string | null
+          thighs_cm?: number | null
+          updated_at?: string
+          user_id?: string
+          waist_cm?: number | null
+        }
+        Update: {
+          arms_cm?: number | null
+          body_fat_pct?: number | null
+          chest_cm?: number | null
+          created_at?: string
+          date?: string
+          hips_cm?: number | null
+          id?: string
+          neck_cm?: number | null
+          note?: string | null
+          thighs_cm?: number | null
+          updated_at?: string
+          user_id?: string
+          waist_cm?: number | null
+        }
+        Relationships: []
+      }
       exercises: {
         Row: {
           category: string
@@ -217,6 +265,7 @@ export type Database = {
           carbs_target_g: number
           created_at: string
           default_rest_seconds: number
+          display_name: string
           distance_unit: string
           exercise_rest: Json
           fat_target_g: number
@@ -234,6 +283,7 @@ export type Database = {
           carbs_target_g?: number
           created_at?: string
           default_rest_seconds?: number
+          display_name?: string
           distance_unit?: string
           exercise_rest?: Json
           fat_target_g?: number
@@ -251,6 +301,7 @@ export type Database = {
           carbs_target_g?: number
           created_at?: string
           default_rest_seconds?: number
+          display_name?: string
           distance_unit?: string
           exercise_rest?: Json
           fat_target_g?: number

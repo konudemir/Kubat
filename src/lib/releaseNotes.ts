@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-20.6',
+    title: 'A brand-new Profile',
+    notes: [
+      'Your Profile got a makeover: big avatar, your stats at a glance and a cleaner settings layout',
+      'Tap your name to change it — it shows up in your Today greeting',
+      'New: log body measurements (waist, chest, hips, arms, thighs, neck, body fat) and watch their trends',
+      'Measurement charts also appear in Progress → Body',
+      'Daily goals are now shown as mini rings — tap Edit to change them',
+    ],
+  },
+  {
     label: '2026-11-20.5',
     title: 'A fresh new look',
     notes: [

@@ -1,3 +1,4 @@
+import { formatLength, lengthFromDisplay, lengthToDisplay, lengthUnitFor } from '../units';
 import {
   defaultUnitsForRegion,
   distanceToDisplay,
@@ -73,4 +74,19 @@ describe('defaultUnitsForRegion', () => {
   it('US imperial', () => expect(defaultUnitsForRegion('us')).toEqual({ weight: 'lb', distance: 'mi', water: 'floz' }));
   it('UK miles', () => expect(defaultUnitsForRegion('GB').distance).toBe('mi'));
   it('unknown -> metric', () => expect(defaultUnitsForRegion(null).weight).toBe('kg'));
+});
+
+
+describe('body lengths', () => {
+  it('follows the weight unit', () => {
+    expect(lengthUnitFor('kg')).toBe('cm');
+    expect(lengthUnitFor('lb')).toBe('in');
+  });
+  it('converts cm <-> in', () => {
+    expect(lengthToDisplay(2.54, 'in')).toBeCloseTo(1);
+    expect(lengthFromDisplay(10, 'in')).toBeCloseTo(25.4);
+    expect(lengthToDisplay(80, 'cm')).toBe(80);
+    expect(formatLength(81.28, 'in')).toBe('32 in');
+    expect(formatLength(82.5, 'cm')).toBe('82.5 cm');
+  });
 });
