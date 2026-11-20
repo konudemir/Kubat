@@ -50,6 +50,8 @@ export type ActiveWorkout = {
   startedAt: number;
   notes: string;
   exercises: ActiveExercise[];
+  /** Logging a past workout: fixed duration (seconds) instead of "now - startedAt". */
+  durationOverride?: number | null;
 };
 
 /** Template set target. */

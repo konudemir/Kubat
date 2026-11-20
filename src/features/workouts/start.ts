@@ -20,6 +20,23 @@ export async function startWorkout(tpl?: TemplateRow, rows: TemplateExerciseRow[
   router.push('/workout/active');
 }
 
+/**
+ * Log a workout that already happened (calendar → day): opens the normal
+ * editor with a backdated start and a fixed duration; finishing saves it on that date.
+ */
+export async function logPastWorkout(startedAt: Date, durationMinutes: number, tpl?: TemplateRow, rows: TemplateExerciseRow[] = []): Promise<void> {
+  const active = useActiveWorkout.getState().workout;
+  if (active && !(await confirm('Replace current workout?', `"${active.name}" is still in progress.`, 'Replace'))) return;
+  useActiveWorkout.getState().start({
+    name: tpl?.name ?? 'Workout',
+    templateId: tpl?.id ?? null,
+    exercises: tpl ? templateToActive(rows.filter((r) => r.template_id === tpl.id)) : [],
+    startedAt: startedAt.getTime(),
+    durationOverride: Math.max(60, Math.round(durationMinutes * 60)),
+  });
+  router.push('/workout/active');
+}
+
 /** Resume the in-progress workout, or start an empty one. */
 export function resumeOrStartWorkout() {
   if (useActiveWorkout.getState().workout) router.push('/workout/active');

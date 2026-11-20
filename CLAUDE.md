@@ -41,6 +41,7 @@ app/                      Routes only (Expo Router). Thin screens that compose f
   (auth)/                 sign-in, sign-up, forgot-password
   (tabs)/                 today, workouts, diet, progress (custom floating tab bar, + button in the middle)
   profile.tsx             Profile/settings (pushed from the avatar on Today)
+  calendar.tsx            Month calendar (markers + monthly summary); day/[date].tsx = everything for one day + log to it
   onboarding.tsx          Setup flow (one question per screen; shown while profiles.onboarding_completed = false)
   workout/                active, summary, history, [id], template/[id]
   exercises/              index (library, ?pick=1 mode), [id] (about/history/progress), new
@@ -64,6 +65,8 @@ src/
     progress/             logic/aggregate.ts (ranges, weekly buckets, nutrition summary, heatmap), components/ (Body/Strength/Nutrition, Heatmap)
     navigation/           TabBar.tsx (floating pill bar + animated indicator + center +)
     quickadd/             QuickAddSheet.tsx (+ button: start workout, log meal, weigh-in, water +250 ml, repeat last meal, templates)
+    calendar/             logic/calendar.ts (markers, month summary, local-day placement, tested), useCalendarData.ts,
+                          components/ (DayPickerSheet = shared date picker with markers, DaySections)
     onboarding/           logic/plan.ts (BMR/TDEE/targets, tested), state.ts (persisted draft), seed.ts, components/ (Ruler, Bits, Confetti), steps/
     whatsnew/             logic.ts (which notes to show), store.ts (last seen label), WhatsNew.tsx (sheet + host)
 assets/exercises/<id>/    Bundled free-exercise-db images (0.jpg start, 1.jpg end)
@@ -161,6 +164,13 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   deficit ≤ min(25 % TDEE, 1000), surplus ≤ min(15 % TDEE, 500); floor 1200 (f) / 1500 (m); protein 2.2/1.8/2.0 g/kg
   (lose/maintain/gain, ≤ 40 % kcal), fat 25 %, rest carbs; water 35 ml/kg (2–4 l).
   Known limitation: `onboarding_completed` is only pulled on first sign-in per device (like all profile settings).
+- **Calendar**: markers = workout (accent), diet (success within ±10 % of the kcal target, warning outside), weigh-in/measurement
+  (fat/purple). Workouts land on the LOCAL day of `started_at`. Shared picker: `components/CalendarSheet` (+ `MonthGrid`, swipe
+  to change month); `DayPickerSheet` adds markers and is used by Diet's DateNav and Workout history. Entry points: Today header
+  date + calendar button, week-strip long-press (→ day), History calendar button.
+  Logging a past workout: `logPastWorkout(startedAt, minutes, template?)` opens the normal editor with a backdated `startedAt`
+  and `durationOverride`; `finishWorkout` uses them, so sets get that date. Saving a new meal returns to where logging started
+  (`router.dismiss(2)`), editing goes back one screen.
 - **Body measurements**: metric in DB (cm, %); displayed in cm or inches following the weight unit (`lengthUnitFor`). One row per
   date — logging again merges into that date's row (`mergeForDate`); deleting a value clears just that column.
 - **Local DB check**: Postgres 16 exists in cloud sessions — apply all migrations to a scratch DB with a stub `auth` schema

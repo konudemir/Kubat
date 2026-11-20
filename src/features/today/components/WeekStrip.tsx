@@ -8,7 +8,8 @@ import { radius, spacing, useTheme } from '@/theme';
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 /** Mon–Sun day pills; a dot marks days with any log; tap to select. */
-export function WeekStrip({ days, selected, logged, onSelect }: { days: string[]; selected: string; logged: ReadonlySet<string>; onSelect: (d: string) => void }) {
+/** Long-press a day to open its full day view. */
+export function WeekStrip({ days, selected, logged, onSelect, onLongPress }: { days: string[]; selected: string; logged: ReadonlySet<string>; onSelect: (d: string) => void; onLongPress?: (d: string) => void }) {
   const { c } = useTheme();
   const t = today();
   return (
@@ -26,6 +27,14 @@ export function WeekStrip({ days, selected, logged, onSelect }: { days: string[]
               if (!sel) haptic.select();
               onSelect(d);
             }}
+            onLongPress={
+              onLongPress
+                ? () => {
+                    haptic.medium();
+                    onLongPress(d);
+                  }
+                : undefined
+            }
             style={{
               flex: 1,
               alignItems: 'center',

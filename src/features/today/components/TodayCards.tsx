@@ -48,7 +48,7 @@ export function WorkoutTodayCard({
   if (active) {
     return (
       <Card tone="accent" enterIndex={enterIndex} onPress={() => router.push('/workout/active')} style={{ gap: spacing.md }}>
-        <CardTitle icon="barbell" tint="accent" title="Workout in progress" right={<ElapsedTimer since={active.startedAt} />} />
+        <CardTitle icon="barbell" tint="accent" title="Workout in progress" right={active.durationOverride ? <Text size="xs" weight="bold" color="accent">Past workout</Text> : <ElapsedTimer since={active.startedAt} />} />
         <Text size="xl" weight="heavy" numberOfLines={1}>
           {active.name}
         </Text>

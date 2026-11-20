@@ -53,8 +53,13 @@ export default function ReviewMeal() {
       toast.success(`Logged to ${SLOT_LABEL[draft.slot]}`);
     }
     if (draft.saveAsMeal) saveSavedMeal({ name: draft.title.trim() || 'Saved meal' }, list);
+    const editing = !!draft.entryId;
     draft.reset(draft.date, draft.slot);
-    router.dismissTo('/diet');
+    // Return to wherever logging started (Diet, Today, quick-add, a calendar day):
+    // edit = review only; new meal = add + review.
+    if (editing) router.back();
+    else if (router.canDismiss()) router.dismiss(2);
+    else router.replace('/diet');
   };
 
   return (

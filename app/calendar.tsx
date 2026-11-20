@@ -1,0 +1,79 @@
+import { router, Stack } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { Button, Card, IconButton, MetricTile, MonthGrid, Screen, Text } from '@/components';
+import { monthBounds, shiftMonth } from '@/features/calendar/logic/calendar';
+import { markerDots, useCalendarData } from '@/features/calendar/useCalendarData';
+import { monthName, today } from '@/lib/dates';
+import { useSettings } from '@/lib/settings';
+import { trimNumber, weightToDisplay } from '@/lib/units';
+import { spacing, useTheme, type ColorTokens } from '@/theme';
+
+function LegendDot({ color, label }: { color: keyof ColorTokens; label: string }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c[color] }} />
+      <Text size="xs" color="textSecondary">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/** Month calendar of workouts, food and body logs. Tap a day for everything that happened. */
+export default function CalendarScreen() {
+  const unit = useSettings((s) => s.units.weight);
+  const now = new Date();
+  const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
+  const [start, end] = monthBounds(ym.y, ym.m);
+  const { markers, summary } = useCalendarData(start, end);
+  const shift = (n: number) => setYm(shiftMonth(ym.y, ym.m, n));
+  const isCurrent = ym.y === now.getFullYear() && ym.m === now.getMonth();
+  const wc = summary.weightChangeKg;
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          title: 'Calendar',
+          headerRight: () => (isCurrent ? null : <Button title="Today" small variant="secondary" onPress={() => setYm({ y: now.getFullYear(), m: now.getMonth() })} />),
+        }}
+      />
+      <Screen>
+        <View style={{ flexDirection: 'row', gap: spacing.md }}>
+          <MetricTile label="Workouts" value={String(summary.workouts)} />
+          <MetricTile label="On target" value={`${summary.daysOnTarget}/${summary.loggedDays}`} sub="kcal days" />
+          <MetricTile label="Weight" value={wc === null ? '—' : `${wc > 0 ? '+' : ''}${trimNumber(weightToDisplay(wc, unit), 1)}`} unit={wc === null ? undefined : unit} />
+        </View>
+        <Card style={{ gap: spacing.md }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <IconButton icon="chevron-back" onPress={() => shift(-1)} label="Previous month" />
+            <Text size="xl" weight="heavy" align="center" style={{ flex: 1 }}>
+              {monthName(ym.m)} {ym.y}
+            </Text>
+            <IconButton icon="chevron-forward" onPress={() => shift(1)} label="Next month" />
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.md }}>
+            <LegendDot color="accent" label="Workout" />
+            <LegendDot color="success" label="On target" />
+            <LegendDot color="warning" label="Over/under" />
+            <LegendDot color="fat" label="Weigh-in / body" />
+          </View>
+          <MonthGrid
+            year={ym.y}
+            month={ym.m}
+            selected={today()}
+            onShift={shift}
+            cellHeight={52}
+            dots={(d) => markerDots(markers.get(d))}
+            onSelect={(d) => router.push({ pathname: '/day/[date]', params: { date: d } })}
+          />
+          <Text size="xs" color="textMuted" align="center">
+            Tap a day to see or log anything · swipe to change month
+          </Text>
+        </Card>
+      </Screen>
+    </>
+  );
+}

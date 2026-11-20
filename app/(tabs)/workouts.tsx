@@ -44,7 +44,7 @@ export default function WorkoutsHome() {
               In progress
             </Text>
             <Spacer />
-            <ElapsedTimer since={active.startedAt} />
+            {active.durationOverride ? <Text size="xs" weight="bold" color="accent">Past workout</Text> : <ElapsedTimer since={active.startedAt} />}
           </Row>
           <Text size="xl" weight="heavy" numberOfLines={1}>
             {active.name}

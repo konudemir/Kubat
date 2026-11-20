@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Avatar, CalendarSheet, Card, Chip, Enter, ListItem, TabScreen, Text } from '@/components';
+import { Avatar, Card, Chip, Enter, IconButton, ListItem, TabScreen, Text } from '@/components';
 import { useEntries, useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
 import { sumMacros } from '@/features/diet/logic/totals';
 import { dailyWeights, weightChange } from '@/features/diet/logic/weight';
@@ -27,7 +27,6 @@ export default function Today() {
   const { c } = useTheme();
   const t = today();
   const [day, setDay] = useState(t);
-  const [pick, setPick] = useState(false);
   const settings = useSettings();
   const email = useSession((s) => s.session?.user.email ?? '');
   const week = weekDays(day);
@@ -96,7 +95,7 @@ export default function Today() {
     <View style={{ gap: spacing.lg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.sm }}>
         <View style={{ flex: 1 }}>
-          <Pressable onPress={() => setPick(true)} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Pressable onPress={() => router.push('/calendar')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Open calendar" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Text size="sm" weight="semibold" color="textSecondary">
               {FULL_DOW[date.getDay()]}, {date.getDate()} {monthName(date.getMonth())}
             </Text>
@@ -128,8 +127,10 @@ export default function Today() {
           </Text>
         </View>
         {day !== t ? <Chip small label="Back to today" onPress={() => setDay(t)} /> : null}
+        <View style={{ flex: 1 }} />
+        <IconButton icon="calendar-outline" soft size={20} onPress={() => router.push('/calendar')} label="Calendar" />
       </View>
-      <WeekStrip days={week} selected={day} logged={weekSet} onSelect={setDay} />
+      <WeekStrip days={week} selected={day} logged={weekSet} onSelect={setDay} onLongPress={(d) => router.push({ pathname: '/day/[date]', params: { date: d } })} />
     </View>
   );
 
@@ -161,7 +162,6 @@ export default function Today() {
           </Enter>
         ) : null}
       </TabScreen>
-      <CalendarSheet visible={pick} value={day} onSelect={setDay} onClose={() => setPick(false)} marked={streakSet} />
     </>
   );
 }

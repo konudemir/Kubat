@@ -1,92 +1,80 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
-import { fromDay, monthGrid, monthName, today } from '@/lib/dates';
-import { radius, spacing, useTheme } from '@/theme';
-import { IconButton } from './Button';
+import { fromDay, monthName, today } from '@/lib/dates';
+import { spacing, type ColorTokens } from '@/theme';
+import { Button, IconButton } from './Button';
+import { MonthGrid } from './MonthGrid';
 import { Sheet } from './Sheet';
 import { Text } from './Text';
 
-const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-
-/** Month calendar picker in a bottom sheet. `marked` days get a dot. */
+/**
+ * The one shared date picker (bottom sheet + MonthGrid). `marked` days get an
+ * accent dot; pass `dots` for colored markers (see features/calendar DayPickerSheet).
+ */
 export function CalendarSheet({
   visible,
   value,
   onSelect,
   onClose,
   marked,
+  dots,
   title = 'Pick a date',
+  maxDay,
 }: {
   visible: boolean;
   value: string;
   onSelect: (day: string) => void;
   onClose: () => void;
   marked?: Set<string>;
+  dots?: (day: string) => (keyof ColorTokens)[];
   title?: string;
+  maxDay?: string;
 }) {
-  const { c } = useTheme();
   const init = fromDay(value);
   const [ym, setYm] = useState({ y: init.getFullYear(), m: init.getMonth() });
-  const weeks = monthGrid(ym.y, ym.m);
-  const t = today();
+  const [lastValue, setLastValue] = useState(value);
+  if (value !== lastValue) {
+    setLastValue(value);
+    const d = fromDay(value);
+    setYm({ y: d.getFullYear(), m: d.getMonth() });
+  }
   const shift = (n: number) => {
     const d = new Date(ym.y, ym.m + n, 1);
     setYm({ y: d.getFullYear(), m: d.getMonth() });
   };
+  const t = today();
   return (
     <Sheet visible={visible} onClose={onClose} title={title}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <IconButton icon="chevron-back" onPress={() => shift(-1)} label="Previous month" />
-        <Text weight="semibold" size="lg">
+        <Text weight="bold" size="lg">
           {monthName(ym.m)} {ym.y}
         </Text>
         <IconButton icon="chevron-forward" onPress={() => shift(1)} label="Next month" />
       </View>
-      <View style={{ flexDirection: 'row' }}>
-        {DOW.map((d, i) => (
-          <Text key={i} size="xs" color="textMuted" align="center" style={{ flex: 1 }}>
-            {d}
-          </Text>
-        ))}
-      </View>
-      {weeks.map((w, i) => (
-        <View key={i} style={{ flexDirection: 'row' }}>
-          {w.map((day, j) => {
-            const sel = day === value;
-            const isToday = day === t;
-            return (
-              <Pressable
-                key={j}
-                disabled={!day}
-                onPress={() => day && (onSelect(day), onClose())}
-                style={{ flex: 1, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-                {day ? (
-                  <View
-                    style={{
-                      width: 38,
-                      height: 38,
-                      borderRadius: radius.pill,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: sel ? c.accent : c.transparent,
-                      borderWidth: isToday && !sel ? 1 : 0,
-                      borderColor: c.accent,
-                    }}>
-                    <Text weight={sel ? 'bold' : 'regular'} color={sel ? 'onAccent' : 'text'}>
-                      {Number(day.slice(8))}
-                    </Text>
-                    {marked?.has(day) && !sel ? (
-                      <View style={{ position: 'absolute', bottom: 4, width: 4, height: 4, borderRadius: 2, backgroundColor: c.accent }} />
-                    ) : null}
-                  </View>
-                ) : null}
-              </Pressable>
-            );
-          })}
-        </View>
-      ))}
-      <View style={{ height: spacing.sm }} />
+      <MonthGrid
+        year={ym.y}
+        month={ym.m}
+        selected={value}
+        maxDay={maxDay}
+        onShift={shift}
+        dots={dots ?? (marked ? (d) => (marked.has(d) ? ['accent'] : []) : undefined)}
+        onSelect={(d) => {
+          onSelect(d);
+          onClose();
+        }}
+      />
+      <Button
+        title="Today"
+        small
+        variant="secondary"
+        onPress={() => {
+          onSelect(t);
+          onClose();
+        }}
+        style={{ alignSelf: 'center', marginBottom: spacing.sm }}
+      />
     </Sheet>
   );
 }

@@ -33,7 +33,7 @@ async function historyFor(exerciseId: string): Promise<SetRow[]> {
 
 /** Save the active workout (done sets only). Returns a summary for the finish screen. */
 export async function finishWorkout(w: ActiveWorkout): Promise<FinishSummary> {
-  const endedAt = Date.now();
+  const endedAt = w.durationOverride ? w.startedAt + w.durationOverride * 1000 : Date.now();
   const startedIso = new Date(w.startedAt).toISOString();
   const exercises = w.exercises.filter((e) => e.sets.some((s) => s.done));
   const prs: FinishSummary['prs'] = [];

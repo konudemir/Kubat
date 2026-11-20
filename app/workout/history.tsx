@@ -1,10 +1,12 @@
 import { router, Stack } from 'expo-router';
+import { useState } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Card, EmptyState, SkeletonList, Text } from '@/components';
+import { Card, EmptyState, IconButton, SkeletonList, Text } from '@/components';
+import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
 import { useWorkouts } from '@/features/workouts/api/queries';
-import { formatDateTime, formatDurationShort } from '@/lib/dates';
+import { formatDateTime, formatDurationShort, today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { formatWeight } from '@/lib/units';
 import { spacing, useTheme } from '@/theme';
@@ -14,9 +16,11 @@ export default function WorkoutHistory() {
   const insets = useSafeAreaInsets();
   const q = useWorkouts();
   const unit = useSettings((s) => s.units.weight);
+  const [pick, setPick] = useState(false);
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Stack.Screen options={{ title: 'History' }} />
+      <Stack.Screen options={{ title: 'History', headerRight: () => <IconButton icon="calendar-outline" onPress={() => setPick(true)} label="Pick a date" /> }} />
+      <DayPickerSheet visible={pick} value={today()} maxDay={today()} title="Jump to a day" onClose={() => setPick(false)} onSelect={(d) => router.push({ pathname: '/day/[date]', params: { date: d } })} />
       {q.isLoading ? (
         <View style={{ padding: spacing.lg }}>
           <SkeletonList />

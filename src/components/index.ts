@@ -17,3 +17,4 @@ export * from './PressableScale';
 export * from './TabScreen';
 export * from './Avatar';
 export * from './MetricTile';
+export * from './MonthGrid';

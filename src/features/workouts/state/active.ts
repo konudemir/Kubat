@@ -10,7 +10,7 @@ export type RestTimer = { endsAt: number; duration: number; exerciseName: string
 type State = {
   workout: ActiveWorkout | null;
   rest: RestTimer | null;
-  start: (opts?: { name?: string; templateId?: string | null; exercises?: ActiveExercise[] }) => void;
+  start: (opts?: { name?: string; templateId?: string | null; exercises?: ActiveExercise[]; startedAt?: number; durationOverride?: number | null }) => void;
   discard: () => void;
   rename: (name: string) => void;
   setNotes: (notes: string) => void;
@@ -52,9 +52,10 @@ export const useActiveWorkout = create<State>()(
             id: newId(),
             name: opts?.name ?? defaultWorkoutName(),
             templateId: opts?.templateId ?? null,
-            startedAt: Date.now(),
+            startedAt: opts?.startedAt ?? Date.now(),
             notes: '',
             exercises: opts?.exercises ?? [],
+            durationOverride: opts?.durationOverride ?? null,
           },
           rest: null,
         }),

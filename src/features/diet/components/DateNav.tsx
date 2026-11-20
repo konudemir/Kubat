@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { CalendarSheet, IconButton, Text } from '@/components';
+import { IconButton, Text } from '@/components';
+import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
 import { addDays, formatDayLabel } from '@/lib/dates';
 import { spacing } from '@/theme';
 
 /** "‹  Today  ›" with a calendar picker on tap. */
-export function DateNav({ day, onChange, marked }: { day: string; onChange: (d: string) => void; marked?: Set<string> }) {
+export function DateNav({ day, onChange }: { day: string; onChange: (d: string) => void }) {
   const [open, setOpen] = useState(false);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -20,7 +21,7 @@ export function DateNav({ day, onChange, marked }: { day: string; onChange: (d: 
         </Text>
       </Pressable>
       <IconButton icon="chevron-forward" onPress={() => onChange(addDays(day, 1))} label="Next day" />
-      <CalendarSheet visible={open} value={day} onSelect={onChange} onClose={() => setOpen(false)} marked={marked} />
+      <DayPickerSheet visible={open} value={day} onSelect={onChange} onClose={() => setOpen(false)} />
     </View>
   );
 }

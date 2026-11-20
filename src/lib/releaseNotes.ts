@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-20.8',
+    title: 'Calendar',
+    notes: [
+      'New calendar: see workouts, food and weigh-ins for every day at a glance',
+      'Green dot = calories on target, amber = over or under, purple = weigh-in or measurements',
+      'Tap any day to see everything you logged — and add meals, water, weight or a past workout to it',
+      'Open it from the date on the Today screen, or long-press a day in the week strip',
+      'Monthly summary: workouts, days on target and weight change',
+    ],
+  },
+  {
     label: '2026-11-20.7',
     title: 'Your personal plan',
     notes: [

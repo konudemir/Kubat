@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -18,7 +18,8 @@ type RangeKey = '30' | '90' | '365' | 'all';
 export default function WeightScreen() {
   const unit = useSettings((s) => s.units.weight);
   const q = useWeighIns();
-  const [date, setDate] = useState(today());
+  const params = useLocalSearchParams<{ date?: string }>();
+  const [date, setDate] = useState(params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : today());
   const [value, setValue] = useState('');
   const [pick, setPick] = useState(false);
   const [range, setRange] = useState<RangeKey>('90');

@@ -1,0 +1,45 @@
+import { useMemo } from 'react';
+
+import { useMeasurements } from '@/features/body/api';
+import { useEntryItems, useWeighIns } from '@/features/diet/api/queries';
+import { totalsByDay } from '@/features/diet/logic/totals';
+import { dailyWeights } from '@/features/diet/logic/weight';
+import { useWorkouts } from '@/features/workouts/api/queries';
+import { useSettings } from '@/lib/settings';
+import type { ColorTokens } from '@/theme';
+import { buildMarkers, monthSummary, type CalendarInput, type DayMarkers } from './logic/calendar';
+
+/** Markers (+ month summary) for days in [start, end]. */
+export function useCalendarData(start: string, end: string) {
+  const target = useSettings((s) => s.targets.calories);
+  const items = useEntryItems(start, end);
+  const workouts = useWorkouts();
+  const weigh = useWeighIns();
+  const meas = useMeasurements();
+  return useMemo(() => {
+    const kcalByDay = new Map<string, number>();
+    for (const [d, m] of totalsByDay(items.data ?? [])) kcalByDay.set(d, m.calories);
+    const weights = dailyWeights(weigh.data ?? []);
+    const input: CalendarInput = {
+      workouts: workouts.data ?? [],
+      kcalByDay,
+      weighInDays: weights.map((w) => w.date),
+      measurementDays: (meas.data ?? []).map((m) => m.date),
+      calorieTarget: target,
+    };
+    const markers = buildMarkers(input);
+    return { markers, summary: monthSummary({ ...input, weights }, start, end), loading: items.isLoading || workouts.isLoading };
+  }, [items.data, items.isLoading, workouts.data, workouts.isLoading, weigh.data, meas.data, target, start, end]);
+}
+
+/** Dot colors for a day's markers (workout · diet · body). */
+export function markerDots(m: DayMarkers | undefined): (keyof ColorTokens)[] {
+  if (!m) return [];
+  const out: (keyof ColorTokens)[] = [];
+  if (m.workout) out.push('accent');
+  if (m.diet) out.push(m.diet === 'on' ? 'success' : 'warning');
+  if (m.body) out.push('fat');
+  return out;
+}
+
+export type { DayMarkers };

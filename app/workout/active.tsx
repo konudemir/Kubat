@@ -12,6 +12,7 @@ import { useActiveWorkout } from '@/features/workouts/state/active';
 import { useExercisePicker } from '@/features/workouts/state/picker';
 import { useRestPrefs } from '@/features/workouts/state/restPrefs';
 import { confirm } from '@/lib/confirm';
+import { formatDateTime } from '@/lib/dates';
 import { toast } from '@/lib/toast';
 import { font, spacing, useTheme } from '@/theme';
 
@@ -74,7 +75,14 @@ export default function ActiveWorkoutScreen() {
       <Stack.Screen
         options={{
           title: '',
-          headerLeft: () => <ElapsedTimer since={workout.startedAt} size="lg" />,
+          headerLeft: () =>
+            workout.durationOverride ? (
+              <Text weight="bold" color="accent">
+                Past · {formatDateTime(new Date(workout.startedAt).toISOString())}
+              </Text>
+            ) : (
+              <ElapsedTimer since={workout.startedAt} size="lg" />
+            ),
           headerRight: () => <Button title="Finish" small onPress={finish} loading={saving} />,
         }}
       />
@@ -103,7 +111,9 @@ export default function ActiveWorkoutScreen() {
         <View style={{ height: spacing.md }} />
         <Button title="Discard workout" variant="danger" onPress={discard} />
         <Text size="xs" color="textMuted" align="center">
-          Your workout is saved on the phone as you go — it survives closing the app.
+          {workout.durationOverride
+            ? `Logging a past workout (${Math.round(workout.durationOverride / 60)} min). Tick the sets you did, then Finish.`
+            : 'Your workout is saved on the phone as you go — it survives closing the app.'}
         </Text>
       </Screen>
     </>
