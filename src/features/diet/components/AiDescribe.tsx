@@ -1,0 +1,97 @@
+import * as Clipboard from 'expo-clipboard';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { Button, Card, Input, Label, Text } from '@/components';
+import { toast } from '@/lib/toast';
+import { spacing, useTheme } from '@/theme';
+import { buildMealPrompt } from '../logic/prompt';
+import { parseMealJson } from '../logic/parse';
+import { useMealDraft } from '../state/draft';
+
+/**
+ * Fuel-Log flow: describe -> copy prompt -> paste into any AI chat ->
+ * copy the answer -> paste back -> parse -> review.
+ */
+export function AiDescribe() {
+  const { c } = useTheme();
+  const draft = useMealDraft();
+  const [error, setError] = useState<{ message: string; raw: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const copyPrompt = async () => {
+    await Clipboard.setStringAsync(buildMealPrompt(draft.description, draft.slot));
+    setCopied(true);
+    toast.success('Prompt copied — paste it into ChatGPT or Claude');
+  };
+
+  const pasteAnswer = async () => {
+    const text = await Clipboard.getStringAsync();
+    if (!text.trim()) return toast.error('Clipboard is empty');
+    draft.set({ pasted: text });
+    parse(text);
+  };
+
+  const parse = (text = draft.pasted) => {
+    const r = parseMealJson(text);
+    if (!r.ok) {
+      setError({ message: r.error, raw: r.raw });
+      return;
+    }
+    setError(null);
+    draft.loadItems(r.items);
+    if (!draft.title.trim()) draft.set({ title: draft.description.trim().slice(0, 60) });
+    r.warnings.forEach((w) => toast.info(w));
+    router.push('/diet/review');
+  };
+
+  return (
+    <View style={{ gap: spacing.lg }}>
+      <Card style={{ gap: spacing.md }}>
+        <Label>1 · Describe your meal</Label>
+        <Input
+          value={draft.description}
+          onChangeText={(t) => draft.set({ description: t })}
+          placeholder="e.g. 2 scrambled eggs, 2 slices sourdough with butter, black coffee"
+          multiline
+          style={{ minHeight: 90, textAlignVertical: 'top' }}
+        />
+        <Button title={copied ? 'Copy prompt again' : 'Copy AI prompt'} icon="copy-outline" onPress={copyPrompt} large />
+        <Text size="xs" color="textMuted">
+          Paste the prompt into any AI chat, then copy its whole answer.
+        </Text>
+      </Card>
+      <Card style={{ gap: spacing.md }}>
+        <Label>2 · Paste the AI answer</Label>
+        <Button title="Paste answer from clipboard" icon="clipboard-outline" variant="secondary" onPress={pasteAnswer} large />
+        <Input
+          value={draft.pasted}
+          onChangeText={(t) => draft.set({ pasted: t })}
+          placeholder="…or paste / type the JSON here"
+          multiline
+          style={{ minHeight: 80, textAlignVertical: 'top', fontSize: 12 }}
+        />
+        <Button title="Parse & review" icon="checkmark-done" onPress={() => parse()} disabled={!draft.pasted.trim()} />
+        {error ? (
+          <View style={{ gap: spacing.sm, backgroundColor: c.dangerSoft, borderRadius: 10, padding: spacing.md }}>
+            <Text color="danger" weight="semibold">
+              {error.message}
+            </Text>
+            <Text size="xs" color="textSecondary" selectable numberOfLines={12}>
+              {error.raw}
+            </Text>
+          </View>
+        ) : null}
+      </Card>
+      <Button
+        title="Enter manually instead"
+        variant="ghost"
+        onPress={() => {
+          draft.loadItems([{ name: draft.description.trim() || '', amount: '', calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 }]);
+          router.push('/diet/review');
+        }}
+      />
+    </View>
+  );
+}

@@ -1,0 +1,119 @@
+import { Stack } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
+
+import { Button, CalendarSheet, Card, EmptyState, IconButton, Input, Label, Legend, LineChart, ListItem, Row, Screen, Segmented, SkeletonList, Text } from '@/components';
+import { deleteWeight, logWeight } from '@/features/diet/api/mutations';
+import { useWeighIns } from '@/features/diet/api/queries';
+import { dailyWeights, movingAverage, weightChange } from '@/features/diet/logic/weight';
+import { confirm } from '@/lib/confirm';
+import { addDays, formatDayLabel, formatShortDate, fromDay, today } from '@/lib/dates';
+import { useSettings } from '@/lib/settings';
+import { toast } from '@/lib/toast';
+import { parseDecimal, trimNumber, weightFromDisplay, weightToDisplay } from '@/lib/units';
+import { spacing } from '@/theme';
+
+type RangeKey = '30' | '90' | '365' | 'all';
+
+export default function WeightScreen() {
+  const unit = useSettings((s) => s.units.weight);
+  const q = useWeighIns();
+  const [date, setDate] = useState(today());
+  const [value, setValue] = useState('');
+  const [pick, setPick] = useState(false);
+  const [range, setRange] = useState<RangeKey>('90');
+
+  const daily = useMemo(() => dailyWeights(q.data ?? []), [q.data]);
+  const ma = useMemo(() => movingAverage(daily), [daily]);
+  const from = range === 'all' ? '0000' : addDays(today(), -Number(range));
+  const toPts = (list: { date: string; weight_kg: number }[]) =>
+    list.filter((p) => p.date >= from).map((p) => ({ x: fromDay(p.date).getTime(), y: weightToDisplay(p.weight_kg, unit) }));
+  const week = weightChange(daily, 7);
+  const month = weightChange(daily, 30);
+  const fmtChange = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${trimNumber(weightToDisplay(v, unit), 1)} ${unit}`);
+
+  const submit = () => {
+    const n = parseDecimal(value);
+    if (!n || n <= 0) return toast.error('Enter a weight');
+    logWeight(date, weightFromDisplay(n, unit), q.data ?? []);
+    setValue('');
+    toast.success(`Logged ${trimNumber(n, 1)} ${unit} for ${formatDayLabel(date)}`);
+  };
+
+  return (
+    <>
+      <Stack.Screen options={{ title: 'Weight' }} />
+      <Screen onRefresh={() => q.refetch()} refreshing={q.isRefetching}>
+        <Card style={{ gap: spacing.md }}>
+          <Row>
+            <View style={{ flex: 1 }}>
+              <Input value={value} onChangeText={setValue} keyboardType="decimal-pad" placeholder="Weight" suffix={unit} onSubmitEditing={submit} />
+            </View>
+            <Button title={formatDayLabel(date)} variant="secondary" icon="calendar-outline" onPress={() => setPick(true)} />
+          </Row>
+          <Button title="Log weight" icon="add" onPress={submit} />
+        </Card>
+        <Row gap={spacing.md}>
+          <Card style={{ flex: 1 }}>
+            <Label>7 days</Label>
+            <Text size="xl" weight="bold">
+              {fmtChange(week)}
+            </Text>
+          </Card>
+          <Card style={{ flex: 1 }}>
+            <Label>30 days</Label>
+            <Text size="xl" weight="bold">
+              {fmtChange(month)}
+            </Text>
+          </Card>
+        </Row>
+        <Card style={{ gap: spacing.md }}>
+          <Segmented<RangeKey>
+            value={range}
+            onChange={setRange}
+            options={[
+              { value: '30', label: '1M' },
+              { value: '90', label: '3M' },
+              { value: '365', label: '1Y' },
+              { value: 'all', label: 'All' },
+            ]}
+          />
+          <LineChart
+            series={[
+              { points: toPts(daily), color: 'textMuted', dots: true, width: 1 },
+              { points: toPts(ma), color: 'accent', width: 3 },
+            ]}
+            formatY={(v) => trimNumber(v, 1)}
+            formatX={(x) => formatShortDate(new Date(x))}
+          />
+          <Legend items={[{ label: 'Weigh-ins', color: 'textMuted' }, { label: '7-day average', color: 'accent' }]} />
+        </Card>
+        {q.isLoading ? (
+          <SkeletonList />
+        ) : daily.length === 0 ? (
+          <EmptyState icon="scale-outline" title="No weigh-ins yet" message="Log your weight a few times a week to see the trend." />
+        ) : (
+          <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
+            {[...(q.data ?? [])].reverse().slice(0, 60).map((w) => (
+              <ListItem
+                key={w.id}
+                title={`${trimNumber(weightToDisplay(Number(w.weight_kg), unit), 1)} ${unit}`}
+                subtitle={formatDayLabel(w.date)}
+                chevron={false}
+                right={
+                  <IconButton
+                    icon="trash-outline"
+                    color="textSecondary"
+                    size={18}
+                    onPress={async () => (await confirm('Delete weigh-in?')) && deleteWeight(w.id)}
+                  />
+                }
+              />
+            ))}
+          </Card>
+        )}
+      </Screen>
+      <CalendarSheet visible={pick} value={date} onSelect={setDate} onClose={() => setPick(false)} marked={new Set(daily.map((d) => d.date))} />
+    </>
+  );
+}

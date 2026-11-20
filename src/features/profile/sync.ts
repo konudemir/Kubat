@@ -1,0 +1,90 @@
+import { useEffect } from 'react';
+
+import { save } from '@/lib/db';
+import type { ProfileRow } from '@/lib/db-types';
+import { supabase } from '@/lib/supabase';
+import { useSettings, type SettingsState } from '@/lib/settings';
+import { useSession } from '@/lib/session';
+import { useRestPrefs } from '@/features/workouts/state/restPrefs';
+
+/** Build the profiles row from local settings. */
+export function settingsToProfile(userId: string, s: SettingsState, exerciseRest: Record<string, number>): ProfileRow {
+  const now = new Date().toISOString();
+  return {
+    id: userId,
+    user_id: userId,
+    weight_unit: s.units.weight,
+    distance_unit: s.units.distance,
+    water_unit: s.units.water,
+    theme: s.theme,
+    calorie_target: Math.round(s.targets.calories),
+    protein_target_g: Math.round(s.targets.protein_g),
+    carbs_target_g: Math.round(s.targets.carbs_g),
+    fat_target_g: Math.round(s.targets.fat_g),
+    water_goal_ml: Math.round(s.waterGoalMl),
+    default_rest_seconds: Math.round(s.defaultRestSeconds),
+    exercise_rest: exerciseRest,
+    created_at: now,
+    updated_at: now,
+  };
+}
+
+/**
+ * Keeps local settings and the `profiles` row in sync:
+ * - first time per user: pull the row (if any) into local settings,
+ *   otherwise push local settings up.
+ * - afterwards: push on every change (debounced).
+ */
+export function useProfileSync() {
+  const userId = useSession((s) => s.session?.user.id ?? null);
+
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    (async () => {
+      if (useSettings.getState().hydratedForUser === userId) return;
+      const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
+      if (cancelled || error) return;
+      if (data) {
+        useSettings.getState().set({
+          units: { weight: data.weight_unit as 'kg' | 'lb', distance: data.distance_unit as 'km' | 'mi', water: data.water_unit as 'ml' | 'floz' },
+          theme: data.theme as 'system' | 'light' | 'dark',
+          targets: { calories: data.calorie_target, protein_g: data.protein_target_g, carbs_g: data.carbs_target_g, fat_g: data.fat_target_g },
+          waterGoalMl: data.water_goal_ml,
+          defaultRestSeconds: data.default_rest_seconds,
+          hydratedForUser: userId,
+        });
+        if (data.exercise_rest && typeof data.exercise_rest === 'object' && !Array.isArray(data.exercise_rest)) {
+          useRestPrefs.setState({ byExercise: data.exercise_rest as Record<string, number> });
+        }
+      } else {
+        useSettings.getState().set({ hydratedForUser: userId });
+        save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const push = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (useSettings.getState().hydratedForUser !== userId) return;
+        save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise));
+      }, 1500);
+    };
+    const unsub1 = useSettings.subscribe((s, prev) => {
+      if (s.hydratedForUser === prev.hydratedForUser) push();
+    });
+    const unsub2 = useRestPrefs.subscribe(push);
+    return () => {
+      unsub1();
+      unsub2();
+      if (timer) clearTimeout(timer);
+    };
+  }, [userId]);
+}

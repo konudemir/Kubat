@@ -1,0 +1,100 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+import { zustandStorage } from '@/lib/storage';
+import type { MealItem, MealSlot } from '../types';
+
+/** Editable item: numbers kept as strings while typing. */
+export type DraftItem = {
+  key: string;
+  name: string;
+  amount: string;
+  calories: string;
+  protein_g: string;
+  carbs_g: string;
+  fat_g: string;
+  fiber_g: string;
+  sugar_g: string;
+};
+
+/**
+ * The meal being described / reviewed. PERSISTED so it survives switching
+ * to ChatGPT/Claude and back (Android may kill the app meanwhile).
+ */
+type DraftState = {
+  date: string;
+  slot: MealSlot;
+  description: string;
+  pasted: string;
+  title: string;
+  note: string;
+  items: DraftItem[];
+  /** When editing an existing meal entry. */
+  entryId: string | null;
+  saveAsMeal: boolean;
+  set: (patch: Partial<Omit<DraftState, 'set' | 'reset' | 'loadItems'>>) => void;
+  loadItems: (items: MealItem[]) => void;
+  reset: (date: string, slot: MealSlot) => void;
+};
+
+let k = 0;
+const key = () => `d${Date.now()}_${k++}`;
+const str = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(n));
+
+export function toDraftItem(i: MealItem): DraftItem {
+  return {
+    key: key(),
+    name: i.name,
+    amount: i.amount,
+    calories: str(i.calories),
+    protein_g: str(i.protein_g),
+    carbs_g: str(i.carbs_g),
+    fat_g: str(i.fat_g),
+    fiber_g: str(i.fiber_g),
+    sugar_g: str(i.sugar_g),
+  };
+}
+
+export function emptyDraftItem(): DraftItem {
+  return toDraftItem({ name: '', amount: '', calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 });
+}
+
+const num = (s: string) => {
+  const n = Number(s.replace(',', '.'));
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 10) / 10 : 0;
+};
+const optNum = (s: string) => (s.trim() === '' ? null : num(s));
+
+export function fromDraftItem(d: DraftItem): MealItem {
+  return {
+    name: d.name.trim() || 'Item',
+    amount: d.amount.trim(),
+    calories: num(d.calories),
+    protein_g: num(d.protein_g),
+    carbs_g: num(d.carbs_g),
+    fat_g: num(d.fat_g),
+    fiber_g: optNum(d.fiber_g),
+    sugar_g: optNum(d.sugar_g),
+  };
+}
+
+export const useMealDraft = create<DraftState>()(
+  persist(
+    (set) => ({
+      date: '',
+      slot: 'breakfast',
+      description: '',
+      pasted: '',
+      title: '',
+      note: '',
+      items: [],
+      entryId: null,
+      saveAsMeal: false,
+      set: (patch) => set(patch),
+      loadItems: (items) => set({ items: items.map(toDraftItem) }),
+      reset: (date, slot) =>
+        set({ date, slot, description: '', pasted: '', title: '', note: '', items: [], entryId: null, saveAsMeal: false }),
+    }),
+    { name: 'kubat-meal-draft', storage: zustandStorage },
+  ),
+);

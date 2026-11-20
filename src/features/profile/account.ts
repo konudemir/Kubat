@@ -1,0 +1,35 @@
+import { useActiveWorkout } from '@/features/workouts/state/active';
+import { useRunStore } from '@/features/runs/state/run';
+import { stopTracking } from '@/features/runs/tracking';
+import { useMealDraft } from '@/features/diet/state/draft';
+import { queryClient, queryPersister } from '@/lib/query';
+import { useQueue } from '@/lib/queue/store';
+import { flushQueue } from '@/lib/queue/sync';
+import { useSettings } from '@/lib/settings';
+import { supabase } from '@/lib/supabase';
+
+/** Clear all local per-user state (cache, queue, drafts). */
+async function clearLocal() {
+  queryClient.clear();
+  await queryPersister.removeClient();
+  useQueue.getState().clearAll();
+  useActiveWorkout.getState().discard();
+  await stopTracking().catch(() => {});
+  useRunStore.getState().reset();
+  useMealDraft.getState().reset('', 'breakfast');
+  useSettings.getState().set({ hydratedForUser: null });
+}
+
+export async function signOutEverywhere() {
+  await flushQueue().catch(() => {});
+  await supabase.auth.signOut();
+  await clearLocal();
+}
+
+/** Delete every row this user owns (server RPC) and clear local data. Keeps the login. */
+export async function deleteAllMyData() {
+  useQueue.getState().clearAll();
+  const { error } = await supabase.rpc('delete_my_data');
+  if (error) throw new Error(error.message);
+  await clearLocal();
+}

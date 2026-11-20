@@ -1,0 +1,69 @@
+import { Link } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { Button, Input, Text } from '@/components';
+import { authMessage, isValidEmail, resetPasswordWithCode, sendPasswordReset } from '@/features/auth/api';
+import { AuthShell } from '@/features/auth/AuthShell';
+import { spacing } from '@/theme';
+
+/**
+ * Two-step reset: (1) email a recovery code, (2) enter code + new password.
+ * Requires the Supabase "Reset Password" email template to include {{ .Token }}
+ * (see SETUP.md).
+ */
+export default function ForgotPassword() {
+  const [email, setEmail] = useState('');
+  const [sent, setSent] = useState(false);
+  const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const send = async () => {
+    if (!isValidEmail(email)) return setError('Enter a valid email.');
+    setBusy(true);
+    setError(null);
+    try {
+      await sendPasswordReset(email);
+      setSent(true);
+    } catch (e) {
+      setError(authMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reset = async () => {
+    if (code.trim().length < 6) return setError('Enter the code from the email.');
+    if (password.length < 6) return setError('Password must be at least 6 characters.');
+    setBusy(true);
+    setError(null);
+    try {
+      await resetPasswordWithCode(email, code, password); // signs you in on success
+    } catch (e) {
+      setError(authMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthShell title="Reset password" subtitle={sent ? `We sent a code to ${email}.` : "We'll email you a reset code."}>
+      <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" editable={!sent} />
+      {sent ? (
+        <>
+          <Input label="Code from email" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={10} />
+          <Input label="New password" value={password} onChangeText={setPassword} secureTextEntry />
+        </>
+      ) : null}
+      {error ? <Text color="danger">{error}</Text> : null}
+      <Button title={sent ? 'Set new password' : 'Send code'} onPress={sent ? reset : send} loading={busy} large />
+      <View style={{ alignItems: 'center', marginTop: spacing.sm }}>
+        <Link href="/sign-in">
+          <Text color="accent">Back to sign in</Text>
+        </Link>
+      </View>
+    </AuthShell>
+  );
+}

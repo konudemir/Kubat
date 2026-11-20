@@ -1,0 +1,167 @@
+import { buildMealPrompt, MEAL_JSON_SHAPE } from '../prompt';
+import { extractJsonCandidates, parseMealJson, toNumber } from '../parse';
+
+const good = {
+  items: [
+    { name: 'Chicken breast', amount: '150 g', calories: 248, protein_g: 46.5, carbs_g: 0, fat_g: 5.4 },
+    { name: 'Rice', amount: '200 g cooked', calories: 260, protein_g: 5.4, carbs_g: 56, fat_g: 0.6 },
+  ],
+  total: { calories: 508, protein_g: 51.9, carbs_g: 56, fat_g: 6 },
+};
+
+describe('toNumber', () => {
+  it.each([
+    [12, 12],
+    ['12', 12],
+    ['12.5 g', 12.5],
+    ['12,5', 12.5],
+    ['~250 kcal', 250],
+    ['10-12', 11],
+    ['10 to 20 g', 15],
+    [null, 0],
+    [undefined, 0],
+    ['n/a', 0],
+    [-5, 0],
+    [NaN, 0],
+    [12.345, 12.3],
+  ])('%p -> %p', (input, expected) => {
+    expect(toNumber(input)).toBe(expected);
+  });
+});
+
+describe('parseMealJson', () => {
+  it('parses plain JSON', () => {
+    const r = parseMealJson(JSON.stringify(good));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.items).toHaveLength(2);
+    expect(r.items[0]).toMatchObject({ name: 'Chicken breast', amount: '150 g', calories: 248, protein_g: 46.5 });
+    expect(r.total.calories).toBe(508);
+    expect(r.total.protein_g).toBe(51.9);
+    expect(r.warnings).toEqual([]);
+  });
+
+  it('extracts JSON from a markdown code fence with prose around it', () => {
+    const text = `Sure! Here is the estimate:\n\n\`\`\`json\n${JSON.stringify(good, null, 2)}\n\`\`\`\n\nLet me know if you need anything else.`;
+    const r = parseMealJson(text);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.items).toHaveLength(2);
+  });
+
+  it('extracts JSON from surrounding text without fences', () => {
+    const r = parseMealJson(`Here you go: ${JSON.stringify(good)} Enjoy!`);
+    expect(r.ok).toBe(true);
+  });
+
+  it('accepts numbers as strings with units', () => {
+    const r = parseMealJson('{"items":[{"name":"Oats","amount":"80 g","calories":"300 kcal","protein_g":"10.5g","carbs_g":"54","fat_g":"5,5"}]}');
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.items[0]).toMatchObject({ calories: 300, protein_g: 10.5, carbs_g: 54, fat_g: 5.5 });
+  });
+
+  it('recomputes totals from items and warns when the AI total is wrong', () => {
+    const r = parseMealJson(JSON.stringify({ ...good, total: { calories: 900, protein_g: 1, carbs_g: 1, fat_g: 1 } }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.total.calories).toBe(508);
+    expect(r.warnings[0]).toMatch(/900/);
+  });
+
+  it('works without a total', () => {
+    const r = parseMealJson(JSON.stringify({ items: good.items }));
+    expect(r.ok && r.total.calories).toBe(508);
+  });
+
+  it('accepts a bare array of items', () => {
+    const r = parseMealJson(JSON.stringify(good.items));
+    expect(r.ok && r.items.length).toBe(2);
+  });
+
+  it('accepts alternative key names and nested nutrition objects', () => {
+    const r = parseMealJson(
+      JSON.stringify({ foods: [{ food: 'Egg', quantity: 2, nutrition: { kcal: 140, protein: 12, carbohydrates: 1, fat: 10 } }] }),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.items[0]).toMatchObject({ name: 'Egg', amount: '2', calories: 140, protein_g: 12, carbs_g: 1, fat_g: 10 });
+  });
+
+  it('keeps optional fiber and sugar', () => {
+    const r = parseMealJson('{"items":[{"name":"Apple","amount":"1","calories":95,"protein_g":0.5,"carbs_g":25,"fat_g":0.3,"fiber_g":4.4,"sugar_g":19}]}');
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.items[0].fiber_g).toBe(4.4);
+    expect(r.total.sugar_g).toBe(19);
+  });
+
+  it('leaves fiber/sugar null when absent', () => {
+    const r = parseMealJson(JSON.stringify(good));
+    expect(r.ok && r.total.fiber_g).toBeNull();
+  });
+
+  it('repairs trailing commas and smart quotes', () => {
+    const r = parseMealJson('{\u201Citems\u201D:[{\u201Cname\u201D:\u201CToast\u201D,\u201Ccalories\u201D:80,\u201Cprotein_g\u201D:3,\u201Ccarbs_g\u201D:15,\u201Cfat_g\u201D:1,},],}');
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.items[0].name).toBe('Toast');
+  });
+
+  it('handles braces inside strings', () => {
+    const r = parseMealJson('Answer: {"items":[{"name":"Pasta {large}","amount":"1 plate","calories":600,"protein_g":20,"carbs_g":100,"fat_g":12}]} done');
+    expect(r.ok && r.items[0].name).toBe('Pasta {large}');
+  });
+
+  it('names unnamed items', () => {
+    const r = parseMealJson('{"items":[{"calories":100}]}');
+    expect(r.ok && r.items[0].name).toBe('Item 1');
+  });
+
+  it('warns when all calories are zero', () => {
+    const r = parseMealJson('{"items":[{"name":"Water","calories":0}]}');
+    expect(r.ok && r.warnings.join(' ')).toMatch(/0/);
+  });
+
+  it('fails with the raw text on garbage', () => {
+    const raw = 'I cannot help with that.';
+    const r = parseMealJson(raw);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.raw).toBe(raw);
+    expect(r.error).toMatch(/Couldn't find/);
+  });
+
+  it('fails on empty input', () => {
+    const r = parseMealJson('   ');
+    expect(r.ok).toBe(false);
+  });
+
+  it('fails when JSON has no items', () => {
+    expect(parseMealJson('{"total":{"calories":100}}').ok).toBe(false);
+    expect(parseMealJson('{"items":[]}').ok).toBe(false);
+  });
+
+  it('parses the shape used in the prompt', () => {
+    const r = parseMealJson(MEAL_JSON_SHAPE);
+    expect(r.ok).toBe(true);
+  });
+});
+
+describe('extractJsonCandidates', () => {
+  it('prefers fenced blocks', () => {
+    const c = extractJsonCandidates('x ```json\n{"a":1}\n``` y {"b":2}');
+    expect(c[0]).toBe('{"a":1}');
+  });
+});
+
+describe('buildMealPrompt', () => {
+  it('includes the description, slot and exact JSON shape', () => {
+    const p = buildMealPrompt('2 eggs and toast', 'breakfast');
+    expect(p).toContain('2 eggs and toast');
+    expect(p).toContain('breakfast');
+    expect(p).toContain(MEAL_JSON_SHAPE);
+    expect(p).toMatch(/ONLY the JSON/);
+  });
+  it('falls back to the slot when description is empty', () => {
+    expect(buildMealPrompt('  ', 'lunch')).toContain('a typical lunch');
+  });
+});

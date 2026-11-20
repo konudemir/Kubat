@@ -1,0 +1,210 @@
+# Kubat deploy pipeline — runs on every push to main and claude/** (phone sessions).
+#
+#   checks ──► database (supabase db push) ──► app (fingerprint → maybe APK build → OTA update)
+#
+# A failing check stops everything, so a broken update never reaches the phone.
+# See CLAUDE.md "Deploy" for the full explanation.
+name: Deploy
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+# One deploy at a time (all branches publish to the same "preview" channel).
+# A newer push waits for the running deploy instead of cancelling it mid-publish.
+concurrency:
+  group: deploy-preview
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+  EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+  EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+
+jobs:
+  checks:
+    name: Checks (types, lint, tests, doctor, bundle)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npx expo lint
+
+      - name: Unit tests
+        run: npx jest --ci
+
+      - name: Expo doctor
+        # Retries because two doctor checks call public APIs that can blip.
+        run: |
+          for i in 1 2 3; do
+            if npx --yes expo-doctor@latest; then exit 0; fi
+            echo "expo-doctor attempt $i failed; retrying in 20s"; sleep 20
+          done
+          exit 1
+
+      - name: Bundle smoke test (expo export android)
+        run: npx expo export --platform android --output-dir dist
+
+  database:
+    name: Database migrations (supabase db push)
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Link project
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Apply new migrations
+        run: |
+          supabase migration list --password "$SUPABASE_DB_PASSWORD" || true
+          supabase db push --include-all --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Generated DB types (compare with src/lib/database.types.ts)
+        continue-on-error: true
+        run: |
+          supabase gen types typescript --linked --schema public > generated-types.ts
+          echo "::group::supabase gen types output"
+          cat generated-types.ts
+          echo "::endgroup::"
+          {
+            echo "### 🗄️ Database"
+            echo "Migrations applied (\`supabase db push\`)."
+            echo
+            echo "Freshly generated types are printed in the job log (group *supabase gen types output*)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  app:
+    name: App (APK build if native changed, then OTA update)
+    needs: [checks, database]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Commit info
+        id: commit
+        run: |
+          MSG="$(git log -1 --pretty=%s | cut -c1-200)"
+          {
+            echo "message<<__EOF__"
+            echo "$MSG"
+            echo "__EOF__"
+            echo "sha=$(git rev-parse --short HEAD)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Sync public env vars to EAS "preview" environment
+        # Builds run on EAS servers and only see EAS environment variables,
+        # so mirror the GitHub secrets there on every run.
+        run: bash .github/scripts/sync-eas-env.sh
+
+      - name: Compute native fingerprint & look for a matching APK
+        id: fp
+        run: bash .github/scripts/find-build.sh
+
+      - name: Start new APK build (native code changed)
+        id: build
+        if: steps.fp.outputs.build_exists != 'true'
+        env:
+          COMMIT_MESSAGE: ${{ steps.commit.outputs.message }}
+        run: |
+          eas build --platform android --profile preview --non-interactive --no-wait --json \
+            --message "$COMMIT_MESSAGE" > build.json
+          cat build.json
+          ID=$(jq -r '.[0].id' build.json)
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "url=https://expo.dev/accounts/konudemir/projects/kubat/builds/$ID" >> "$GITHUB_OUTPUT"
+
+      - name: Publish OTA update (channel preview)
+        id: update
+        env:
+          COMMIT_MESSAGE: ${{ steps.commit.outputs.message }}
+          EXPO_PUBLIC_UPDATE_MESSAGE: ${{ steps.commit.outputs.message }}
+          EXPO_PUBLIC_COMMIT_SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          eas update --channel preview --environment preview --platform android \
+            --message "$COMMIT_MESSAGE" --non-interactive --json > update.json
+          cat update.json
+          GROUP=$(jq -r '.[0].group // empty' update.json)
+          echo "group=$GROUP" >> "$GITHUB_OUTPUT"
+          echo "url=https://expo.dev/accounts/konudemir/projects/kubat/updates/$GROUP" >> "$GITHUB_OUTPUT"
+
+      - name: Job summary
+        if: always()
+        env:
+          COMMIT_MESSAGE: ${{ steps.commit.outputs.message }}
+          RUNTIME: ${{ steps.fp.outputs.runtime_version }}
+          BUILD_EXISTS: ${{ steps.fp.outputs.build_exists }}
+          EXISTING_URL: ${{ steps.fp.outputs.build_url }}
+          EXISTING_STATUS: ${{ steps.fp.outputs.build_status }}
+          NEW_BUILD_URL: ${{ steps.build.outputs.url }}
+          UPDATE_URL: ${{ steps.update.outputs.url }}
+          UPDATE_OUTCOME: ${{ steps.update.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        run: |
+          {
+            echo "## 📱 Kubat deploy"
+            echo
+            echo "**Commit:** ${COMMIT_MESSAGE}"
+            echo "**Runtime (native fingerprint):** \`${RUNTIME:-unknown}\`"
+            echo
+            if [ "$BUILD_EXISTS" = "true" ]; then
+              if [ "$UPDATE_OUTCOME" = "success" ]; then
+                echo "### ✅ OTA update published"
+                echo "No native changes — your installed APK will pick this up."
+                echo "Fully close and reopen Kubat (twice) or tap *Check for updates* in Profile."
+                echo
+                echo "- Update: ${UPDATE_URL}"
+              else
+                echo "### ❌ OTA update FAILED — see the job log"
+              fi
+              echo "- APK for this runtime (${EXISTING_STATUS}): ${EXISTING_URL}"
+            else
+              echo "### 🆕 NEW APK REQUIRED — install from ${NEW_BUILD_URL:-<build failed to start, see log>}"
+              echo
+              echo "Native code/config changed, so the installed APK can't load this update."
+              echo "Wait for the build to finish (~10–20 min), open the link on your phone and install it."
+              echo "Build start: ${BUILD_OUTCOME}. OTA update for the new runtime: ${UPDATE_OUTCOME} ${UPDATE_URL}"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

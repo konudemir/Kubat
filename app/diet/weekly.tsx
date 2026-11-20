@@ -1,0 +1,98 @@
+import { Stack } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
+
+import { BarChart, Card, IconButton, Label, MacroBar, Row, Screen, Text } from '@/components';
+import { useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
+import { isOnTarget, totalsByDay, weeklySummary } from '@/features/diet/logic/totals';
+import { dailyWeights, movingAverage } from '@/features/diet/logic/weight';
+import { addDays, dayRange, dowShort, formatShortDate, fromDay, startOfWeek, today } from '@/lib/dates';
+import { useSettings } from '@/lib/settings';
+import { formatWater, trimNumber, weightToDisplay } from '@/lib/units';
+import { spacing } from '@/theme';
+
+export default function WeeklySummary() {
+  const settings = useSettings();
+  const [start, setStart] = useState(startOfWeek(today()));
+  const end = addDays(start, 6);
+  const days = dayRange(start, end);
+  const items = useEntryItems(start, end);
+  const water = useWater(start, end);
+  const weigh = useWeighIns();
+
+  const byDay = useMemo(() => totalsByDay(items.data ?? []), [items.data]);
+  const summary = weeklySummary(byDay, days, settings.targets.calories);
+  const waterTotal = (water.data ?? []).reduce((s, w) => s + Number(w.amount_ml), 0);
+  const waterDays = new Set((water.data ?? []).map((w) => w.date)).size || 1;
+
+  const weightDelta = useMemo(() => {
+    const ma = movingAverage(dailyWeights(weigh.data ?? []));
+    const inWeek = ma.filter((p) => p.date >= start && p.date <= end);
+    const before = [...ma].reverse().find((p) => p.date < start);
+    const last = inWeek[inWeek.length - 1];
+    const first = before ?? inWeek[0];
+    if (!last || !first || first.date === last.date) return null;
+    return last.weight_kg - first.weight_kg;
+  }, [weigh.data, start, end]);
+
+  return (
+    <>
+      <Stack.Screen options={{ title: 'Weekly summary' }} />
+      <Screen onRefresh={() => (items.refetch(), water.refetch())} refreshing={items.isRefetching}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <IconButton icon="chevron-back" onPress={() => setStart(addDays(start, -7))} />
+          <Text weight="bold" size="lg">
+            {formatShortDate(fromDay(start))} – {formatShortDate(fromDay(end))}
+          </Text>
+          <IconButton icon="chevron-forward" onPress={() => setStart(addDays(start, 7))} disabled={start >= startOfWeek(today())} />
+        </Row>
+        <Card style={{ gap: spacing.md }}>
+          <Label>Calories per day</Label>
+          <BarChart
+            bars={days.map((d) => {
+              const kcal = byDay.get(d)?.calories ?? 0;
+              return { label: dowShort(fromDay(d).getDay()), value: kcal, highlight: isOnTarget(kcal, settings.targets.calories) };
+            })}
+            target={settings.targets.calories}
+          />
+          <Text size="xs" color="textMuted">
+            Filled bars are within ±10% of your {settings.targets.calories} kcal target (dashed line).
+          </Text>
+        </Card>
+        <Row gap={spacing.md}>
+          <Stat label="Avg kcal" value={String(summary.avg.calories)} />
+          <Stat label="On target" value={`${summary.daysOnTarget}/${summary.loggedDays || 0}`} />
+          <Stat
+            label="Weight"
+            value={weightDelta === null ? '—' : `${weightDelta > 0 ? '+' : ''}${trimNumber(weightToDisplay(weightDelta, settings.units.weight), 1)}`}
+            unit={weightDelta === null ? '' : settings.units.weight}
+          />
+        </Row>
+        <Card style={{ gap: spacing.md }}>
+          <Label>Average macros ({summary.loggedDays} logged days)</Label>
+          <MacroBar label="Protein" value={summary.avg.protein_g} target={settings.targets.protein_g} color="protein" />
+          <MacroBar label="Carbs" value={summary.avg.carbs_g} target={settings.targets.carbs_g} color="carbs" />
+          <MacroBar label="Fat" value={summary.avg.fat_g} target={settings.targets.fat_g} color="fat" />
+        </Card>
+        <Card>
+          <Label>Water</Label>
+          <Text>Avg {formatWater(waterTotal / waterDays, settings.units.water)} / day</Text>
+        </Card>
+      </Screen>
+    </>
+  );
+}
+
+function Stat({ label, value, unit }: { label: string; value: string; unit?: string }) {
+  return (
+    <Card style={{ flex: 1 }}>
+      <Label>{label}</Label>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+        <Text size="xl" weight="bold">
+          {value}
+        </Text>
+        {unit ? <Text color="textSecondary">{unit}</Text> : null}
+      </View>
+    </Card>
+  );
+}

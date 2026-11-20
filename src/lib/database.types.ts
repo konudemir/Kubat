@@ -1,0 +1,835 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "13.0.5"
+  }
+  public: {
+    Tables: {
+      exercises: {
+        Row: {
+          category: string
+          created_at: string
+          equipment: string
+          id: string
+          instructions: string[]
+          name: string
+          notes: string | null
+          primary_muscles: string[]
+          secondary_muscles: string[]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          equipment?: string
+          id?: string
+          instructions?: string[]
+          name: string
+          notes?: string | null
+          primary_muscles?: string[]
+          secondary_muscles?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          equipment?: string
+          id?: string
+          instructions?: string[]
+          name?: string
+          notes?: string | null
+          primary_muscles?: string[]
+          secondary_muscles?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      foods: {
+        Row: {
+          calories: number
+          carbs_g: number
+          created_at: string
+          fat_g: number
+          fiber_g: number | null
+          id: string
+          is_favorite: boolean
+          last_used_at: string | null
+          name: string
+          protein_g: number
+          serving: string
+          sugar_g: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          calories?: number
+          carbs_g?: number
+          created_at?: string
+          fat_g?: number
+          fiber_g?: number | null
+          id?: string
+          is_favorite?: boolean
+          last_used_at?: string | null
+          name: string
+          protein_g?: number
+          serving?: string
+          sugar_g?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          calories?: number
+          carbs_g?: number
+          created_at?: string
+          fat_g?: number
+          fiber_g?: number | null
+          id?: string
+          is_favorite?: boolean
+          last_used_at?: string | null
+          name?: string
+          protein_g?: number
+          serving?: string
+          sugar_g?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      meal_entries: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          is_favorite: boolean
+          logged_at: string
+          note: string | null
+          slot: string
+          source: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          id?: string
+          is_favorite?: boolean
+          logged_at?: string
+          note?: string | null
+          slot: string
+          source?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          is_favorite?: boolean
+          logged_at?: string
+          note?: string | null
+          slot?: string
+          source?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      meal_entry_items: {
+        Row: {
+          amount: string
+          calories: number
+          carbs_g: number
+          created_at: string
+          date: string
+          fat_g: number
+          fiber_g: number | null
+          id: string
+          meal_entry_id: string
+          name: string
+          position: number
+          protein_g: number
+          sugar_g: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: string
+          calories?: number
+          carbs_g?: number
+          created_at?: string
+          date: string
+          fat_g?: number
+          fiber_g?: number | null
+          id?: string
+          meal_entry_id: string
+          name: string
+          position?: number
+          protein_g?: number
+          sugar_g?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          amount?: string
+          calories?: number
+          carbs_g?: number
+          created_at?: string
+          date?: string
+          fat_g?: number
+          fiber_g?: number | null
+          id?: string
+          meal_entry_id?: string
+          name?: string
+          position?: number
+          protein_g?: number
+          sugar_g?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_entry_items_meal_entry_id_fkey"
+            columns: ["meal_entry_id"]
+            isOneToOne: false
+            referencedRelation: "meal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          calorie_target: number
+          carbs_target_g: number
+          created_at: string
+          default_rest_seconds: number
+          distance_unit: string
+          exercise_rest: Json
+          fat_target_g: number
+          id: string
+          protein_target_g: number
+          theme: string
+          updated_at: string
+          user_id: string
+          water_goal_ml: number
+          water_unit: string
+          weight_unit: string
+        }
+        Insert: {
+          calorie_target?: number
+          carbs_target_g?: number
+          created_at?: string
+          default_rest_seconds?: number
+          distance_unit?: string
+          exercise_rest?: Json
+          fat_target_g?: number
+          id: string
+          protein_target_g?: number
+          theme?: string
+          updated_at?: string
+          user_id?: string
+          water_goal_ml?: number
+          water_unit?: string
+          weight_unit?: string
+        }
+        Update: {
+          calorie_target?: number
+          carbs_target_g?: number
+          created_at?: string
+          default_rest_seconds?: number
+          distance_unit?: string
+          exercise_rest?: Json
+          fat_target_g?: number
+          id?: string
+          protein_target_g?: number
+          theme?: string
+          updated_at?: string
+          user_id?: string
+          water_goal_ml?: number
+          water_unit?: string
+          weight_unit?: string
+        }
+        Relationships: []
+      }
+      runs: {
+        Row: {
+          activity_type: string
+          avg_pace_s_per_km: number | null
+          created_at: string
+          distance_m: number
+          duration_seconds: number
+          elapsed_seconds: number
+          elevation_gain_m: number | null
+          ended_at: string | null
+          id: string
+          notes: string | null
+          points: Json
+          polyline: string
+          splits: Json
+          started_at: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          activity_type?: string
+          avg_pace_s_per_km?: number | null
+          created_at?: string
+          distance_m?: number
+          duration_seconds?: number
+          elapsed_seconds?: number
+          elevation_gain_m?: number | null
+          ended_at?: string | null
+          id?: string
+          notes?: string | null
+          points?: Json
+          polyline?: string
+          splits?: Json
+          started_at: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          activity_type?: string
+          avg_pace_s_per_km?: number | null
+          created_at?: string
+          distance_m?: number
+          duration_seconds?: number
+          elapsed_seconds?: number
+          elevation_gain_m?: number | null
+          ended_at?: string | null
+          id?: string
+          notes?: string | null
+          points?: Json
+          polyline?: string
+          splits?: Json
+          started_at?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      saved_meal_items: {
+        Row: {
+          amount: string
+          calories: number
+          carbs_g: number
+          created_at: string
+          fat_g: number
+          fiber_g: number | null
+          id: string
+          name: string
+          position: number
+          protein_g: number
+          saved_meal_id: string
+          sugar_g: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: string
+          calories?: number
+          carbs_g?: number
+          created_at?: string
+          fat_g?: number
+          fiber_g?: number | null
+          id?: string
+          name: string
+          position?: number
+          protein_g?: number
+          saved_meal_id: string
+          sugar_g?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          amount?: string
+          calories?: number
+          carbs_g?: number
+          created_at?: string
+          fat_g?: number
+          fiber_g?: number | null
+          id?: string
+          name?: string
+          position?: number
+          protein_g?: number
+          saved_meal_id?: string
+          sugar_g?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_meal_items_saved_meal_id_fkey"
+            columns: ["saved_meal_id"]
+            isOneToOne: false
+            referencedRelation: "saved_meals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_meals: {
+        Row: {
+          created_at: string
+          id: string
+          is_favorite: boolean
+          last_used_at: string | null
+          name: string
+          notes: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_favorite?: boolean
+          last_used_at?: string | null
+          name: string
+          notes?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_favorite?: boolean
+          last_used_at?: string | null
+          name?: string
+          notes?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      sets: {
+        Row: {
+          created_at: string
+          done: boolean
+          exercise_id: string
+          id: string
+          is_pr: boolean
+          performed_at: string
+          position: number
+          reps: number
+          set_type: string
+          updated_at: string
+          user_id: string
+          weight_kg: number
+          workout_exercise_id: string
+          workout_id: string
+        }
+        Insert: {
+          created_at?: string
+          done?: boolean
+          exercise_id: string
+          id?: string
+          is_pr?: boolean
+          performed_at?: string
+          position?: number
+          reps?: number
+          set_type?: string
+          updated_at?: string
+          user_id?: string
+          weight_kg?: number
+          workout_exercise_id: string
+          workout_id: string
+        }
+        Update: {
+          created_at?: string
+          done?: boolean
+          exercise_id?: string
+          id?: string
+          is_pr?: boolean
+          performed_at?: string
+          position?: number
+          reps?: number
+          set_type?: string
+          updated_at?: string
+          user_id?: string
+          weight_kg?: number
+          workout_exercise_id?: string
+          workout_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sets_workout_exercise_id_fkey"
+            columns: ["workout_exercise_id"]
+            isOneToOne: false
+            referencedRelation: "workout_exercises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sets_workout_id_fkey"
+            columns: ["workout_id"]
+            isOneToOne: false
+            referencedRelation: "workouts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      template_exercises: {
+        Row: {
+          created_at: string
+          exercise_id: string
+          exercise_name: string
+          id: string
+          notes: string | null
+          position: number
+          rest_seconds: number | null
+          sets: Json
+          template_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          exercise_id: string
+          exercise_name: string
+          id?: string
+          notes?: string | null
+          position?: number
+          rest_seconds?: number | null
+          sets?: Json
+          template_id: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          exercise_id?: string
+          exercise_name?: string
+          id?: string
+          notes?: string | null
+          position?: number
+          rest_seconds?: number | null
+          sets?: Json
+          template_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "template_exercises_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "workout_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      water_logs: {
+        Row: {
+          amount_ml: number
+          created_at: string
+          date: string
+          id: string
+          logged_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_ml: number
+          created_at?: string
+          date: string
+          id?: string
+          logged_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          amount_ml?: number
+          created_at?: string
+          date?: string
+          id?: string
+          logged_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      weigh_ins: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          note: string | null
+          updated_at: string
+          user_id: string
+          weight_kg: number
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          id?: string
+          note?: string | null
+          updated_at?: string
+          user_id?: string
+          weight_kg: number
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          note?: string | null
+          updated_at?: string
+          user_id?: string
+          weight_kg?: number
+        }
+        Relationships: []
+      }
+      workout_exercises: {
+        Row: {
+          created_at: string
+          exercise_id: string
+          exercise_name: string
+          id: string
+          notes: string | null
+          position: number
+          rest_seconds: number | null
+          updated_at: string
+          user_id: string
+          workout_id: string
+        }
+        Insert: {
+          created_at?: string
+          exercise_id: string
+          exercise_name: string
+          id?: string
+          notes?: string | null
+          position?: number
+          rest_seconds?: number | null
+          updated_at?: string
+          user_id?: string
+          workout_id: string
+        }
+        Update: {
+          created_at?: string
+          exercise_id?: string
+          exercise_name?: string
+          id?: string
+          notes?: string | null
+          position?: number
+          rest_seconds?: number | null
+          updated_at?: string
+          user_id?: string
+          workout_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_exercises_workout_id_fkey"
+            columns: ["workout_id"]
+            isOneToOne: false
+            referencedRelation: "workouts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_templates: {
+        Row: {
+          created_at: string
+          id: string
+          last_used_at: string | null
+          name: string
+          notes: string | null
+          position: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          last_used_at?: string | null
+          name: string
+          notes?: string | null
+          position?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_used_at?: string | null
+          name?: string
+          notes?: string | null
+          position?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      workouts: {
+        Row: {
+          created_at: string
+          duration_seconds: number
+          ended_at: string | null
+          id: string
+          name: string
+          notes: string | null
+          pr_count: number
+          started_at: string
+          template_id: string | null
+          total_sets: number
+          total_volume_kg: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          duration_seconds?: number
+          ended_at?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          pr_count?: number
+          started_at: string
+          template_id?: string | null
+          total_sets?: number
+          total_volume_kg?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          duration_seconds?: number
+          ended_at?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          pr_count?: number
+          started_at?: string
+          template_id?: string | null
+          total_sets?: number
+          total_volume_kg?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workouts_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "workout_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      delete_my_data: { Args: never; Returns: undefined }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const

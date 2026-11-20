@@ -1,0 +1,55 @@
+import { RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { spacing, useTheme } from '@/theme';
+
+type Props = {
+  children: React.ReactNode;
+  scroll?: boolean;
+  /** Pull-to-refresh handler (scroll screens only). */
+  onRefresh?: () => void;
+  refreshing?: boolean;
+  padded?: boolean;
+  /** Add top safe-area inset (for screens without a header). */
+  safeTop?: boolean;
+  contentStyle?: StyleProp<ViewStyle>;
+  footer?: React.ReactNode;
+};
+
+/** Standard screen container: themed background, padding, optional scroll + refresh. */
+export function Screen({ children, scroll = true, onRefresh, refreshing = false, padded = true, safeTop, contentStyle, footer }: Props) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const pad: ViewStyle = {
+    padding: padded ? spacing.lg : 0,
+    paddingTop: (padded ? spacing.lg : 0) + (safeTop ? insets.top : 0),
+    gap: spacing.lg,
+  };
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      {scroll ? (
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[pad, { paddingBottom: spacing.xxxl * 2 }, contentStyle]}
+          refreshControl={
+            onRefresh ? (
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.accent} colors={[c.accent]} progressBackgroundColor={c.surface} />
+            ) : undefined
+          }>
+          {children}
+        </ScrollView>
+      ) : (
+        <View style={[{ flex: 1 }, pad, contentStyle]}>{children}</View>
+      )}
+      {footer}
+    </View>
+  );
+}
+
+export function Row({ children, gap = spacing.sm, style }: { children: React.ReactNode; gap?: number; style?: StyleProp<ViewStyle> }) {
+  return <View style={[{ flexDirection: 'row', alignItems: 'center', gap }, style]}>{children}</View>;
+}
+
+export function Spacer() {
+  return <View style={{ flex: 1 }} />;
+}

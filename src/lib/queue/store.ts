@@ -1,0 +1,53 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+import { newId } from '../id';
+import { zustandStorage } from '../storage';
+import type { NewQueueOp, QueueOp } from './types';
+
+type QueueState = {
+  ops: QueueOp[];
+  /** Ops that failed permanently (server rejected them). Kept for inspection. */
+  failed: QueueOp[];
+  lastSyncAt: number | null;
+  push: (op: NewQueueOp, userId: string) => QueueOp;
+  removeHead: (id: string) => void;
+  markAttempt: (id: string, error: string) => void;
+  moveToFailed: (id: string) => void;
+  clearFailed: () => void;
+  clearAll: () => void;
+  setLastSync: (t: number) => void;
+};
+
+/** Persisted offline write queue (survives app kill). */
+export const useQueue = create<QueueState>()(
+  persist(
+    (set) => ({
+      ops: [],
+      failed: [],
+      lastSyncAt: null,
+      push: (op, userId) => {
+        const full = { ...op, id: newId(), userId, createdAt: Date.now(), attempts: 0 } as QueueOp;
+        set((s) => ({ ops: [...s.ops, full] }));
+        return full;
+      },
+      removeHead: (id) => set((s) => ({ ops: s.ops.filter((o) => o.id !== id) })),
+      markAttempt: (id, error) =>
+        set((s) => ({
+          ops: s.ops.map((o) => (o.id === id ? { ...o, attempts: o.attempts + 1, lastError: error } : o)),
+        })),
+      moveToFailed: (id) =>
+        set((s) => {
+          const op = s.ops.find((o) => o.id === id);
+          return {
+            ops: s.ops.filter((o) => o.id !== id),
+            failed: op ? [...s.failed, op].slice(-50) : s.failed,
+          };
+        }),
+      clearFailed: () => set({ failed: [] }),
+      clearAll: () => set({ ops: [], failed: [] }),
+      setLastSync: (t) => set({ lastSyncAt: t }),
+    }),
+    { name: 'kubat-queue', storage: zustandStorage, version: 1 },
+  ),
+);

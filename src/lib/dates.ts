@@ -1,0 +1,105 @@
+/** Date helpers. "Day" strings are local-time ISO dates: 'YYYY-MM-DD'. */
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+export function toDay(d: Date = new Date()): string {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** Parse 'YYYY-MM-DD' as a LOCAL date (midnight). */
+export function fromDay(day: string): Date {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, (m ?? 1) - 1, d ?? 1);
+}
+
+export function addDays(day: string, n: number): string {
+  const d = fromDay(day);
+  d.setDate(d.getDate() + n);
+  return toDay(d);
+}
+
+export function today(): string {
+  return toDay(new Date());
+}
+
+/** Monday-based start of week for a day. */
+export function startOfWeek(day: string): string {
+  const d = fromDay(day);
+  const dow = (d.getDay() + 6) % 7; // Mon=0
+  d.setDate(d.getDate() - dow);
+  return toDay(d);
+}
+
+export function daysBetween(a: string, b: string): number {
+  return Math.round((fromDay(b).getTime() - fromDay(a).getTime()) / 86_400_000);
+}
+
+/** List of days from start to end inclusive. */
+export function dayRange(start: string, end: string): string[] {
+  const out: string[] = [];
+  for (let d = start; d <= end; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export function monthName(m: number): string {
+  return MON[m] ?? '';
+}
+export function dowShort(d: number): string {
+  return DOW[d] ?? '';
+}
+
+/** "Today", "Yesterday", "Tomorrow" or "Mon 18 Nov". */
+export function formatDayLabel(day: string, ref: string = today()): string {
+  const diff = daysBetween(ref, day);
+  if (diff === 0) return 'Today';
+  if (diff === -1) return 'Yesterday';
+  if (diff === 1) return 'Tomorrow';
+  const d = fromDay(day);
+  const base = `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
+  return d.getFullYear() === fromDay(ref).getFullYear() ? base : `${base} ${d.getFullYear()}`;
+}
+
+/** "18 Nov" */
+export function formatShortDate(dateOrIso: Date | string): string {
+  const d = typeof dateOrIso === 'string' ? new Date(dateOrIso) : dateOrIso;
+  return `${d.getDate()} ${MON[d.getMonth()]}`;
+}
+
+/** "Mon 18 Nov, 07:42" */
+export function formatDateTime(iso: string): string {
+  const d = new Date(iso);
+  return `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Seconds -> "1:02:03" or "2:03". */
+export function formatDuration(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
+}
+
+/** Seconds -> "1h 05m" / "42m". */
+export function formatDurationShort(totalSeconds: number): string {
+  const m = Math.round(totalSeconds / 60);
+  const h = Math.floor(m / 60);
+  return h > 0 ? `${h}h ${pad(m % 60)}m` : `${m}m`;
+}
+
+/** 6x7 month grid of day strings (null = outside month), Monday first. */
+export function monthGrid(year: number, month: number): (string | null)[][] {
+  const first = new Date(year, month, 1);
+  const lead = (first.getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells: (string | null)[] = [];
+  for (let i = 0; i < lead; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(toDay(new Date(year, month, d)));
+  while (cells.length % 7) cells.push(null);
+  const weeks: (string | null)[][] = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  return weeks;
+}

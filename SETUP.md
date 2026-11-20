@@ -1,0 +1,55 @@
+# Kubat — one-time setup
+
+Most of this is already done; it's here so you (or a future Claude session) can verify or redo it.
+
+## 1. GitHub Actions secrets  (repo → Settings → Secrets and variables → Actions)
+
+| Secret | Where to get it |
+|---|---|
+| `EXPO_TOKEN` | expo.dev → Account settings → Access tokens |
+| `SUPABASE_ACCESS_TOKEN` | supabase.com → Account → Access tokens |
+| `SUPABASE_DB_PASSWORD` | the database password of the project |
+| `SUPABASE_PROJECT_REF` | the `xxxx` in `https://xxxx.supabase.co` |
+| `EXPO_PUBLIC_SUPABASE_URL` | Supabase → Project settings → API → Project URL |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project settings → API → anon/public key |
+
+The workflow copies the two `EXPO_PUBLIC_*` values into the EAS **preview** environment on every run (EAS builds run on Expo's servers and only see EAS env vars).
+
+## 2. Expo / EAS
+
+- Project `konudemir/kubat`, id `6400c0bb-1a54-4a28-8673-a7610e393cfa` (already in `app.config.ts`).
+- The first CI run creates the Android keystore automatically (stored on EAS) and starts the first APK build.
+
+## 3. Supabase settings
+
+- **Auth → Providers → Email**: enabled. Optional: turn **off "Confirm email"** so sign-up logs you straight in (otherwise click the link in the confirmation email, then sign in).
+- **Auth → Email Templates → Reset password**: add the code so the in-app reset works, e.g.
+  `Your Kubat reset code: {{ .Token }}` (keep or remove the link — the app uses the code).
+- Tables, RLS and functions are created by `supabase/migrations/` — the **database** job runs `supabase db push` on every deploy.
+
+## 4. Install the app on your Android phone
+
+1. Open the latest **Deploy** run in GitHub → Actions. The summary says **"NEW APK REQUIRED — install from <link>"** on the first run.
+2. Open that expo.dev build link **on your phone** (signed in to expo.dev or via the link's QR/Install button). Wait until the build shows *Finished* (~10–20 min).
+3. Tap **Install** → download the `.apk` → open it. Allow "Install unknown apps" for your browser if Android asks.
+4. Open Kubat → sign up / sign in.
+5. For runs: allow location **"Allow all the time"** and notifications when asked.
+
+## How updates arrive
+
+- JS-only changes → **OTA update** (summary: "✅ OTA update published"). The app checks on launch and whenever you return to it, then shows **"Update ready — tap to restart"**.
+- Native changes (new native package, app config/plugins, icons, SDK upgrade) → **new APK** (summary: "🆕 NEW APK REQUIRED — install from <link>"). Install it over the old one (data is kept).
+- Check what you're running: **Profile → App & updates** (build label, update ID, message, created-at, channel, runtime version). Tap **Check for updates** to force a check.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Update not showing | Fully close Kubat (swipe it away) and reopen it — **twice** (first launch downloads, second applies). Or Profile → *Check for updates* → *Restart*. |
+| Summary says NEW APK REQUIRED | Install the APK from the link in the Actions summary; old APKs can't load updates for a new native runtime. |
+| Workflow failed at *Checks* | Nothing was deployed. Open the failing step log; ask Claude to fix it (paste the error). |
+| Workflow failed at *Database* | A migration failed; the app wasn't updated. Fix with a **new** migration (never edit an applied one). |
+| "Kubat isn't configured" screen | `EXPO_PUBLIC_SUPABASE_URL` / `_ANON_KEY` secrets missing or empty — fix secrets, re-run the workflow. |
+| Run stops recording with screen off | Location permission must be "Allow all the time"; also disable battery optimization for Kubat (Android Settings → Apps → Kubat → Battery → Unrestricted). |
+| Rest-timer notification missing | Allow notifications for Kubat in Android settings. |
+| Changes show "waiting to sync" | You're offline or the server rejected something — Profile → Sync shows details; *Sync now* retries. |
