@@ -3,7 +3,7 @@
 import '@/features/runs/task';
 
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, useSegments } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -20,6 +20,7 @@ import { isSupabaseConfigured } from '@/lib/env';
 import { QUERY_CACHE_BUSTER, queryClient, queryPersister } from '@/lib/query';
 import { startSyncLoop } from '@/lib/queue/sync';
 import { startSessionListener, useSession } from '@/lib/session';
+import { useSettings } from '@/lib/settings';
 import { useUpdateChecks } from '@/lib/updates';
 import { AppThemeProvider, spacing, useTheme } from '@/theme';
 import { FONT_FAMILY, INTER_FONTS, useFontsReady } from '@/theme/fonts';
@@ -50,6 +51,17 @@ function RootNavigator() {
   const fontsReady = useFontsReady((s) => s.ready);
   const loading = sessionLoading || !fontsDone;
   useUpdateChecks();
+  const segments = useSegments();
+  const userId = session?.user.id ?? null;
+  const hydratedFor = useSettings((s) => s.hydratedForUser);
+  const onboardingDone = useSettings((s) => s.onboardingDone);
+  // Onboarding: shown to any signed-in user whose profile says it isn't done
+  // (existing accounts included). Waits until the profile row was pulled.
+  const needsOnboarding = !!userId && hydratedFor === userId && !onboardingDone;
+  const onOnboarding = segments[0] === 'onboarding';
+  useEffect(() => {
+    if (!loading && needsOnboarding && !onOnboarding) router.replace('/onboarding');
+  }, [loading, needsOnboarding, onOnboarding]);
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(c.bg).catch(() => {});
@@ -105,12 +117,13 @@ function RootNavigator() {
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="profile" options={{ headerShown: false }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>
-      {signedIn ? <WhatsNewHost /> : null}
+      {signedIn ? <WhatsNewHost blocked={needsOnboarding || onOnboarding} /> : null}
       <UpdateBanner />
       <ToastHost />
     </ThemeProvider>

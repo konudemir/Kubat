@@ -266,6 +266,14 @@ export type Database = {
           created_at: string
           default_rest_seconds: number
           display_name: string
+          activity_level: string | null
+          birth_year: number | null
+          goal: string | null
+          goal_pace: string | null
+          goal_weight_kg: number | null
+          height_cm: number | null
+          onboarding_completed: boolean
+          sex: string | null
           distance_unit: string
           exercise_rest: Json
           fat_target_g: number
@@ -284,6 +292,14 @@ export type Database = {
           created_at?: string
           default_rest_seconds?: number
           display_name?: string
+          activity_level?: string | null
+          birth_year?: number | null
+          goal?: string | null
+          goal_pace?: string | null
+          goal_weight_kg?: number | null
+          height_cm?: number | null
+          onboarding_completed?: boolean
+          sex?: string | null
           distance_unit?: string
           exercise_rest?: Json
           fat_target_g?: number
@@ -302,6 +318,14 @@ export type Database = {
           created_at?: string
           default_rest_seconds?: number
           display_name?: string
+          activity_level?: string | null
+          birth_year?: number | null
+          goal?: string | null
+          goal_pace?: string | null
+          goal_weight_kg?: number | null
+          height_cm?: number | null
+          onboarding_completed?: boolean
+          sex?: string | null
           distance_unit?: string
           exercise_rest?: Json
           fat_target_g?: number

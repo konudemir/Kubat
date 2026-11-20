@@ -1,5 +1,8 @@
-import { formatLength, lengthFromDisplay, lengthToDisplay, lengthUnitFor } from '../units';
 import {
+  formatLength,
+  lengthFromDisplay,
+  lengthToDisplay,
+  lengthUnitFor,
   defaultUnitsForRegion,
   distanceToDisplay,
   formatDistance,

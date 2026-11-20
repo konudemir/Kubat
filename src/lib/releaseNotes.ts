@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-20.7',
+    title: 'Your personal plan',
+    notes: [
+      'New quick setup: answer a few fun questions and Kubat builds your calorie, macro and water targets',
+      'Scroll rulers for height and weight — no typing needed',
+      'See when you’ll reach your goal weight as you pick your pace',
+      'Want to change something later? Profile → Redo setup',
+    ],
+  },
+  {
     label: '2026-11-20.6',
     title: 'A brand-new Profile',
     notes: [

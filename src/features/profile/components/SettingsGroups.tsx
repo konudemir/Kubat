@@ -5,6 +5,8 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Button, Card, Divider, Label, ListItem, Segmented, Sheet, Text } from '@/components';
 import { WhatsNewSheet } from '@/features/whatsnew/WhatsNew';
+import { router } from 'expo-router';
+import { seedOnboarding } from '@/features/onboarding/seed';
 import { formatDuration } from '@/lib/dates';
 import { useQueue } from '@/lib/queue/store';
 import { flushQueue } from '@/lib/queue/sync';
@@ -47,7 +49,7 @@ function InlineRow({ icon, tint, title, children, side }: { icon: keyof typeof I
 }
 
 /** Units, theme, rest timer (+ optional extra rows like "Redo setup"). */
-export function PreferencesSection({ enterIndex, extra }: { enterIndex?: number; extra?: React.ReactNode }) {
+export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { enterIndex?: number; extra?: React.ReactNode; latestWeightKg?: number | null }) {
   const units = useSettings((s) => s.units);
   const theme = useSettings((s) => s.theme);
   const rest = useSettings((s) => s.defaultRestSeconds);
@@ -78,6 +80,17 @@ export function PreferencesSection({ enterIndex, extra }: { enterIndex?: number;
       </InlineRow>
       <Divider />
       <ListItem icon="timer-outline" tint="tintBlue" tinted title="Default rest timer" value={formatDuration(rest)} onPress={() => setRestOpen(true)} />
+      <ListItem
+        icon="refresh-circle-outline"
+        tint="tintBlue"
+        tinted
+        title="Redo setup"
+        subtitle="Recalculate your targets from your goal and body"
+        onPress={() => {
+          seedOnboarding(latestWeightKg ?? null, true);
+          router.push('/onboarding');
+        }}
+      />
       {extra}
       <Sheet visible={restOpen} onClose={() => setRestOpen(false)} title="Default rest timer">
         <WorkoutSection bare />

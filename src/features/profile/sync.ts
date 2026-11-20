@@ -4,6 +4,7 @@ import { save } from '@/lib/db';
 import type { ProfileRow } from '@/lib/db-types';
 import { supabase } from '@/lib/supabase';
 import { useSettings, type SettingsState } from '@/lib/settings';
+import { profileToBody } from './logic';
 import { useSession } from '@/lib/session';
 import { useRestPrefs } from '@/features/workouts/state/restPrefs';
 
@@ -14,6 +15,14 @@ export function settingsToProfile(userId: string, s: SettingsState, exerciseRest
     id: userId,
     user_id: userId,
     display_name: s.name.trim(),
+    onboarding_completed: s.onboardingDone,
+    sex: s.body.sex,
+    birth_year: s.body.birthYear,
+    height_cm: s.body.heightCm === null ? null : Math.round(s.body.heightCm * 10) / 10,
+    goal: s.body.goal,
+    goal_weight_kg: s.body.goalWeightKg === null ? null : Math.round(s.body.goalWeightKg * 10) / 10,
+    goal_pace: s.body.pace,
+    activity_level: s.body.activity,
     weight_unit: s.units.weight,
     distance_unit: s.units.distance,
     water_unit: s.units.water,
@@ -49,6 +58,9 @@ export function useProfileSync() {
       if (data) {
         useSettings.getState().set({
           name: data.display_name || useSettings.getState().name,
+          onboardingDone: !!data.onboarding_completed,
+          isNewAccount: false,
+          body: profileToBody(data),
           units: { weight: data.weight_unit as 'kg' | 'lb', distance: data.distance_unit as 'km' | 'mi', water: data.water_unit as 'ml' | 'floz' },
           theme: data.theme as 'system' | 'light' | 'dark',
           targets: { calories: data.calorie_target, protein_g: data.protein_target_g, carbs_g: data.carbs_target_g, fat_g: data.fat_target_g },
@@ -60,7 +72,7 @@ export function useProfileSync() {
           useRestPrefs.setState({ byExercise: data.exercise_rest as Record<string, number> });
         }
       } else {
-        useSettings.getState().set({ hydratedForUser: userId });
+        useSettings.getState().set({ hydratedForUser: userId, isNewAccount: true, onboardingDone: false });
         save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise));
       }
     })();

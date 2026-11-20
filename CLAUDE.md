@@ -41,6 +41,7 @@ app/                      Routes only (Expo Router). Thin screens that compose f
   (auth)/                 sign-in, sign-up, forgot-password
   (tabs)/                 today, workouts, diet, progress (custom floating tab bar, + button in the middle)
   profile.tsx             Profile/settings (pushed from the avatar on Today)
+  onboarding.tsx          Setup flow (one question per screen; shown while profiles.onboarding_completed = false)
   workout/                active, summary, history, [id], template/[id]
   exercises/              index (library, ?pick=1 mode), [id] (about/history/progress), new
   diet/                   add (AI prompt + quick add), review (edit before save), weight, weekly, foods, saved-meals, saved-meal/[id]
@@ -63,6 +64,7 @@ src/
     progress/             logic/aggregate.ts (ranges, weekly buckets, nutrition summary, heatmap), components/ (Body/Strength/Nutrition, Heatmap)
     navigation/           TabBar.tsx (floating pill bar + animated indicator + center +)
     quickadd/             QuickAddSheet.tsx (+ button: start workout, log meal, weigh-in, water +250 ml, repeat last meal, templates)
+    onboarding/           logic/plan.ts (BMR/TDEE/targets, tested), state.ts (persisted draft), seed.ts, components/ (Ruler, Bits, Confetti), steps/
     whatsnew/             logic.ts (which notes to show), store.ts (last seen label), WhatsNew.tsx (sheet + host)
 assets/exercises/<id>/    Bundled free-exercise-db images (0.jpg start, 1.jpg end)
 scripts/                  generate-icons.mjs, fetch-exercises.mjs
@@ -85,7 +87,7 @@ supabase/                 config.toml, migrations/
 
 | table | notes |
 |---|---|
-| profiles | one row per user, `id = user_id`; `display_name`, units, theme, diet targets, water goal, default rest, `exercise_rest` jsonb |
+| profiles | one row per user, `id = user_id`; `display_name`, onboarding answers (`onboarding_completed`, `sex`, `birth_year`, `height_cm`, `goal`, `goal_weight_kg`, `goal_pace`, `activity_level`), units, theme, diet targets, water goal, default rest, `exercise_rest` jsonb |
 | exercises | custom exercises only (built-ins are bundled in the app) |
 | workout_templates → template_exercises | `sets` jsonb `[{reps, weight_kg}]`; `exercise_id` is text (bundled id or custom uuid) |
 | workouts → workout_exercises → sets | sets carry denormalized `workout_id`, `exercise_id`, `performed_at`, `is_pr` |
@@ -150,6 +152,15 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `profiles.display_name`), collapses into a compact bar on scroll; stats row (workouts, streak, days logged, weight Δ/month);
   goals card (mini rings = today's progress, Edit sheet); Body card; settings grouped into Preferences / Account / App (technical
   details collapsed) / Danger zone; footer "Kubat · <build label>". "Member since" = auth user `created_at`.
+- **Onboarding** (`app/onboarding.tsx`): welcome → name → goal → body (sex, birth year, height, weight rulers) → goal weight + pace
+  (skipped for maintain; live projection) → activity → plan reveal (confetti; Let's go / Adjust). Root layout redirects any signed-in
+  user with `settings.onboardingDone = false` once the profile row was pulled (`hydratedForUser === userId`) — existing accounts too.
+  Draft persisted per step (`kubat-onboarding`). Entering the plan step writes targets + water goal to settings; Let's go saves the
+  answers (`settings.body` → profiles columns), logs today's weight if it changed, marks done. Profile → Redo setup re-seeds and opens it.
+  Plan math: Mifflin-St Jeor × activity (1.2/1.375/1.55/1.725); lose 0.25/0.5/0.75 kg/wk, gain 0.15/0.25/0.4 kg/wk;
+  deficit ≤ min(25 % TDEE, 1000), surplus ≤ min(15 % TDEE, 500); floor 1200 (f) / 1500 (m); protein 2.2/1.8/2.0 g/kg
+  (lose/maintain/gain, ≤ 40 % kcal), fat 25 %, rest carbs; water 35 ml/kg (2–4 l).
+  Known limitation: `onboarding_completed` is only pulled on first sign-in per device (like all profile settings).
 - **Body measurements**: metric in DB (cm, %); displayed in cm or inches following the weight unit (`lengthUnitFor`). One row per
   date — logging again merges into that date's row (`mergeForDate`); deleting a value clears just that column.
 - **Local DB check**: Postgres 16 exists in cloud sessions — apply all migrations to a scratch DB with a stub `auth` schema

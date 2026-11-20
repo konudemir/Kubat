@@ -14,7 +14,25 @@ export type DietTargets = {
   fat_g: number;
 };
 
+/** Onboarding answers (metric). null = not answered. */
+export type BodyProfile = {
+  sex: 'male' | 'female' | null;
+  birthYear: number | null;
+  heightCm: number | null;
+  goal: 'lose' | 'maintain' | 'gain' | null;
+  goalWeightKg: number | null;
+  pace: 'slow' | 'steady' | 'fast' | null;
+  activity: 'sedentary' | 'light' | 'moderate' | 'active' | null;
+};
+
+export const EMPTY_BODY: BodyProfile = { sex: null, birthYear: null, heightCm: null, goal: null, goalWeightKg: null, pace: null, activity: null };
+
 export type SettingsState = {
+  /** Setup flow finished (mirrors profiles.onboarding_completed). */
+  onboardingDone: boolean;
+  /** No profile row existed when this user first signed in on this device (brand-new account). */
+  isNewAccount: boolean;
+  body: BodyProfile;
   /** Display name ("Demir"); empty = derived from the e-mail. */
   name: string;
   units: Units;
@@ -38,6 +56,9 @@ function initialUnits(): Units {
 }
 
 const defaults = () => ({
+  onboardingDone: false,
+  isNewAccount: false,
+  body: EMPTY_BODY,
   name: '',
   units: initialUnits(),
   theme: 'dark' as ThemePref,

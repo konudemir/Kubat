@@ -6,7 +6,7 @@ import { FEATURES } from '@/lib/features';
 import { queryClient, queryPersister } from '@/lib/query';
 import { useQueue } from '@/lib/queue/store';
 import { flushQueue } from '@/lib/queue/sync';
-import { useSettings } from '@/lib/settings';
+import { EMPTY_BODY, useSettings } from '@/lib/settings';
 import { supabase } from '@/lib/supabase';
 
 /** Clear all local per-user state (cache, queue, drafts). */
@@ -18,7 +18,7 @@ async function clearLocal() {
   if (FEATURES.runs) await stopTracking().catch(() => {});
   useRunStore.getState().reset();
   useMealDraft.getState().reset('', 'breakfast');
-  useSettings.getState().set({ hydratedForUser: null });
+  useSettings.getState().set({ hydratedForUser: null, name: '', body: EMPTY_BODY, onboardingDone: false, isNewAccount: false });
 }
 
 export async function signOutEverywhere() {

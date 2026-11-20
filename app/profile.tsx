@@ -105,7 +105,7 @@ export default function Profile() {
         <View style={{ padding: spacing.lg, gap: spacing.xl }}>
           <GoalsCard enterIndex={0} />
           <BodyCard enterIndex={1} />
-          <PreferencesSection enterIndex={2} />
+          <PreferencesSection enterIndex={2} latestWeightKg={latest?.weight_kg ?? null} />
           <AccountSection enterIndex={3} name={name} email={email} onEditName={() => setEditName(name)} />
           <AppSection enterIndex={4} />
           <DangerSection enterIndex={5} onSignOut={() => void signOut()} onDelete={() => void deleteData()} busy={busy} />
