@@ -9,7 +9,7 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    label: '2026-11-20.4',
+    label: '2026-11-20.5',
     title: 'A fresh new look',
     notes: [
       'New Today screen: your calories, workout, water, weight and streak at a glance',

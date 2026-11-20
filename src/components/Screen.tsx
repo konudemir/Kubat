@@ -51,7 +51,7 @@ export function Screen({ children, scroll = true, onRefresh, refreshing = false,
       ) : (
         <View style={[{ flex: 1 }, pad, contentStyle]}>{children}</View>
       )}
-      {footer}
+      {footer ? <View style={{ paddingBottom: insets.bottom, backgroundColor: c.surface }}>{footer}</View> : null}
     </View>
   );
 }

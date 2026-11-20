@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Chip, ChipRow, Input, Text } from '@/components';
 import { ExerciseAnimation } from '@/features/workouts/components/ExerciseAnimation';
@@ -12,6 +13,7 @@ import { spacing, useTheme } from '@/theme';
 /** Exercise library. With ?pick=1 a tap selects the exercise for the caller. */
 export default function ExerciseLibrary() {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const { pick } = useLocalSearchParams<{ pick?: string }>();
   const picking = pick === '1';
   const { list } = useExerciseLibrary();
@@ -54,7 +56,7 @@ export default function ExerciseLibrary() {
         data={filtered}
         keyExtractor={(e) => e.id}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl }}
+        contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl + insets.bottom }}
         ListEmptyComponent={
           <Text color="textSecondary" align="center" style={{ marginTop: spacing.xl }}>
             No exercises match. Create a custom one with “New”.
