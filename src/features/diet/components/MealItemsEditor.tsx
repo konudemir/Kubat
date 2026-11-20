@@ -32,6 +32,7 @@ export function MealItemsEditor({ items, onChange, stagger }: { items: DraftItem
 function ItemCard({ item, onField, onDelete }: { item: DraftItem; onField: (f: Field, v: string) => void; onDelete: () => void }) {
   const { c } = useTheme();
   const ff = useFontStyle('semibold');
+  const regular = useFontStyle('regular');
   const kcal = Number(item.calories.replace(',', '.')) || 0;
   return (
     <View style={{ backgroundColor: c.surface, borderRadius: radius.card, borderWidth: 1, borderColor: c.border, padding: spacing.md, gap: spacing.sm }}>
@@ -51,7 +52,7 @@ function ItemCard({ item, onField, onDelete }: { item: DraftItem; onField: (f: F
         onChangeText={(v) => onField('amount', v)}
         placeholder="Amount (e.g. 150 g)"
         placeholderTextColor={c.textMuted}
-        style={{ color: c.textSecondary, fontSize: font.sm, paddingVertical: spacing.xs }}
+        style={[{ color: c.textSecondary, fontSize: font.sm, paddingVertical: spacing.xs }, regular]}
       />
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <NumField label="kcal" color="calories" value={item.calories} onChange={(v) => onField('calories', v)} />
@@ -82,6 +83,7 @@ function NumField({
   placeholder?: string;
 }) {
   const { c } = useTheme();
+  const ff = useFontStyle('semibold');
   return (
     <View style={{ flex: 1, gap: 2 }}>
       <Text size="xs" color={color} weight="semibold">
@@ -94,7 +96,7 @@ function NumField({
         placeholder={placeholder}
         placeholderTextColor={c.textMuted}
         selectTextOnFocus
-        style={{ backgroundColor: c.surfaceRaised, borderRadius: radius.sm, color: c.text, fontSize: font.md, textAlign: 'center', height: 40, padding: 0 }}
+        style={[{ backgroundColor: c.surfaceRaised, borderRadius: radius.md, color: c.text, fontSize: font.md, textAlign: 'center', height: 40, padding: 0 }, ff]}
       />
     </View>
   );

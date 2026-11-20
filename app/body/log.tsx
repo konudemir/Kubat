@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { Button, CalendarSheet, Card, Input, Label, Screen, Text } from '@/components';
@@ -32,7 +32,9 @@ export default function LogMeasurements() {
   const [text, setText] = useState<Partial<Record<MeasureKey, string>>>({});
   const value = (k: MeasureKey) => text[k] ?? initial[k] ?? '';
 
+  const saving = useRef(false);
   const submit = () => {
+    if (saving.current) return;
     const values: Partial<Record<MeasureKey, number | null>> = {};
     for (const m of MEASURES) {
       const raw = value(m.key);
@@ -45,6 +47,7 @@ export default function LogMeasurements() {
       values[m.key] = m.kind === 'length' ? lengthFromDisplay(n, unit) : n;
     }
     if (!hasAnyValue(values) && !existing) return toast.error('Enter at least one measurement');
+    saving.current = true;
     saveMeasurements(date, values, q.data ?? []);
     haptic.success();
     toast.success(`Measurements saved for ${formatDayLabel(date)}`);

@@ -1,12 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector, type GestureType } from 'react-native-gesture-handler';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { haptic } from '@/lib/haptics';
 import { spacing, useTheme } from '@/theme';
+
+/** Screen-level gestures (e.g. Diet's day-switch fling) that a row swipe should win over. */
+export const ParentGesturesContext = createContext<GestureType[]>([]);
 
 /**
  * Swipe a row left to delete: red reveal with a trash icon that grows past
@@ -14,6 +17,7 @@ import { spacing, useTheme } from '@/theme';
  */
 export function SwipeToDelete({ children, onDelete, enabled = true }: { children: React.ReactNode; onDelete: () => void; enabled?: boolean }) {
   const { c } = useTheme();
+  const parents = useContext(ParentGesturesContext);
   const [w, setW] = useState(360);
   const x = useSharedValue(0);
   const armed = useSharedValue(0);
@@ -23,7 +27,7 @@ export function SwipeToDelete({ children, onDelete, enabled = true }: { children
     onDelete();
   };
   const tick = () => haptic.select();
-  const pan = Gesture.Pan()
+  let pan = Gesture.Pan()
     .enabled(enabled)
     .activeOffsetX([-14, 14])
     .failOffsetY([-10, 10])
@@ -47,6 +51,7 @@ export function SwipeToDelete({ children, onDelete, enabled = true }: { children
       }
       armed.set(0);
     });
+  if (parents.length) pan = pan.blocksExternalGesture(...parents);
   const row = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const icon = useAnimatedStyle(() => ({
     opacity: interpolate(-x.value, [10, 60], [0, 1], Extrapolation.CLAMP),

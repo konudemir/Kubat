@@ -14,7 +14,8 @@ import { WeekStrip } from '@/features/today/components/WeekStrip';
 import { computeStreak, dayOfIso, displayName, greeting, initials, loggedDaySet, suggestTemplate, weekDays } from '@/features/today/logic/today';
 import { useTemplateExercises, useTemplates, useWorkouts } from '@/features/workouts/api/queries';
 import { useActiveWorkout } from '@/features/workouts/state/active';
-import { addDays, formatDayLabel, fromDay, monthName, startOfWeek, today } from '@/lib/dates';
+import { addDays, formatDayLabel, fromDay, monthName, startOfWeek } from '@/lib/dates';
+import { useToday } from '@/lib/useToday';
 import { FEATURES } from '@/lib/features';
 import { useSession } from '@/lib/session';
 import { useSettings } from '@/lib/settings';
@@ -25,8 +26,11 @@ const FULL_DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
 
 export default function Today() {
   const { c } = useTheme();
-  const t = today();
-  const [day, setDay] = useState(t);
+  // `picked` = a day the user tapped; otherwise follow today (also across midnight).
+  const t = useToday();
+  const [picked, setPicked] = useState<string | null>(null);
+  const day = picked ?? t;
+  const setDay = (d: string) => setPicked(d === t ? null : d);
   const settings = useSettings();
   const email = useSession((s) => s.session?.user.email ?? '');
   const week = weekDays(day);
@@ -101,7 +105,7 @@ export default function Today() {
             </Text>
             <Ionicons name="chevron-down" size={14} color={c.textSecondary} />
           </Pressable>
-          <Text size="xxl" weight="heavy" numberOfLines={1}>
+          <Text size={name.length > 9 ? 'xl' : 'xxl'} weight="heavy" numberOfLines={2}>
             {greeting(new Date().getHours())}
             {name ? `, ${name}` : ''}
           </Text>

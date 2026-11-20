@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-20.10',
+    title: 'Polish & fixes',
+    notes: [
+      'The keyboard no longer covers text boxes in sheets, forms and sign-in',
+      'Today and Diet move on to the new day after midnight on their own',
+      'Editing a meal from the calendar works, and swiping to delete no longer changes the day',
+      'Better fit on small screens: long names and stats no longer get cut off',
+      '“What’s new” now shows everything you missed since your last update',
+    ],
+  },
+  {
     label: '2026-11-20.9',
     title: 'Logging food feels great now',
     notes: [

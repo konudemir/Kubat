@@ -51,7 +51,7 @@ export function GoalsCard({ enterIndex }: { enterIndex?: number }) {
         <Button title="Edit" icon="create-outline" small variant="secondary" onPress={() => setEdit(true)} />
       </View>
       <View style={{ flexDirection: 'row', gap: spacing.xs }}>
-        <Mini label="Calories" value={total.calories} max={targets.calories} color="calories" target={`${targets.calories} kcal`} />
+        <Mini label="kcal" value={total.calories} max={targets.calories} color="calories" target={String(targets.calories)} />
         <Mini label="Protein" value={total.protein_g} max={targets.protein_g} color="protein" target={`${Math.round(targets.protein_g)} g`} />
         <Mini label="Carbs" value={total.carbs_g} max={targets.carbs_g} color="carbs" target={`${Math.round(targets.carbs_g)} g`} />
         <Mini label="Fat" value={total.fat_g} max={targets.fat_g} color="fat" target={`${Math.round(targets.fat_g)} g`} />

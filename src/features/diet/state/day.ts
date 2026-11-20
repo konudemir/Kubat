@@ -2,9 +2,15 @@ import { create } from 'zustand';
 
 import { today } from '@/lib/dates';
 
-/** Day currently shown on the Diet tab (shared with add/review screens). `dir` = last change direction (for slide animations). */
-export const useDietDay = create<{ day: string; dir: 1 | -1; setDay: (d: string) => void }>()((set) => ({
+/**
+ * Day currently shown on the Diet tab (shared with add/review screens).
+ * `dir` = last change direction (slide animations). `followsToday` = the user
+ * is on "today", so it rolls over at midnight (see `rollToToday`).
+ */
+export const useDietDay = create<{ day: string; dir: 1 | -1; followsToday: boolean; setDay: (d: string) => void; rollToToday: (t: string) => void }>()((set) => ({
   day: today(),
   dir: 1,
-  setDay: (day) => set((s) => (day === s.day ? s : { day, dir: day > s.day ? 1 : -1 })),
+  followsToday: true,
+  setDay: (day) => set((s) => (day === s.day ? s : { day, dir: day > s.day ? 1 : -1, followsToday: day === today() })),
+  rollToToday: (t) => set((s) => (s.followsToday && s.day !== t ? { day: t, dir: 1 } : s)),
 }));

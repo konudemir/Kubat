@@ -234,7 +234,14 @@ export function BarChart({
           {target ? <Line x1={0} x2={w} y1={sy(target)} y2={sy(target)} stroke={c.warning} strokeWidth={1.5} strokeDasharray="5 4" /> : null}
           {bars.map((b, i) =>
             i % labelEvery === 0 || i === bars.length - 1 ? (
-              <SvgText fontFamily={ff} key={`t${i}`} x={i * (bw + gap) + bw / 2} y={height - 5} fontSize={10} fill={c.textSecondary} textAnchor="middle">
+              <SvgText
+                fontFamily={ff}
+                key={`t${i}`}
+                x={i === 0 && bars.length > 7 ? 0 : i === bars.length - 1 && bars.length > 7 ? w : i * (bw + gap) + bw / 2}
+                y={height - 5}
+                fontSize={10}
+                fill={c.textSecondary}
+                textAnchor={i === 0 && bars.length > 7 ? 'start' : i === bars.length - 1 && bars.length > 7 ? 'end' : 'middle'}>
                 {b.label}
               </SvgText>
             ) : null,

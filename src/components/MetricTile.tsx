@@ -26,10 +26,12 @@ export function MetricTile({
     <View
       style={[
         { flex: 1, gap: 2 },
-        framed && { backgroundColor: c.surface, borderRadius: radius.card, borderWidth: 1, borderColor: c.border, padding: spacing.lg },
+        framed && { backgroundColor: c.surface, borderRadius: radius.card, borderWidth: 1, borderColor: c.border, paddingVertical: spacing.lg, paddingHorizontal: spacing.md },
         style,
       ]}>
-      <Label numberOfLines={1}>{label}</Label>
+      <Label numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ letterSpacing: 0.3 }}>
+        {label}
+      </Label>
       <Text size="xl" weight="heavy" tabular numberOfLines={1} adjustsFontSizeToFit>
         {value}
         {unit ? <Text size="xs" color="textSecondary">{` ${unit}`}</Text> : null}

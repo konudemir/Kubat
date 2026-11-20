@@ -3,7 +3,7 @@ import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 
-import { Button, EmptyState, Screen, Text } from '@/components';
+import { Button, EmptyState, Screen, Text, useFontStyle } from '@/components';
 import { finishWorkout } from '@/features/workouts/api/mutations';
 import { ExerciseCard } from '@/features/workouts/components/ExerciseCard';
 import { ElapsedTimer, RestTimerBar } from '@/features/workouts/components/Timers';
@@ -22,6 +22,8 @@ export default function ActiveWorkoutScreen() {
   const workout = useActiveWorkout((s) => s.workout);
   const store = useActiveWorkout();
   const [saving, setSaving] = useState(false);
+  const heavy = useFontStyle('heavy');
+  const regular = useFontStyle('regular');
 
   if (!workout) {
     return (
@@ -75,22 +77,29 @@ export default function ActiveWorkoutScreen() {
       <Stack.Screen
         options={{
           title: '',
-          headerLeft: () =>
-            workout.durationOverride ? (
-              <Text weight="bold" color="accent">
-                Past · {formatDateTime(new Date(workout.startedAt).toISOString())}
-              </Text>
-            ) : (
-              <ElapsedTimer since={workout.startedAt} size="lg" />
-            ),
-          headerRight: () => <Button title="Finish" small onPress={finish} loading={saving} />,
+          headerLeft: () => (
+            <View style={{ paddingHorizontal: spacing.xs }}>
+              {workout.durationOverride ? (
+                <Text weight="bold" color="accent">
+                  Past · {formatDateTime(new Date(workout.startedAt).toISOString())}
+                </Text>
+              ) : (
+                <ElapsedTimer since={workout.startedAt} size="lg" />
+              )}
+            </View>
+          ),
+          headerRight: () => (
+            <View style={{ paddingHorizontal: spacing.xs }}>
+              <Button title="Finish" small onPress={finish} loading={saving} />
+            </View>
+          ),
         }}
       />
       <Screen footer={<RestTimerBar />}>
         <TextInput
           value={workout.name}
           onChangeText={store.rename}
-          style={{ color: c.text, fontSize: font.xxl, fontWeight: '800', paddingVertical: 0 }}
+          style={[{ color: c.text, fontSize: font.xxl, paddingVertical: 0 }, heavy]}
           placeholder="Workout name"
           placeholderTextColor={c.textMuted}
         />
@@ -100,7 +109,7 @@ export default function ActiveWorkoutScreen() {
           placeholder="Workout notes"
           placeholderTextColor={c.textMuted}
           multiline
-          style={{ color: c.textSecondary, fontSize: font.sm, paddingVertical: 0 }}
+          style={[{ color: c.textSecondary, fontSize: font.sm, paddingVertical: 0 }, regular]}
         />
         {workout.exercises.length === 0 ? (
           <EmptyState icon="add-circle-outline" title="Add your first exercise" message="Tap below to pick from the library." />

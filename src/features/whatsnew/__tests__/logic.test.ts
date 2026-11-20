@@ -3,7 +3,7 @@ import { BUILD_LABEL } from '@/lib/version';
 import { compareLabels, notesToShow } from '../logic';
 
 const n = (label: string) => ({ label, title: label, notes: ['x'] });
-const all = [n('2026-11-20.4'), n('2026-11-20.10'), n('2026-11-21.1'), n('2026-11-20.5')];
+const all = [n('2026-11-20.3'), n('2026-11-20.10'), n('2026-11-21.1'), n('2026-11-20.5')];
 
 describe('compareLabels', () => {
   it('orders by date then numeric suffix', () => {
@@ -17,11 +17,12 @@ describe('notesToShow', () => {
   it('shows nothing when already seen', () => {
     expect(notesToShow('2026-11-21.1', '2026-11-21.1', all)).toEqual([]);
   });
-  it('shows only the current notes on first run', () => {
-    expect(notesToShow(null, '2026-11-20.10', all).map((x) => x.label)).toEqual(['2026-11-20.10']);
+  it('on first run shows everything since the pre-release-notes baseline', () => {
+    expect(notesToShow(null, '2026-11-20.10', all).map((x) => x.label)).toEqual(['2026-11-20.10', '2026-11-20.5']);
   });
   it('shows everything since the last seen version, newest first', () => {
     expect(notesToShow('2026-11-20.4', '2026-11-21.1', all).map((x) => x.label)).toEqual(['2026-11-21.1', '2026-11-20.10', '2026-11-20.5']);
+    expect(notesToShow('2026-11-20.5', '2026-11-21.1', all).map((x) => x.label)).toEqual(['2026-11-21.1', '2026-11-20.10']);
   });
   it('ignores notes newer than the running build', () => {
     expect(notesToShow('2026-11-20.4', '2026-11-20.5', all).map((x) => x.label)).toEqual(['2026-11-20.5']);

@@ -1,4 +1,4 @@
-import { addDays, dayRange, daysBetween, formatDayLabel, formatDuration, formatDurationShort, fromDay, monthGrid, startOfWeek, toDay } from '../dates';
+import { addDays, dayRange, daysBetween, formatDayLabel, formatDuration, formatDurationShort, fromDay, monthGrid, msUntilMidnight, startOfWeek, toDay } from '../dates';
 
 describe('day strings', () => {
   it('toDay / fromDay round-trip in local time', () => {
@@ -44,5 +44,12 @@ describe('monthGrid', () => {
     expect(g[0][6]).toBe('2026-11-01');
     expect(g.flat().filter(Boolean)).toHaveLength(30);
     g.forEach((w) => expect(w).toHaveLength(7));
+  });
+});
+
+describe('msUntilMidnight', () => {
+  it('counts to just after the next local midnight', () => {
+    expect(msUntilMidnight(new Date(2026, 10, 20, 23, 59, 0))).toBe(61_000);
+    expect(msUntilMidnight(new Date(2026, 11, 31, 12, 0, 0))).toBe(12 * 3600_000 + 1000);
   });
 });

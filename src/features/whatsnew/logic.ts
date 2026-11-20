@@ -8,15 +8,17 @@ export function compareLabels(a: string, b: string): number {
   return (Number(na) || 0) - (Number(nb) || 0);
 }
 
+/** Last build label before release notes existed: a device that never saw any notes counts from here. */
+export const NOTES_BASELINE = '2026-11-20.4';
+
 /**
- * Release notes to show after launching `current`:
- * - same label as last seen -> nothing
- * - never seen anything -> only the current build's notes
- * - otherwise every entry newer than lastSeen up to current (newest first)
+ * Release notes to show after launching `current`: every entry newer than the
+ * last label this device saw (never seen -> NOTES_BASELINE) up to `current`,
+ * newest first. Brand-new accounts are marked as seen after onboarding.
  */
 export function notesToShow(lastSeen: string | null, current: string, all: readonly ReleaseNote[]): ReleaseNote[] {
   if (lastSeen === current) return [];
-  const upTo = all.filter((n) => compareLabels(n.label, current) <= 0);
-  const picked = lastSeen === null ? upTo.filter((n) => n.label === current) : upTo.filter((n) => compareLabels(n.label, lastSeen) > 0);
+  const since = lastSeen ?? NOTES_BASELINE;
+  const picked = all.filter((n) => compareLabels(n.label, current) <= 0 && compareLabels(n.label, since) > 0);
   return [...picked].sort((a, b) => compareLabels(b.label, a.label));
 }

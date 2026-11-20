@@ -14,11 +14,11 @@ function NoteBlock({ note, showLabel }: { note: ReleaseNote; showLabel: boolean 
   return (
     <View style={{ gap: spacing.sm }}>
       {showLabel ? (
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
-          <Text weight="bold" size="lg" style={{ flexShrink: 1 }}>
+        <View style={{ gap: 2 }}>
+          <Text weight="bold" size="lg">
             {note.title}
           </Text>
-          <Label>{note.label}</Label>
+          <Label style={{ letterSpacing: 0.3 }}>Build {note.label}</Label>
         </View>
       ) : null}
       {note.notes.map((line, i) => (

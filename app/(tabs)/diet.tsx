@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { SlideInLeft, SlideInRight } from 'react-native-reanimated';
 
-import { Button, Card, ListItem, Row, SkeletonList, TabScreen, Text } from '@/components';
+import { Button, Card, ListItem, ParentGesturesContext, Row, SkeletonList, TabScreen, Text } from '@/components';
 import { useEntries, useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
 import { copyDay } from '@/features/diet/api/mutations';
 import { DateNav } from '@/features/diet/components/DateNav';
@@ -20,12 +20,15 @@ import { MEAL_SLOTS, type MealSlot } from '@/features/diet/types';
 import type { MealEntryRow } from '@/lib/db-types';
 import { addDays, formatDayLabel } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
+import { useToday } from '@/lib/useToday';
 import { toast } from '@/lib/toast';
 import { formatWeight } from '@/lib/units';
 import { spacing } from '@/theme';
 
 export default function DietToday() {
   const { day, dir, setDay } = useDietDay();
+  const t = useToday();
+  useEffect(() => useDietDay.getState().rollToToday(t), [t]);
   const settings = useSettings();
   const entriesQ = useEntries(day);
   const itemsQ = useEntryItems(day);
@@ -43,10 +46,9 @@ export default function DietToday() {
     return d[d.length - 1];
   }, [weighQ.data, day]);
 
-  const swipe = Gesture.Exclusive(
-    Gesture.Fling().direction(Directions.LEFT).runOnJS(true).onEnd(() => setDay(addDays(day, 1))),
-    Gesture.Fling().direction(Directions.RIGHT).runOnJS(true).onEnd(() => setDay(addDays(day, -1))),
-  );
+  const flingLeft = Gesture.Fling().direction(Directions.LEFT).runOnJS(true).onEnd(() => setDay(addDays(day, 1)));
+  const flingRight = Gesture.Fling().direction(Directions.RIGHT).runOnJS(true).onEnd(() => setDay(addDays(day, -1)));
+  const swipe = Gesture.Exclusive(flingLeft, flingRight);
 
   const add = (slot: MealSlot) => {
     useMealDraft.getState().reset(day, slot);
@@ -69,6 +71,7 @@ export default function DietToday() {
     <>
       <GestureDetector gesture={swipe}>
         <View style={{ flex: 1 }}>
+          <ParentGesturesContext.Provider value={[flingLeft, flingRight]}>
           <TabScreen title="Diet" onRefresh={refresh} refreshing={entriesQ.isRefetching}>
             <DateNav day={day} onChange={setDay} />
             {entriesQ.isLoading || itemsQ.isLoading ? (
@@ -112,6 +115,7 @@ export default function DietToday() {
               </Text>
             </Row>
           </TabScreen>
+          </ParentGesturesContext.Provider>
         </View>
       </GestureDetector>
       <EntryActionsSheet entry={actionsFor} items={items} onClose={() => setActionsFor(null)} />

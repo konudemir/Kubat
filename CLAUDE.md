@@ -19,6 +19,7 @@ Every push to `main` or `claude/**` deploys automatically to their phone. Optimi
 4. **Database changes = new migration file** in `supabase/migrations/` named `YYYYMMDDHHMMSS_description.sql` (timestamp later than all existing). **Never edit an existing migration.** Every new table needs `user_id`, RLS enabled and the 4 own-rows policies (copy the pattern from the initial migration). Then update `src/lib/database.types.ts` (CI prints freshly generated types in the *database* job log — copy them in) and `src/lib/db-types.ts` aliases.
 5. **Store metric, display user units.** kg, meters, ml, seconds in state/DB; convert only in UI via `src/lib/units.ts`.
 6. **Colors only from `src/theme/colors.ts`** via `useTheme().c.<token>`. Lint forbids raw hex elsewhere.
+   Build screens with `<Screen>` / `<TabScreen>` (keyboard avoidance, tab-bar padding) and `Sheet` for bottom sheets.
 7. **No giant files** (split anything ~300+ lines). Pure logic goes in `logic/` files with Jest tests in `__tests__/`.
 8. **Push to the current branch** (`git push -u origin <branch>`). The workflow deploys `main` and `claude/**` — no merge needed.
 9. Never commit secrets or a real `.env` (only `.env.example`). Never create `android/` or `ios/` (CNG/prebuild only). Never create `src/app/` (Expo Router would switch its root there).
@@ -214,7 +215,37 @@ Native-only ideas parked until a new APK is acceptable (nothing here is required
 
 ## TODO
 
-(Unfinished items from long sessions go here.)
+- `onboarding_completed` (like every profile setting) is only pulled from the server on the first sign-in per device; a second
+  device would show onboarding again until finished there. Fix idea: pull `onboarding_completed`/`display_name` on every launch.
+- Sheets whose parent unmounts them (e.g. `EntryActionsSheet` returns null when closed) skip the exit animation (cosmetic).
+- Keyboard handling on Android relies on `KeyboardAvoidingView behavior="padding"` (edge-to-edge doesn't resize the window);
+  verify on the phone that inputs in sheets/forms stay visible. If something double-shifts, check `Screen` (header offset).
+
+## QA log (Part 6, 2026-11-20)
+
+Found and fixed during the full-app pass (visual harness in light/dark at 390×844 and 360×640 + code review):
+1. Editing a meal from Calendar → Day said "Meal not found" (Review looked up the Diet tab's day) → Review takes `?date=`.
+2. Meal draft with an empty date (after sign-out / deep link) showed "Mon 1 Jan 1900" → falls back to today (test).
+3. Keyboard covered inputs on Android edge-to-edge (Sheet, Screen, sign-in/up, onboarding only avoided it on iOS) →
+   `KeyboardAvoidingView` padding everywhere; `Screen` offsets by the header height (`HeaderHeightContext`).
+4. Sheets stayed tappable while animating closed → double actions (e.g. quick-add tile twice) → `pointerEvents` off when closing.
+5. Double-submit: onboarding "Let's go", body "Save", review "Save" now guarded.
+6. Today and Diet stayed on yesterday after midnight → `useToday()` + `useDietDay.rollToToday` (tests).
+7. Swiping a meal row to delete could also trigger the Diet day-switch fling → row pan `blocksExternalGesture` (context).
+8. "What's new" on a device that never saw notes showed only the latest entry (would hide Parts 1–5) → counts from
+   `NOTES_BASELINE` (tests); brand-new accounts are marked seen after onboarding.
+9. Long names truncated the Today greeting on small phones → wraps to 2 lines with a smaller size.
+10. Metric tiles truncated labels/subtitles at 360 dp → tighter padding, auto-shrink labels, shorter subs.
+11. Bar-chart first/last x labels were clipped → anchored to the edges.
+12. Goals card "2200 kcal" truncated → unit moved into the label.
+13. What's new build label wrapped mid-label → shown under the title.
+14. Some inputs ignored Inter (active workout name/notes, meal editor fields) → `useFontStyle`.
+15. Onboarding ruler labels truncated ("1..") on web/RN-web → explicit `maxWidth`.
+16. Body card showed empty tiles for unmeasured parts → only measured tiles + "Not tracked yet" hint.
+17. Active-workout header timer/Finish flush to the screen edge → padded.
+18. Branch `claude/vibrant-fermi-w8mdno` had deployed OTA label 2026-11-20.4 but was never merged to main → merged its
+    safe-area fixes; this session's labels start at .5 to avoid a clash.
+19. Two different water cards (Diet vs Today) → one `WaterTodayCard` (with the animated glass) everywhere.
 
 ## Common tasks (recipes)
 

@@ -39,7 +39,7 @@ export function NutritionSection({ start, end }: { start: string; end: string })
         <MetricTile
           label="Avg kcal"
           value={String(s.avgCalories)}
-          sub={`${diff > 0 ? '+' : ''}${diff} vs ${targets.calories}`}
+          sub={`${diff > 0 ? '+' : ''}${diff} vs goal`}
           subColor={isOnTarget(s.avgCalories, targets.calories) ? 'success' : 'warning'}
         />
         <MetricTile label="On target" value={`${s.daysOnTarget}/${s.loggedDays}`} sub="days ±10%" />

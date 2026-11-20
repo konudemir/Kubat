@@ -5,7 +5,7 @@ const session = { access_token: 'x.eyJzdWIiOiJ1MSJ9.y', token_type: 'bearer', ex
   user: { id: '00000000-0000-0000-0000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'demir@example.com', app_metadata: {}, user_metadata: {}, created_at: '2025-01-01T00:00:00Z' } };
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: scheme });
+  const ctx = await browser.newContext({ viewport: { width: Number(process.env.VW || 390), height: Number(process.env.VH || 844) }, deviceScaleFactor: 1, colorScheme: scheme });
   await ctx.route(/supabase\.co/, require('./mock'));
   await ctx.route(/u\.expo\.dev/, (r) => r.abort());
   const page = await ctx.newPage();
@@ -15,7 +15,7 @@ const session = { access_token: 'x.eyJzdWIiOiJ1MSJ9.y', token_type: 'bearer', ex
   await page.goto('http://localhost:8081/');
   const extra = JSON.parse(process.env.SETTINGS || '{}');
   await page.evaluate(([s, theme, seen, extra]) => {
-    localStorage.setItem('sb-abcdefghijklmnop-auth-token', JSON.stringify(s));
+    if (!extra.__nosession) localStorage.setItem('sb-abcdefghijklmnop-auth-token', JSON.stringify(s));
     localStorage.setItem('kubat-whatsnew', JSON.stringify({ state: { lastSeen: seen }, version: 1 }));
     localStorage.setItem('kubat-settings', JSON.stringify({ state: { theme, hydratedForUser: s.user.id, name: '', onboardingDone: true, ...extra }, version: 1 }));
   }, [session, scheme, process.env.SEEN || '2099-01-01.1', extra]);

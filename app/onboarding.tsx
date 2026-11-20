@@ -1,6 +1,6 @@
 import { router, Stack } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BackHandler, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { SlideInLeft, SlideInRight, SlideOutLeft, SlideOutRight, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -85,7 +85,10 @@ export default function Onboarding() {
     return () => sub.remove();
   });
 
+  const finishing = useRef(false);
   const finish = () => {
+    if (finishing.current) return;
+    finishing.current = true;
     const s = useSettings.getState();
     s.set({
       name: d.name.trim(),
@@ -164,7 +167,7 @@ export default function Onboarding() {
   const skippable = step === 'name' || step === 'target';
   return (
     <GestureDetector gesture={swipe}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.bg }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.bg }}>
         <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
         <View style={{ paddingTop: insets.top + spacing.sm, paddingHorizontal: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: insets.top + 56 }}>
           <View style={{ width: 44 }}>{idx > 0 ? <IconButton icon="chevron-back" onPress={back} label="Back" /> : null}</View>

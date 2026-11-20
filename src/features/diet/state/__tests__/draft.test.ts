@@ -1,8 +1,9 @@
-jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
-
 import { today } from '@/lib/dates';
-import { useMealDraft } from '../draft';
 import { useDietDay } from '../day';
+import { useMealDraft } from '../draft';
+
+// Persisted stores need AsyncStorage (hoisted above the imports by babel-jest).
+jest.mock('@react-native-async-storage/async-storage', () => jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
 describe('meal draft', () => {
   it('falls back to today when reset with an empty date (cleared draft)', () => {
@@ -23,5 +24,16 @@ describe('diet day direction', () => {
     expect(useDietDay.getState().dir).toBe(-1);
     useDietDay.getState().setDay('2026-11-21');
     expect(useDietDay.getState().dir).toBe(1);
+  });
+});
+
+describe('diet day midnight rollover', () => {
+  it('follows today only while the user is on today', () => {
+    useDietDay.setState({ day: '2026-11-20', followsToday: true, dir: 1 });
+    useDietDay.getState().rollToToday('2026-11-21');
+    expect(useDietDay.getState().day).toBe('2026-11-21');
+    useDietDay.setState({ day: '2026-11-15', followsToday: false });
+    useDietDay.getState().rollToToday('2026-11-22');
+    expect(useDietDay.getState().day).toBe('2026-11-15');
   });
 });

@@ -1,4 +1,6 @@
-import { RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { HeaderHeightContext } from 'expo-router/build/react-navigation/elements/index';
+import { useContext } from 'react';
+import { KeyboardAvoidingView, RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { spacing, tabBar, useTheme } from '@/theme';
@@ -29,13 +31,16 @@ export function Screen({ children, scroll = true, onRefresh, refreshing = false,
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
+  // Android edge-to-edge doesn't resize the window for the keyboard: pad for it
+  // (offset = header height, since the KAV frame is relative to the screen body).
+  const headerHeight = useContext(HeaderHeightContext) ?? 0;
   const pad: ViewStyle = {
     padding: padded ? spacing.lg : 0,
     paddingTop: (padded ? spacing.lg : 0) + (safeTop ? insets.top : 0),
     gap: spacing.lg,
   };
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={headerHeight} style={{ flex: 1, backgroundColor: c.bg }}>
       {scroll ? (
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -52,7 +57,7 @@ export function Screen({ children, scroll = true, onRefresh, refreshing = false,
         <View style={[{ flex: 1 }, pad, contentStyle]}>{children}</View>
       )}
       {footer ? <View style={{ paddingBottom: insets.bottom, backgroundColor: c.surface }}>{footer}</View> : null}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
