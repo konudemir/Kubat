@@ -13,6 +13,9 @@ import { useMealDraft } from '../state/draft';
 import { ClipboardWatcher } from './ClipboardWatcher';
 import { requestAiMeal, usePremium } from '@/features/premium/api';
 import { aiErrorMessage } from '@/features/premium/logic';
+import { useConsents } from '@/features/legal/api';
+import { AiNoticeSheet } from '@/features/legal/components/AiNoticeSheet';
+import { legalLang, lt } from '@/features/legal/lang';
 
 /**
  * Fuel-Log flow: describe -> copy prompt -> paste into any AI chat ->
@@ -27,10 +30,14 @@ export function AiDescribe() {
   const premium = usePremium();
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const consents = useConsents();
+  const [notice, setNotice] = useState(false);
 
   /** Premium: built-in AI returns the JSON directly, then the same parse -> review path. */
-  const logWithAi = async () => {
+  const logWithAi = async (acknowledged = false) => {
     if (!draft.description.trim()) return toast.error('Describe your meal first');
+    // First use: one-time notice that the meal text goes to Anthropic (stored in consents).
+    if (!acknowledged && !consents.status?.aiNotice) return setNotice(true);
     setAiBusy(true);
     setAiError(null);
     try {
@@ -80,6 +87,7 @@ export function AiDescribe() {
 
   return (
     <View style={{ gap: spacing.lg }}>
+      <AiNoticeSheet visible={notice} onClose={() => setNotice(false)} onAccepted={() => void logWithAi(true)} />
       <ClipboardWatcher
         onAnswer={(text) => {
           toast.info('Found the AI answer on your clipboard');
@@ -114,6 +122,9 @@ export function AiDescribe() {
         />
         <Text size="xs" color="textSecondary">
           Paste the prompt into any AI chat, then copy its whole answer and come back.
+        </Text>
+        <Text size="xs" color="textMuted">
+          {lt(legalLang(), 'aiPasteNote')}
         </Text>
       </Card>
       <Card style={{ gap: spacing.md }}>

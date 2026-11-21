@@ -9,6 +9,18 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-21.13',
+    title: 'Privacy, consent and account deletion',
+    notes: [
+      'New Profile → Privacy: see what you agreed to and when, read every document in English or Turkish, and withdraw your health-data consent',
+      'Delete account now removes your login and all your data for good (type DELETE to confirm, export first if you like). "Delete all data" keeps the account',
+      'Kubat asks you once to accept the Terms and give consent for your health data. Sign-up asks for your year of birth (18+ only)',
+      'Before your first Log with AI you see exactly what is sent: only the meal text',
+      'Exercise pictures are now Kubat’s own drawings, with new step-by-step instructions',
+      'Profile → About shows the health disclaimer and the open-source licences. A warning appears if you set calories below the safe minimum',
+    ],
+  },
+  {
     label: '2026-11-21.12',
     title: 'Safer account and data',
     notes: [

@@ -124,6 +124,11 @@ jobs:
         continue-on-error: true
         run: supabase functions deploy ai-meal --use-api --yes
 
+      - name: Deploy Edge Function (delete-account)
+        # Account deletion (app + web page). Retries once; failure doesn't block the app update.
+        continue-on-error: true
+        run: supabase functions deploy delete-account --use-api --yes || (sleep 15 && supabase functions deploy delete-account --use-api --yes)
+
       - name: Generated DB types (compare with src/lib/database.types.ts)
         continue-on-error: true
         run: |

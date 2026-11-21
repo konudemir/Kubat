@@ -1,3 +1,17 @@
+-- Sign-up metadata as the app sends it (birth year + the three sign-up choices).
+create or replace function pg_temp.kubat_signup_meta(birth_year int, with_health boolean default true) returns jsonb
+language sql as $$
+  select jsonb_build_object(
+    'birth_year', birth_year,
+    'consents', jsonb_build_array(
+      jsonb_build_object('type', 'terms', 'action', 'accepted', 'version', 'v1', 'locale', 'en', 'app_version', 'test'),
+      jsonb_build_object('type', 'privacy', 'action', 'acknowledged', 'version', 'v1', 'locale', 'en', 'app_version', 'test')
+    ) || case when with_health
+      then jsonb_build_array(jsonb_build_object('type', 'health_consent', 'action', 'accepted', 'version', 'v1', 'locale', 'en', 'app_version', 'test'))
+      else '[]'::jsonb end
+  )
+$$;
+
 -- Shared fixtures for the SQL tests (included with \ir, run as postgres).
 -- kubat_test_seed(u) creates an auth user and ONE row in EVERY user table.
 -- A new user table must get a fixture row here, otherwise
@@ -12,7 +26,7 @@ declare
   me uuid := gen_random_uuid();
 begin
   delete from auth.users where id = u; -- cascades: makes re-runs idempotent
-  insert into auth.users (id, email) values (u, u::text || '@test.invalid');
+  insert into auth.users (id, email, raw_user_meta_data) values (u, u::text || '@test.invalid', pg_temp.kubat_signup_meta(1990));
   insert into public.profiles (id, user_id) values (u, u);
   insert into public.exercises (user_id, name) values (u, 'Custom');
   insert into public.workout_templates (id, user_id, name) values (tpl, u, 'Push');

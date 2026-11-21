@@ -436,3 +436,8 @@ enabled = true
 #   supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
 [functions.ai-meal]
 verify_jwt = true
+
+# Permanent account deletion (app: Profile → Privacy, and web/delete-account/).
+# Uses the service role key that Supabase injects into the function — never in the app.
+[functions.delete-account]
+verify_jwt = true

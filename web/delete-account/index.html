@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete your Kubat account</title>
+<link rel="stylesheet" href="../style.css">
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+</head>
+<body><main>
+<p class="nav"><a href="../index.html">Kubat</a> · <a href="#tr">Türkçe</a></p>
+<h1>Delete your Kubat account</h1>
+<p>You can delete your account and <strong>all</strong> of its data (workouts, meals, weigh-ins, body measurements, goals,
+consent records) without the app. Deletion is immediate and permanent. Copies in our provider's backups are
+overwritten within the backup retention period stated in the <a href="../legal/en/privacy.html">Privacy Notice</a>.</p>
+<p class="muted">In the app: Profile → Privacy → Delete account. You can also export your data there first.</p>
+
+<div class="card" id="self" hidden>
+  <h2>Option 1 — delete it yourself</h2>
+  <form id="signin">
+    <label for="email">Email / E-posta</label><input id="email" type="email" autocomplete="email" required>
+    <label for="password">Password / Şifre</label><input id="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Sign in / Giriş yap</button>
+  </form>
+  <form id="confirm" hidden>
+    <p>Signed in as <strong id="who"></strong>.</p>
+    <label for="typed">Type DELETE to confirm / Onaylamak için DELETE yazın</label><input id="typed" autocomplete="off">
+    <button type="submit" class="danger" id="del" disabled>Delete my account permanently / Hesabımı kalıcı olarak sil</button>
+  </form>
+  <p class="msg" id="msg" role="status"></p>
+</div>
+
+<div class="card">
+  <h2>Option 2 — ask us by email</h2>
+  <p>Send an email <span id="mail-from">from the address you use for Kubat</span> to <a id="mail" href="#">[PRIVACY CONTACT EMAIL]</a> with the subject
+  “Delete my Kubat account”. We confirm by email and delete the account within 30 days (usually much sooner).</p>
+</div>
+
+<h2 id="tr">Kubat hesabını sil</h2>
+<p>Hesabınızı ve <strong>tüm</strong> verilerinizi (antrenmanlar, öğünler, tartılmalar, vücut ölçüleri, hedefler, onay kayıtları)
+uygulama olmadan silebilirsiniz. Silme işlemi anında ve kalıcıdır. Sağlayıcımızın yedeklerindeki kopyalar,
+<a href="../legal/tr/privacy.html">Aydınlatma Metni</a>'nde belirtilen yedek saklama süresi içinde üzerine yazılır.</p>
+<p>Yukarıdaki 1. seçenekle kendiniz silebilir ya da Kubat'ta kullandığınız e-posta adresinden
+<a id="mail-tr" href="#">[KVKK İLETİŞİM E-POSTASI]</a> adresine “Kubat hesabımı sil” konulu bir e-posta gönderebilirsiniz.
+Talebinizi e-postayla doğrular ve en geç 30 gün içinde sonuçlandırırız.</p>
+
+<script>
+(function () {
+  var cfg = window.KUBAT_CONFIG || {};
+  if (cfg.contactEmail) {
+    ['mail', 'mail-tr'].forEach(function (id) {
+      var a = document.getElementById(id);
+      a.textContent = cfg.contactEmail;
+      a.href = 'mailto:' + cfg.contactEmail + '?subject=' + encodeURIComponent('Delete my Kubat account');
+    });
+  }
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) return; // email option only
+  document.getElementById('self').hidden = false;
+  // Session only in memory: nothing is stored in this browser.
+  var sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  var msg = document.getElementById('msg');
+  var say = function (t, err) { msg.textContent = t; msg.className = 'msg' + (err ? ' err' : ''); };
+  var typed = document.getElementById('typed');
+  typed.addEventListener('input', function () { document.getElementById('del').disabled = typed.value.trim() !== 'DELETE'; });
+  document.getElementById('signin').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    say('Signing in…');
+    var r = await sb.auth.signInWithPassword({ email: document.getElementById('email').value.trim(), password: document.getElementById('password').value });
+    if (r.error) return say('Sign-in failed. Check your email and password, or use option 2.', true);
+    document.getElementById('who').textContent = r.data.user.email;
+    document.getElementById('signin').hidden = true;
+    document.getElementById('confirm').hidden = false;
+    say('');
+  });
+  document.getElementById('confirm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (typed.value.trim() !== 'DELETE') return;
+    document.getElementById('del').disabled = true;
+    say('Deleting…');
+    var r = await sb.functions.invoke('delete-account', { body: { confirm: 'DELETE' } });
+    if (r.error) { document.getElementById('del').disabled = false; return say('Deletion failed. Try again or use option 2.', true); }
+    await sb.auth.signOut({ scope: 'local' });
+    document.getElementById('confirm').hidden = true;
+    say('Your account and all its data were deleted. / Hesabınız ve tüm verileri silindi.');
+  });
+})();
+</script>
+</main></body></html>

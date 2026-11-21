@@ -67,14 +67,13 @@ begin
     raise exception 'view public.% is not security_invoker', r.relname;
   end loop;
 
-  -- Every function has a fixed search_path; SECURITY DEFINER ones are not executable by authenticated
-  -- unless they are on the allow-list (they check the caller themselves).
+  -- Every function has a fixed search_path; SECURITY DEFINER ones are never executable by authenticated
+  -- (they are server-only: the service role or a trigger).
   for r in select p.oid::regprocedure::text as fn, p.prosecdef, p.proconfig, p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace loop
     if not coalesce(exists (select 1 from unnest(r.proconfig) x where x like 'search_path=%'), false) then
       raise exception 'function % has no fixed search_path', r.fn;
     end if;
-    if r.prosecdef and has_function_privilege('authenticated', r.fn::regprocedure, 'EXECUTE')
-       and r.proname not in ('delete_my_account_data') then
+    if r.prosecdef and has_function_privilege('authenticated', r.fn::regprocedure, 'EXECUTE') then
       raise exception 'SECURITY DEFINER function % is executable by authenticated', r.fn;
     end if;
   end loop;
@@ -217,6 +216,8 @@ declare
 begin
   res := pg_temp.kubat_try(a, format('select public.ai_usage_take(%L, 30, 1000)', a));
   if res not like 'err:%' then raise exception 'authenticated can call ai_usage_take (%)', res; end if;
+  res := pg_temp.kubat_try(a, format('select public.delete_user_account(%L)', a));
+  if res not like 'err:%' then raise exception 'authenticated can call delete_user_account (%)', res; end if;
   res := pg_temp.kubat_try(null, 'select public.delete_my_data()');
   if res not like 'err:%' then raise exception 'anon can call delete_my_data (%)', res; end if;
 end;

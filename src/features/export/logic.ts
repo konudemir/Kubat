@@ -20,6 +20,8 @@ export const EXPORT_TABLES = [
   'weigh_ins',
   'body_measurements',
   'runs',
+  'consents',
+  'ai_usage',
 ] as const satisfies readonly TableName[];
 
 export type ExportTable = (typeof EXPORT_TABLES)[number];

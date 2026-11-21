@@ -19,11 +19,15 @@ export async function signIn(email: string, password: string) {
   if (error) throw error;
 }
 
-/** Returns true if a session was created immediately (email confirmation off). */
-export async function signUp(email: string, password: string): Promise<boolean> {
-  const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+/**
+ * Returns true if a session was created immediately (email confirmation off).
+ * `data` = sign-up metadata (birth year + consents); a database trigger refuses the
+ * account without the required consents or under 18 (see the consents migration).
+ */
+export async function signUp(email: string, password: string, data: Record<string, unknown>): Promise<boolean> {
+  const { data: res, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data } });
   if (error) throw error;
-  return Boolean(data.session);
+  return Boolean(res.session);
 }
 
 /** Confirm a new account with the 6-digit code from the confirmation e-mail (signs in on success). */

@@ -89,6 +89,39 @@ export type Database = {
         }
         Relationships: []
       }
+      consents: {
+        Row: {
+          action: string
+          app_version: string
+          created_at: string
+          document_version: string
+          id: string
+          locale: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          app_version?: string
+          created_at?: string
+          document_version: string
+          id?: string
+          locale?: string | null
+          type: string
+          user_id?: string
+        }
+        Update: {
+          action?: string
+          app_version?: string
+          created_at?: string
+          document_version?: string
+          id?: string
+          locale?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       exercises: {
         Row: {
           category: string
@@ -856,6 +889,7 @@ export type Database = {
         Returns: string
       }
       delete_my_data: { Args: never; Returns: undefined }
+      delete_user_account: { Args: { p_user: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never

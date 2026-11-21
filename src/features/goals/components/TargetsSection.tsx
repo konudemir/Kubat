@@ -9,6 +9,8 @@ import { groupNumber, waterFromDisplay, waterToDisplay } from '@/lib/units';
 import { radius, spacing, useTheme } from '@/theme';
 import { macroKcal, macroPercents, macrosOutOfSync, rescaleMacros, type MacroTargets } from '../logic';
 import { NumField } from './NumField';
+import { belowCalorieFloor, calorieFloor } from '@/features/legal/logic';
+import { legalLang, lt } from '@/features/legal/lang';
 
 /**
  * Daily calories, macros (grams + % of calories) and water. Every field
@@ -21,6 +23,7 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
   const targets = useSettings((s) => s.targets);
   const waterGoal = useSettings((s) => s.waterGoalMl);
   const waterUnit = useSettings((s) => s.units.water);
+  const sex = useSettings((s) => s.body.sex);
   const set = useSettings((s) => s.set);
   const saved = useRecommendedPlan();
   const rec = recommended === undefined ? saved : recommended;
@@ -45,6 +48,14 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
     <Wrap style={{ gap: spacing.md }}>
       {bare ? null : <Label>Daily targets</Label>}
       <NumField label="Calories" value={targets.calories} suffix="kcal" decimals={0} recommended={rec?.calories} onCommit={setCalories} />
+      {belowCalorieFloor(targets.calories, sex) ? (
+        // Same floors as the plan (1200 f / 1500 m): a manual target below them gets a warning.
+        <View style={{ padding: spacing.md, borderRadius: radius.md, backgroundColor: c.dangerSoft }}>
+          <Text size="sm" color="danger" weight="semibold">
+            {lt(legalLang(), 'calorieWarning', { kcal: groupNumber(calorieFloor(sex)) })}
+          </Text>
+        </View>
+      ) : null}
       {offer ? (
         <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: c.accentSoft }}>
           <Text size="sm" weight="semibold">

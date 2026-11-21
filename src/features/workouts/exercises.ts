@@ -3,10 +3,8 @@ import { useMemo } from 'react';
 import { fetchAll, useRows } from '@/lib/db';
 import type { ExerciseRow } from '@/lib/db-types';
 import { supabase } from '@/lib/supabase';
-import { BUILTIN_EXERCISES, EXERCISE_IMAGES } from './data/exercises.generated';
+import { BUILTIN_EXERCISES } from './data/exercises';
 import type { Exercise } from './types';
-
-export { EXERCISE_IMAGES };
 
 const BUILTIN: Exercise[] = BUILTIN_EXERCISES.map((e) => ({
   id: e.id,

@@ -39,6 +39,8 @@ import DumbbellIcon from 'lucide-react-native/icons/dumbbell';
 import EllipsisIcon from 'lucide-react-native/icons/ellipsis';
 import EllipsisVerticalIcon from 'lucide-react-native/icons/ellipsis-vertical';
 import FileTextIcon from 'lucide-react-native/icons/file-text';
+import ShieldIcon from 'lucide-react-native/icons/shield';
+import BookOpenIcon from 'lucide-react-native/icons/book-open';
 import FlameIcon from 'lucide-react-native/icons/flame';
 import FootprintsIcon from 'lucide-react-native/icons/footprints';
 import GlassWaterIcon from 'lucide-react-native/icons/glass-water';
@@ -153,6 +155,8 @@ const ICONS = {
   'more-vertical': EllipsisVerticalIcon,
   'more': EllipsisIcon,
   'file-text': FileTextIcon,
+  shield: ShieldIcon,
+  'book-open': BookOpenIcon,
   'palette': PaletteIcon,
   'code': CodeIcon,
   'cloud-off': CloudOffIcon,

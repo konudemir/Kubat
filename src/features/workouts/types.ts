@@ -1,4 +1,4 @@
-/** A bundled exercise from free-exercise-db. */
+/** A bundled exercise (data/exercises.ts; own instructions and figures). */
 export type BuiltinExercise = {
   id: string;
   name: string;

@@ -3,11 +3,21 @@ import { readFileSync } from 'node:fs';
 
 import { LEGAL_DOCS, LEGAL_DOC_IDS } from '../data/documents.generated';
 
-const { buildLegalModule, OUT } = require('../../../../scripts/build-legal.js') as { buildLegalModule: () => string; OUT: string };
+const { buildLegalModule, buildWebPages, OUT } = require('../../../../scripts/build-legal.js') as {
+  buildLegalModule: () => string;
+  buildWebPages: () => Record<string, string>;
+  OUT: string;
+};
 
 describe('bundled legal documents', () => {
   it('are in sync with /legal (run `npm run legal` after editing)', () => {
     expect(readFileSync(OUT, 'utf8')).toBe(buildLegalModule());
+  });
+
+  it('web copies in web/legal are in sync too', () => {
+    const pages = buildWebPages();
+    expect(Object.keys(pages)).toHaveLength(6);
+    for (const [path, html] of Object.entries(pages)) expect(readFileSync(`${__dirname}/../../../../${path}`, 'utf8')).toBe(html);
   });
 
   it('exist in English and Turkish with the same version', () => {
