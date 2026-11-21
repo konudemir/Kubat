@@ -103,12 +103,12 @@ export default function WeightScreen() {
           <LineChart
             series={[
               { points: toPts(daily), color: 'textMuted', dots: true, width: 1 },
-              { points: toPts(ma), color: 'accent', width: 3 },
+              { points: toPts(ma), color: 'text' },
             ]}
             formatY={(v) => trimNumber(v, 1)}
             formatX={(x) => formatShortDate(new Date(x))}
           />
-          <Legend items={[{ label: 'Weigh-ins', color: 'textMuted' }, { label: '7-day average', color: 'accent' }]} />
+          <Legend items={[{ label: 'Weigh-ins', color: 'textMuted' }, { label: '7-day average', color: 'text' }]} />
         </Card>
         {q.isLoading ? (
           <SkeletonList />

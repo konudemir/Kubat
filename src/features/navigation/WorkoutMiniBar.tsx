@@ -32,7 +32,7 @@ export function WorkoutMiniBar() {
           borderRadius: radius.lg,
           backgroundColor: c.tabBar,
         }}>
-        <View style={{ width: spacing.sm, height: spacing.sm, borderRadius: radius.pill, backgroundColor: c.accent }} />
+        <View style={{ width: spacing.sm, height: spacing.sm, borderRadius: radius.pill, backgroundColor: c.workouts }} />
         <View style={{ flex: 1 }}>
           <Text size="sm" weight="semibold" numberOfLines={1}>
             {workout.name}

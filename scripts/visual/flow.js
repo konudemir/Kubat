@@ -17,7 +17,7 @@ const session = { access_token: 'x.eyJzdWIiOiJ1MSJ9.y', token_type: 'bearer', ex
   await page.evaluate(([s, theme, seen, extra]) => {
     if (!extra.__nosession) localStorage.setItem('sb-abcdefghijklmnop-auth-token', JSON.stringify(s));
     localStorage.setItem('kubat-whatsnew', JSON.stringify({ state: { lastSeen: seen }, version: 1 }));
-    localStorage.setItem('kubat-settings', JSON.stringify({ state: { theme, hydratedForUser: s.user.id, name: '', onboardingDone: true, ...extra }, version: 1 }));
+    localStorage.setItem('kubat-settings', JSON.stringify({ state: { theme, hydratedForUser: s.user.id, name: '', onboardingDone: true, ...extra }, version: 2 }));
   }, [session, scheme, process.env.SEEN || '2099-01-01.1', extra]);
   for (const [op, arg] of steps) {
     try {

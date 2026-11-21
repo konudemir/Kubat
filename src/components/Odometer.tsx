@@ -32,7 +32,7 @@ function DigitColumn({ digit, size, lineH, color, weight, delay }: { digit: numb
  * Pass a pre-formatted string ("1,240", "78.4"); non-digits are static.
  * Reanimated springs follow the system reduce-motion setting (jump to value).
  */
-export function Odometer({ value, size = 'xl', color = 'text', weight = 'semibold' }: { value: string; size?: keyof typeof font; color?: keyof ColorTokens; weight?: keyof typeof fw }) {
+export function Odometer({ value, size = 'xl', color = 'text', weight = 'bold' }: { value: string; size?: keyof typeof font; color?: keyof ColorTokens; weight?: keyof typeof fw }) {
   const lineH = leading[size];
   const chars = value.split('');
   return (

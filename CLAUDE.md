@@ -137,12 +137,17 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
     `sm 8` (inputs, set rows) / `md 14` (buttons, chips, tiles) / `lg 22` (cards, sheets, tab bar) + `pill` for circles;
     `control` heights 32/36/48/56; `icon` sizes 16/20/24 + one stroke (1.75); `elevation` 0–3 = bg / surface / surfaceRaised
     (no shadows); `motion` fast 150 / base 220, critically damped spring (no overshoot), `pressScale 0.98`, `pressedOpacity 0.6`.
-  - **Color**: refined Ocean — ink-navy neutrals, ONE accent (Kubat cyan `#45C8E4` dark / `#0A7891` light) for primary actions and
-    key data only. Selection states are neutral-inverted (text-colored fill: chips, week strip, calendar), not accent.
-    Semantic success/warning/danger only where they mean something; macro colors (protein/carbs/fat) and water are data colors
-    for bars/dots only. `__tests__/contrast.test.ts` enforces WCAG AA for text in both themes.
+  - **Color — "Oat & Violet"** (Part 3, 2026-11-21, light-first; dark mode mirrors it): warm oat background (never pure white),
+    warm-white cards, ink text, ONE ultraviolet accent (`#5B47F0` light / `#8E80FF` dark) for primary actions and calories.
+    **Category colors, used the same everywhere** (rings, bars, charts, calendar dots, tags): calories = violet, protein =
+    raspberry, carbs = honey, fat = teal, water = sky, workouts = ember (also runs/route). Key cards use a soft category tint
+    (`Card tone="calories" | "water" | "workouts" | "accent"` → `…Soft`): Today/Diet calorie card, water card, Workouts
+    "This week". Weight/body data is neutral ink (no category). Selection states stay neutral-inverted (ink fill).
+    Semantic success/warning/danger only where they mean something. `__tests__/contrast.test.ts` checks AA text on every
+    surface and tint, 3:1 for category colors, both themes. Default theme = light (settings v2 migrates installs once).
+    Splash/native window colors live in app.config.ts (changing them needs a new APK — not done).
   - **Type**: Inter, tabular figures on every `<Text>` and `useFontStyle()` input. `<Num value unit>` = big number + smaller muted
-    unit on the same baseline ("82.4 kg"). `Label` = small muted sentence-case label; `Caps` = table headers only.
+    unit on the same baseline ("82.4 kg"); xl/display numbers are bold for contrast. The wordmark size is `brand.wordmark`. `Label` = small muted sentence-case label; `Caps` = table headers only.
     Weights: regular/medium/semibold/bold (no 800).
   - **Icons**: Lucide only (`components/Icon.tsx`, deep imports, semantic names like `plus`, `dumbbell`). Add one = one line there.
     No emoji in UI copy.
@@ -213,8 +218,8 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `components/Bits.tsx` (eased timing, no overshoot). Rulers: ticks swell near the center (RN Animated, native driver),
   edge fades, majors on round values (`logic/ruler.ts`), haptic only every 5 steps (throttled) + once when settled.
   Body step: `GlideToggle` (sex), `MeasureCard` (border/value light up while its ruler moves), live age · BMI pill.
-- **Calendar**: markers = workout (accent), diet (success within ±10 % of the kcal target, warning outside), weigh-in/measurement
-  (fat/purple). Workouts land on the LOCAL day of `started_at`. Shared picker: `components/CalendarSheet` (+ `MonthGrid`, swipe
+- **Calendar**: markers = workout (workouts/ember), diet (success within the Goals on-target range, warning outside), weigh-in/measurement
+  (neutral grey). Workouts land on the LOCAL day of `started_at`. Shared picker: `components/CalendarSheet` (+ `MonthGrid`, swipe
   to change month); `DayPickerSheet` adds markers and is used by Diet's DateNav and Workout history. Entry points: Today header
   date + calendar button, week-strip long-press (→ day), History calendar button.
   Logging a past workout: `logPastWorkout(startedAt, minutes, template?)` opens the normal editor with a backdated `startedAt`
@@ -254,7 +259,7 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **Expo owner = `konudemirs-team`**: the given EAS project id belongs to that account (not the personal `konudemir` account); EAS refuses a mismatched `owner`.
 - **Expo SDK 58** (latest stable at creation). `typedRoutes` off so `tsc` gives the same result locally and in CI.
 - **Charts are custom SVG** (`src/components/Charts.tsx`) instead of react-native-gifted-charts: no extra native peer deps (it wants linear-gradient libs), full token theming, pure JS. Swap later if desired (OTA if pure JS).
-- **Theme default = dark** (dark-first); user can choose System/Light/Dark.
+- **Theme default = light** (light-first since 2026-11-21.9); user can choose System/Light/Dark.
 - **Forgot password** uses a 6-digit recovery **code** (OTP) entered in-app — requires the Supabase "Reset password" email template to include `{{ .Token }}` (SETUP.md). No deep links needed.
 - **"Delete account data"** deletes all rows via RPC; the auth user itself stays (deleting auth users needs a service-role key/edge function).
 - **React-Compiler lint rules** (`react-hooks/set-state-in-effect`, `purity`, `refs`, `preserve-manual-memoization`) are warnings, not errors — the compiler isn't enabled.
@@ -271,6 +276,8 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 
 Native-only ideas parked until a new APK is acceptable (nothing here is required today):
 - `expo-sharing`: share the export as a real .json file (today: text share + Save as file).
+- Splash / window background / notification color in `app.config.ts` are still the old navy (`#0B1220`, `#22D3EE`) → switch to
+  Oat & Violet (light splash `#F0EADF`, dark `#121118`, accent `#5B47F0`) with the next APK.
 
 ## TODO
 

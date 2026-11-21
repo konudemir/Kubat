@@ -12,7 +12,7 @@ import { formatDateTime, formatDuration } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
 import { distanceToDisplay, metersPerUnit } from '@/lib/units';
-import { spacing, useTheme } from '@/theme';
+import { control, radius, spacing, touch, useTheme } from '@/theme';
 
 /** Run summary / detail: route map, stats, splits. */
 export default function RunDetail() {
@@ -65,7 +65,7 @@ export default function RunDetail() {
         }}
       />
       <Screen onRefresh={() => q.refetch()} refreshing={q.isRefetching}>
-        <RouteMap segments={segments} style={{ height: 280 }} />
+        <RouteMap segments={segments} style={{ height: control.lg * 5 }} />
         <Input value={title} onChangeText={setTitle} onEndEditing={() => title.trim() && title !== run.title && updateRun(run, { title: title.trim() })} />
         <Text color="textSecondary">{formatDateTime(run.started_at)}</Text>
         <Card style={{ gap: spacing.lg }}>
@@ -93,13 +93,13 @@ export default function RunDetail() {
               const w = Math.max(0.15, Math.min(1, (Math.min(...splits.map((x) => (x.duration_s / x.distance_m) * unitM)) / p)));
               return (
                 <Row key={s.index}>
-                  <Text tabular style={{ width: 44 }} color="textSecondary">
+                  <Text style={{ width: touch.min }} color="textSecondary">
                     {s.distance_m >= unitM * 0.99 ? s.index : distanceToDisplay(s.distance_m, unit).toFixed(2)}
                   </Text>
-                  <View style={{ flex: 1, height: 22, justifyContent: 'center' }}>
-                    <View style={{ width: `${w * 100}%`, height: 14, borderRadius: 7, backgroundColor: s.duration_s === fastest ? c.accent : c.accentSoft }} />
+                  <View style={{ flex: 1, height: spacing.xl, justifyContent: 'center' }}>
+                    <View style={{ width: `${w * 100}%`, height: spacing.md, borderRadius: radius.pill, backgroundColor: s.duration_s === fastest ? c.workouts : c.workoutsSoft }} />
                   </View>
-                  <Text tabular weight="semibold" style={{ width: 60, textAlign: 'right' }}>
+                  <Text weight="semibold" style={{ width: control.lg, textAlign: 'right' }}>
                     {formatPace(p)}
                   </Text>
                 </Row>

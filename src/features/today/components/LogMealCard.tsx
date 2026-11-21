@@ -46,7 +46,7 @@ export function LogMealCard({ day, entries, items }: { day: string; entries: Mea
   };
 
   return (
-    <Card tone="accent" style={{ gap: spacing.md }}>
+    <Card style={{ gap: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm }}>
         <View style={{ flex: 1 }}>
           <Label>{day === today() ? 'Log meal' : `Log meal · ${formatDayLabel(day)}`}</Label>

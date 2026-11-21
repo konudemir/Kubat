@@ -75,7 +75,7 @@ export function Num({
   value,
   unit,
   size = 'xl',
-  weight = 'semibold',
+  weight,
   color = 'text',
   unitColor = 'textSecondary',
   prefix,
@@ -93,7 +93,7 @@ export function Num({
   numberOfLines?: number;
 }) {
   return (
-    <Text size={size} weight={weight} color={color} align={align} numberOfLines={numberOfLines} adjustsFontSizeToFit={numberOfLines === 1} minimumFontScale={0.7}>
+    <Text size={size} weight={weight ?? (size === 'xl' || size === 'display' ? 'bold' : 'semibold')} color={color} align={align} numberOfLines={numberOfLines} adjustsFontSizeToFit={numberOfLines === 1} minimumFontScale={0.7}>
       {prefix ? (
         <Text size={UNIT_SIZE[size]} weight="medium" color={unitColor}>
           {prefix}

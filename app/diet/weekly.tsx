@@ -52,6 +52,7 @@ export default function WeeklySummary() {
         <Card style={{ gap: spacing.md }}>
           <Label>Calories per day</Label>
           <BarChart
+            color="calories"
             bars={days.map((d) => {
               const kcal = byDay.get(d)?.calories ?? 0;
               return { label: dowShort(fromDay(d).getDay()), value: kcal, highlight: isOnTarget(kcal, goals.calories, goals.onTarget) };

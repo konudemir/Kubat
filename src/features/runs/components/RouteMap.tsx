@@ -72,7 +72,7 @@ export function RouteMap({ segments, follow, style, interactive = true }: Props)
             id="marker-circles"
             paint={{
               'circle-radius': 7,
-              'circle-color': ['match', ['get', 'kind'], 'start', c.success, 'end', c.danger, c.accent],
+              'circle-color': ['match', ['get', 'kind'], 'start', c.success, 'end', c.danger, c.workouts],
               'circle-stroke-width': 3,
               'circle-stroke-color': c.white,
             }}

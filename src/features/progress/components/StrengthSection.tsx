@@ -54,7 +54,7 @@ export function StrengthSection({ start, end }: { start: string; end: string }) 
       </Card>
       <Card style={{ gap: spacing.md }}>
         <Text weight="semibold">Workouts per week</Text>
-        <BarChart height={140} target={goals.workoutsPerWeek} bars={weeks.map((w) => ({ label: formatShortDate(fromDay(w.week)), value: w.count, highlight: w.count >= goals.workoutsPerWeek }))} />
+        <BarChart height={140} color="workouts" target={goals.workoutsPerWeek} bars={weeks.map((w) => ({ label: formatShortDate(fromDay(w.week)), value: w.count, highlight: w.count >= goals.workoutsPerWeek }))} />
         <Text size="xs" color="textSecondary">
           Highlighted weeks reached your goal of {goals.workoutsPerWeek} workouts (line).
         </Text>
@@ -63,7 +63,7 @@ export function StrengthSection({ start, end }: { start: string; end: string }) 
         <Text weight="semibold">Weekly volume</Text>
         <LineChart
           height={170}
-          series={[{ points: weeks.map((w) => ({ x: fromDay(w.week).getTime(), y: weightToDisplay(w.volume, unit) })), color: 'accent', fill: true }]}
+          series={[{ points: weeks.map((w) => ({ x: fromDay(w.week).getTime(), y: weightToDisplay(w.volume, unit) })), color: 'workouts', fill: true }]}
           formatY={compact}
           formatX={(x) => formatShortDate(new Date(x))}
           formatTooltip={(p) => `${compact(p.y)} ${unit} · wk of ${formatShortDate(new Date(p.x))}`}

@@ -51,7 +51,7 @@ export function NameStep({ name, onChange, onSubmit }: { name: string; onChange:
         returnKeyType="next"
         onSubmitEditing={onSubmit}
         maxLength={40}
-        style={[{ fontSize: 34, color: c.text, borderBottomWidth: 2, borderBottomColor: name ? c.accent : c.border, paddingVertical: spacing.md, borderRadius: radius.sm }, ff]}
+        style={[{ fontSize: font.xl, color: c.text, borderBottomWidth: 2, borderBottomColor: name ? c.accent : c.border, paddingVertical: spacing.md, borderRadius: radius.sm }, ff]}
       />
     </View>
   );

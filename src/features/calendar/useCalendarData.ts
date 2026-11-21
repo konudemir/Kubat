@@ -39,9 +39,9 @@ export function useCalendarData(start: string, end: string) {
 export function markerDots(m: DayMarkers | undefined): (keyof ColorTokens)[] {
   if (!m) return [];
   const out: (keyof ColorTokens)[] = [];
-  if (m.workout) out.push('accent');
+  if (m.workout) out.push('workouts');
   if (m.diet) out.push(m.diet === 'on' ? 'success' : 'warning');
-  if (m.body) out.push('fat');
+  if (m.body) out.push('textSecondary');
   return out;
 }
 

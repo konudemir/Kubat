@@ -1,13 +1,13 @@
 import { View } from 'react-native';
 
 import { Label, Text } from '@/components';
-import { font } from '@/theme';
+
 
 export function StatTile({ label, value, unit, big }: { label: string; value: string; unit?: string; big?: boolean }) {
   return (
     <View style={{ flex: 1, alignItems: 'center' }}>
       <Label>{label}</Label>
-      <Text weight="bold" tabular style={{ fontSize: big ? font.display : font.xl }}>
+      <Text weight="bold" size={big ? 'display' : 'xl'}>
         {value}
       </Text>
       {unit ? (

@@ -6,7 +6,7 @@ import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { Label, Segmented, Text, useFontStyle } from '@/components';
 import { formatShortDate } from '@/lib/dates';
 import { kgToLb, lbToKg, trimNumber, type WeightUnit } from '@/lib/units';
-import { radius, spacing, useTheme } from '@/theme';
+import { font, radius, spacing, useTheme } from '@/theme';
 import { EASE, enterUp, GlideToggle, PaceSlider } from '../components/Bits';
 import { Ruler } from '../components/Ruler';
 import { ageFromBirthYear, bmi, bmiCategory, PACE_KG_PER_WEEK, projectedDate, type BmiCategory, type Goal, type Pace, type Sex } from '../logic/plan';
@@ -26,7 +26,7 @@ function BigValue({ value, unit, active }: { value: string; unit?: string; activ
   const color = useAnimatedStyle(() => ({ color: interpolateColor(a.value, [0, 1], [c.text, c.accent]) }));
   return (
     <Animated.View style={[{ flexDirection: 'row', alignItems: 'baseline', transformOrigin: 'right' }, style]}>
-      <Animated.Text style={[{ fontSize: 32, fontVariant: ['tabular-nums'] }, heavy, color]} numberOfLines={1}>
+      <Animated.Text style={[{ fontSize: font.xl, fontVariant: ['tabular-nums'] }, heavy, color]} numberOfLines={1}>
         {value}
       </Animated.Text>
       {unit ? <Text size="md" color="textSecondary">{` ${unit}`}</Text> : null}
@@ -42,10 +42,10 @@ function MeasureCard({ label, value, unit, index, extra, children }: { label: st
   useEffect(() => {
     a.value = withTiming(active ? 1 : 0, { duration: 220, easing: EASE });
   }, [active, a]);
-  const border = useAnimatedStyle(() => ({ borderColor: interpolateColor(a.value, [0, 1], [c.border, c.accent]) }));
+  const border = useAnimatedStyle(() => ({ borderColor: interpolateColor(a.value, [0, 1], [c.surface, c.accent]) }));
   return (
     <Animated.View entering={enterUp(120 + index * 70)}>
-      <Animated.View style={[{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1.5, paddingTop: spacing.md, overflow: 'hidden' }, border]}>
+      <Animated.View style={[{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 2, paddingTop: spacing.md, overflow: 'hidden' }, border]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, gap: spacing.sm }}>
           <Label>{label}</Label>
           {extra}
@@ -77,7 +77,7 @@ function LiveSummary({ age, kg, cm }: { age: number; kg: number; cm: number }) {
   const dot = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(t.value, [0, 1, 2, 3], colors) }));
   return (
     <Animated.View entering={enterUp(380)} style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
-      <Animated.View style={[{ width: 10, height: 10, borderRadius: 5 }, dot]} />
+      <Animated.View style={[{ width: spacing.sm, height: spacing.sm, borderRadius: radius.pill }, dot]} />
       <Text size="sm" weight="semibold" tabular>
         {age} yrs · BMI {value.toFixed(1)}
       </Text>

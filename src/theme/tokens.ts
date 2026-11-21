@@ -63,6 +63,9 @@ export const radius = {
   pill: 999,
 } as const;
 
+/** The Kubat wordmark (onboarding / sign-in only — a logo, not part of the type scale). */
+export const brand = { wordmark: 64, wordmarkDot: 14 } as const;
+
 /* ── Sizes ─────────────────────────────────────────────────────────────── */
 /** Minimum touch targets (dp). Mid-workout controls use `large`. */
 export const touch = {
@@ -108,9 +111,16 @@ export const motion = {
   pressedOpacity: 0.6,
 } as const;
 
-/* ── Colors ────────────────────────────────────────────────────────────── */
+/* ── Colors: "Oat & Violet" ───────────────────────────────────────────────
+ * Light-first. Warm oat paper, ink text, one confident ultraviolet accent
+ * (actions + calories), and a small set of category colors used the same
+ * way everywhere (rings, bars, charts, calendar, tags):
+ *   calories = violet · protein = raspberry · carbs = honey · fat = teal
+ *   water = sky · workouts = ember
+ * Each category has a `…Soft` tint for key cards (colored surfaces, not grey boxes).
+ */
 export type ColorTokens = {
-  /** Elevation 0: screen background. */
+  /** Elevation 0: screen background (warm, never pure white). */
   bg: string;
   /** Elevation 1: cards, lists, tab bar. */
   surface: string;
@@ -125,6 +135,7 @@ export type ColorTokens = {
   textMuted: string;
   accent: string;
   accentPressed: string;
+  /** Tinted surface for the key card on a screen (and the accent's soft fills). */
   accentSoft: string;
   onAccent: string;
   success: string;
@@ -132,13 +143,17 @@ export type ColorTokens = {
   warning: string;
   danger: string;
   dangerSoft: string;
-  /** Data colors (macro bars, dots) — never for chrome. */
+  /** Category colors (data: rings, bars, charts, dots, tags) — never for chrome. */
+  calories: string;
   protein: string;
   carbs: string;
   fat: string;
-  calories: string;
   water: string;
   workouts: string;
+  /** Category tints for key cards. */
+  caloriesSoft: string;
+  waterSoft: string;
+  workoutsSoft: string;
   routeLine: string;
   tabBar: string;
   tabActive: string;
@@ -150,69 +165,75 @@ export type ColorTokens = {
   black: string;
 };
 
-export const darkColors: ColorTokens = {
-  bg: '#0B1119',
-  surface: '#131B26',
-  surfaceRaised: '#1C2633',
-  border: '#232E3D',
-  control: '#2E3A4B',
-  text: '#EEF2F7',
-  textSecondary: '#97A3B4',
-  textMuted: '#6E7A8C',
-  accent: '#45C8E4',
-  accentPressed: '#30B2CF',
-  accentSoft: 'rgba(69, 200, 228, 0.14)',
-  onAccent: '#05202A',
-  success: '#4CC38A',
-  successSoft: 'rgba(76, 195, 138, 0.16)',
-  warning: '#F0A050',
-  danger: '#EF6F6C',
-  dangerSoft: 'rgba(239, 111, 108, 0.14)',
-  protein: '#E3889F',
-  carbs: '#D8B46C',
-  fat: '#A995EC',
-  calories: '#45C8E4',
-  water: '#5FA8F2',
-  workouts: '#45C8E4',
-  routeLine: '#45C8E4',
-  tabBar: '#1A2330',
-  tabActive: '#EEF2F7',
-  tabInactive: '#6E7A8C',
-  overlay: 'rgba(3, 6, 10, 0.62)',
+export const lightColors: ColorTokens = {
+  bg: '#F0EADF',
+  surface: '#FFFDF9',
+  surfaceRaised: '#F2EDE4',
+  border: '#E5DED2',
+  control: '#FFFFFF',
+  text: '#16141F',
+  textSecondary: '#5C5766',
+  textMuted: '#7A7484',
+  accent: '#5B47F0',
+  accentPressed: '#4834DA',
+  accentSoft: '#ECE9FF',
+  onAccent: '#FFFFFF',
+  success: '#177F48',
+  successSoft: '#E2F4E8',
+  warning: '#A8580A',
+  danger: '#C8322F',
+  dangerSoft: '#FBE7E5',
+  calories: '#5B47F0',
+  protein: '#D23C74',
+  carbs: '#A87100',
+  fat: '#0A8D98',
+  water: '#2271D6',
+  workouts: '#E2531F',
+  caloriesSoft: '#ECE9FF',
+  waterSoft: '#E4EFFC',
+  workoutsSoft: '#FDEBE2',
+  routeLine: '#E2531F',
+  tabBar: '#FFFDF9',
+  tabActive: '#16141F',
+  tabInactive: '#7A7484',
+  overlay: 'rgba(22, 20, 31, 0.36)',
   transparent: 'transparent',
   white: '#FFFFFF',
   black: '#000000',
 };
 
-export const lightColors: ColorTokens = {
-  bg: '#F2F4F7',
-  surface: '#FFFFFF',
-  surfaceRaised: '#EBEEF2',
-  border: '#E0E5EB',
-  control: '#FFFFFF',
-  text: '#0C1420',
-  textSecondary: '#535E70',
-  textMuted: '#737D8D',
-  accent: '#0A7891',
-  accentPressed: '#07647A',
-  accentSoft: 'rgba(10, 120, 145, 0.10)',
-  onAccent: '#FFFFFF',
-  success: '#127A4B',
-  successSoft: 'rgba(18, 122, 75, 0.11)',
-  warning: '#B05A0C',
-  danger: '#C2362E',
-  dangerSoft: 'rgba(194, 54, 46, 0.09)',
-  protein: '#BF4C72',
-  carbs: '#93701F',
-  fat: '#6E52C4',
-  calories: '#0A7891',
-  water: '#2A73BD',
-  workouts: '#0A7891',
-  routeLine: '#0A7891',
-  tabBar: '#FFFFFF',
-  tabActive: '#0C1420',
-  tabInactive: '#737D8D',
-  overlay: 'rgba(12, 20, 32, 0.38)',
+export const darkColors: ColorTokens = {
+  bg: '#121118',
+  surface: '#1B1A23',
+  surfaceRaised: '#26242F',
+  border: '#2F2D39',
+  control: '#3A3746',
+  text: '#F5F3F8',
+  textSecondary: '#ABA6B6',
+  textMuted: '#837D8F',
+  accent: '#8E80FF',
+  accentPressed: '#7A6BF5',
+  accentSoft: '#272347',
+  onAccent: '#14102E',
+  success: '#45C584',
+  successSoft: '#18301F',
+  warning: '#F2A546',
+  danger: '#FF6F6B',
+  dangerSoft: '#3A1D1E',
+  calories: '#8E80FF',
+  protein: '#F26E9E',
+  carbs: '#E8B13E',
+  fat: '#3CC4CE',
+  water: '#5CA6FF',
+  workouts: '#FF7C4F',
+  caloriesSoft: '#272347',
+  waterSoft: '#182A40',
+  workoutsSoft: '#3A2219',
+  routeLine: '#FF7C4F',
+  tabBar: '#22202B',
+  tabActive: '#F5F3F8',
+  tabInactive: '#837D8F',
+  overlay: 'rgba(5, 4, 10, 0.6)',
   transparent: 'transparent',
   white: '#FFFFFF',
   black: '#000000',

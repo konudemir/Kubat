@@ -11,11 +11,11 @@ export function CalorieHero({ total, targets, onPress, enterIndex }: { total: Ma
   const left = Math.round(targets.calories - total.calories);
   const over = left < 0;
   return (
-    <Card onPress={onPress} enterIndex={enterIndex} style={{ gap: spacing.md }}>
+    <Card tone="calories" onPress={onPress} enterIndex={enterIndex} style={{ gap: spacing.md }}>
       <View>
         <Label>{over ? 'Calories over' : 'Calories left'}</Label>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs }}>
-          <Odometer value={groupNumber(Math.abs(left))} size="display" color={over ? 'warning' : 'text'} />
+          <Odometer value={groupNumber(Math.abs(left))} size="display" weight="bold" color={over ? 'warning' : 'text'} />
           <Text size="lg" weight="medium" color="textSecondary" style={{ paddingBottom: spacing.xs }}>
             kcal
           </Text>
@@ -24,7 +24,7 @@ export function CalorieHero({ total, targets, onPress, enterIndex }: { total: Ma
           {groupNumber(total.calories)} eaten · {groupNumber(targets.calories)} goal
         </Text>
       </View>
-      <ProgressBar value={total.calories} max={targets.calories} color="calories" />
+      <ProgressBar value={total.calories} max={targets.calories} color="calories" track="surface" height={spacing.sm} />
       <View style={{ flexDirection: 'row', gap: spacing.lg }}>
         <MacroCol label="Protein" value={total.protein_g} target={targets.protein_g} color="protein" />
         <MacroCol label="Carbs" value={total.carbs_g} target={targets.carbs_g} color="carbs" />
@@ -47,7 +47,7 @@ export function MacroCol({ label, value, target, color }: { label: string; value
           {` / ${Math.round(target)} g`}
         </Text>
       </View>
-      <ProgressBar value={value} max={target} color={color} />
+      <ProgressBar value={value} max={target} color={color} track="surface" />
     </View>
   );
 }

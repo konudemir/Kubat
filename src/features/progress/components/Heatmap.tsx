@@ -60,10 +60,10 @@ export function WorkoutHeatmap({ volume }: { volume: ReadonlyMap<string, number>
                   borderRadius: radius.sm,
                   backgroundColor: d ? c.surfaceRaised : c.transparent,
                   borderWidth: d === t ? 1.5 : 0,
-                  borderColor: c.accent,
+                  borderColor: c.workouts,
                   overflow: 'hidden',
                 }}>
-                {lvl > 0 ? <View style={{ flex: 1, backgroundColor: c.accent, opacity: ALPHA[lvl] }} /> : null}
+                {lvl > 0 ? <View style={{ flex: 1, backgroundColor: c.workouts, opacity: ALPHA[lvl] }} /> : null}
               </View>
             );
           })}
@@ -75,7 +75,7 @@ export function WorkoutHeatmap({ volume }: { volume: ReadonlyMap<string, number>
         </Text>
         {ALPHA.map((a, i) => (
           <View key={i} style={{ width: spacing.md, height: spacing.md, borderRadius: radius.sm / 2, backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
-            {a ? <View style={{ flex: 1, backgroundColor: c.accent, opacity: a }} /> : null}
+            {a ? <View style={{ flex: 1, backgroundColor: c.workouts, opacity: a }} /> : null}
           </View>
         ))}
         <Text size="xs" color="textMuted">

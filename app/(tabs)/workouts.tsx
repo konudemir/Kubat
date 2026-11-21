@@ -40,10 +40,10 @@ export default function WorkoutsHome() {
       onRefresh={refresh}
       refreshing={templates.isRefetching}
       right={<IconButton icon="history" onPress={() => router.push('/workout/history')} label="History" />}>
-      <Card style={{ gap: spacing.sm }} onPress={() => router.push('/goals')}>
+      <Card tone="workouts" style={{ gap: spacing.sm }} onPress={() => router.push('/goals')}>
         <Label>This week</Label>
         <Num value={String(week.count)} unit={`of ${week.goal} workouts`} size="xl" color={week.done ? 'success' : 'text'} />
-        <ProgressBar value={week.count} max={week.goal} color="workouts" />
+        <ProgressBar value={week.count} max={week.goal} color="workouts" track="surface" height={spacing.sm} />
       </Card>
       {active ? null : <Button title="Start empty workout" icon="plus" large onPress={() => begin()} />}
 

@@ -15,7 +15,7 @@ import type { TemplateRow } from '@/lib/db-types';
 import { formatDurationShort, today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { formatWeight, lengthUnitFor } from '@/lib/units';
-import { radius, spacing, useTheme } from '@/theme';
+import { icon, radius, spacing, useTheme } from '@/theme';
 import { atTime, workoutsOnDay } from '../logic/calendar';
 
 const TIMES = ['07:00', '12:00', '17:00', '18:00', '19:00', '20:00'];
@@ -62,7 +62,7 @@ export function DayWorkouts({ date }: { date: string }) {
           <Card key={w.id} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: w.id } })}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
               <View style={{ width: 40, height: 40, borderRadius: radius.md, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="dumbbell" size={20} color={c.accent} />
+                <Icon name="dumbbell" size={icon.md} color={c.workouts} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text weight="bold" numberOfLines={1}>

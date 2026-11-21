@@ -53,7 +53,7 @@ export default function MeasurementDetail() {
             <Card style={{ gap: spacing.md }}>
               <Label>Trend</Label>
               <LineChart
-                series={[{ points: sum.series.map((p) => ({ x: fromDay(p.date).getTime(), y: disp(p.value) })), color: 'accent', dots: true, fill: true, width: 3 }]}
+                series={[{ points: sum.series.map((p) => ({ x: fromDay(p.date).getTime(), y: disp(p.value) })), color: 'text', dots: true, fill: true, width: 3 }]}
                 formatY={(v) => trimNumber(v, 1)}
                 formatX={(x) => formatShortDate(new Date(x))}
                 formatTooltip={(p) => `${trimNumber(p.y, 1)} ${info.kind === 'length' ? unit : '%'} · ${formatShortDate(new Date(p.x))}`}

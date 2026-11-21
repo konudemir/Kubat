@@ -34,9 +34,25 @@ describe.each([
   it('text on the accent button meets AA', () => {
     expect(ratio(c.onAccent, c.accent)).toBeGreaterThanOrEqual(4.5);
   });
-  it('semantic and data colors are visible on cards', () => {
-    for (const k of ['success', 'warning', 'danger', 'protein', 'carbs', 'fat', 'water'] as const) {
+  it('semantic and category colors are visible on cards (3:1)', () => {
+    for (const k of ['success', 'warning', 'danger', 'calories', 'protein', 'carbs', 'fat', 'water', 'workouts'] as const) {
       expect(ratio(c[k], c.surface)).toBeGreaterThanOrEqual(3);
     }
+  });
+  it('text stays AA on every tinted card surface', () => {
+    for (const g of [c.accentSoft, c.caloriesSoft, c.waterSoft, c.workoutsSoft, c.successSoft, c.dangerSoft]) {
+      expect(ratio(c.text, g)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(c.textSecondary, g)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it('category colors stay visible on their own tint (rings/bars on tinted cards)', () => {
+    expect(ratio(c.calories, c.caloriesSoft)).toBeGreaterThanOrEqual(3);
+    expect(ratio(c.water, c.waterSoft)).toBeGreaterThanOrEqual(3);
+    expect(ratio(c.workouts, c.workoutsSoft)).toBeGreaterThanOrEqual(3);
+    expect(ratio(c.accent, c.accentSoft)).toBeGreaterThanOrEqual(3);
+  });
+  it('the background is never pure white or pure black', () => {
+    expect(c.bg.toUpperCase()).not.toBe('#FFFFFF');
+    expect(c.bg.toUpperCase()).not.toBe('#000000');
   });
 });

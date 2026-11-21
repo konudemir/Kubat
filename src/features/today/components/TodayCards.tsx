@@ -35,7 +35,7 @@ function WaterButton({ iconSize, label, onPress, a11y, custom }: { iconSize: num
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={a11y}
-      style={{ flex: 1, minHeight: control.lg, borderRadius: radius.md, backgroundColor: c.surfaceRaised, alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.sm }}>
+      style={{ flex: 1, minHeight: control.lg, borderRadius: radius.md, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.sm }}>
       <Icon name={custom ? 'pencil' : 'glass'} size={iconSize} color={c.water} />
       <Text size="xs" weight="semibold" numberOfLines={1}>
         {label}
@@ -57,7 +57,7 @@ export function WaterTodayCard({ day, logs, goalMl, unit, enterIndex }: { day: s
     addWater(day, ml);
   };
   return (
-    <Card enterIndex={enterIndex} style={{ gap: spacing.md }}>
+    <Card tone="water" enterIndex={enterIndex} style={{ gap: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
         <WaterGlass fraction={goalMl > 0 ? total / goalMl : 0} />
         <View style={{ flex: 1 }}>

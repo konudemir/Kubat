@@ -8,8 +8,8 @@ import { Text } from './Text';
 export function Avatar({ initials, size = 40, onPress }: { initials: string; size?: number; onPress?: () => void; ring?: boolean }) {
   const { c } = useTheme();
   const body = (
-    <View style={{ width: size, height: size, borderRadius: radius.pill, backgroundColor: c.surfaceRaised, alignItems: 'center', justifyContent: 'center' }}>
-      <Text weight="semibold" color="textSecondary" size={size >= 72 ? 'xl' : size >= 40 ? 'md' : 'sm'} numberOfLines={1} maxFontSizeMultiplier={1}>
+    <View style={{ width: size, height: size, borderRadius: radius.pill, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+      <Text weight="semibold" color="accent" size={size >= 72 ? 'xl' : size >= 40 ? 'md' : 'sm'} numberOfLines={1} maxFontSizeMultiplier={1}>
         {initials}
       </Text>
     </View>

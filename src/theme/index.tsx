@@ -11,7 +11,7 @@ export type Theme = {
   c: ColorTokens;
 };
 
-const ThemeContext = createContext<Theme>({ dark: true, c: darkColors });
+const ThemeContext = createContext<Theme>({ dark: false, c: lightColors });
 
 export function AppThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();

@@ -53,14 +53,14 @@ export function PlanStep({ name, plan, explanation, waterUnit }: { name: string;
   return (
     <View style={{ gap: spacing.lg }}>
       <Animated.View entering={enterUp()} style={{ gap: spacing.xs }}>
-        <Text weight="bold" style={{ fontSize: 30 }}>
+        <Text size="xl" weight="bold">
           {name ? `Your plan, ${name}` : 'Your plan'}
         </Text>
         <Text color="textSecondary">{explanation}</Text>
       </Animated.View>
       <View style={{ alignItems: 'center', paddingVertical: spacing.sm }}>
         <Ring value={plan.calories} max={plan.calories} size={190} stroke={16} color="calories">
-          <AnimatedNumber value={plan.calories} duration={1300} weight="bold" style={{ fontSize: 44 }} format={(n) => Math.round(n).toLocaleString('en-US')} />
+          <AnimatedNumber value={plan.calories} size="display" weight="bold" format={(n) => Math.round(n).toLocaleString('en-US')} />
           <Text size="sm" color="textSecondary">
             kcal / day
           </Text>

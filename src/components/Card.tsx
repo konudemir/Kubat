@@ -5,6 +5,9 @@ import { motion, radius, spacing, useTheme } from '@/theme';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
+export type CardTone = 'default' | 'accent' | 'calories' | 'water' | 'workouts';
+const TONE_BG = { accent: 'accentSoft', calories: 'caloriesSoft', water: 'waterSoft', workouts: 'workoutsSoft' } as const;
+
 type Props = {
   children: React.ReactNode;
   onPress?: () => void;
@@ -13,8 +16,8 @@ type Props = {
   /** Elevation 2 instead of 1 (a card on a card, or inside a sheet). */
   raised?: boolean;
   padded?: boolean;
-  /** Accent-tinted (only for the one thing that needs attention: active workout). */
-  tone?: 'default' | 'accent';
+  /** Tinted surface for a key card: the accent or a category (calories, water, workouts). */
+  tone?: CardTone;
   /** Quick fade-in on mount (kept short and un-staggered on purpose). */
   enterIndex?: number;
   /** Animate size changes (rows added/removed inside). */
@@ -26,7 +29,7 @@ type Props = {
 export function Card({ children, onPress, onLongPress, style, raised, padded = true, tone = 'default', enterIndex, haptics, animateLayout }: Props) {
   const { c } = useTheme();
   const base: ViewStyle = {
-    backgroundColor: tone === 'accent' ? c.accentSoft : raised ? c.surfaceRaised : c.surface,
+    backgroundColor: tone !== 'default' ? c[TONE_BG[tone]] : raised ? c.surfaceRaised : c.surface,
     borderRadius: radius.lg,
     padding: padded ? spacing.lg : 0,
     overflow: 'hidden',

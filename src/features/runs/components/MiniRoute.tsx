@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import Svg, { Path } from 'react-native-svg';
 
-import { useTheme } from '@/theme';
+import { radius, useTheme } from '@/theme';
 import { decodePolyline } from '../logic/geo';
 
 /** Lightweight SVG route preview from an encoded polyline (history list). */
@@ -25,7 +25,7 @@ export function MiniRoute({ polyline, size = 64 }: { polyline: string; size?: nu
     return pts.map((p, i) => `${i ? 'L' : 'M'}${(ox + (p.lng - minLng) * kx * scale).toFixed(1)},${(oy + (maxLat - p.lat) * scale).toFixed(1)}`).join(' ');
   }, [polyline, size]);
   return (
-    <Svg width={size} height={size} style={{ backgroundColor: c.surfaceRaised, borderRadius: 10 }}>
+    <Svg width={size} height={size} style={{ backgroundColor: c.surfaceRaised, borderRadius: radius.sm }}>
       {d ? <Path d={d} stroke={c.routeLine} strokeWidth={2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" /> : null}
     </Svg>
   );

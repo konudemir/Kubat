@@ -138,7 +138,7 @@ export default function ExerciseDetail() {
             <Card style={{ gap: spacing.sm }}>
               <Label>Estimated 1RM per workout</Label>
               <LineChart
-                series={[{ points: timeline.map((p) => ({ x: new Date(p.date).getTime(), y: weightToDisplay(p.e1rm, unit) })), color: 'accent', dots: true }]}
+                series={[{ points: timeline.map((p) => ({ x: new Date(p.date).getTime(), y: weightToDisplay(p.e1rm, unit) })), color: 'workouts', dots: true }]}
                 formatY={(v) => trimNumber(v, 0)}
                 formatX={(x) => formatShortDate(new Date(x))}
               />

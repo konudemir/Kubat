@@ -44,10 +44,10 @@ export default function RunsHome() {
     <Screen onRefresh={() => runs.refetch()} refreshing={runs.isRefetching}>
       <Stack.Screen options={{ title: 'Runs' }} />
       {run.status !== 'idle' ? (
-        <Card raised onPress={() => router.push('/run/active')} style={{ gap: spacing.xs }}>
+        <Card tone="workouts" onPress={() => router.push('/run/active')} style={{ gap: spacing.xs }}>
           <Row>
-            <Text weight="bold" color="accent">
-              ● {run.status === 'paused' ? 'Paused' : 'Recording'} {run.activity}
+            <Text weight="semibold" color="workouts">
+              {run.status === 'paused' ? 'Paused' : 'Recording'} {run.activity}
             </Text>
             <Spacer />
             <Text weight="bold" tabular>

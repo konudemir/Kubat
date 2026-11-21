@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-21.9',
+    title: 'A fresh new look: Oat & Violet',
+    notes: [
+      'Kubat is now light by default, with warm oat backgrounds and a bold violet for the main buttons. Dark mode got the same treatment (switch in Profile → Preferences)',
+      'Every category has its own color everywhere: calories violet, protein raspberry, carbs honey, fat teal, water blue, workouts orange',
+      'Key cards are softly tinted: calories, water and your weekly workouts',
+      'Bigger, bolder numbers that are easy to read at a glance',
+      'Onboarding and the run screens match the new style',
+    ],
+  },
+  {
     label: '2026-11-21.8',
     title: 'Your goals, your way',
     notes: [

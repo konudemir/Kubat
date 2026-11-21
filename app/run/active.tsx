@@ -18,7 +18,7 @@ import { formatDuration } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
 import { distanceToDisplay, metersPerUnit } from '@/lib/units';
-import { font, spacing, useTheme } from '@/theme';
+import { font, radius, spacing, useTheme } from '@/theme';
 
 const KEEP_AWAKE_TAG = 'kubat-run';
 
@@ -106,7 +106,7 @@ export default function ActiveRun() {
         <Text color="textSecondary" size="lg">
           {run.activity === 'walk' ? 'Walk' : 'Run'} starts in
         </Text>
-        <Text weight="bold" color="accent" style={{ fontSize: 140, lineHeight: 160 }}>
+        <Text weight="bold" color="workouts" maxFontSizeMultiplier={1} style={{ fontSize: font.display * 3, lineHeight: font.display * 3.4 }}>
           {countdown}
         </Text>
         <Button title="Cancel" variant="ghost" onPress={() => router.back()} />
@@ -118,14 +118,14 @@ export default function ActiveRun() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Stack.Screen options={{ headerShown: false }} />
       <RouteMap segments={segments} follow={lastPoint} style={{ flex: 1, borderRadius: 0 }} />
-      <View style={{ backgroundColor: c.surface, paddingTop: spacing.lg, paddingBottom: insets.bottom + spacing.lg, paddingHorizontal: spacing.lg, gap: spacing.lg, borderTopWidth: 1, borderTopColor: c.border }}>
+      <View style={{ backgroundColor: c.surface, paddingTop: spacing.lg, paddingBottom: insets.bottom + spacing.lg, paddingHorizontal: spacing.lg, gap: spacing.lg, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, marginTop: -radius.lg }}>
         <View style={{ alignItems: 'center' }}>
-          <Text weight="bold" tabular style={{ fontSize: 56, lineHeight: 62 }} color={run.status === 'paused' ? 'warning' : 'text'}>
+          <Text size="display" weight="bold" color={run.status === 'paused' ? 'warning' : 'text'}>
             {formatDuration(secs)}
           </Text>
           {run.status === 'paused' ? (
-            <Text color="warning" weight="bold">
-              PAUSED
+            <Text color="warning" weight="semibold">
+              Paused
             </Text>
           ) : null}
         </View>
@@ -140,18 +140,18 @@ export default function ActiveRun() {
             icon={run.status === 'running' ? 'pause' : 'play'}
             large
             variant={run.status === 'running' ? 'secondary' : 'primary'}
-            style={{ flex: 1, height: 64 }}
+            style={{ flex: 1 }}
             onPress={togglePause}
           />
-          <Button title="Stop" icon="stop" large variant="danger" style={{ flex: 1, height: 64 }} onPress={() => setStopSheet(true)} />
+          <Button title="Stop" icon="stop" large variant="danger" style={{ flex: 1 }} onPress={() => setStopSheet(true)} />
         </Row>
         <Row style={{ justifyContent: 'space-between' }}>
           <Text size="sm" color="textSecondary">
             Keep screen on
           </Text>
-          <Switch value={keepAwake} onValueChange={(v) => setSettings({ keepAwakeOnRun: v })} trackColor={{ true: c.accent, false: c.border }} thumbColor={c.white} />
+          <Switch value={keepAwake} onValueChange={(v) => setSettings({ keepAwakeOnRun: v })} trackColor={{ true: c.accent, false: c.surfaceRaised }} thumbColor={c.white} />
         </Row>
-        <Text size="xs" color="textMuted" align="center" style={{ fontSize: font.xs }}>
+        <Text size="xs" color="textSecondary" align="center">
           {run.points.length} GPS points · {run.rejected} filtered
         </Text>
       </View>

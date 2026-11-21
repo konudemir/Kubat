@@ -54,7 +54,7 @@ export default function WorkoutDetail() {
         {w.notes ? <Text color="textSecondary">{w.notes}</Text> : null}
         {exRows.map((e) => (
           <Card key={e.id} style={{ gap: spacing.xs }}>
-            <Text weight="bold" color="accent" onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: e.exercise_id } })}>
+            <Text weight="semibold" onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: e.exercise_id } })}>
               {e.exercise_name}
             </Text>
             {e.notes ? (

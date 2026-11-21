@@ -3,7 +3,7 @@ import { Animated, FlatList, View, type NativeScrollEvent, type NativeSyntheticE
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { haptic } from '@/lib/haptics';
-import { radius, useTheme, type ColorTokens } from '@/theme';
+import { font, radius, type ColorTokens, useTheme } from '@/theme';
 import { FONT_FAMILY, useFontsReady } from '@/theme/fonts';
 import { isMultiple } from '../logic/ruler';
 
@@ -58,7 +58,7 @@ function Tick({ i, x, major, mid, label, height }: { i: number; x: Animated.Valu
         <Animated.Text
           numberOfLines={1}
           style={[
-            { position: 'absolute', top: 48, width: 60, maxWidth: 60, left: TICK / 2 - 30, textAlign: 'center', fontSize: 12, color: c.textSecondary, opacity },
+            { position: 'absolute', top: 48, width: 60, maxWidth: 60, left: TICK / 2 - 30, textAlign: 'center', fontSize: font.xs, color: c.textSecondary, opacity },
             fontsReady ? { fontFamily: FONT_FAMILY.medium } : null,
           ]}>
           {label}

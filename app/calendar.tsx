@@ -55,10 +55,10 @@ export default function CalendarScreen() {
             <IconButton icon="chevron-right" onPress={() => shift(1)} label="Next month" />
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.md }}>
-            <LegendDot color="accent" label="Workout" />
+            <LegendDot color="workouts" label="Workout" />
             <LegendDot color="success" label="On target" />
             <LegendDot color="warning" label="Over/under" />
-            <LegendDot color="fat" label="Weigh-in / body" />
+            <LegendDot color="textSecondary" label="Weigh-in / body" />
           </View>
           <MonthGrid
             year={ym.y}

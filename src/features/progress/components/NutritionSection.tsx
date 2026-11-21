@@ -53,6 +53,7 @@ export function NutritionSection({ start, end }: { start: string; end: string })
       <Card style={{ gap: spacing.md }}>
         <Text weight="semibold">Calories{days.length >= 31 ? ' · last 31 days' : ''}</Text>
         <BarChart
+          color="calories"
           height={150}
           target={targets.calories}
           bars={days.map((d) => ({ label: days.length > 10 ? formatShortDate(fromDay(d.day)) : String(fromDay(d.day).getDate()), value: d.kcal, highlight: isOnTarget(d.kcal, targets.calories, targets.onTarget) }))}

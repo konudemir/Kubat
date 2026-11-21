@@ -53,14 +53,14 @@ export function BodySection({ start, end }: { start: string; end: string }) {
           tooltipSeries={1}
           series={[
             { points: pts(daily), color: 'textMuted', dots: true, line: false },
-            { points: pts(ma), color: 'accent', fill: true },
+            { points: pts(ma), color: 'text' },
           ]}
           formatY={(v) => trimNumber(v, 1)}
           formatX={(x) => formatShortDate(new Date(x))}
           formatTooltip={(p) => `${trimNumber(p.y, 1)} ${unit} · ${formatShortDate(new Date(p.x))}`}
           emptyText="Log at least two weigh-ins in this range"
         />
-        <Legend items={[{ label: 'Weigh-ins', color: 'textMuted' }, { label: '7-day average', color: 'accent' }]} />
+        <Legend items={[{ label: 'Weigh-ins', color: 'textMuted' }, { label: '7-day average', color: 'text' }]} />
         <Button title="Log weight" icon="plus" variant="secondary" small onPress={() => router.push('/diet/weight')} />
       </Card>
       <MeasurementsChart start={start} end={end} />

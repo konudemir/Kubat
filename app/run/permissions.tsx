@@ -6,7 +6,7 @@ import { AppState, View } from 'react-native';
 import { Button, Card, Screen, Text } from '@/components';
 import { getPermissionState, openAppSettings, requestBackground, requestForeground, type PermissionState } from '@/features/runs/tracking';
 import { ensureNotificationPermission } from '@/features/workouts/logic/restNotifications';
-import { spacing, useTheme } from '@/theme';
+import { control, spacing, useTheme } from '@/theme';
 
 /** Explains and requests location permissions: foreground first, then background ("Allow all the time"). */
 export default function RunPermissions() {
@@ -40,7 +40,7 @@ export default function RunPermissions() {
       <Stack.Screen options={{ title: 'Location access' }} />
       <Screen>
         <View style={{ alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg }}>
-          <Icon name="navigation" size={72} color={c.accent} />
+          <Icon name="navigation" size={control.lg} color={c.workouts} />
           <Text size="lg" weight="bold" align="center">
             Kubat needs your location to record runs
           </Text>

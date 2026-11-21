@@ -74,7 +74,7 @@ const defaults = () => ({
   body: EMPTY_BODY,
   name: '',
   units: initialUnits(),
-  theme: 'dark' as ThemePref,
+  theme: 'light' as ThemePref,
   targets: { calories: 2200, protein_g: 150, carbs_g: 230, fat_g: 70 },
   waterGoalMl: 2500,
   workoutsPerWeek: 3,
@@ -94,6 +94,12 @@ export const useSettings = create<SettingsState>()(
       set: (patch) => set(patch),
       reset: () => set(defaults()),
     }),
-    { name: 'kubat-settings', storage: zustandStorage, version: 1 },
+    {
+      name: 'kubat-settings',
+      storage: zustandStorage,
+      version: 2,
+      // v2 (Oat & Violet): light mode became the default — move existing installs to light once.
+      migrate: (persisted, version) => (version < 2 && persisted && typeof persisted === 'object' ? { ...(persisted as object), theme: 'light' } : persisted) as SettingsState,
+    },
   ),
 );
