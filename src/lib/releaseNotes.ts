@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-21.11',
+    title: 'Ink & Mint and Midnight Lime',
+    notes: [
+      'Your picks are now the Kubat colors: Ink & Mint in light mode and Midnight Lime in dark mode',
+      'Light: clean near-white paper, black buttons and mint for your calories',
+      'Dark: near-black with an electric lime that is easy to spot mid-workout',
+      'Switch between light and dark in Profile → Preferences → Theme',
+      'The palette preview is still in Preferences for now, if you want to compare again',
+    ],
+  },
+  {
     label: '2026-11-21.10',
     title: 'Try 10 new color palettes',
     notes: [

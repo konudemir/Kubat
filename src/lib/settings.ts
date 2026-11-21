@@ -100,9 +100,16 @@ export const useSettings = create<SettingsState>()(
     {
       name: 'kubat-settings',
       storage: zustandStorage,
-      version: 2,
-      // v2 (Oat & Violet): light mode became the default — move existing installs to light once.
-      migrate: (persisted, version) => (version < 2 && persisted && typeof persisted === 'object' ? { ...(persisted as object), theme: 'light' } : persisted) as SettingsState,
+      version: 3,
+      // v2: light mode became the default — move existing installs to light once.
+      // v3: Ink & Mint / Midnight Lime became the defaults — drop any preview palette once.
+      migrate: (persisted, version) => {
+        if (!persisted || typeof persisted !== 'object') return persisted as SettingsState;
+        let s = persisted as Partial<SettingsState>;
+        if (version < 2) s = { ...s, theme: 'light' };
+        if (version < 3) s = { ...s, paletteId: null };
+        return s as SettingsState;
+      },
     },
   ),
 );

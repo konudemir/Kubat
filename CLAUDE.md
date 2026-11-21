@@ -137,15 +137,15 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
     `sm 8` (inputs, set rows) / `md 14` (buttons, chips, tiles) / `lg 22` (cards, sheets, tab bar) + `pill` for circles;
     `control` heights 32/36/48/56; `icon` sizes 16/20/24 + one stroke (1.75); `elevation` 0–3 = bg / surface / surfaceRaised
     (no shadows); `motion` fast 150 / base 220, critically damped spring (no overshoot), `pressScale 0.98`, `pressedOpacity 0.6`.
-  - **Color — "Oat & Violet"** (Part 3, 2026-11-21, light-first; dark mode mirrors it): warm oat background (never pure white),
-    warm-white cards, ink text, ONE ultraviolet accent (`#5B47F0` light / `#8E80FF` dark) for primary actions and calories.
-    **Category colors, used the same everywhere** (rings, bars, charts, calendar dots, tags): calories = violet, protein =
-    raspberry, carbs = honey, fat = teal, water = sky, workouts = ember (also runs/route). Key cards use a soft category tint
-    (`Card tone="calories" | "water" | "workouts" | "accent"` → `…Soft`): Today/Diet calorie card, water card, Workouts
-    "This week". Weight/body data is neutral ink (no category). Selection states stay neutral-inverted (ink fill).
-    Semantic success/warning/danger only where they mean something. `__tests__/contrast.test.ts` checks AA text on every
-    surface and tint, 3:1 for category colors, both themes. Default theme = light (settings v2 migrates installs once).
-    Splash/native window colors live in app.config.ts (changing them needs a new APK — not done).
+  - **Color — "Ink & Mint" (light) + "Midnight Lime" (dark)** (owner's pick, 2026-11-21.11; light is the default):
+    Light = near-white paper `#F1F2EF`, white cards, ink text, **ink buttons** (`accent #121318`, so actions never compete with
+    data) and vivid mint calories `#0A8C68`. Dark = near-black `#0D100E`, electric lime accent + calories `#C5F23A` (ink text on it).
+    **Category colors, used the same everywhere** (rings, bars, charts, calendar dots, tags): calories = mint/lime, protein =
+    raspberry, carbs = honey, fat = violet (light) / teal (dark), water = blue, workouts = ember (also runs/route). Key cards use a
+    soft category tint (`Card tone="calories" | "water" | "workouts"` → `…Soft`): calorie card, water card, Workouts "This week".
+    Weight/body data is neutral ink. Selection states are neutral-inverted (ink fill). Semantic success/warning/danger only where
+    they mean something. `__tests__/contrast.test.ts` checks AA text on every surface and tint, 3:1 for category colors, both
+    themes. Settings v3 clears any preview palette once. Splash/native colors live in app.config.ts (needs a new APK — not done).
   - **Type**: Inter, tabular figures on every `<Text>` and `useFontStyle()` input. `<Num value unit>` = big number + smaller muted
     unit on the same baseline ("82.4 kg"); xl/display numbers are bold for contrast. The wordmark size is `brand.wordmark`. `Label` = small muted sentence-case label; `Caps` = table headers only.
     Weights: regular/medium/semibold/bold (no 800).
@@ -259,7 +259,7 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **Expo owner = `konudemirs-team`**: the given EAS project id belongs to that account (not the personal `konudemir` account); EAS refuses a mismatched `owner`.
 - **Expo SDK 58** (latest stable at creation). `typedRoutes` off so `tsc` gives the same result locally and in CI.
 - **Charts are custom SVG** (`src/components/Charts.tsx`) instead of react-native-gifted-charts: no extra native peer deps (it wants linear-gradient libs), full token theming, pure JS. Swap later if desired (OTA if pure JS).
-- **Theme default = light** (light-first since 2026-11-21.9); user can choose System/Light/Dark.
+- **Theme default = light** (light-first since 2026-11-21.9; Ink & Mint / Midnight Lime since .11); user can choose System/Light/Dark.
 - **Forgot password** uses a 6-digit recovery **code** (OTP) entered in-app — requires the Supabase "Reset password" email template to include `{{ .Token }}` (SETUP.md). No deep links needed.
 - **"Delete account data"** deletes all rows via RPC; the auth user itself stays (deleting auth users needs a service-role key/edge function).
 - **React-Compiler lint rules** (`react-hooks/set-state-in-effect`, `purity`, `refs`, `preserve-manual-memoization`) are warnings, not errors — the compiler isn't enabled.
@@ -277,11 +277,12 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 Native-only ideas parked until a new APK is acceptable (nothing here is required today):
 - `expo-sharing`: share the export as a real .json file (today: text share + Save as file).
 - Splash / window background / notification color in `app.config.ts` are still the old navy (`#0B1220`, `#22D3EE`) → switch to
-  Oat & Violet (light splash `#F0EADF`, dark `#121118`, accent `#5B47F0`) with the next APK.
+  Ink & Mint / Midnight Lime (light splash `#F1F2EF`, dark `#0D100E`, notification accent `#0A8C68`) with the next APK.
 
 ## TODO
 
-- **TEMPORARY palette preview (2026-11-21.10)**: `src/theme/palettes.ts` (10 candidates, `build()` derives tints; contrast-tested in
+- **TEMPORARY palette preview (2026-11-21.10)** — owner picked Ink & Mint + Midnight Lime (now the tokens.ts defaults, .11); the preview
+  screen stays until the owner asks to remove it: `src/theme/palettes.ts` (10 candidates, `build()` derives tints; contrast-tested in
   `theme/__tests__/palettes.test.ts`), `settings.paletteId` (device-only, overrides Theme in `AppThemeProvider`), `app/palettes.tsx`,
   Preferences row "Palettes (preview)". When the owner picks one light + one dark: copy their colors into `lightColors` /
   `darkColors` in tokens.ts, then delete palettes.ts, its test, the screen, the row and `paletteId` (bump settings version).

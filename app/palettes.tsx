@@ -24,11 +24,11 @@ export default function PalettesScreen() {
   const applyDefault = (mode: 'light' | 'dark') => {
     haptic.select();
     set({ paletteId: null, theme: mode });
-    toast.info(`Back to Oat & Violet (${mode})`);
+    toast.info(`Back to the Kubat default (${mode})`);
   };
   const defaults: Palette[] = [
-    { id: 'default-light', name: 'Oat & Violet', mode: 'light', idea: 'The current Kubat look: warm oat paper, one ultraviolet accent.', colors: lightColors },
-    { id: 'default-dark', name: 'Oat & Violet', mode: 'dark', idea: 'The current dark mode: near-black violet with a soft lavender accent.', colors: darkColors },
+    { id: 'default-light', name: 'Ink & Mint (default)', mode: 'light', idea: 'Kubat light: near-white paper, ink buttons, mint numbers.', colors: lightColors },
+    { id: 'default-dark', name: 'Midnight Lime (default)', mode: 'dark', idea: 'Kubat dark: near-black with an electric lime accent.', colors: darkColors },
   ];
   return (
     <>
