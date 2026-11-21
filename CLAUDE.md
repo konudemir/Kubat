@@ -8,7 +8,9 @@ Every push to `main` or `claude/**` deploys automatically to their phone. Optimi
 
 ## Rules for every session (read first)
 
-1. **Before every push run:** `npx tsc --noEmit` and `npm test` (also `npx expo lint`). CI runs these plus `expo-doctor` and `expo export`; a failure blocks the deploy.
+1. **Before every push run:** `npx tsc --noEmit` and `npm test` (also `npx expo lint`). CI runs these plus `expo-doctor`, `expo export`,
+   the secret scan (`node scripts/secret-scan.js --history`) and the SQL tests (`supabase/tests/run.sh` on Postgres 17); a failure blocks the deploy.
+   Changed a migration/RLS/function? Run the SQL tests locally too (see "Local DB check").
 2. **Bump the build label** in `src/lib/version.ts` (`BUILD_LABEL = 'YYYY-MM-DD.N'`) on every change — it's how the owner confirms an update arrived (Profile → App & updates).
    **And add a release-notes entry** for that label at the top of `src/lib/releaseNotes.ts` (3–6 plain-language bullets written for the user, e.g. "New floating navbar with a + button for quick logging"). A test fails if the current label has no entry. The app shows them once in the "What's new in Kubat" sheet after the update lands, and in Profile → What's new.
 3. **Prefer JS-only changes.** Anything that changes the native fingerprint needs a **new APK** (owner must install it manually):
@@ -16,7 +18,7 @@ Every push to `main` or `claude/**` deploys automatically to their phone. Optimi
    - editing `app.config.ts` (except `extra`), config plugins, icons/splash files, `fingerprint.config.js`
    If you do this, say **"⚠️ NEW APK REQUIRED"** clearly in the commit message and in your final reply.
    Check locally: `npx expo-updates runtimeversion:resolve --platform android | jq -r .runtimeVersion` before vs after.
-4. **Database changes = new migration file** in `supabase/migrations/` named `YYYYMMDDHHMMSS_description.sql` (timestamp later than all existing). **Never edit an existing migration.** Every new table needs `user_id`, RLS enabled and the 4 own-rows policies (copy the pattern from the initial migration). Then update `src/lib/database.types.ts` (CI prints freshly generated types in the *database* job log — copy them in) and `src/lib/db-types.ts` aliases.
+4. **Database changes = new migration file** in `supabase/migrations/` named `YYYYMMDDHHMMSS_description.sql` (timestamp later than all existing). **Never edit an existing migration.** Every new table needs `user_id uuid not null default auth.uid() references auth.users on delete cascade`, RLS enabled and the 4 own-rows policies `to authenticated` (copy the pattern from the initial migration), a fixture row in `supabase/tests/fixtures.inc.sql`, a line in `legal/store/data-inventory.md`, and (if it holds user data) an entry in `EXPORT_TABLES`. Child tables reference their parent with a composite `(parent_id, user_id)` FK. Then update `src/lib/database.types.ts` (CI prints freshly generated types in the *database* job log — copy them in) and `src/lib/db-types.ts` aliases. The SQL tests fail on any table that breaks these rules. See **Security & legal rules** below.
 5. **Store metric, display user units.** kg, meters, ml, seconds in state/DB; convert only in UI via `src/lib/units.ts`.
 6. **All design tokens live in `src/theme/tokens.ts`** (colors, spacing, type scale, radii, control/icon sizes, elevation, motion). Colors via `useTheme().c.<token>`; lint forbids raw hex elsewhere. No hard-coded spacing/font sizes/radii in screens.
    Build screens with `<Screen>` / `<TabScreen>` (keyboard avoidance, tab-bar padding) and `Sheet` for bottom sheets.
@@ -26,7 +28,7 @@ Every push to `main` or `claude/**` deploys automatically to their phone. Optimi
    even if the session was set up with another branch name (e.g. `ccr-…`, which does NOT deploy). This is the owner's explicit
    permission for those dates. After 2026-11-23, ask before pushing anywhere other than the session branch or a `claude/**` branch.
    Check the deploy started (GitHub Actions → Deploy) and tell the owner.
-9. Never commit secrets or a real `.env` (only `.env.example`). Never create `android/` or `ios/` (CNG/prebuild only). Never create `src/app/` (Expo Router would switch its root there).
+9. Never commit secrets or a real `.env` (only `.env.example`); CI's secret scan fails the build. Never create `android/` or `ios/` (CNG/prebuild only). Never create `src/app/` (Expo Router would switch its root there).
 10. Use `npx expo install <pkg>` (not plain npm) so versions match the SDK.
 
 ## Stack
@@ -77,9 +79,17 @@ src/
                           components/ (DayPickerSheet = shared date picker with markers, DaySections)
     onboarding/           logic/plan.ts (BMR/TDEE/targets, tested), state.ts (persisted draft), seed.ts, components/ (Ruler, Bits, Confetti), steps/
     whatsnew/             logic.ts (which notes to show), store.ts (last seen label), WhatsNew.tsx (sheet + host)
-assets/exercises/<id>/    Bundled free-exercise-db images (0.jpg start, 1.jpg end)
-scripts/                  generate-icons.mjs, fetch-exercises.mjs
-supabase/                 config.toml, migrations/
+    legal/                logic.ts (consent versions/status, age gate, calorie floor — tested), api.ts (useConsents, recordConsents,
+                          withdraw, deleteAccount), lang.ts + strings.ts (EN/TR legal UI), markdown.ts, data/*.generated.ts
+                          (documents from /legal, licences), components/ (ConsentCheck, LegalMarkdown, HealthDisclaimer, AiNoticeSheet)
+    auth/password.ts      8-char minimum + strength hint (tested)
+  workouts/figures/       exercise pictures drawn in code: skeleton.ts (pure geometry), poses.ts (start/end per exercise), ExerciseFigure.tsx
+  workouts/data/exercises.ts  bundled exercises (own instructions)
+app/consent.tsx, privacy.tsx, delete-account.tsx, licenses.tsx, legal/[id].tsx, (auth)/confirm-email.tsx
+legal/                    DRAFT legal texts (en/, tr/: privacy, health-consent, terms) + store/ (Play checklist, data inventory)
+web/                      static site: delete-account/ (Play deletion page), legal/ (generated HTML), config.js
+scripts/                  generate-icons.mjs, secret-scan.js, build-legal.js (npm run legal), build-licenses.js (npm run licenses)
+supabase/                 config.toml, migrations/, functions/{ai-meal,delete-account}, tests/ (SQL tests + run.sh)
 .github/workflows/deploy.yml + .github/scripts/
 ```
 
@@ -109,14 +119,19 @@ supabase/                 config.toml, migrations/
 | weigh_ins | `date`, `weight_kg` (one per date by convention) |
 | body_measurements | `date` (one per date by convention), `waist_cm`, `chest_cm`, `hips_cm`, `arms_cm`, `thighs_cm`, `neck_cm`, `body_fat_pct` — all nullable |
 | runs | `polyline` (Google encoded, precision 5), `splits` jsonb (per km), `points` jsonb `[[t_ms, lat, lng, alt, seg], …]` |
+| consents | **append-only** (select + insert only, no update/delete grants): `type` terms/privacy/health_consent/ai_notice, `action` accepted/acknowledged/withdrawn, `document_version`, `locale`, `app_version`, `created_at` = server time. Written by direct insert (never the queue) and by the sign-up trigger |
+| ai_usage | per user per UTC day `requests` (ai-meal rate limit). Users can only read; written by `ai_usage_take()` (service role) |
 
-RPC `delete_my_data()` deletes all of the caller's rows.
+RPC `delete_my_data()` deletes all of the caller's rows in every user table except `consents`/`ai_usage` (keeps the login).
+`delete_user_account(uid)` (service role only) deletes every row in every user table; the `delete-account` Edge Function calls it
+and then deletes the auth user. Trigger `on_auth_user_created_legal` refuses sign-ups without Terms + health consent or under 18.
 
 ## Deploy (how updates reach the phone)
 
 `.github/workflows/deploy.yml`, on push to `main` / `claude/**` (+ manual dispatch):
-1. **checks** — `npm ci`, `tsc`, `expo lint`, `jest`, `expo-doctor` (3 tries), `expo export --platform android`.
-2. **database** — Supabase CLI 3.2.0 (pinned; v3 needs `--remote`) `link` + `db push --remote --include-all --yes` (applies new migrations). Prints `supabase gen types` output to the log.
+1. **checks** — secret scan (tree + history), `npm ci`, `tsc`, `expo lint`, `jest`, `expo-doctor` (3 tries), `expo export --platform android`.
+   **db-tests** (parallel) — all migrations on a throwaway Postgres 17 + `supabase/tests/*.test.sql` (RLS isolation, deletion, consents).
+2. **database** (needs checks + db-tests) — Supabase CLI 3.2.0 (pinned; v3 needs `--remote`) `link` + `db push --remote --include-all --yes` (applies new migrations), deploys the `ai-meal` and `delete-account` functions. Prints `supabase gen types` output to the log.
 3. **app** — syncs `EXPO_PUBLIC_SUPABASE_*` secrets into the EAS `preview` environment; computes the runtime fingerprint (`expo-updates runtimeversion:resolve`); if **no Android preview build exists for that fingerprint** → `eas build --profile preview --no-wait` (summary says **NEW APK REQUIRED** + link); then always `eas update --channel preview --environment preview`.
    The commit subject and short SHA are embedded as `EXPO_PUBLIC_UPDATE_MESSAGE` / `EXPO_PUBLIC_COMMIT_SHA` (shown in Profile).
 
@@ -192,7 +207,12 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   Recent meals re-log in one tap; foods & saved meals open `PortionSheet` (servings presets + custom, live macros).
   Diet day = `CalorieHero` (same card as Today) + one card per meal with plain rows (kcal right-aligned).
 - **Workouts**: Epley e1RM; PR = best working set beating historic best e1RM (not on first-ever session). Rest timer: in-app countdown + scheduled local notification (works backgrounded). Per-exercise default rest stored in `useRestPrefs` → `profiles.exercise_rest`.
-- **Exercise library**: 29 exercises from free-exercise-db (public domain). Add more: append ids in `scripts/fetch-exercises.mjs`, run `npm run exercises` (JS/asset-only → OTA).
+- **Exercise library**: 29 bundled exercises in `workouts/data/exercises.ts` (ids kept from the old dataset because they are stored in
+  workouts). Pictures are **drawn in code** (`workouts/figures`: side-view stick figure posed by absolute angles, 0 = up, 90 = forward;
+  props barbell/dumbbell/bench/bar/cable/pad/platform); `ExerciseAnimation` crossfades start ↔ end. Add an exercise = an entry in
+  `exercises.ts` (own words for instructions) + start/end poses in `poses.ts` (tests: every exercise has a figure, every point inside
+  the 200×150 view). **Never add third-party exercise images or copied instruction text** (the free-exercise-db photos/text had
+  unclear provenance and were removed on 2026-11-21).
 - **Runs**: one GPS path for foreground+background (`task.ts` → `useRunStore.addLocations`), filters bad fixes (accuracy > 25 m, impossible speed, jitter < 2 m). Pauses start a new segment (no distance across gaps). Foreground-service notification text refreshes every 60 s (`config.ts`). Map style URL in `runs/config.ts`.
 - **Units default** from device region (`defaultUnitsForRegion`): US → imperial, GB → km+mi…, else metric.
 - **Today**: greeting with name (`settings.name`, else from e-mail), week strip (dots = any log), calorie hero (tap → Diet for that day),
@@ -204,9 +224,10 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `/exercises/[id]?tab=progress`. Heatmap intensity is scaled between the month's min and max volume.
 - **Profile** (`app/profile.tsx`, normal header): identity block (avatar, name editable → `settings.name` → `profiles.display_name`,
   e-mail, Premium badge, member since); 2×2 stats card; Daily goals (plain list, Edit sheet); Body card; settings groups
-  Preferences / Account / App (technical details collapsed) / Your data (Export) / Danger zone; footer "Kubat · <build label>".
+  Preferences / Account / App (technical details collapsed) / Your data (Export, Privacy) / About (health disclaimer, documents,
+  licences) / Danger zone (Sign out, Delete account); footer "Kubat · <build label>".
 - **Onboarding** (`app/onboarding.tsx`): welcome → name → goal → body (sex, birth year, height, weight rulers) → goal weight + pace
-  (skipped for maintain; live projection) → activity → plan reveal (confetti; Let's go / Adjust). Root layout redirects any signed-in
+  (skipped for maintain; live projection) → activity → health disclaimer ("I understand") → plan reveal (confetti; Let's go / Adjust). Root layout redirects any signed-in
   user with `settings.onboardingDone = false` once the profile row was pulled (`hydratedForUser === userId`) — existing accounts too.
   Draft persisted per step (`kubat-onboarding`). Entering the plan step writes targets + water goal to settings; Let's go saves the
   answers (`settings.body` → profiles columns), logs today's weight if it changed, marks done. Profile → Redo setup re-seeds and opens it.
@@ -249,10 +270,50 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   back once on a brand-new device (known, harmless).
 - **Body measurements**: metric in DB (cm, %); displayed in cm or inches following the weight unit (`lengthUnitFor`). One row per
   date — logging again merges into that date's row (`mergeForDate`); deleting a value clears just that column.
-- **Local DB check**: Postgres 16 exists in cloud sessions — apply all migrations to a scratch DB with a stub `auth` schema
-  (`auth.users`, `auth.uid()` from `request.jwt.claim.sub`, roles `authenticated`/`anon`) to test SQL + RLS before pushing.
+- **Local DB check**: Postgres 16 exists in cloud sessions (`/usr/lib/postgresql/16/bin`). Init a cluster owned by `postgres` outside the
+  project (e.g. `/var/lib/postgresql/kubat`), start it, then `PGHOST=<socket dir> PGPORT=<port> PGUSER=postgres bash supabase/tests/run.sh`
+  — it applies every migration on top of `supabase/tests/stub_supabase.sql` (auth schema, roles, Supabase default grants) and runs the tests.
 - **What's new**: `WhatsNewHost` (root layout, signed-in only) compares `BUILD_LABEL` with the persisted last-seen label
   (`kubat-whatsnew`) and shows every entry since then (never seen anything → everything after `NOTES_BASELINE` = 2026-11-20.4).
+
+## Security & legal rules (2026-11-21 — follow for every change)
+
+The app is built as if published (Turkey + EU users, Google Play first). Health data = weight, measurements, body fat,
+calories, meals, workouts: **special-category data** (GDPR Art. 9 / KVKK Art. 6), processed only with explicit consent.
+
+- **RLS**: every table in `public` has RLS + own-rows policies `to authenticated` (`user_id = (select auth.uid())`), nothing for `anon`
+  (all anon grants revoked, also by default privileges). No views without `security_invoker`. Every function sets `search_path = ''`;
+  SECURITY DEFINER functions are never executable by `authenticated`/`anon` and check the caller (service role) themselves.
+  `supabase/tests/01_rls_isolation.test.sql` checks all of this automatically for every table — keep it green.
+- **Secrets**: the service-role key exists only inside Edge Functions (injected by Supabase). App bundle / EAS / GitHub hold only the
+  public URL + anon key. Never log or print keys. `scripts/secret-scan.js` runs in CI and Jest.
+- **Auth**: email confirmation on (6-digit code, `app/(auth)/confirm-email.tsx`), password ≥ 8 (`features/auth/password.ts`), reset by code.
+  Dashboard settings are listed in SETUP.md (config.toml is local only).
+- **Local data**: sign-out → `clearLocal()` (cache, queue, drafts, onboarding, rest prefs, synced settings). `useLocalDataGuard` wipes
+  everything when a *different* account signs in on the same phone; the pending-write overlay only uses the current user's ops.
+  A new persisted per-user store must be reset in `clearLocal()`.
+- **Consents** (`features/legal`): sign-up has 3 separate, unticked boxes — (a) Terms required, (b) Privacy Notice read (acknowledgement,
+  optional), (c) explicit health-data consent required — plus year of birth (18+, year only). They travel as sign-up metadata; the DB
+  trigger re-checks and writes `consents`. Document versions come from `/legal/*.md` front matter: **changing a version makes every user
+  re-accept on next launch** (root layout → `app/consent.tsx`). Withdrawing health consent pauses the app (export / delete / give again).
+- **Legal texts**: edit only `/legal/{en,tr}/*.md` (same `version` in both languages), then `npm run legal` (regenerates the app module
+  and `web/legal/*.html`; a test fails if you forget). All texts are DRAFT until reviewed by a lawyer — never remove the DRAFT label or
+  invent facts (controller, regions, retention); keep `[PLACEHOLDERS]`.
+- **New data / processor / purpose** → update the Privacy Notice (both languages, bump version), `legal/store/data-inventory.md` and
+  `legal/store/google-play.md`. No analytics, ad or tracking SDKs. Collect nothing that isn't used.
+- **AI**: only the meal text goes to Anthropic (no user id, e-mail, name, weight, slot). One-time notice before the first Log with AI
+  (`ai_notice` consent). ai-meal validates input/output and enforces per-user (30/day) + global daily caps (`ai_usage_take`).
+- **Logging**: no personal data (emails, user ids, weights, meals) in `console.*`, error messages, toasts or CI output. Edge Functions
+  log only an error class/status.
+- **Deletion**: Delete account = `delete-account` function (all rows + auth user); Delete all data = `delete_my_data()` (keeps login +
+  consent log). Web page: `web/delete-account/`. New tables are covered automatically if they have `user_id` (the deletion test checks it).
+- **Language**: legal screens/texts follow the phone language (Turkish → `tr`, else `en`); every legal UI string lives in
+  `features/legal/strings.ts` in both languages (test).
+- **Health disclaimer**: shown in onboarding (own step before the plan) and Profile → About. Calorie targets below 1200 (f) / 1500 (m)
+  show a warning (`belowCalorieFloor`).
+- **Licences**: Profile → About → Open-source licences (`npm run licenses` after adding a dependency; a test checks direct deps).
+  Only add images/fonts/icons with a clear licence, and credit them in `scripts/build-licenses.js` EXTRA.
+- Full audit, open items and owner to-dos: `docs/security-legal-report.md`.
 
 ## Decisions & assumptions (made autonomously)
 
@@ -261,7 +322,7 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **Charts are custom SVG** (`src/components/Charts.tsx`) instead of react-native-gifted-charts: no extra native peer deps (it wants linear-gradient libs), full token theming, pure JS. Swap later if desired (OTA if pure JS).
 - **Theme default = light** (light-first since 2026-11-21.9; Ink & Mint / Midnight Lime since .11); user can choose System/Light/Dark.
 - **Forgot password** uses a 6-digit recovery **code** (OTP) entered in-app — requires the Supabase "Reset password" email template to include `{{ .Token }}` (SETUP.md). No deep links needed.
-- **"Delete account data"** deletes all rows via RPC; the auth user itself stays (deleting auth users needs a service-role key/edge function).
+- **Delete account** (2026-11-21): the `delete-account` Edge Function deletes all rows and the auth user. "Delete all data" keeps the login.
 - **React-Compiler lint rules** (`react-hooks/set-state-in-effect`, `purity`, `refs`, `preserve-manual-memoization`) are warnings, not errors — the compiler isn't enabled.
 - `fingerprint.config.js` skips npm scripts, `.gitignore` and the config `extra` section so those edits stay OTA-only.
 - `expo-dev-client` is installed for the `development` profile only; preview builds are normal release APKs.
@@ -274,7 +335,12 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 
 ## Needs next APK
 
-Native-only ideas parked until a new APK is acceptable (nothing here is required today):
+Native-only items parked until a new APK is acceptable. **Before publishing on Google Play** the first four are required:
+- `expo-secure-store` (chunked adapter) for the Supabase session (today: plain AsyncStorage).
+- `android.allowBackup: false` (or backup rules excluding app storage) so tokens/health cache aren't in Google backups.
+- Remove `ACCESS_BACKGROUND_LOCATION`, `ACCESS_FINE/COARSE_LOCATION`, `FOREGROUND_SERVICE_LOCATION` (+ the expo-location
+  plugin's background flags) while `FEATURES.runs` is off; otherwise Play needs a background-location declaration + video.
+- Release build hardening review (production profile: AAB, `distribution: store`, versionCode).
 - `expo-sharing`: share the export as a real .json file (today: text share + Save as file).
 - Splash / window background / notification color in `app.config.ts` are still the old navy (`#0B1220`, `#22D3EE`) → switch to
   Ink & Mint / Midnight Lime (light splash `#F1F2EF`, dark `#0D100E`, notification accent `#0A8C68`) with the next APK.
@@ -287,6 +353,8 @@ Native-only ideas parked until a new APK is acceptable (nothing here is required
   Preferences row "Palettes (preview)". When the owner picks one light + one dark: copy their colors into `lightColors` /
   `darkColors` in tokens.ts, then delete palettes.ts, its test, the screen, the row and `paletteId` (bump settings version).
 
+- Legal: everything in `docs/security-legal-report.md` part 4 (controller details, lawyer review, VERBİS, DPAs, transfers, SMTP).
+- Drop the unused `weigh_ins.note` / `body_measurements.note` columns once no installed build sends them (stop sending first).
 - `onboarding_completed` (like every profile setting) is only pulled from the server on the first sign-in per device; a second
   device would show onboarding again until finished there. Fix idea: pull `onboarding_completed`/`display_name` on every launch.
 - Sheets whose parent unmounts them (e.g. `EntryActionsSheet` returns null when closed) skip the exit animation (cosmetic).
