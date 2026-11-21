@@ -44,6 +44,12 @@ export type SettingsState = {
   theme: ThemePref;
   targets: DietTargets;
   waterGoalMl: number;
+  /** Weekly workout goal (Workouts tab, Progress → Strength). */
+  workoutsPerWeek: number;
+  /** A day is "on target" when calories are within ± this percent of the goal. */
+  onTargetPct: number;
+  /** Water quick-add buttons in ml; null = 250/500 ml or 8/16 fl oz. */
+  waterPresetsMl: { small: number; large: number } | null;
   defaultRestSeconds: number;
   keepAwakeOnRun: boolean;
   clipboardAccess: ClipboardAccess;
@@ -71,6 +77,9 @@ const defaults = () => ({
   theme: 'dark' as ThemePref,
   targets: { calories: 2200, protein_g: 150, carbs_g: 230, fat_g: 70 },
   waterGoalMl: 2500,
+  workoutsPerWeek: 3,
+  onTargetPct: 10,
+  waterPresetsMl: null as { small: number; large: number } | null,
   defaultRestSeconds: 120,
   keepAwakeOnRun: true,
   clipboardAccess: 'ask' as ClipboardAccess,

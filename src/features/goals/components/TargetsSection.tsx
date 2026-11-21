@@ -1,0 +1,105 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { Button, Card, Label, Row, Text } from '@/components';
+import { customizedFields, type Plan } from '@/features/onboarding/logic/plan';
+import { useRecommendedPlan } from '@/features/profile/useRecommendedPlan';
+import { useSettings } from '@/lib/settings';
+import { groupNumber, waterFromDisplay, waterToDisplay } from '@/lib/units';
+import { radius, spacing, useTheme } from '@/theme';
+import { macroKcal, macroPercents, macrosOutOfSync, rescaleMacros, type MacroTargets } from '../logic';
+import { NumField } from './NumField';
+
+/**
+ * Daily calories, macros (grams + % of calories) and water. Every field
+ * shows its recommended value; changing calories offers to rescale the
+ * macros proportionally. Shared by the Goals screen and onboarding's Adjust.
+ * `recommended` overrides the saved-answers recommendation (onboarding passes its live plan).
+ */
+export function TargetsSection({ bare, recommended }: { bare?: boolean; recommended?: Plan | null } = {}) {
+  const { c } = useTheme();
+  const targets = useSettings((s) => s.targets);
+  const waterGoal = useSettings((s) => s.waterGoalMl);
+  const waterUnit = useSettings((s) => s.units.water);
+  const set = useSettings((s) => s.set);
+  const saved = useRecommendedPlan();
+  const rec = recommended === undefined ? saved : recommended;
+  const [offer, setOffer] = useState<MacroTargets | null>(null);
+  const pct = macroPercents(targets);
+  const sum = Math.round(macroKcal(targets));
+  const custom = rec ? customizedFields({ ...targets, waterMl: waterGoal }, rec) : [];
+  const Wrap = bare ? View : Card;
+
+  const setCalories = (calories: number) => {
+    const next = { ...targets, calories: Math.round(calories) };
+    set({ targets: next });
+    // Offer to keep the macro split when the macros no longer add up to the new goal.
+    setOffer(macrosOutOfSync(next) ? rescaleMacros(targets, next.calories) : null);
+  };
+  const setMacro = (key: 'protein_g' | 'carbs_g' | 'fat_g') => (g: number) => {
+    set({ targets: { ...targets, [key]: Math.round(g) } });
+    setOffer(null);
+  };
+
+  return (
+    <Wrap style={{ gap: spacing.md }}>
+      {bare ? null : <Label>Daily targets</Label>}
+      <NumField label="Calories" value={targets.calories} suffix="kcal" decimals={0} recommended={rec?.calories} onCommit={setCalories} />
+      {offer ? (
+        <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: c.accentSoft }}>
+          <Text size="sm" weight="semibold">
+            Rescale macros to {groupNumber(offer.calories)} kcal?
+          </Text>
+          <Text size="sm" color="textSecondary">
+            Protein {offer.protein_g} g · Carbs {offer.carbs_g} g · Fat {offer.fat_g} g (same split)
+          </Text>
+          <Row>
+            <Button title="Rescale" small onPress={() => (set({ targets: offer }), setOffer(null))} />
+            <Button title="Keep macros" small variant="ghost" onPress={() => setOffer(null)} />
+          </Row>
+        </View>
+      ) : null}
+      <Row style={{ alignItems: 'flex-start' }}>
+        <NumField label="Protein" value={targets.protein_g} suffix="g" decimals={0} note={`${pct.protein}% of kcal`} recommended={rec?.protein_g} onCommit={setMacro('protein_g')} />
+        <NumField label="Carbs" value={targets.carbs_g} suffix="g" decimals={0} note={`${pct.carbs}% of kcal`} recommended={rec?.carbs_g} onCommit={setMacro('carbs_g')} />
+        <NumField label="Fat" value={targets.fat_g} suffix="g" decimals={0} note={`${pct.fat}% of kcal`} recommended={rec?.fat_g} onCommit={setMacro('fat_g')} />
+      </Row>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+        <Text size="xs" color={macrosOutOfSync(targets, 0.1) ? 'warning' : 'textSecondary'} style={{ flex: 1 }}>
+          Macros add up to {groupNumber(sum)} kcal (4/4/9).
+        </Text>
+        {macrosOutOfSync(targets) && !offer ? (
+          <Text size="xs" weight="semibold" color="accent" onPress={() => set({ targets: rescaleMacros(targets, targets.calories) })} suppressHighlighting>
+            Fit to {groupNumber(targets.calories)} kcal
+          </Text>
+        ) : null}
+      </View>
+      <NumField
+        label="Water goal"
+        value={Math.round(waterToDisplay(waterGoal, waterUnit))}
+        decimals={0}
+        tolerance={waterUnit === 'ml' ? 50 : 2}
+        suffix={waterUnit === 'ml' ? 'ml' : 'fl oz'}
+        recommended={rec ? Math.round(waterToDisplay(rec.waterMl, waterUnit)) : undefined}
+        onCommit={(n) => set({ waterGoalMl: Math.round(waterFromDisplay(n, waterUnit)) })}
+      />
+      {rec && custom.length ? (
+        <Button
+          title="Reset to recommended"
+          icon="reset"
+          variant="secondary"
+          small
+          onPress={() => {
+            set({ targets: { calories: rec.calories, protein_g: rec.protein_g, carbs_g: rec.carbs_g, fat_g: rec.fat_g }, waterGoalMl: rec.waterMl });
+            setOffer(null);
+          }}
+        />
+      ) : null}
+      {!rec ? (
+        <Text size="xs" color="textSecondary">
+          Finish setup (Profile → Redo setup) to get recommended targets.
+        </Text>
+      ) : null}
+    </Wrap>
+  );
+}

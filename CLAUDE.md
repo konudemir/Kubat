@@ -227,6 +227,13 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **Water logging**: `WaterTodayCard` (Today, Diet, Day) = animated glass + small / large / Custom buttons
   (Lucide glass icon at two sizes, `CustomWaterSheet`). Sizes from `logic/water.ts` `waterPresets(unit)`: 250/500 ml or 8/16 fl oz; custom input
   validated by `parseWaterInput` (1 ml – 5 l).
+- **Goals** (`app/goals.tsx`, Profile → Goals card): calories, macros (g + % of kcal, `macroPercents`), water, goal weight + pace
+  (`settings.body`), workouts per week, on-target range (±%), water quick-add buttons. `features/goals/logic.ts` (pure, tested:
+  `goalsFromSettings`, `rescaleMacros`, `macrosOutOfSync`, `weekProgress`, `toGoalWeight`) + `useGoals()` — **every ring, bar,
+  calendar marker and on-target check reads these** (calendar `tolerance`, `nutritionSummary`/`weeklySummary` tolerance,
+  WaterTodayCard/QuickAdd water buttons, Workouts "This week x of N", Strength chart goal line). Changing calories offers
+  "Rescale macros" (same split). Synced via profiles `workouts_per_week`, `on_target_pct`, `water_small_ml`, `water_large_ml`.
+  `TargetsSection`/`NumField` live in `features/goals/components` (onboarding's Adjust uses the same section).
 - **Targets vs recommendation**: targets are fully editable (`TargetsSection`, Profile → Daily goals → Edit, onboarding Adjust).
   The recommendation is computed, not stored: `planFromBody(settings.body, latest weigh-in)` (`useRecommendedPlan`), so it
   follows the synced setup answers. Each field shows "✓ Recommended" or "Recommended X · Use"; "Reset all to recommended"

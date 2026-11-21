@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import { BarChart, Card, EmptyState, Label, LineChart, ListItem, MetricTile, Num, SkeletonList, Text } from '@/components';
+import { useGoals } from '@/features/goals/useGoals';
 import { usePRSets, useWorkouts } from '@/features/workouts/api/queries';
 import { useExerciseLibrary } from '@/features/workouts/exercises';
 import { estimate1RM } from '@/features/workouts/logic/strength';
@@ -18,6 +19,7 @@ const compact = (n: number) => (n >= 10000 ? `${trimNumber(n / 1000, 0)}k` : n >
 
 /** Progress → Strength: workouts/week, volume trend, recent PRs, heatmap. */
 export function StrengthSection({ start, end }: { start: string; end: string }) {
+  const goals = useGoals();
   const unit = useSettings((s) => s.units.weight);
   const workouts = useWorkouts();
   const prs = usePRSets();
@@ -52,7 +54,10 @@ export function StrengthSection({ start, end }: { start: string; end: string }) 
       </Card>
       <Card style={{ gap: spacing.md }}>
         <Text weight="semibold">Workouts per week</Text>
-        <BarChart height={140} bars={weeks.map((w, i) => ({ label: formatShortDate(fromDay(w.week)), value: w.count, highlight: i === weeks.length - 1 }))} />
+        <BarChart height={140} target={goals.workoutsPerWeek} bars={weeks.map((w) => ({ label: formatShortDate(fromDay(w.week)), value: w.count, highlight: w.count >= goals.workoutsPerWeek }))} />
+        <Text size="xs" color="textSecondary">
+          Highlighted weeks reached your goal of {goals.workoutsPerWeek} workouts (line).
+        </Text>
       </Card>
       <Card style={{ gap: spacing.md }}>
         <Text weight="semibold">Weekly volume</Text>

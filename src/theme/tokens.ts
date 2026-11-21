@@ -138,6 +138,7 @@ export type ColorTokens = {
   fat: string;
   calories: string;
   water: string;
+  workouts: string;
   routeLine: string;
   tabBar: string;
   tabActive: string;
@@ -172,6 +173,7 @@ export const darkColors: ColorTokens = {
   fat: '#A995EC',
   calories: '#45C8E4',
   water: '#5FA8F2',
+  workouts: '#45C8E4',
   routeLine: '#45C8E4',
   tabBar: '#1A2330',
   tabActive: '#EEF2F7',
@@ -205,6 +207,7 @@ export const lightColors: ColorTokens = {
   fat: '#6E52C4',
   calories: '#0A7891',
   water: '#2A73BD',
+  workouts: '#0A7891',
   routeLine: '#0A7891',
   tabBar: '#FFFFFF',
   tabActive: '#0C1420',

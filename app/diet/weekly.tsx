@@ -8,11 +8,14 @@ import { isOnTarget, totalsByDay, weeklySummary } from '@/features/diet/logic/to
 import { dailyWeights, movingAverage } from '@/features/diet/logic/weight';
 import { addDays, dayRange, dowShort, formatShortDate, fromDay, startOfWeek, today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
+import { useGoals } from '@/features/goals/useGoals';
 import { formatWater, trimNumber, weightToDisplay } from '@/lib/units';
 import { spacing } from '@/theme';
 
 export default function WeeklySummary() {
   const settings = useSettings();
+  const goals = useGoals();
+  const pct = Math.round(goals.onTarget * 100);
   const [start, setStart] = useState(startOfWeek(today()));
   const end = addDays(start, 6);
   const days = dayRange(start, end);
@@ -21,7 +24,7 @@ export default function WeeklySummary() {
   const weigh = useWeighIns();
 
   const byDay = useMemo(() => totalsByDay(items.data ?? []), [items.data]);
-  const summary = weeklySummary(byDay, days, settings.targets.calories);
+  const summary = weeklySummary(byDay, days, goals.calories, goals.onTarget);
   const waterTotal = (water.data ?? []).reduce((s, w) => s + Number(w.amount_ml), 0);
   const waterDays = new Set((water.data ?? []).map((w) => w.date)).size || 1;
 
@@ -51,12 +54,12 @@ export default function WeeklySummary() {
           <BarChart
             bars={days.map((d) => {
               const kcal = byDay.get(d)?.calories ?? 0;
-              return { label: dowShort(fromDay(d).getDay()), value: kcal, highlight: isOnTarget(kcal, settings.targets.calories) };
+              return { label: dowShort(fromDay(d).getDay()), value: kcal, highlight: isOnTarget(kcal, goals.calories, goals.onTarget) };
             })}
-            target={settings.targets.calories}
+            target={goals.calories}
           />
           <Text size="xs" color="textMuted">
-            Filled bars are within ±10% of your {settings.targets.calories} kcal target (dashed line).
+            Highlighted bars are within ±{pct}% of your {goals.calories} kcal goal (line).
           </Text>
         </Card>
         <Row gap={spacing.md}>
@@ -70,9 +73,9 @@ export default function WeeklySummary() {
         </Row>
         <Card style={{ gap: spacing.md }}>
           <Label>Average macros ({summary.loggedDays} logged days)</Label>
-          <MacroBar label="Protein" value={summary.avg.protein_g} target={settings.targets.protein_g} color="protein" />
-          <MacroBar label="Carbs" value={summary.avg.carbs_g} target={settings.targets.carbs_g} color="carbs" />
-          <MacroBar label="Fat" value={summary.avg.fat_g} target={settings.targets.fat_g} color="fat" />
+          <MacroBar label="Protein" value={summary.avg.protein_g} target={goals.protein_g} color="protein" />
+          <MacroBar label="Carbs" value={summary.avg.carbs_g} target={goals.carbs_g} color="carbs" />
+          <MacroBar label="Fat" value={summary.avg.fat_g} target={goals.fat_g} color="fat" />
         </Card>
         <Card>
           <Label>Water</Label>

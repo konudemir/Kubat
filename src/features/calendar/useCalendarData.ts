@@ -5,13 +5,15 @@ import { useEntryItems, useWeighIns } from '@/features/diet/api/queries';
 import { totalsByDay } from '@/features/diet/logic/totals';
 import { dailyWeights } from '@/features/diet/logic/weight';
 import { useWorkouts } from '@/features/workouts/api/queries';
-import { useSettings } from '@/lib/settings';
+import { useGoals } from '@/features/goals/useGoals';
 import type { ColorTokens } from '@/theme';
 import { buildMarkers, monthSummary, type CalendarInput, type DayMarkers } from './logic/calendar';
 
 /** Markers (+ month summary) for days in [start, end]. */
 export function useCalendarData(start: string, end: string) {
-  const target = useSettings((s) => s.targets.calories);
+  const goals = useGoals();
+  const target = goals.calories;
+  const tolerance = goals.onTarget;
   const items = useEntryItems(start, end);
   const workouts = useWorkouts();
   const weigh = useWeighIns();
@@ -26,10 +28,11 @@ export function useCalendarData(start: string, end: string) {
       weighInDays: weights.map((w) => w.date),
       measurementDays: (meas.data ?? []).map((m) => m.date),
       calorieTarget: target,
+      tolerance,
     };
     const markers = buildMarkers(input);
     return { markers, summary: monthSummary({ ...input, weights }, start, end), loading: items.isLoading || workouts.isLoading };
-  }, [items.data, items.isLoading, workouts.data, workouts.isLoading, weigh.data, meas.data, target, start, end]);
+  }, [items.data, items.isLoading, workouts.data, workouts.isLoading, weigh.data, meas.data, target, tolerance, start, end]);
 }
 
 /** Dot colors for a day's markers (workout · diet · body). */

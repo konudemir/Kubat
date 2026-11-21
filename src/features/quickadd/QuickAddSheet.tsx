@@ -14,8 +14,9 @@ import { today } from '@/lib/dates';
 import { FEATURES } from '@/lib/features';
 import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/lib/settings';
+import { useGoals } from '@/features/goals/useGoals';
 import { toast } from '@/lib/toast';
-import { formatWater, waterFromDisplay } from '@/lib/units';
+import { formatWater } from '@/lib/units';
 import { control, icon, radius, spacing, useTheme } from '@/theme';
 
 /** Large tile: neutral surface, icon in text color, title + one line. */
@@ -47,7 +48,8 @@ function Tile({ icon: name, title, subtitle, onPress }: { icon: IconName; title:
 export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const [mode, setMode] = useState<'main' | 'templates'>('main');
   const units = useSettings((s) => s.units);
-  const waterGoal = useSettings((s) => s.waterGoalMl);
+  const goals = useGoals();
+  const waterGoal = goals.waterMl;
   const active = useActiveWorkout((s) => s.workout);
   const t = today();
   const water = useWater(t);
@@ -71,7 +73,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
     fn();
   };
 
-  const waterMl = units.water === 'ml' ? 250 : waterFromDisplay(8, 'floz');
+  const waterMl = goals.waterSmallMl;
   const addGlass = () => {
     addWater(t, waterMl);
     haptic.success();

@@ -1,13 +1,16 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import { Button, Card, EmptyState, Icon, IconButton, ListItem, Rows, SectionHeader, Skeleton, TabScreen } from '@/components';
+import { Button, Card, EmptyState, Icon, IconButton, Label, ListItem, Num, ProgressBar, Rows, SectionHeader, Skeleton, TabScreen } from '@/components';
+import { weekProgress } from '@/features/goals/logic';
+import { useGoals } from '@/features/goals/useGoals';
+import { dayOfIso } from '@/features/today/logic/today';
 import { useTemplateExercises, useTemplates, useWorkouts } from '@/features/workouts/api/queries';
 import { TemplateCard } from '@/features/workouts/components/TemplateCard';
 import { startWorkout } from '@/features/workouts/start';
 import { useActiveWorkout } from '@/features/workouts/state/active';
 import type { TemplateRow } from '@/lib/db-types';
-import { formatDateTime, formatDurationShort } from '@/lib/dates';
+import { formatDateTime, formatDurationShort, startOfWeek, today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { formatWeight } from '@/lib/units';
 import { control, icon, spacing } from '@/theme';
@@ -18,6 +21,10 @@ export default function WorkoutsHome() {
   const templates = useTemplates();
   const rows = useTemplateExercises();
   const workouts = useWorkouts();
+
+  const goals = useGoals();
+  const thisWeek = startOfWeek(today());
+  const week = weekProgress((workouts.data ?? []).filter((w) => dayOfIso(w.started_at) >= thisWeek).length, goals.workoutsPerWeek);
 
   const begin = (tpl?: TemplateRow) => void startWorkout(tpl, rows.data ?? []);
 
@@ -33,6 +40,11 @@ export default function WorkoutsHome() {
       onRefresh={refresh}
       refreshing={templates.isRefetching}
       right={<IconButton icon="history" onPress={() => router.push('/workout/history')} label="History" />}>
+      <Card style={{ gap: spacing.sm }} onPress={() => router.push('/goals')}>
+        <Label>This week</Label>
+        <Num value={String(week.count)} unit={`of ${week.goal} workouts`} size="xl" color={week.done ? 'success' : 'text'} />
+        <ProgressBar value={week.count} max={week.goal} color="workouts" />
+      </Card>
       {active ? null : <Button title="Start empty workout" icon="plus" large onPress={() => begin()} />}
 
       <SectionHeader title="Templates" action="New" onAction={() => router.push({ pathname: '/workout/template/[id]', params: { id: 'new' } })} />

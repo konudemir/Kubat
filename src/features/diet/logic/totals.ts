@@ -83,7 +83,7 @@ export type WeeklySummary = {
 };
 
 /** Averages over days that have any food logged. */
-export function weeklySummary(byDay: Map<string, Macros>, days: string[], calorieTarget: number): WeeklySummary {
+export function weeklySummary(byDay: Map<string, Macros>, days: string[], calorieTarget: number, tolerance = 0.1): WeeklySummary {
   const logged = days.map((d) => byDay.get(d)).filter((m): m is Macros => !!m && m.calories > 0);
   const n = logged.length || 1;
   const sum = sumMacros(logged);
@@ -97,6 +97,6 @@ export function weeklySummary(byDay: Map<string, Macros>, days: string[], calori
       fiber_g: sum.fiber_g === null ? null : r1((sum.fiber_g ?? 0) / n),
       sugar_g: sum.sugar_g === null ? null : r1((sum.sugar_g ?? 0) / n),
     },
-    daysOnTarget: logged.filter((m) => isOnTarget(m.calories, calorieTarget)).length,
+    daysOnTarget: logged.filter((m) => isOnTarget(m.calories, calorieTarget, tolerance)).length,
   };
 }

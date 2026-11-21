@@ -94,8 +94,8 @@ export type NutritionSummary = {
   daysOnTarget: number;
 };
 
-/** Averages over logged days in [start, end]; days on target = within ±10% of the calorie target. */
-export function nutritionSummary(byDay: ReadonlyMap<string, Macros>, start: string, end: string, calorieTarget: number): NutritionSummary {
+/** Averages over logged days in [start, end]; days on target = within ±tolerance of the calorie goal. */
+export function nutritionSummary(byDay: ReadonlyMap<string, Macros>, start: string, end: string, calorieTarget: number, tolerance = 0.1): NutritionSummary {
   const logged: Macros[] = [];
   for (const [d, m] of byDay) if (d >= start && d <= end && m.calories > 0) logged.push(m);
   const n = logged.length || 1;
@@ -111,7 +111,7 @@ export function nutritionSummary(byDay: ReadonlyMap<string, Macros>, start: stri
     avgCarbs: Math.round(sum.cb / n),
     avgFat: Math.round(sum.f / n),
     split: { protein: kP / kT, carbs: kC / kT, fat: kF / kT },
-    daysOnTarget: logged.filter((m) => isOnTarget(m.calories, calorieTarget)).length,
+    daysOnTarget: logged.filter((m) => isOnTarget(m.calories, calorieTarget, tolerance)).length,
   };
 }
 

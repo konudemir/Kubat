@@ -1,0 +1,156 @@
+import { Stack } from 'expo-router';
+import { View } from 'react-native';
+
+import { Button, Card, IconButton, Label, Num, Screen, Segmented, Text } from '@/components';
+import { useWeighIns } from '@/features/diet/api/queries';
+import { dailyWeights } from '@/features/diet/logic/weight';
+import { NumField } from '@/features/goals/components/NumField';
+import { TargetsSection } from '@/features/goals/components/TargetsSection';
+import { DEFAULT_ON_TARGET_PCT, defaultWaterButtons, recommendedWorkoutsPerWeek } from '@/features/goals/logic';
+import { useGoals } from '@/features/goals/useGoals';
+import { PACE_KG_PER_WEEK, type Goal, type Pace } from '@/features/onboarding/logic/plan';
+import { useRecommendedPlan } from '@/features/profile/useRecommendedPlan';
+import { useSettings } from '@/lib/settings';
+import { groupNumber, trimNumber, waterFromDisplay, waterToDisplay, weightFromDisplay, weightToDisplay } from '@/lib/units';
+import { spacing } from '@/theme';
+
+/**
+ * Profile → Goals: every target the app compares against. Rings, bars,
+ * calendar markers, "on target" checks and the water buttons all read
+ * these values (features/goals). Recommended values stay visible.
+ */
+export default function GoalsScreen() {
+  const goals = useGoals();
+  const body = useSettings((s) => s.body);
+  const units = useSettings((s) => s.units);
+  const set = useSettings((s) => s.set);
+  const customWater = useSettings((s) => s.waterPresetsMl);
+  const rec = useRecommendedPlan();
+  const weigh = useWeighIns();
+  const daily = dailyWeights(weigh.data ?? []);
+  const current = daily.length ? daily[daily.length - 1].weight_kg : null;
+  const goal: Goal = body.goal ?? 'maintain';
+  const pace: Pace = body.pace ?? 'steady';
+  const wUnit = units.weight;
+  const water = units.water;
+  const waterLabel = water === 'ml' ? 'ml' : 'fl oz';
+  const waterDefaults = defaultWaterButtons(water);
+  const recWorkouts = recommendedWorkoutsPerWeek(body.goal);
+  const setBody = (patch: Partial<typeof body>) => set({ body: { ...body, ...patch } });
+
+  return (
+    <>
+      <Stack.Screen options={{ title: 'Goals' }} />
+      <Screen>
+        <Text size="sm" color="textSecondary">
+          Every ring, bar and calendar marker in Kubat uses these goals.
+        </Text>
+
+        <Label>Calories, macros and water</Label>
+        <Card>
+          <TargetsSection bare />
+        </Card>
+
+        <Label>Weight</Label>
+        <Card style={{ gap: spacing.md }}>
+          <Segmented<Goal>
+            value={goal}
+            onChange={(g) => setBody({ goal: g })}
+            options={[
+              { value: 'lose', label: 'Lose' },
+              { value: 'maintain', label: 'Maintain' },
+              { value: 'gain', label: 'Gain' },
+            ]}
+          />
+          {goal !== 'maintain' ? (
+            <>
+              <NumField
+                label="Goal weight"
+                value={body.goalWeightKg ? Math.round(weightToDisplay(body.goalWeightKg, wUnit) * 10) / 10 : 0}
+                suffix={wUnit}
+                note={current ? `Now ${trimNumber(weightToDisplay(current, wUnit), 1)} ${wUnit}` : undefined}
+                onCommit={(n) => setBody({ goalWeightKg: n > 0 ? weightFromDisplay(n, wUnit) : null })}
+              />
+              <Label>Pace</Label>
+              <Segmented<Pace>
+                value={pace}
+                onChange={(p) => setBody({ pace: p })}
+                options={(['slow', 'steady', 'fast'] as Pace[]).map((p) => ({
+                  value: p,
+                  label: `${trimNumber(weightToDisplay(PACE_KG_PER_WEEK[goal][p], wUnit), 2)} ${wUnit}/wk`,
+                }))}
+              />
+            </>
+          ) : null}
+          {rec ? (
+            <Text size="sm" color="textSecondary">
+              {goal === 'maintain'
+                ? `Recommended ${groupNumber(rec.calories)} kcal a day to hold your weight.`
+                : `Recommended ${groupNumber(rec.calories)} kcal a day · about ${trimNumber(Math.abs(weightToDisplay(rec.kgPerWeek, wUnit)), 2)} ${wUnit} a week${
+                    rec.weeksToGoal ? ` · goal in ~${rec.weeksToGoal} weeks` : ''
+                  }${rec.capped ? ' (pace limited for safety)' : ''}.`}
+              {rec.calories !== goals.calories ? ' Use “Reset to recommended” above to apply it.' : ''}
+            </Text>
+          ) : (
+            <Text size="sm" color="textSecondary">
+              Finish setup (Profile → Redo setup) to see recommended calories for this goal.
+            </Text>
+          )}
+        </Card>
+
+        <Label>Workouts</Label>
+        <Card style={{ gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+            <View style={{ flex: 1 }}>
+              <Text>Workouts per week</Text>
+              <Text size="xs" color={goals.workoutsPerWeek === recWorkouts ? 'success' : 'textSecondary'}>
+                {goals.workoutsPerWeek === recWorkouts ? 'Recommended' : `Recommended ${recWorkouts}`}
+              </Text>
+            </View>
+            <IconButton icon="minus" soft label="Fewer workouts" disabled={goals.workoutsPerWeek <= 1} onPress={() => set({ workoutsPerWeek: Math.max(1, goals.workoutsPerWeek - 1) })} />
+            <Num value={String(goals.workoutsPerWeek)} size="xl" />
+            <IconButton icon="plus" soft label="More workouts" disabled={goals.workoutsPerWeek >= 14} onPress={() => set({ workoutsPerWeek: Math.min(14, goals.workoutsPerWeek + 1) })} />
+          </View>
+        </Card>
+
+        <Label>On target</Label>
+        <Card style={{ gap: spacing.sm }}>
+          <NumField
+            label="A day counts as on target within"
+            value={Math.round(goals.onTarget * 100)}
+            suffix="%"
+            decimals={0}
+            recommended={DEFAULT_ON_TARGET_PCT}
+            onCommit={(n) => set({ onTargetPct: Math.min(50, Math.max(1, Math.round(n))) })}
+          />
+          <Text size="xs" color="textSecondary">
+            Used by calendar markers, the weekly summary and Progress → Nutrition.
+          </Text>
+        </Card>
+
+        <Label>Water buttons</Label>
+        <Card style={{ gap: spacing.md }}>
+          <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' }}>
+            <NumField
+              label="Small glass"
+              value={Math.round(waterToDisplay(goals.waterSmallMl, water))}
+              suffix={waterLabel}
+              decimals={0}
+              recommended={Math.round(waterToDisplay(waterDefaults.small, water))}
+              onCommit={(n) => n > 0 && set({ waterPresetsMl: { small: Math.round(waterFromDisplay(n, water)), large: goals.waterLargeMl } })}
+            />
+            <NumField
+              label="Large glass"
+              value={Math.round(waterToDisplay(goals.waterLargeMl, water))}
+              suffix={waterLabel}
+              decimals={0}
+              recommended={Math.round(waterToDisplay(waterDefaults.large, water))}
+              onCommit={(n) => n > 0 && set({ waterPresetsMl: { small: goals.waterSmallMl, large: Math.round(waterFromDisplay(n, water)) } })}
+            />
+          </View>
+          {customWater ? <Button title="Reset to recommended" icon="reset" variant="secondary" small onPress={() => set({ waterPresetsMl: null })} /> : null}
+        </Card>
+      </Screen>
+    </>
+  );
+}

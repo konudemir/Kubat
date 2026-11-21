@@ -7,7 +7,8 @@ import { useSettings } from '@/lib/settings';
 import { addWater, deleteWater } from '@/features/diet/api/mutations';
 import { CustomWaterSheet } from '@/features/diet/components/CustomWaterSheet';
 import { WaterGlass } from '@/features/diet/components/WaterGlass';
-import { waterPresets } from '@/features/diet/logic/water';
+import { toGoalWeight } from '@/features/goals/logic';
+import { useGoals } from '@/features/goals/useGoals';
 import type { WaterLogRow } from '@/lib/db-types';
 import { formatShortDate } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
@@ -47,7 +48,8 @@ function WaterButton({ iconSize, label, onPress, a11y, custom }: { iconSize: num
 export function WaterTodayCard({ day, logs, goalMl, unit, enterIndex }: { day: string; logs: WaterLogRow[]; goalMl: number; unit: WaterUnit; enterIndex?: number }) {
   const [custom, setCustom] = useState(false);
   const total = logs.reduce((s, l) => s + Number(l.amount_ml), 0);
-  const presets = waterPresets(unit);
+  const goals = useGoals();
+  const presets = { small: goals.waterSmallMl, large: goals.waterLargeMl };
   const last = logs[logs.length - 1];
   const unitLabel = unit === 'ml' ? 'ml' : 'fl oz';
   const add = (ml: number) => {
@@ -91,7 +93,9 @@ export function WeightTodayCard({
   enterIndex?: number;
 }) {
   const goal = useSettings((s) => s.body.goal);
+  const goalKg = useSettings((s) => s.body.goalWeightKg);
   const ch = change7 === null ? null : weightToDisplay(change7, unit);
+  const left = latest && goal !== 'maintain' ? toGoalWeight(latest.weight_kg, goalKg) : null;
   return (
     <Card enterIndex={enterIndex} onPress={() => router.push('/diet/weight')} style={{ gap: spacing.sm }}>
       <CardTitle title="Weight" right={<Icon name="chevron-right" size={icon.sm} tone="textMuted" />} />
@@ -110,6 +114,11 @@ export function WeightTodayCard({
                 {ch === null ? `Logged ${formatShortDate(latest.date + 'T12:00:00')}` : `${ch > 0 ? '+' : ''}${trimNumber(ch, 1)} ${unit} vs last week`}
               </Text>
             </View>
+            {left !== null ? (
+              <Text size="xs" color="textSecondary">
+                {left < 0.1 ? 'Goal weight reached' : `${trimNumber(weightToDisplay(left, unit), 1)} ${unit} to your goal`}
+              </Text>
+            ) : null}
           </View>
           <Sparkline values={spark.map((v) => weightToDisplay(v, unit))} width={spacing.xxl * 3} height={spacing.xxl + spacing.md} color="textSecondary" />
         </View>

@@ -7,17 +7,18 @@ import { useEntryItems } from '@/features/diet/api/queries';
 import { isOnTarget, totalsByDay } from '@/features/diet/logic/totals';
 import { fromDay, formatShortDate } from '@/lib/dates';
 import { groupNumber } from '@/lib/units';
-import { useSettings } from '@/lib/settings';
+import { useGoals } from '@/features/goals/useGoals';
 import { radius, spacing, useTheme } from '@/theme';
 import { dailyCalories, nutritionSummary } from '../logic/aggregate';
 
 /** Progress → Nutrition: avg calories vs target, macro split, days on target. */
 export function NutritionSection({ start, end }: { start: string; end: string }) {
   const { c } = useTheme();
-  const targets = useSettings((s) => s.targets);
+  const targets = useGoals();
+  const pct = Math.round(targets.onTarget * 100);
   const items = useEntryItems(start, end);
   const byDay = useMemo(() => totalsByDay(items.data ?? []), [items.data]);
-  const s = nutritionSummary(byDay, start, end, targets.calories);
+  const s = nutritionSummary(byDay, start, end, targets.calories, targets.onTarget);
   const days = useMemo(() => dailyCalories(byDay, start, end, 31), [byDay, start, end]);
   const diff = s.avgCalories - targets.calories;
 
@@ -40,12 +41,12 @@ export function NutritionSection({ start, end }: { start: string; end: string })
         <View>
           <Label>Average per logged day</Label>
           <Num value={groupNumber(s.avgCalories)} unit="kcal" size="xl" />
-          <Text size="xs" color={isOnTarget(s.avgCalories, targets.calories) ? 'success' : 'warning'}>
+          <Text size="xs" color={isOnTarget(s.avgCalories, targets.calories, targets.onTarget) ? 'success' : 'warning'}>
             {`${diff > 0 ? '+' : ''}${groupNumber(diff)} kcal vs goal`}
           </Text>
         </View>
         <View style={{ flexDirection: 'row', gap: spacing.lg }}>
-          <MetricTile label="On target (±10%)" value={`${s.daysOnTarget}`} unit={`/ ${s.loggedDays} days`} />
+          <MetricTile label={`On target (±${pct}%)`} value={`${s.daysOnTarget}`} unit={`/ ${s.loggedDays} days`} />
           <MetricTile label="Days logged" value={String(s.loggedDays)} />
         </View>
       </Card>
@@ -54,10 +55,10 @@ export function NutritionSection({ start, end }: { start: string; end: string })
         <BarChart
           height={150}
           target={targets.calories}
-          bars={days.map((d) => ({ label: days.length > 10 ? formatShortDate(fromDay(d.day)) : String(fromDay(d.day).getDate()), value: d.kcal, highlight: isOnTarget(d.kcal, targets.calories) }))}
+          bars={days.map((d) => ({ label: days.length > 10 ? formatShortDate(fromDay(d.day)) : String(fromDay(d.day).getDate()), value: d.kcal, highlight: isOnTarget(d.kcal, targets.calories, targets.onTarget) }))}
         />
         <Text size="xs" color="textMuted">
-          Highlighted bars are within ±10% of your {groupNumber(targets.calories)} kcal goal (line). Tap a bar for its value.
+          Highlighted bars are within ±{pct}% of your {groupNumber(targets.calories)} kcal goal (line). Tap a bar for its value.
         </Text>
       </Card>
       <Card style={{ gap: spacing.md }}>

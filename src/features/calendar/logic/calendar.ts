@@ -9,11 +9,13 @@ import { addDays, toDay } from '@/lib/dates';
 export type DietStatus = 'on' | 'off' | null;
 export type DayMarkers = { workout: boolean; diet: DietStatus; body: boolean };
 
-/** Diet marker: green when within ±10 % of the calorie target, amber when over/under, null when nothing logged. */
-export function dietStatus(kcal: number, target: number): DietStatus {
+/** Diet marker: 'on' within ±tolerance of the calorie goal (Goals → on-target range), 'off' outside, null when nothing logged. */
+export function dietStatus(kcal: number, target: number, tolerance: number = DEFAULT_TOLERANCE): DietStatus {
   if (!(kcal > 0)) return null;
-  return isOnTarget(kcal, target) ? 'on' : 'off';
+  return isOnTarget(kcal, target, tolerance) ? 'on' : 'off';
 }
+
+const DEFAULT_TOLERANCE = 0.1;
 
 export const localDayOf = (iso: string) => toDay(new Date(iso));
 
@@ -24,6 +26,8 @@ export type CalendarInput = {
   weighInDays: readonly string[];
   measurementDays: readonly string[];
   calorieTarget: number;
+  /** On-target range from the goals (0.1 = ±10 %). */
+  tolerance?: number;
 };
 
 /** Markers for every day that has something. */
@@ -39,7 +43,7 @@ export function buildMarkers(i: CalendarInput): Map<string, DayMarkers> {
   };
   for (const w of i.workouts) get(localDayOf(w.started_at)).workout = true;
   for (const [d, kcal] of i.kcalByDay) {
-    const s = dietStatus(kcal, i.calorieTarget);
+    const s = dietStatus(kcal, i.calorieTarget, i.tolerance);
     if (s) get(d).diet = s;
   }
   for (const d of i.weighInDays) get(d).body = true;
@@ -65,7 +69,7 @@ export function monthSummary(i: CalendarInput & { weights: readonly { date: stri
   for (const [d, kcal] of i.kcalByDay) {
     if (d < start || d > end || !(kcal > 0)) continue;
     loggedDays++;
-    if (isOnTarget(kcal, i.calorieTarget)) daysOnTarget++;
+    if (isOnTarget(kcal, i.calorieTarget, i.tolerance ?? DEFAULT_TOLERANCE)) daysOnTarget++;
   }
   const ws = i.weights.filter((w) => w.date >= start && w.date <= end).sort((a, b) => a.date.localeCompare(b.date));
   const weightChangeKg = ws.length >= 2 ? Math.round((ws[ws.length - 1].weight_kg - ws[0].weight_kg) * 100) / 100 : null;

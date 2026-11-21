@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-21.8',
+    title: 'Your goals, your way',
+    notes: [
+      'New Goals screen (Profile → Goals): calories, protein, carbs, fat (with % of calories), water, goal weight and pace, and workouts per week',
+      'Recommended values stay next to each goal, with Use and Reset to recommended',
+      'Change your calories and Kubat offers to rescale your macros with the same split',
+      'Set how close counts as on target and the sizes of your two water buttons',
+      'Rings, bars, calendar dots and the Workouts tab all follow your goals',
+    ],
+  },
+  {
     label: '2026-11-21.7',
     title: 'Log meals right from Today',
     notes: [

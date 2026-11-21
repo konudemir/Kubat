@@ -273,6 +273,7 @@ export type Database = {
           goal_weight_kg: number | null
           height_cm: number | null
           onboarding_completed: boolean
+          on_target_pct: number
           sex: string | null
           distance_unit: string
           exercise_rest: Json
@@ -285,6 +286,9 @@ export type Database = {
           user_id: string
           water_goal_ml: number
           water_unit: string
+          water_large_ml: number | null
+          water_small_ml: number | null
+          workouts_per_week: number
           weight_unit: string
         }
         Insert: {
@@ -300,6 +304,7 @@ export type Database = {
           goal_weight_kg?: number | null
           height_cm?: number | null
           onboarding_completed?: boolean
+          on_target_pct?: number
           sex?: string | null
           distance_unit?: string
           exercise_rest?: Json
@@ -312,6 +317,9 @@ export type Database = {
           user_id?: string
           water_goal_ml?: number
           water_unit?: string
+          water_large_ml?: number | null
+          water_small_ml?: number | null
+          workouts_per_week?: number
           weight_unit?: string
         }
         Update: {
@@ -327,6 +335,7 @@ export type Database = {
           goal_weight_kg?: number | null
           height_cm?: number | null
           onboarding_completed?: boolean
+          on_target_pct?: number
           sex?: string | null
           distance_unit?: string
           exercise_rest?: Json
@@ -339,6 +348,9 @@ export type Database = {
           user_id?: string
           water_goal_ml?: number
           water_unit?: string
+          water_large_ml?: number | null
+          water_small_ml?: number | null
+          workouts_per_week?: number
           weight_unit?: string
         }
         Relationships: []
