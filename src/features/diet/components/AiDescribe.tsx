@@ -34,7 +34,7 @@ export function AiDescribe() {
     setAiBusy(true);
     setAiError(null);
     try {
-      const r = await requestAiMeal(draft.description.trim(), draft.slot);
+      const r = await requestAiMeal(draft.description.trim());
       if (!r.ok) return setAiError(aiErrorMessage(r.code, r.message));
       draft.set({ pasted: r.text });
       parse(r.text);

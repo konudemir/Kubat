@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_usage: {
+        Row: {
+          created_at: string
+          day: string
+          id: string
+          requests: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          day: string
+          id?: string
+          requests?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          id?: string
+          requests?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       body_measurements: {
         Row: {
           arms_cm: number | null
@@ -824,6 +851,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ai_usage_take: {
+        Args: { p_global_limit: number; p_user: string; p_user_limit: number }
+        Returns: string
+      }
       delete_my_data: { Args: never; Returns: undefined }
     }
     Enums: {

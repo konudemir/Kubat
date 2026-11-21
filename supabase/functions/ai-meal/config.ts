@@ -12,3 +12,9 @@ export const MAX_OUTPUT_TOKENS = 16000;
 
 /** Longest meal description accepted (characters). */
 export const MAX_DESCRIPTION_CHARS = 1000;
+
+/** AI requests per user per UTC day (override with the AI_DAILY_LIMIT_PER_USER function secret). */
+export const DEFAULT_DAILY_LIMIT_PER_USER = 30;
+
+/** AI requests for ALL users together per UTC day: a hard cost ceiling (override with AI_DAILY_GLOBAL_CAP). */
+export const DEFAULT_DAILY_GLOBAL_CAP = 500;

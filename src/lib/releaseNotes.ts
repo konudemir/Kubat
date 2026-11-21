@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-21.12',
+    title: 'Safer account and data',
+    notes: [
+      'New accounts confirm their email with a 6-digit code, and passwords now need at least 8 characters (with a strength hint)',
+      'Signing out now clears everything Kubat stored on the phone, and another account signing in on the same phone never sees your data',
+      'Log with AI sends only your meal text, checks the answer before using it, and has a daily limit',
+      'Behind the scenes: stricter database rules so your data can only ever be read by you',
+    ],
+  },
+  {
     label: '2026-11-21.11',
     title: 'Ink & Mint and Midnight Lime',
     notes: [

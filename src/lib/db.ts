@@ -103,7 +103,9 @@ export function useRows<T extends TableName>(opts: UseRowsOptions<T>): UseQueryR
         if (!isNetworkErrorLike(e as Error)) throw e;
         base = (queryClient.getQueryData<Row<T>[]>(queryKey) ?? []) as Row<T>[];
       }
-      const pending = useQueue.getState().ops;
+      // Only this account's pending writes (never overlay another user's queued rows).
+      const uid = currentUserId();
+      const pending = useQueue.getState().ops.filter((op) => op.userId === uid);
       return applyOps(base as (Row<T> & AnyRow)[], pending, opts.table, opts.match as (r: AnyRow) => boolean, opts.sort as never) as Row<T>[];
     },
   });

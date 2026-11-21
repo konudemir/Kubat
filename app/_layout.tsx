@@ -14,6 +14,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Text, ToastHost, UpdateBanner } from '@/components';
+import { useLocalDataGuard } from '@/features/profile/account';
 import { WhatsNewHost } from '@/features/whatsnew/WhatsNew';
 import { setupNotifications } from '@/features/workouts/logic/restNotifications';
 import { isSupabaseConfigured } from '@/lib/env';
@@ -49,10 +50,12 @@ function RootNavigator() {
   const { session, loading: sessionLoading } = useSession();
   const fontsDone = useInter();
   const fontsReady = useFontsReady((s) => s.ready);
-  const loading = sessionLoading || !fontsDone;
   useUpdateChecks();
   const segments = useSegments();
   const userId = session?.user.id ?? null;
+  // Another account's local data (cache, queue, drafts) is wiped before anything renders.
+  const dataReady = useLocalDataGuard(userId);
+  const loading = sessionLoading || !fontsDone || !dataReady;
   const hydratedFor = useSettings((s) => s.hydratedForUser);
   const onboardingDone = useSettings((s) => s.onboardingDone);
   // Onboarding: shown to any signed-in user whose profile says it isn't done

@@ -22,9 +22,20 @@ The workflow copies the two `EXPO_PUBLIC_*` values into the EAS **preview** envi
 
 ## 3. Supabase settings
 
-- **Auth → Providers → Email**: enabled. Optional: turn **off "Confirm email"** so sign-up logs you straight in (otherwise click the link in the confirmation email, then sign in).
-- **Auth → Email Templates → Reset password**: add the code so the in-app reset works, e.g.
-  `Your Kubat reset code: {{ .Token }}` (keep or remove the link — the app uses the code).
+- **Auth security settings** (dashboard only — `supabase/config.toml` is just for local dev). Set these once:
+  - **Auth → Providers → Email**: enabled, **"Confirm email" ON** (the app asks for the 6-digit code after sign-up),
+    **Secure password change ON**, **Minimum password length 8**. If you are on a paid plan, also turn on
+    **leaked password protection**.
+  - **Auth → Rate limits**: keep them on (defaults are fine: sign-ups/sign-ins 30 per 5 min per IP, token
+    verifications 30 per 5 min, e-mails per hour). Set up **custom SMTP** before publishing — the built-in sender
+    only allows a few e-mails per hour and is not meant for production.
+  - **Auth → URL configuration → Site URL**: your web deletion page or homepage (not localhost).
+  - **Auth → Email Templates → Confirm signup**: include the code, e.g. `Your Kubat code: {{ .Token }}`.
+  - **Auth → Email Templates → Reset password**: include the code, e.g. `Your Kubat reset code: {{ .Token }}`.
+  - **Auth → Providers → Anonymous sign-ins**: OFF. **Storage**: no buckets (Kubat doesn't use Storage).
+- **Edge Function secrets** (Edge Functions → Secrets): `ANTHROPIC_API_KEY` (AI), optional
+  `AI_DAILY_LIMIT_PER_USER` (default 30) and `AI_DAILY_GLOBAL_CAP` (default 500). `SUPABASE_SERVICE_ROLE_KEY`
+  is injected by Supabase automatically — never put it in GitHub/EAS secrets or the app.
 - Tables, RLS and functions are created by `supabase/migrations/` — the **database** job runs `supabase db push` on every deploy.
 
 ## 4. Install the app on your Android phone

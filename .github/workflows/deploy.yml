@@ -1,6 +1,7 @@
 # Kubat deploy pipeline — runs on every push to main and claude/** (phone sessions).
 #
-#   checks ──► database (supabase db push) ──► app (fingerprint → maybe APK build → OTA update)
+#   checks ─┬─► database (supabase db push) ──► app (fingerprint → maybe APK build → OTA update)
+#   db-tests ┘   (migrations + RLS/deletion/consent SQL tests on a throwaway Postgres)
 #
 # A failing check stops everything, so a broken update never reaches the phone.
 # See CLAUDE.md "Deploy" for the full explanation.
@@ -34,6 +35,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history for the secret scan
+
+      - name: Secret scan (working tree + git history)
+        # Prints only file/commit + rule name, never the matched value.
+        run: node scripts/secret-scan.js --history
 
       - uses: actions/setup-node@v4
         with:
@@ -64,9 +71,31 @@ jobs:
       - name: Bundle smoke test (expo export android)
         run: npx expo export --platform android --output-dir dist
 
+  db-tests:
+    name: SQL tests (RLS isolation, deletion, consents)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres # throwaway CI container, not a real secret
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply all migrations to a scratch DB and run supabase/tests/*.test.sql
+        run: bash supabase/tests/run.sh
+
   database:
     name: Database migrations (supabase db push)
-    needs: checks
+    needs: [checks, db-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
