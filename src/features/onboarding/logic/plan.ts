@@ -139,3 +139,45 @@ export function bmiCategory(value: number): BmiCategory {
   if (value < 30) return 'over';
   return 'obese';
 }
+
+export type BodyAnswers = {
+  sex: Sex | null;
+  birthYear: number | null;
+  heightCm: number | null;
+  goal: Goal | null;
+  goalWeightKg: number | null;
+  pace: Pace | null;
+  activity: Activity | null;
+};
+
+/**
+ * The recommended plan for saved setup answers + current weight, or null when
+ * setup wasn't completed (missing sex / birth year / height / weight).
+ */
+export function planFromBody(b: BodyAnswers, weightKg: number | null, now: Date = new Date()): Plan | null {
+  if (!b.sex || !b.birthYear || !b.heightCm || !weightKg) return null;
+  return computePlan({
+    sex: b.sex,
+    age: ageFromBirthYear(b.birthYear, now),
+    heightCm: b.heightCm,
+    weightKg,
+    activity: b.activity ?? 'light',
+    goal: b.goal ?? 'maintain',
+    pace: b.pace ?? 'steady',
+    goalWeightKg: b.goalWeightKg,
+  });
+}
+
+/** Which targets differ from the recommendation (1 kcal / 1 g / 50 ml tolerance for rounding). */
+export function customizedFields(
+  targets: { calories: number; protein_g: number; carbs_g: number; fat_g: number; waterMl: number },
+  rec: Pick<Plan, 'calories' | 'protein_g' | 'carbs_g' | 'fat_g' | 'waterMl'>,
+): ('calories' | 'protein_g' | 'carbs_g' | 'fat_g' | 'waterMl')[] {
+  const out: ('calories' | 'protein_g' | 'carbs_g' | 'fat_g' | 'waterMl')[] = [];
+  if (Math.abs(targets.calories - rec.calories) > 1) out.push('calories');
+  if (Math.abs(targets.protein_g - rec.protein_g) > 1) out.push('protein_g');
+  if (Math.abs(targets.carbs_g - rec.carbs_g) > 1) out.push('carbs_g');
+  if (Math.abs(targets.fat_g - rec.fat_g) > 1) out.push('fat_g');
+  if (Math.abs(targets.waterMl - rec.waterMl) > 50) out.push('waterMl');
+  return out;
+}

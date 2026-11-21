@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 
 import { FloatingTabBar, TAB_ITEMS } from '@/features/navigation/TabBar';
 import { useProfileSync } from '@/features/profile/sync';
+import { useStarterTemplates } from '@/features/workouts/useStarterTemplates';
 import { useTheme } from '@/theme';
 
 export const unstable_settings = { initialRouteName: 'today' };
@@ -10,6 +11,7 @@ export const unstable_settings = { initialRouteName: 'today' };
 export default function TabLayout() {
   const { c } = useTheme();
   useProfileSync();
+  useStarterTemplates();
   return (
     <Tabs
       tabBar={(props) => <FloatingTabBar {...props} />}

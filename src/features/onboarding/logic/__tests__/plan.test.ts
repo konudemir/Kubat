@@ -1,4 +1,4 @@
-import { ageFromBirthYear, bmi, bmiCategory, bmrMifflin, computePlan, explainPlan, MIN_KCAL, projectedDate, waterGoalMl, type PlanInput } from '../plan';
+import { ageFromBirthYear, bmi, bmiCategory, bmrMifflin, computePlan, customizedFields, planFromBody, explainPlan, MIN_KCAL, projectedDate, waterGoalMl, type PlanInput } from '../plan';
 
 const base: PlanInput = { sex: 'male', age: 30, heightCm: 180, weightKg: 80, activity: 'moderate', goal: 'maintain', pace: 'steady' };
 
@@ -108,5 +108,22 @@ describe('bmi', () => {
     expect(bmiCategory(24.9)).toBe('healthy');
     expect(bmiCategory(25)).toBe('over');
     expect(bmiCategory(30)).toBe('obese');
+  });
+});
+
+describe('planFromBody / customizedFields', () => {
+  const body = { sex: 'male' as const, birthYear: 1996, heightCm: 180, goal: 'lose' as const, goalWeightKg: 75, pace: 'steady' as const, activity: 'moderate' as const };
+  it('matches computePlan for the same answers', () => {
+    const p = planFromBody(body, 80, new Date(2026, 5, 1));
+    expect(p).toEqual(computePlan({ sex: 'male', age: 30, heightCm: 180, weightKg: 80, activity: 'moderate', goal: 'lose', pace: 'steady', goalWeightKg: 75 }));
+  });
+  it('returns null when setup is incomplete', () => {
+    expect(planFromBody({ ...body, sex: null }, 80)).toBeNull();
+    expect(planFromBody(body, null)).toBeNull();
+  });
+  it('lists only fields that differ beyond rounding', () => {
+    const rec = { calories: 2200, protein_g: 160, carbs_g: 240, fat_g: 61, waterMl: 2750 };
+    expect(customizedFields({ calories: 2200, protein_g: 161, carbs_g: 240, fat_g: 61, waterMl: 2750 }, rec)).toEqual([]);
+    expect(customizedFields({ calories: 2000, protein_g: 160, carbs_g: 240, fat_g: 70, waterMl: 3000 }, rec)).toEqual(['calories', 'fat_g', 'waterMl']);
   });
 });

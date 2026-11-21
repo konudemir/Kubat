@@ -206,8 +206,8 @@ export default function Onboarding() {
             <Button title={step === 'welcome' ? 'Start' : 'Continue'} large disabled={!canContinue} onPress={next} />
           )}
         </View>
-        <Sheet visible={adjust} onClose={() => setAdjust(false)} title="Adjust your targets">
-          <TargetsSection bare />
+        <Sheet visible={adjust} onClose={() => setAdjust(false)} title="Adjust your targets" subtitle="Change anything — your recommended values stay shown">
+          <TargetsSection bare recommended={plan} />
           <Button title="Done" onPress={() => setAdjust(false)} />
         </Sheet>
       </KeyboardAvoidingView>

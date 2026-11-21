@@ -8,6 +8,8 @@ import { today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { formatWater, waterToDisplay } from '@/lib/units';
 import { spacing, type ColorTokens } from '@/theme';
+import { customizedFields } from '@/features/onboarding/logic/plan';
+import { useRecommendedPlan } from '../useRecommendedPlan';
 import { TargetsSection } from './SettingsSections';
 
 function Mini({ label, value, max, color, target }: { label: string; value: number; max: number; color: keyof ColorTokens; target: string }) {
@@ -39,13 +41,15 @@ export function GoalsCard({ enterIndex }: { enterIndex?: number }) {
   const total = sumMacros(items.data ?? []);
   const drank = (water.data ?? []).reduce((s, w) => s + Number(w.amount_ml), 0);
   const [edit, setEdit] = useState(false);
+  const rec = useRecommendedPlan();
+  const custom = rec ? customizedFields({ ...targets, waterMl: waterGoal }, rec) : [];
   return (
     <Card enterIndex={enterIndex} style={{ gap: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <View style={{ flex: 1 }}>
           <Label>Daily goals</Label>
           <Text size="xs" color="textMuted">
-            Rings show today’s progress
+            {rec ? (custom.length ? `Custom targets · recommended ${rec.calories.toLocaleString('en-US')} kcal` : 'Your recommended targets') : 'Rings show today’s progress'}
           </Text>
         </View>
         <Button title="Edit" icon="create-outline" small variant="secondary" onPress={() => setEdit(true)} />

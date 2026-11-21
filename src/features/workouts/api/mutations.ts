@@ -5,6 +5,7 @@ import { newId } from '@/lib/id';
 import { queryClient } from '@/lib/query';
 import { currentUserId } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
+import { missingStarters, stableUuid, starterSets } from '../logic/starterTemplates';
 import { historicBest, prIndex, totalVolume } from '../logic/strength';
 import type { ActiveExercise, ActiveWorkout, Exercise, TemplateSet } from '../types';
 
@@ -227,4 +228,31 @@ export function saveCustomExercise(e: Omit<Exercise, 'custom' | 'id' | 'category
 
 export function deleteCustomExercise(id: string) {
   remove('exercises', id);
+}
+
+/** Create the missing default Push/Pull/Legs templates with stable ids (safe to repeat on any device). */
+export function seedStarterTemplates(userId: string, existing: readonly TemplateRow[]): number {
+  const missing = missingStarters(existing, userId);
+  let pos = existing.reduce((m, t) => Math.max(m, t.position + 1), 0);
+  for (const t of missing) {
+    const tplId = stableUuid(`${userId}:tpl:${t.key}`);
+    save('workout_templates', { id: tplId, user_id: userId, name: t.name, notes: t.notes, position: pos++, last_used_at: null, created_at: now(), updated_at: now() });
+    save(
+      'template_exercises',
+      t.exercises.map((e, i) => ({
+        id: stableUuid(`${userId}:tpl:${t.key}:${i}`),
+        user_id: userId,
+        template_id: tplId,
+        exercise_id: e.exerciseId,
+        exercise_name: e.name,
+        position: i,
+        sets: starterSets(e),
+        rest_seconds: e.restSeconds,
+        notes: null,
+        created_at: now(),
+        updated_at: now(),
+      })),
+    );
+  }
+  return missing.length;
 }

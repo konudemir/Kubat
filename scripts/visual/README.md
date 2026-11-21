@@ -17,4 +17,4 @@ SCHEME=dark NODE_PATH=$(npm root -g) node scripts/visual/flow.js /tmp/shots \
 Steps: `goto <path>`, `click <exact text>`, `clickLabel <accessibility label>`, `scroll <dy>`, `fill [placeholder, value]`,
 `type <text>`, `wait <ms>`, `shot <name>`. Env: `SCHEME=light|dark`, `SEEN=<build label>` (last seen release notes; default far
 future = no "What's new" sheet), `SETTINGS='{"name":"Demir"}'` (merged into persisted settings).
-Writes (POST/PATCH) are accepted and ignored. Web is only a smoke test — native-only modules (maps, notifications) don't run there.
+Writes (POST/PATCH/DELETE) are kept in memory for the run, so re-fetches after a sync still show them. `EMPTY_TPL=1` = account without templates. Web is only a smoke test — native-only modules (maps, notifications) don't run there.

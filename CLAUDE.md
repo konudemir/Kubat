@@ -186,6 +186,17 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   Quick re-logs: `ListItem bounce` + `floatChip('+520 kcal')` (`FloatChipHost` in the root layout). Swipe-to-delete
   (`SwipeToDelete`) with an Undo toast (`restoreMeal` re-saves the rows). Diet day change slides in the swipe direction
   (`useDietDay.dir`). Weight: `Odometer` + `TrendArrow` (goal-aware color).
+- **Water logging**: `WaterTodayCard` (Today, Diet, Day) = animated glass + Small glass / Large glass / Custom buttons
+  (`GlassIcon`, `CustomWaterSheet`). Sizes from `logic/water.ts` `waterPresets(unit)`: 250/500 ml or 8/16 fl oz; custom input
+  validated by `parseWaterInput` (1 ml – 5 l).
+- **Targets vs recommendation**: targets are fully editable (`TargetsSection`, Profile → Daily goals → Edit, onboarding Adjust).
+  The recommendation is computed, not stored: `planFromBody(settings.body, latest weigh-in)` (`useRecommendedPlan`), so it
+  follows the synced setup answers. Each field shows "✓ Recommended" or "Recommended X · Use"; "Reset all to recommended"
+  appears when anything differs (`customizedFields`). Onboarding writes the recommendation as the initial targets.
+- **Starter templates**: every account gets Push / Pull / Legs once (`logic/starterTemplates.ts`, `useStarterTemplates` in the tab
+  layout, after a server fetch). Ids are `stableUuid(userId:tpl:key)` so another device upserts the same rows; skipped when a
+  template with that id or name ("Push"/"Push day") exists. Local flag `settings.starterTemplatesFor`. A deleted starter may come
+  back once on a brand-new device (known, harmless).
 - **Body measurements**: metric in DB (cm, %); displayed in cm or inches following the weight unit (`lengthUnitFor`). One row per
   date — logging again merges into that date's row (`mergeForDate`); deleting a value clears just that column.
 - **Local DB check**: Postgres 16 exists in cloud sessions — apply all migrations to a scratch DB with a stub `auth` schema

@@ -1,18 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, IconButton, Label, Odometer, Sparkline, Text, TrendArrow } from '@/components';
+import { Button, Card, IconButton, Label, Odometer, PressableScale, Sparkline, Text, TrendArrow } from '@/components';
 import { useSettings } from '@/lib/settings';
 import { addWater, deleteWater } from '@/features/diet/api/mutations';
+import { CustomWaterSheet } from '@/features/diet/components/CustomWaterSheet';
+import { GlassIcon } from '@/features/diet/components/GlassIcon';
 import { WaterGlass } from '@/features/diet/components/WaterGlass';
+import { waterPresets } from '@/features/diet/logic/water';
 import { ElapsedTimer } from '@/features/workouts/components/Timers';
 import { startWorkout } from '@/features/workouts/start';
 import type { ActiveWorkout } from '@/features/workouts/types';
 import type { TemplateExerciseRow, TemplateRow, WaterLogRow } from '@/lib/db-types';
 import { formatShortDate } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
-import { formatWater, trimNumber, waterFromDisplay, weightToDisplay, type WaterUnit, type WeightUnit } from '@/lib/units';
+import { formatWater, trimNumber, weightToDisplay, type WaterUnit, type WeightUnit } from '@/lib/units';
 import { radius, spacing, useTheme, type ColorTokens } from '@/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -94,38 +98,68 @@ export function WorkoutTodayCard({
   );
 }
 
-/** Water progress + quick +250/+500 buttons. */
+/** One quick-log button: glass icon + amount. */
+function WaterButton({ icon, label, onPress, a11y }: { icon: React.ReactNode; label: string; onPress: () => void; a11y: string }) {
+  const { c } = useTheme();
+  return (
+    <PressableScale
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      scaleTo={0.94}
+      style={{ flex: 1, height: 64, borderRadius: radius.lg, backgroundColor: c.surfaceRaised, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+      {icon}
+      <Text size="xs" weight="bold" numberOfLines={1}>
+        {label}
+      </Text>
+    </PressableScale>
+  );
+}
+
+/** Water progress (animated glass) + small glass / large glass / custom amount buttons. */
 export function WaterTodayCard({ day, logs, goalMl, unit, enterIndex }: { day: string; logs: WaterLogRow[]; goalMl: number; unit: WaterUnit; enterIndex?: number }) {
+  const { c } = useTheme();
+  const [custom, setCustom] = useState(false);
   const total = logs.reduce((s, l) => s + Number(l.amount_ml), 0);
-  const quick = unit === 'ml' ? [250, 500] : [waterFromDisplay(8, 'floz'), waterFromDisplay(16, 'floz')];
+  const presets = waterPresets(unit);
   const last = logs[logs.length - 1];
   const add = (ml: number) => {
     haptic.tap();
     addWater(day, ml);
   };
   return (
-    <Card enterIndex={enterIndex}>
+    <Card enterIndex={enterIndex} style={{ gap: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
         <WaterGlass fraction={goalMl > 0 ? total / goalMl : 0} />
-        <View style={{ flex: 1, gap: spacing.sm }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text weight="bold">Water</Text>
-            <Text size="xs" color="textSecondary">
-              {goalMl > 0 ? `${Math.min(999, Math.round((total / goalMl) * 100))}%` : ''}
-            </Text>
+            {last ? <IconButton icon="arrow-undo" color="accent" size={18} onPress={() => deleteWater(last.id)} label="Undo last water" /> : null}
           </View>
           <Text size="xl" weight="heavy" tabular numberOfLines={1}>
             {formatWater(total, unit)}
             <Text size="sm" color="textSecondary">{` / ${formatWater(goalMl, unit)}`}</Text>
           </Text>
-          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-            {quick.map((ml) => (
-              <Button key={ml} small title={`+${formatWater(ml, unit)}`} variant="secondary" onPress={() => add(ml)} style={{ flex: 1, paddingHorizontal: spacing.xs }} />
-            ))}
-            {last ? <IconButton icon="arrow-undo" color="accent" size={18} onPress={() => deleteWater(last.id)} label="Undo water" /> : null}
-          </View>
+          <Text size="xs" color={total >= goalMl ? 'success' : 'textSecondary'}>
+            {total >= goalMl ? 'Goal reached 🎉' : `${formatWater(Math.max(0, goalMl - total), unit)} to go`}
+          </Text>
         </View>
       </View>
+      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+        <WaterButton icon={<GlassIcon size="small" />} label={`Small · ${formatWater(presets.small, unit)}`} a11y={`Add small glass ${formatWater(presets.small, unit)}`} onPress={() => add(presets.small)} />
+        <WaterButton icon={<GlassIcon size="large" />} label={`Large · ${formatWater(presets.large, unit)}`} a11y={`Add large glass ${formatWater(presets.large, unit)}`} onPress={() => add(presets.large)} />
+        <WaterButton
+          icon={
+            <View style={{ height: 26, justifyContent: 'center' }}>
+              <Ionicons name="create-outline" size={22} color={c.water} />
+            </View>
+          }
+          label="Custom"
+          a11y="Add a custom amount of water"
+          onPress={() => setCustom(true)}
+        />
+      </View>
+      <CustomWaterSheet visible={custom} onClose={() => setCustom(false)} unit={unit} onAdd={add} />
     </Card>
   );
 }

@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-21.2',
+    title: 'Easier water, your own targets, ready-made workouts',
+    notes: [
+      'Log water with Small glass and Large glass buttons — or tap Custom to type any amount',
+      'Set your own calories, protein, carbs, fat and water — your recommended values stay shown next to them',
+      'Changed your mind? Tap “Use” or “Reset all to recommended”',
+      'New Push, Pull and Legs workout templates are waiting in Workouts',
+    ],
+  },
+  {
     label: '2026-11-21.1',
     title: 'Smoother setup',
     notes: [

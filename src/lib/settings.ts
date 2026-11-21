@@ -30,6 +30,8 @@ export const EMPTY_BODY: BodyProfile = { sex: null, birthYear: null, heightCm: n
 export type SettingsState = {
   /** Setup flow finished (mirrors profiles.onboarding_completed). */
   onboardingDone: boolean;
+  /** User id the default Push/Pull/Legs templates were seeded for (once per account per device). */
+  starterTemplatesFor: string | null;
   /** No profile row existed when this user first signed in on this device (brand-new account). */
   isNewAccount: boolean;
   body: BodyProfile;
@@ -57,6 +59,7 @@ function initialUnits(): Units {
 
 const defaults = () => ({
   onboardingDone: false,
+  starterTemplatesFor: null as string | null,
   isNewAccount: false,
   body: EMPTY_BODY,
   name: '',
