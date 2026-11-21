@@ -4,6 +4,7 @@ import { Pressable, Switch, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Button, Card, Divider, Label, ListItem, Segmented, Sheet, Text } from '@/components';
+import { ExportSheet } from '@/features/export/ExportSheet';
 import { WhatsNewSheet } from '@/features/whatsnew/WhatsNew';
 import { router } from 'expo-router';
 import { seedOnboarding } from '@/features/onboarding/seed';
@@ -214,6 +215,17 @@ export function AppSection({ enterIndex }: { enterIndex?: number }) {
         </Animated.View>
       ) : null}
       <WhatsNewSheet visible={notes} onClose={() => setNotes(false)} notes={RELEASE_NOTES} history />
+    </Section>
+  );
+}
+
+/** Export (one JSON file with all data). */
+export function DataSection({ enterIndex }: { enterIndex?: number }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Section title="Your data" enterIndex={enterIndex}>
+      <ListItem icon="download-outline" tint="tintGreen" tinted title="Export my data" subtitle="One JSON file · share or save" onPress={() => setOpen(true)} />
+      <ExportSheet visible={open} onClose={() => setOpen(false)} />
     </Section>
   );
 }

@@ -10,7 +10,7 @@ import { dailyWeights, weightChange } from '@/features/diet/logic/weight';
 import { deleteAllMyData, signOutEverywhere } from '@/features/profile/account';
 import { GoalsCard } from '@/features/profile/components/GoalsCard';
 import { ProfileCompactBar, ProfileHero } from '@/features/profile/components/ProfileHero';
-import { AccountSection, AppSection, DangerSection, PreferencesSection } from '@/features/profile/components/SettingsGroups';
+import { AccountSection, AppSection, DangerSection, DataSection, PreferencesSection } from '@/features/profile/components/SettingsGroups';
 import { StatsRow, type ProfileStat } from '@/features/profile/components/StatsRow';
 import { computeStreak, displayName, initials } from '@/features/today/logic/today';
 import { useLoggedDays } from '@/features/today/useLoggedDays';
@@ -108,7 +108,8 @@ export default function Profile() {
           <PreferencesSection enterIndex={2} latestWeightKg={latest?.weight_kg ?? null} />
           <AccountSection enterIndex={3} name={name} email={email} onEditName={() => setEditName(name)} />
           <AppSection enterIndex={4} />
-          <DangerSection enterIndex={5} onSignOut={() => void signOut()} onDelete={() => void deleteData()} busy={busy} />
+          <DataSection enterIndex={5} />
+          <DangerSection enterIndex={6} onSignOut={() => void signOut()} onDelete={() => void deleteData()} busy={busy} />
           <Text size="xs" color="textMuted" align="center">
             Kubat · {BUILD_LABEL}
           </Text>

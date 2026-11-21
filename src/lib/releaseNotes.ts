@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-21.4',
+    title: 'Export your data',
+    notes: [
+      'New in Profile: Your data → Export my data',
+      'Creates one file with everything you logged: workouts, sets, templates, meals, foods, water, weigh-ins and measurements',
+      'Share it to Drive, e-mail or chat — or save the file straight into a folder on your phone',
+      'Changes that haven’t synced yet are included too',
+    ],
+  },
+  {
     label: '2026-11-21.3',
     title: 'Faster AI meal logging',
     notes: [

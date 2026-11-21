@@ -1,0 +1,110 @@
+import type { TableName } from '@/lib/db-types';
+import { applyOps } from '@/lib/queue/overlay';
+import type { NewQueueOp } from '@/lib/queue/types';
+
+/** Every table that holds the user's data, parents before children. */
+export const EXPORT_TABLES = [
+  'profiles',
+  'exercises',
+  'workout_templates',
+  'template_exercises',
+  'workouts',
+  'workout_exercises',
+  'sets',
+  'foods',
+  'saved_meals',
+  'saved_meal_items',
+  'meal_entries',
+  'meal_entry_items',
+  'water_logs',
+  'weigh_ins',
+  'body_measurements',
+  'runs',
+] as const satisfies readonly TableName[];
+
+export type ExportTable = (typeof EXPORT_TABLES)[number];
+type AnyRow = { id: string } & Record<string, unknown>;
+
+export const EXPORT_FORMAT = 'kubat-export';
+export const EXPORT_VERSION = 1;
+
+export type KubatExport = {
+  format: typeof EXPORT_FORMAT;
+  version: typeof EXPORT_VERSION;
+  exported_at: string;
+  app_build: string;
+  user_id: string;
+  units_note: string;
+  counts: Record<ExportTable, number>;
+  data: Record<ExportTable, AnyRow[]>;
+};
+
+const byCreated = (a: AnyRow, b: AnyRow) => String(a.created_at ?? '').localeCompare(String(b.created_at ?? '')) || a.id.localeCompare(b.id);
+
+/**
+ * Pure: assemble the export document from server rows plus any local
+ * changes that haven't synced yet (pending queue ops for this user).
+ * Rows of other users are dropped; each table is sorted by created_at.
+ */
+export function buildExport(opts: {
+  userId: string;
+  rows: Partial<Record<ExportTable, readonly AnyRow[]>>;
+  pending?: readonly (NewQueueOp & { userId?: string })[];
+  exportedAt: Date;
+  appBuild: string;
+}): KubatExport {
+  const pending = (opts.pending ?? []).filter((op) => !op.userId || op.userId === opts.userId);
+  const mine = (r: AnyRow) => r.user_id === undefined || r.user_id === opts.userId;
+  const data = {} as Record<ExportTable, AnyRow[]>;
+  const counts = {} as Record<ExportTable, number>;
+  for (const t of EXPORT_TABLES) {
+    const merged = applyOps((opts.rows[t] ?? []).filter(mine), pending, t, mine, byCreated);
+    data[t] = merged;
+    counts[t] = merged.length;
+  }
+  return {
+    format: EXPORT_FORMAT,
+    version: EXPORT_VERSION,
+    exported_at: opts.exportedAt.toISOString(),
+    app_build: opts.appBuild,
+    user_id: opts.userId,
+    units_note: 'All values are metric: kg, cm, meters, ml, seconds, kcal, grams.',
+    counts,
+    data,
+  };
+}
+
+/** "kubat-export-2026-11-21.json" (local date). */
+export function exportFileName(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `kubat-export-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`;
+}
+
+export function serializeExport(doc: KubatExport): string {
+  return JSON.stringify(doc, null, 2);
+}
+
+/** Short human summary: "12 workouts · 340 sets · 85 meals · 30 weigh-ins". */
+export function exportSummary(counts: Record<ExportTable, number>): string {
+  const parts: [number, string, string][] = [
+    [counts.workouts, 'workout', 'workouts'],
+    [counts.sets, 'set', 'sets'],
+    [counts.workout_templates, 'template', 'templates'],
+    [counts.meal_entries, 'meal', 'meals'],
+    [counts.foods, 'food', 'foods'],
+    [counts.saved_meals, 'saved meal', 'saved meals'],
+    [counts.water_logs, 'water log', 'water logs'],
+    [counts.weigh_ins, 'weigh-in', 'weigh-ins'],
+    [counts.body_measurements, 'measurement', 'measurements'],
+    [counts.runs, 'run', 'runs'],
+  ];
+  const shown = parts.filter(([n]) => n > 0).map(([n, one, many]) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`);
+  return shown.length ? shown.join(' · ') : 'No logs yet — only your profile and settings';
+}
+
+/** Size in a readable unit: "840 KB". */
+export function formatBytes(chars: number): string {
+  if (chars < 1024) return `${chars} B`;
+  if (chars < 1024 * 1024) return `${Math.round(chars / 1024)} KB`;
+  return `${(chars / 1024 / 1024).toFixed(1)} MB`;
+}
