@@ -4,6 +4,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Button, Card, Icon, Label, ListItem, Rows, Segmented, Sheet, Text, type IconName } from '@/components';
 import { ExportSheet } from '@/features/export/ExportSheet';
+import { paletteById } from '@/theme/palettes';
 import { WhatsNewSheet } from '@/features/whatsnew/WhatsNew';
 import { router } from 'expo-router';
 import { seedOnboarding } from '@/features/onboarding/seed';
@@ -57,6 +58,7 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
   const theme = useSettings((s) => s.theme);
   const rest = useSettings((s) => s.defaultRestSeconds);
   const clip = useSettings((s) => s.clipboardAccess);
+  const paletteId = useSettings((s) => s.paletteId);
   const set = useSettings((s) => s.set);
   const [restOpen, setRestOpen] = useState(false);
   const { c } = useTheme();
@@ -69,6 +71,12 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
           <WorkoutSection bare />
         </Sheet>
       }>
+      <ListItem
+        icon="palette"
+        title="Palettes (preview)"
+        subtitle={paletteId ? `Trying ${paletteById(paletteId)?.name ?? paletteId} · overrides Theme` : 'Try 10 new color palettes'}
+        onPress={() => router.push('/palettes')}
+      />
       <InlineRow icon="palette" title="Theme">
         <Segmented<ThemePref>
           value={theme}

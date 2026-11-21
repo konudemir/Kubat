@@ -53,6 +53,8 @@ export type SettingsState = {
   defaultRestSeconds: number;
   keepAwakeOnRun: boolean;
   clipboardAccess: ClipboardAccess;
+  /** TEMPORARY palette preview (theme/palettes.ts); null = the real theme. Device-only, not synced. */
+  paletteId: string | null;
   /** Set once the profile row was pulled from Supabase for this user. */
   hydratedForUser: string | null;
   set: (patch: Partial<Omit<SettingsState, 'set' | 'reset'>>) => void;
@@ -83,6 +85,7 @@ const defaults = () => ({
   defaultRestSeconds: 120,
   keepAwakeOnRun: true,
   clipboardAccess: 'ask' as ClipboardAccess,
+  paletteId: null as string | null,
   hydratedForUser: null as string | null,
 });
 

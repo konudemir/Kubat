@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-21.10',
+    title: 'Try 10 new color palettes',
+    notes: [
+      'Temporary: Profile → Preferences → Palettes (preview) has 10 new looks: 7 light and 3 dark',
+      'Each palette is shown in its own colors. Tap one and the whole app switches instantly',
+      'Light: Coral Reef, Nordic Frost, Matcha, Peach & Plum, Citrus Pop, Ink & Mint, Desert Clay',
+      'Dark: Midnight Lime, Deep Ocean, Ember Night',
+      'Pick your favorite light and dark and tell Claude. The rest will be removed',
+    ],
+  },
+  {
     label: '2026-11-21.9',
     title: 'A fresh new look: Oat & Violet',
     notes: [

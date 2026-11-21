@@ -281,6 +281,11 @@ Native-only ideas parked until a new APK is acceptable (nothing here is required
 
 ## TODO
 
+- **TEMPORARY palette preview (2026-11-21.10)**: `src/theme/palettes.ts` (10 candidates, `build()` derives tints; contrast-tested in
+  `theme/__tests__/palettes.test.ts`), `settings.paletteId` (device-only, overrides Theme in `AppThemeProvider`), `app/palettes.tsx`,
+  Preferences row "Palettes (preview)". When the owner picks one light + one dark: copy their colors into `lightColors` /
+  `darkColors` in tokens.ts, then delete palettes.ts, its test, the screen, the row and `paletteId` (bump settings version).
+
 - `onboarding_completed` (like every profile setting) is only pulled from the server on the first sign-in per device; a second
   device would show onboarding again until finished there. Fix idea: pull `onboarding_completed`/`display_name` on every launch.
 - Sheets whose parent unmounts them (e.g. `EntryActionsSheet` returns null when closed) skip the exit animation (cosmetic).
