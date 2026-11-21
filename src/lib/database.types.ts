@@ -278,6 +278,7 @@ export type Database = {
           exercise_rest: Json
           fat_target_g: number
           id: string
+          is_premium: boolean
           protein_target_g: number
           theme: string
           updated_at: string
@@ -304,6 +305,7 @@ export type Database = {
           exercise_rest?: Json
           fat_target_g?: number
           id: string
+          is_premium?: boolean
           protein_target_g?: number
           theme?: string
           updated_at?: string
@@ -330,6 +332,7 @@ export type Database = {
           exercise_rest?: Json
           fat_target_g?: number
           id?: string
+          is_premium?: boolean
           protein_target_g?: number
           theme?: string
           updated_at?: string

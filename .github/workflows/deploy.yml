@@ -89,6 +89,12 @@ jobs:
           supabase migration list --remote --password "$SUPABASE_DB_PASSWORD" || true
           supabase db push --remote --include-all --password "$SUPABASE_DB_PASSWORD" --yes
 
+      - name: Deploy Edge Functions (ai-meal)
+        # Server-side bundling (no Docker). A failure here doesn't block the app
+        # update — Log with AI just shows "not set up yet" until it deploys.
+        continue-on-error: true
+        run: supabase functions deploy ai-meal --use-api --yes
+
       - name: Generated DB types (compare with src/lib/database.types.ts)
         continue-on-error: true
         run: |

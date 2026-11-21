@@ -8,8 +8,14 @@ import { profileToBody } from './logic';
 import { useSession } from '@/lib/session';
 import { useRestPrefs } from '@/features/workouts/state/restPrefs';
 
+/**
+ * Profile row as the app writes it. `is_premium` is never sent: it's set by
+ * hand on the server (a DB trigger also ignores it from app requests).
+ */
+export type ProfileWrite = Omit<ProfileRow, 'is_premium'>;
+
 /** Build the profiles row from local settings. */
-export function settingsToProfile(userId: string, s: SettingsState, exerciseRest: Record<string, number>): ProfileRow {
+export function settingsToProfile(userId: string, s: SettingsState, exerciseRest: Record<string, number>): ProfileWrite {
   const now = new Date().toISOString();
   return {
     id: userId,
@@ -73,7 +79,7 @@ export function useProfileSync() {
         }
       } else {
         useSettings.getState().set({ hydratedForUser: userId, isNewAccount: true, onboardingDone: false });
-        save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise));
+        save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise) as ProfileRow);
       }
     })();
     return () => {
@@ -88,7 +94,7 @@ export function useProfileSync() {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
         if (useSettings.getState().hydratedForUser !== userId) return;
-        save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise));
+        save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise) as ProfileRow);
       }, 1500);
     };
     const unsub1 = useSettings.subscribe((s, prev) => {

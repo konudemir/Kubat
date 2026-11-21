@@ -13,6 +13,7 @@ import { ProfileCompactBar, ProfileHero } from '@/features/profile/components/Pr
 import { AccountSection, AppSection, DangerSection, DataSection, PreferencesSection } from '@/features/profile/components/SettingsGroups';
 import { StatsRow, type ProfileStat } from '@/features/profile/components/StatsRow';
 import { computeStreak, displayName, initials } from '@/features/today/logic/today';
+import { usePremium } from '@/features/premium/api';
 import { useLoggedDays } from '@/features/today/useLoggedDays';
 import { useWorkouts } from '@/features/workouts/api/queries';
 import { confirm } from '@/lib/confirm';
@@ -37,6 +38,7 @@ export default function Profile() {
   const unit = useSettings((s) => s.units.weight);
   const pending = useQueue((s) => s.ops.length);
   const [busy, setBusy] = useState(false);
+  const premium = usePremium();
   const [editName, setEditName] = useState<string | null>(null);
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -98,7 +100,7 @@ export default function Profile() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxxl }}>
-        <ProfileHero name={shownName} email={email} memberSince={memberSince} initials={initials(name, email)} onEditName={() => setEditName(name)} scrollY={y} />
+        <ProfileHero name={shownName} email={email} memberSince={memberSince} initials={initials(name, email)} onEditName={() => setEditName(name)} scrollY={y} premium={premium} />
         <View style={{ marginTop: -spacing.xxxl - spacing.sm }}>
           <StatsRow stats={stats} />
         </View>

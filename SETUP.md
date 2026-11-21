@@ -35,6 +35,18 @@ The workflow copies the two `EXPO_PUBLIC_*` values into the EAS **preview** envi
 4. Open Kubat → sign up / sign in.
 5. For runs: allow location **"Allow all the time"** and notifications when asked.
 
+## 5. Premium: built-in AI meal logging (optional, any time later)
+
+1. Turn Premium on for your account: Supabase → Table Editor → `profiles` → your row → set `is_premium` to `true`
+   (or SQL editor: `update profiles set is_premium = true where id = '<your user id>';`). The app can't change this itself.
+2. Create an API key at console.anthropic.com → API keys.
+3. Store it as a function secret (never in the app or the repo):
+   - Dashboard: Supabase → Edge Functions → Secrets → add `ANTHROPIC_API_KEY`, or
+   - CLI: `supabase secrets set ANTHROPIC_API_KEY=sk-ant-... --project-ref <your project ref>`
+4. The `ai-meal` function is deployed by the GitHub workflow on every push (job *database*). Secrets take effect
+   immediately — no redeploy needed. Until the key exists, *Log with AI* shows "isn't set up yet".
+5. Model: `supabase/functions/ai-meal/config.ts` → `AI_MODEL`.
+
 ## How updates arrive
 
 - JS-only changes → **OTA update** (summary: "✅ OTA update published"). The app checks on launch and whenever you return to it, then shows **"Update ready — tap to restart"**.

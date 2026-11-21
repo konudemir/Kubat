@@ -11,6 +11,8 @@ import { buildMealPrompt } from '../logic/prompt';
 import { parseMealJson } from '../logic/parse';
 import { useMealDraft } from '../state/draft';
 import { ClipboardWatcher } from './ClipboardWatcher';
+import { requestAiMeal, usePremium } from '@/features/premium/api';
+import { aiErrorMessage } from '@/features/premium/logic';
 
 /**
  * Fuel-Log flow: describe -> copy prompt -> paste into any AI chat ->
@@ -22,6 +24,26 @@ export function AiDescribe() {
   const [error, setError] = useState<{ message: string; raw: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [reading, setReading] = useState(false);
+  const premium = usePremium();
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+
+  /** Premium: built-in AI returns the JSON directly, then the same parse -> review path. */
+  const logWithAi = async () => {
+    if (!draft.description.trim()) return toast.error('Describe your meal first');
+    setAiBusy(true);
+    setAiError(null);
+    try {
+      const r = await requestAiMeal(draft.description.trim(), draft.slot);
+      if (!r.ok) return setAiError(aiErrorMessage(r.code, r.message));
+      draft.set({ pasted: r.text });
+      parse(r.text);
+    } catch {
+      setAiError(aiErrorMessage('ai_error'));
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
   const copyPrompt = async () => {
     await Clipboard.setStringAsync(buildMealPrompt(draft.description, draft.slot));
@@ -73,7 +95,23 @@ export function AiDescribe() {
           multiline
           style={{ minHeight: 90, textAlignVertical: 'top' }}
         />
-        <Button title={copied ? 'Copy prompt again' : 'Copy AI prompt'} icon="copy-outline" onPress={copyPrompt} large />
+        {premium ? (
+          <>
+            <Button title="Log with AI" icon="sparkles-outline" onPress={() => void logWithAi()} loading={aiBusy} disabled={reading} large />
+            {aiError ? (
+              <Text size="sm" color="danger">
+                {aiError}
+              </Text>
+            ) : null}
+          </>
+        ) : null}
+        <Button
+          title={copied ? 'Copy prompt again' : 'Copy AI prompt'}
+          icon="copy-outline"
+          variant={premium ? 'secondary' : 'primary'}
+          onPress={copyPrompt}
+          large={!premium}
+        />
         <Text size="xs" color="textMuted">
           Paste the prompt into any AI chat, then copy its whole answer.
         </Text>

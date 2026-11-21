@@ -92,7 +92,7 @@ supabase/                 config.toml, migrations/
 
 | table | notes |
 |---|---|
-| profiles | one row per user, `id = user_id`; `display_name`, onboarding answers (`onboarding_completed`, `sex`, `birth_year`, `height_cm`, `goal`, `goal_weight_kg`, `goal_pace`, `activity_level`), units, theme, diet targets, water goal, default rest, `exercise_rest` jsonb |
+| profiles | one row per user, `id = user_id`; `is_premium` (set by hand in Supabase; a trigger ignores it from app requests, app never sends it — `ProfileWrite`); `display_name`, onboarding answers (`onboarding_completed`, `sex`, `birth_year`, `height_cm`, `goal`, `goal_weight_kg`, `goal_pace`, `activity_level`), units, theme, diet targets, water goal, default rest, `exercise_rest` jsonb |
 | exercises | custom exercises only (built-ins are bundled in the app) |
 | workout_templates → template_exercises | `sets` jsonb `[{reps, weight_kg}]`; `exercise_id` is text (bundled id or custom uuid) |
 | workouts → workout_exercises → sets | sets carry denormalized `workout_id`, `exercise_id`, `performed_at`, `is_pr` |
@@ -142,6 +142,20 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
     call JS from worklets with `scheduleOnRN` (react-native-worklets).
 
 ## Feature notes
+
+- **Clipboard auto-read (AI flow)**: copying the prompt sets `draft.promptCopiedAt`; `ClipboardWatcher` (AppState → active, or screen
+  focus, within 30 min) asks once (`settings.clipboardAccess` ask/allow/never, device-only, toggle in Preferences), reads after
+  400 ms (Android focus), and only uses text that passes `logic/clipboard.ts` `clipboardMealAnswer` (tested: rejects our prompt,
+  the zero template, non-JSON). Then the normal parse → Review.
+- **Export**: Profile → Your data → Export my data (`features/export`). `buildExport` (pure, tested) = every table + pending queue
+  ops overlaid. Share = RN `Share` text (≤ 400 KB, Android IPC limit); Save as file = `Directory.pickDirectoryAsync()` from the
+  already-linked expo-file-system. True file sharing needs expo-sharing (new APK). No import yet.
+- **Premium / Log with AI**: Edge Function `supabase/functions/ai-meal` (Deno, `npm:@anthropic-ai/sdk`, model in `config.ts`
+  `AI_MODEL`, structured JSON output) checks the JWT user + `profiles.is_premium`, returns `{text}` or `{error}`
+  (`ai_not_configured` when the `ANTHROPIC_API_KEY` secret is missing). Deployed by the *database* job (`--use-api`,
+  continue-on-error). App: `features/premium` (`usePremium` query key `['premium', uid]`, `requestAiMeal`, friendly
+  `aiErrorMessage`), button in `AiDescribe` → same parse → Review. Local check: `npx deno@2 check` in a scratch copy with
+  `{"nodeModulesDir":"auto"}` (tsc/eslint ignore `supabase/`).
 
 - **Diet AI flow**: `logic/prompt.ts` builds the prompt (exact JSON shape `{"items":[{"name","amount","calories","protein_g","carbs_g","fat_g"}],"total":{…}}`); `logic/parse.ts` is the robust parser (code fences, prose, string numbers, alt keys, recomputes totals) — heavily tested. Draft state is persisted so it survives switching to ChatGPT/Claude.
 - **Workouts**: Epley e1RM; PR = best working set beating historic best e1RM (not on first-ever session). Rest timer: in-app countdown + scheduled local notification (works backgrounded). Per-exercise default rest stored in `useRestPrefs` → `profiles.exercise_rest`.
@@ -220,8 +234,7 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 
 ## Roadmap
 
-- **Premium (later, do NOT build yet): built-in AI meal logging** — type a meal → macros via a Supabase Edge Function that calls the
-  Anthropic API (key server-side only). Will be a premium feature; the current copy/paste AI prompt flow stays free.
+- **Payments for Premium** (later). Today `profiles.is_premium` is flipped by hand.
 
 ## Needs next APK
 

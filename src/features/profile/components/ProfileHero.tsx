@@ -9,10 +9,10 @@ import { radius, spacing, useTheme } from '@/theme';
 
 export const HERO_HEIGHT = 300;
 
-type Props = { name: string; email: string; memberSince: string; initials: string; onEditName: () => void; scrollY: SharedValue<number> };
+type Props = { name: string; email: string; memberSince: string; initials: string; onEditName: () => void; scrollY: SharedValue<number>; premium?: boolean };
 
 /** Full-width gradient header with a cyan glow behind a large avatar. Parallax + fade on scroll. */
-export function ProfileHero({ name, email, memberSince, initials, onEditName, scrollY }: Props) {
+export function ProfileHero({ name, email, memberSince, initials, onEditName, scrollY, premium }: Props) {
   const { c } = useTheme();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -59,6 +59,7 @@ export function ProfileHero({ name, email, memberSince, initials, onEditName, sc
         <Text size="sm" color="textSecondary" numberOfLines={1}>
           {email}
         </Text>
+        {premium ? <PremiumBadge /> : null}
         {memberSince ? (
           <Text size="xs" color="textMuted">
             Member since {memberSince}
@@ -101,5 +102,17 @@ export function ProfileCompactBar({ name, initials, scrollY }: { name: string; i
         {name || 'Profile'}
       </Text>
     </Animated.View>
+  );
+}
+
+/** Small "Premium" pill (profiles.is_premium). */
+export function PremiumBadge() {
+  const { c } = useTheme();
+  return (
+    <View style={{ paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: c.accentSoft }}>
+      <Text size="xs" weight="semibold" color="accent">
+        Premium
+      </Text>
+    </View>
   );
 }

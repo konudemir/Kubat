@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-21.5',
+    title: 'Premium: Log with AI',
+    notes: [
+      'Premium members get a new Log with AI button: describe the meal and the macros come straight back',
+      'You still check everything on the review screen before anything is saved',
+      'Copy AI prompt stays free for everyone',
+      'A small Premium badge shows on your profile when it’s active',
+    ],
+  },
+  {
     label: '2026-11-21.4',
     title: 'Export your data',
     notes: [
