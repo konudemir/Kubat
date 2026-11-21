@@ -14,14 +14,4 @@ export const useLocalOwner = create<{ owner: string | null }>()(
   persist(() => ({ owner: null as string | null }), { name: 'kubat-local-owner', storage: zustandStorage, version: 1 }),
 );
 
-export type OwnerDecision = 'ready' | 'adopt' | 'wipe';
-
-/**
- * Pure: what to do when `userId` is signed in and the device's data belongs to `owner`.
- * `legacyUser` = settings.hydratedForUser from builds before the owner record existed.
- */
-export function ownerDecision(userId: string, owner: string | null, legacyUser: string | null): OwnerDecision {
-  if (owner === userId) return 'ready';
-  if (owner === null && (legacyUser === null || legacyUser === userId)) return 'adopt';
-  return 'wipe';
-}
+export { ownerDecision, type OwnerDecision } from './ownerDecision';

@@ -1,4 +1,4 @@
-import { ownerDecision } from '../localOwner';
+import { ownerDecision } from '../ownerDecision';
 
 describe('ownerDecision', () => {
   it('keeps data of the same account', () => {
