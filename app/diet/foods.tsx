@@ -2,14 +2,14 @@ import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, EmptyState, Input, ListItem, Row, Screen, Sheet, SkeletonList } from '@/components';
+import { Button, Card, EmptyState, Icon, Input, ListItem, Row, Screen, Sheet, SkeletonList } from '@/components';
 import { deleteFood, saveFood } from '@/features/diet/api/mutations';
 import { useFoods } from '@/features/diet/api/queries';
 import { confirm } from '@/lib/confirm';
 import type { FoodRow } from '@/lib/db-types';
 import { toast } from '@/lib/toast';
 import { parseDecimal } from '@/lib/units';
-import { spacing } from '@/theme';
+import { icon, spacing } from '@/theme';
 
 type Form = { id?: string; name: string; serving: string; calories: string; protein_g: string; carbs_g: string; fat_g: string; fiber_g: string; sugar_g: string; is_favorite: boolean; row?: FoodRow };
 const empty: Form = { name: '', serving: '1 serving', calories: '', protein_g: '', carbs_g: '', fat_g: '', fiber_g: '', sugar_g: '', is_favorite: false };
@@ -62,19 +62,20 @@ export default function Foods() {
     <>
       <Stack.Screen options={{ title: 'My foods' }} />
       <Screen onRefresh={() => foods.refetch()} refreshing={foods.isRefetching}>
-        <Button title="Add food" icon="add" onPress={() => setForm({ ...empty })} />
+        <Button title="Add food" icon="plus" onPress={() => setForm({ ...empty })} />
         <Input placeholder="Search foods" value={search} onChangeText={setSearch} />
         {foods.isLoading ? (
           <SkeletonList />
         ) : !list.length ? (
-          <EmptyState icon="nutrition-outline" title="No foods" message="Add single foods with macros per serving for one-tap logging." />
+          <EmptyState icon="apple" title="No foods" message="Add single foods with macros per serving for one-tap logging." />
         ) : (
           <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
             {list.map((f) => (
               <ListItem
                 key={f.id}
-                title={`${f.is_favorite ? '★ ' : ''}${f.name}`}
+                title={f.name}
                 subtitle={`${f.serving} · ${Math.round(f.calories)} kcal · P ${f.protein_g} · C ${f.carbs_g} · F ${f.fat_g}`}
+                right={f.is_favorite ? <Icon name="star" size={icon.sm} tone="textSecondary" /> : undefined}
                 onPress={() => edit(f)}
               />
             ))}
@@ -110,8 +111,8 @@ export default function Foods() {
                 <Input label="Sugar g" value={form.sugar_g} onChangeText={(t) => set({ sugar_g: t })} keyboardType="decimal-pad" placeholder="optional" />
               </View>
             </Row>
-            <Button title={form.is_favorite ? '★ Favorite' : '☆ Mark favorite'} variant="ghost" onPress={() => set({ is_favorite: !form.is_favorite })} />
-            <Button title="Save" icon="checkmark" large onPress={submit} />
+            <Button title={form.is_favorite ? 'Remove from favorites' : 'Add to favorites'} icon="star" variant="ghost" onPress={() => set({ is_favorite: !form.is_favorite })} />
+            <Button title="Save" icon="check" large onPress={submit} />
             {form.id ? (
               <Button
                 title="Delete food"

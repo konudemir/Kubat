@@ -1,5 +1,5 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import * as Haptics from 'expo-haptics';
+import { haptic } from '@/lib/haptics';
 import { router, Stack } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Switch, View } from 'react-native';
@@ -43,7 +43,7 @@ export default function ActiveRun() {
     if (countdown === null) return;
     if (countdown === 0) {
       setCountdown(null);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      haptic.success();
       useRunStore.getState().begin(useRunStore.getState().activity);
       startTracking().catch((e) => {
         toast.error(`Couldn't start GPS: ${e instanceof Error ? e.message : String(e)}`);
@@ -52,7 +52,7 @@ export default function ActiveRun() {
       });
       return;
     }
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
+    haptic.tap();
     const t = setTimeout(() => setCountdown(countdown - 1), 1000);
     return () => clearTimeout(t);
   }, [countdown]);
@@ -73,7 +73,7 @@ export default function ActiveRun() {
   const unitM = metersPerUnit(unit);
 
   const togglePause = () => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    haptic.tap();
     if (run.status === 'running') run.pause();
     else run.resume();
     void maybeRefreshNotification(true);
@@ -106,7 +106,7 @@ export default function ActiveRun() {
         <Text color="textSecondary" size="lg">
           {run.activity === 'walk' ? 'Walk' : 'Run'} starts in
         </Text>
-        <Text weight="heavy" color="accent" style={{ fontSize: 140, lineHeight: 160 }}>
+        <Text weight="bold" color="accent" style={{ fontSize: 140, lineHeight: 160 }}>
           {countdown}
         </Text>
         <Button title="Cancel" variant="ghost" onPress={() => router.back()} />
@@ -120,7 +120,7 @@ export default function ActiveRun() {
       <RouteMap segments={segments} follow={lastPoint} style={{ flex: 1, borderRadius: 0 }} />
       <View style={{ backgroundColor: c.surface, paddingTop: spacing.lg, paddingBottom: insets.bottom + spacing.lg, paddingHorizontal: spacing.lg, gap: spacing.lg, borderTopWidth: 1, borderTopColor: c.border }}>
         <View style={{ alignItems: 'center' }}>
-          <Text weight="heavy" tabular style={{ fontSize: 56, lineHeight: 62 }} color={run.status === 'paused' ? 'warning' : 'text'}>
+          <Text weight="bold" tabular style={{ fontSize: 56, lineHeight: 62 }} color={run.status === 'paused' ? 'warning' : 'text'}>
             {formatDuration(secs)}
           </Text>
           {run.status === 'paused' ? (
@@ -156,16 +156,16 @@ export default function ActiveRun() {
         </Text>
       </View>
       <Sheet visible={stopSheet} onClose={() => setStopSheet(false)} title={`Finish ${run.activity}?`}>
-        <ListItem icon="checkmark-circle" title="Finish & save" onPress={() => void finish(true)} />
+        <ListItem icon="check-circle" title="Finish & save" onPress={() => void finish(true)} />
         <ListItem
-          icon="trash-outline"
+          icon="trash"
           danger
           title="Discard"
           onPress={async () => {
             if (await confirm('Discard this activity?', 'The recorded route will be lost.', 'Discard')) void finish(false);
           }}
         />
-        <ListItem icon="close" title="Keep going" onPress={() => setStopSheet(false)} chevron={false} />
+        <ListItem icon="x" title="Keep going" onPress={() => setStopSheet(false)} chevron={false} />
       </Sheet>
     </View>
   );

@@ -2,15 +2,15 @@
  * SVG charts (react-native-svg). Pure JS, themed by tokens.
  * Chosen over a chart library to avoid extra native peer deps and keep
  * full control of colors (see CLAUDE.md "Decisions").
- * Smooth monotone curves, soft gradient fill, subtle grid, tap/drag tooltip.
+ * Smooth monotone curves, hairline grid, tap/drag tooltip. No gradients.
  */
-import { useId, useMemo, useState } from 'react';
-import { View, type LayoutChangeEvent } from 'react-native';
+import { useMemo, useState } from 'react';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 
 import { monotonePath, nearestIndex, niceRange } from '@/lib/chart';
-import { radius, spacing, useTheme, type ColorTokens } from '@/theme';
+import { font, radius, spacing, useTheme, type ColorTokens } from '@/theme';
 import { FONT_FAMILY, useFontsReady } from '@/theme/fonts';
 import { Text } from './Text';
 
@@ -21,7 +21,6 @@ function useWidth(initial = 300) {
   return { w, onLayout: (e: LayoutChangeEvent) => setW(Math.max(100, e.nativeEvent.layout.width)) };
 }
 
-const svgId = (raw: string) => `g${raw.replace(/[^a-zA-Z0-9]/g, '')}`;
 
 /** Inter for SVG labels once loaded. */
 function useSvgFont(): string | undefined {
@@ -55,7 +54,6 @@ export function LineChart({
   const { c } = useTheme();
   const ff = useSvgFont();
   const { w, onLayout } = useWidth();
-  const gid = svgId(useId());
   const [sel, setSel] = useState<number | null>(null);
   const all = series.flatMap((s) => s.points);
   const padL = 36;
@@ -106,28 +104,20 @@ export function LineChart({
     <GestureDetector gesture={gesture}>
       <View onLayout={onLayout} collapsable={false}>
         <Svg width={w} height={height}>
-          <Defs>
-            {series.map((s, i) => (
-              <LinearGradient key={i} id={`${gid}${i}`} x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={c[s.color]} stopOpacity={0.28} />
-                <Stop offset="1" stopColor={c[s.color]} stopOpacity={0} />
-              </LinearGradient>
-            ))}
-          </Defs>
           {ticks.map((t, i) => (
-            <Line key={i} x1={padL} x2={w - padR} y1={sy(t)} y2={sy(t)} stroke={c.border} strokeWidth={1} strokeDasharray="3 5" />
+            <Line key={i} x1={padL} x2={w - padR} y1={sy(t)} y2={sy(t)} stroke={c.border} strokeWidth={StyleSheet.hairlineWidth * 2} />
           ))}
           {ticks.map((t, i) => (
-            <SvgText fontFamily={ff} key={`l${i}`} x={padL - 6} y={sy(t) + 4} fontSize={10} fill={c.textMuted} textAnchor="end">
+            <SvgText fontFamily={ff} key={`l${i}`} x={padL - 6} y={sy(t) + 4} fontSize={font.xs} fill={c.textMuted} textAnchor="end">
               {formatY(t)}
             </SvgText>
           ))}
           {formatX ? (
             <>
-              <SvgText fontFamily={ff} x={padL} y={height - 5} fontSize={10} fill={c.textMuted}>
+              <SvgText fontFamily={ff} x={padL} y={height - 5} fontSize={font.xs} fill={c.textMuted}>
                 {formatX(x0)}
               </SvgText>
-              <SvgText fontFamily={ff} x={w - padR} y={height - 5} fontSize={10} fill={c.textMuted} textAnchor="end">
+              <SvgText fontFamily={ff} x={w - padR} y={height - 5} fontSize={font.xs} fill={c.textMuted} textAnchor="end">
                 {formatX(x1)}
               </SvgText>
             </>
@@ -139,8 +129,8 @@ export function LineChart({
             const base = height - padB;
             return (
               <G key={i}>
-                {s.fill && pts.length > 1 ? <Path d={`${d} L${pts[pts.length - 1].x},${base} L${pts[0].x},${base} Z`} fill={`url(#${gid}${i})`} /> : null}
-                {s.line === false ? null : <Path d={d} stroke={c[s.color]} strokeWidth={s.width ?? 2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dashed ? '6 4' : undefined} />}
+                {s.fill && pts.length > 1 ? <Path d={`${d} L${pts[pts.length - 1].x},${base} L${pts[0].x},${base} Z`} fill={c[s.color]} fillOpacity={0.06} /> : null}
+                {s.line === false ? null : <Path d={d} stroke={c[s.color]} strokeWidth={s.width ?? 2} fill="none" strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dashed ? '6 4' : undefined} />}
               </G>
             );
           })}
@@ -151,8 +141,8 @@ export function LineChart({
             <>
               <Line x1={sx(selPt.x)} x2={sx(selPt.x)} y1={padT - 4} y2={height - padB} stroke={c.textMuted} strokeWidth={1} />
               <Circle cx={sx(selPt.x)} cy={sy(selPt.y)} r={6} fill={c.surface} stroke={tipColor} strokeWidth={3} />
-              <Rect x={tipX} y={0} width={tipW} height={22} rx={11} fill={c.surfaceRaised} stroke={c.border} />
-              <SvgText fontFamily={ff} x={tipX + tipW / 2} y={15} fontSize={11} fontWeight="700" fill={c.text} textAnchor="middle">
+              <Rect x={tipX} y={0} width={tipW} height={22} rx={radius.sm} fill={c.text} />
+              <SvgText fontFamily={ff} x={tipX + tipW / 2} y={15} fontSize={font.xs} fontWeight="600" fill={c.bg} textAnchor="middle">
                 {tipText}
               </SvgText>
             </>
@@ -163,10 +153,9 @@ export function LineChart({
   );
 }
 
-/** Tiny trend line (no axes) with a soft gradient fill. */
+/** Tiny trend line (no axes), last point marked. */
 export function Sparkline({ values, width = 96, height = 36, color = 'accent' }: { values: number[]; width?: number; height?: number; color?: keyof ColorTokens }) {
   const { c } = useTheme();
-  const gid = svgId(useId());
   if (values.length < 2) return <View style={{ width, height }} />;
   const [lo, hi] = niceRange(Math.min(...values), Math.max(...values), 0.15);
   const pts = values.map((v, i) => ({ x: 2 + (i / (values.length - 1)) * (width - 4), y: 2 + (1 - (v - lo) / (hi - lo || 1)) * (height - 4) }));
@@ -174,13 +163,6 @@ export function Sparkline({ values, width = 96, height = 36, color = 'accent' }:
   const last = pts[pts.length - 1];
   return (
     <Svg width={width} height={height}>
-      <Defs>
-        <LinearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={c[color]} stopOpacity={0.3} />
-          <Stop offset="1" stopColor={c[color]} stopOpacity={0} />
-        </LinearGradient>
-      </Defs>
-      <Path d={`${d} L${last.x},${height} L${pts[0].x},${height} Z`} fill={`url(#${gid})`} />
       <Path d={d} stroke={c[color]} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <Circle cx={last.x} cy={last.y} r={3} fill={c[color]} />
     </Svg>
@@ -239,7 +221,7 @@ export function BarChart({
                 key={`t${i}`}
                 x={i === 0 && bars.length > 7 ? 0 : i === bars.length - 1 && bars.length > 7 ? w : i * (bw + gap) + bw / 2}
                 y={height - 5}
-                fontSize={10}
+                fontSize={font.xs}
                 fill={c.textSecondary}
                 textAnchor={i === 0 && bars.length > 7 ? 'start' : i === bars.length - 1 && bars.length > 7 ? 'end' : 'middle'}>
                 {b.label}

@@ -29,7 +29,7 @@ export function WorkoutHeatmap({ volume }: { volume: ReadonlyMap<string, number>
   return (
     <View style={{ gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <IconButton icon="chevron-back" size={18} onPress={() => shift(-1)} label="Previous month" />
+        <IconButton icon="chevron-left" size={18} onPress={() => shift(-1)} label="Previous month" />
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Text weight="bold">
             {monthName(ym.m)} {ym.y}
@@ -38,9 +38,9 @@ export function WorkoutHeatmap({ volume }: { volume: ReadonlyMap<string, number>
             {count} workout day{count === 1 ? '' : 's'}
           </Text>
         </View>
-        <IconButton icon="chevron-forward" size={18} onPress={() => shift(1)} disabled={isCurrent} label="Next month" />
+        <IconButton icon="chevron-right" size={18} onPress={() => shift(1)} disabled={isCurrent} label="Next month" />
       </View>
-      <View style={{ flexDirection: 'row', gap: 6 }}>
+      <View style={{ flexDirection: 'row', gap: spacing.xs }}>
         {DOW.map((d, i) => (
           <Text key={i} size="xs" color="textMuted" align="center" style={{ flex: 1 }}>
             {d}
@@ -48,7 +48,7 @@ export function WorkoutHeatmap({ volume }: { volume: ReadonlyMap<string, number>
         ))}
       </View>
       {weeks.map((w, i) => (
-        <View key={i} style={{ flexDirection: 'row', gap: 6 }}>
+        <View key={i} style={{ flexDirection: 'row', gap: spacing.xs }}>
           {w.map((d, j) => {
             const lvl = d ? heatLevel(volume.get(d) ?? 0, max, min) : 0;
             return (
@@ -69,12 +69,12 @@ export function WorkoutHeatmap({ volume }: { volume: ReadonlyMap<string, number>
           })}
         </View>
       ))}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs }}>
         <Text size="xs" color="textMuted">
           Less
         </Text>
         {ALPHA.map((a, i) => (
-          <View key={i} style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
+          <View key={i} style={{ width: spacing.md, height: spacing.md, borderRadius: radius.sm / 2, backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
             {a ? <View style={{ flex: 1, backgroundColor: c.accent, opacity: a }} /> : null}
           </View>
         ))}

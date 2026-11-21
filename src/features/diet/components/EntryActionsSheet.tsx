@@ -21,18 +21,18 @@ export function EntryActionsSheet({ entry, items, onClose }: { entry: MealEntryR
   return (
     <>
       <Sheet visible={!pickDate} onClose={onClose} title={entry.title || 'Meal'}>
-        <ListItem icon="create-outline" title="Edit" onPress={() => (onClose(), router.push({ pathname: '/diet/review', params: { entryId: entry.id, date: entry.date } }))} />
+        <ListItem icon="pencil" title="Edit" onPress={() => (onClose(), router.push({ pathname: '/diet/review', params: { entryId: entry.id, date: entry.date } }))} />
         <ListItem
-          icon={entry.is_favorite ? 'star' : 'star-outline'}
+          icon={entry.is_favorite ? 'star' : 'star'}
           title={entry.is_favorite ? 'Remove from favorites' : 'Add to favorites'}
           onPress={() => (setEntryFavorite(entry, !entry.is_favorite), onClose())}
         />
         <Divider />
-        <ListItem icon="copy-outline" title="Copy to today" onPress={() => copyTo(today())} />
-        <ListItem icon="arrow-forward-circle-outline" title="Copy to next day" onPress={() => copyTo(addDays(entry.date, 1))} />
-        <ListItem icon="calendar-outline" title="Copy to date…" onPress={() => setPickDate(true)} />
+        <ListItem icon="copy" title="Copy to today" onPress={() => copyTo(today())} />
+        <ListItem icon="arrow-right-circle" title="Copy to next day" onPress={() => copyTo(addDays(entry.date, 1))} />
+        <ListItem icon="calendar" title="Copy to date…" onPress={() => setPickDate(true)} />
         <ListItem
-          icon="bookmark-outline"
+          icon="bookmark"
           title="Save as reusable meal"
           onPress={() => {
             saveSavedMeal({ name: entry.title || 'Saved meal' }, mine.map(toMealItem));
@@ -42,7 +42,7 @@ export function EntryActionsSheet({ entry, items, onClose }: { entry: MealEntryR
         />
         <Divider />
         <ListItem
-          icon="trash-outline"
+          icon="trash"
           danger
           title="Delete"
           onPress={async () => {

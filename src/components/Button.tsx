@@ -1,13 +1,12 @@
-import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { haptic } from '@/lib/haptics';
-import { radius, spacing, touch, useTheme } from '@/theme';
+import { control, icon as iconSize, motion, radius, spacing, touch, useTheme } from '@/theme';
+import { Icon, type IconName } from './Icon';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-export type IconName = keyof typeof Ionicons.glyphMap;
 
 type Props = {
   title: string;
@@ -22,17 +21,23 @@ type Props = {
   testID?: string;
 };
 
-/** Pill button with press-scale; primary buttons also give a light haptic. */
+const HEIGHT = { small: control.sm, normal: control.md, large: control.lg } as const;
+
+/**
+ * Button. Primary = the one accent action on a screen (light haptic).
+ * Secondary = neutral surface. Ghost = text-only accent. Danger = destructive.
+ */
 export function Button({ title, onPress, variant = 'primary', icon, loading, disabled, large, small, style, testID }: Props) {
   const { c } = useTheme();
   const bg = { primary: c.accent, secondary: c.surfaceRaised, ghost: c.transparent, danger: c.dangerSoft }[variant];
   const fg = { primary: 'onAccent', secondary: 'text', ghost: 'accent', danger: 'danger' } as const;
-  const height = large ? touch.large : small ? 36 : touch.min + 4;
+  const height = large ? HEIGHT.large : small ? HEIGHT.small : HEIGHT.normal;
   return (
     <PressableScale
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={title}
+      accessibilityState={{ disabled: !!(disabled || loading) }}
       onPress={
         onPress
           ? () => {
@@ -44,15 +49,14 @@ export function Button({ title, onPress, variant = 'primary', icon, loading, dis
       disabled={disabled || loading}
       style={[
         {
-          height,
-          borderRadius: radius.pill,
+          minHeight: height,
+          borderRadius: radius.md,
           backgroundColor: bg,
-          borderWidth: variant === 'secondary' ? 1 : 0,
-          borderColor: c.border,
           paddingHorizontal: small ? spacing.md : spacing.xl,
+          paddingVertical: spacing.xs,
           alignItems: 'center',
           justifyContent: 'center',
-          opacity: disabled ? 0.45 : 1,
+          opacity: disabled ? 0.4 : 1,
         },
         style,
       ]}>
@@ -60,8 +64,8 @@ export function Button({ title, onPress, variant = 'primary', icon, loading, dis
         <ActivityIndicator color={variant === 'primary' ? c.onAccent : c.accent} />
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-          {icon ? <Ionicons name={icon} size={small ? 16 : 20} color={c[fg[variant]]} /> : null}
-          <Text weight="semibold" size={small ? 'sm' : large ? 'lg' : 'md'} color={fg[variant]} numberOfLines={1}>
+          {icon ? <Icon name={icon} size={small ? iconSize.sm : iconSize.md} color={c[fg[variant]]} /> : null}
+          <Text weight="semibold" size={small ? 'sm' : 'md'} color={fg[variant]} numberOfLines={1} style={{ flexShrink: 1 }}>
             {title}
           </Text>
         </View>
@@ -73,17 +77,19 @@ export function Button({ title, onPress, variant = 'primary', icon, loading, dis
 type IconButtonProps = {
   icon: IconName;
   onPress?: () => void;
-  color?: 'text' | 'accent' | 'danger' | 'textSecondary' | 'warning' | 'onAccent';
+  color?: 'text' | 'accent' | 'danger' | 'textSecondary' | 'textMuted' | 'warning' | 'onAccent';
   size?: number;
+  /** Accent circle (the single primary action, e.g. the + button). */
   filled?: boolean;
-  /** Subtle round surface background. */
+  /** Neutral round surface background. */
   soft?: boolean;
   label?: string;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-export function IconButton({ icon, onPress, color = 'text', size = 22, filled, soft, label, disabled, style }: IconButtonProps) {
+/** 44 dp round icon button. Pressed = surfaceRaised highlight. */
+export function IconButton({ icon, onPress, color = 'text', size = iconSize.md, filled, soft, label, disabled, style }: IconButtonProps) {
   const { c } = useTheme();
   return (
     <Pressable
@@ -91,7 +97,7 @@ export function IconButton({ icon, onPress, color = 'text', size = 22, filled, s
       accessibilityLabel={label ?? icon}
       onPress={onPress}
       disabled={disabled}
-      hitSlop={8}
+      hitSlop={spacing.xs}
       style={({ pressed }) => [
         {
           width: touch.min,
@@ -99,13 +105,12 @@ export function IconButton({ icon, onPress, color = 'text', size = 22, filled, s
           borderRadius: radius.pill,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: filled ? c.accent : pressed ? c.accentSoft : soft ? c.surfaceRaised : c.transparent,
-          opacity: disabled ? 0.4 : 1,
-          transform: [{ scale: pressed ? 0.92 : 1 }],
+          backgroundColor: filled ? c.accent : pressed || soft ? c.surfaceRaised : c.transparent,
+          opacity: disabled ? 0.4 : pressed && filled ? motion.pressedOpacity : 1,
         },
         style,
       ]}>
-      <Ionicons name={icon} size={size} color={c[color]} />
+      <Icon name={icon} size={size} color={filled ? c.onAccent : c[color]} />
     </Pressable>
   );
 }

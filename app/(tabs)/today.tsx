@@ -1,9 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Avatar, Card, Chip, Enter, IconButton, ListItem, TabScreen, Text } from '@/components';
+import { Avatar, Card, Chip, Enter, Icon, IconButton, ListItem, TabScreen, Text } from '@/components';
 import { useEntries, useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
 import { sumMacros } from '@/features/diet/logic/totals';
 import { dailyWeights, weightChange } from '@/features/diet/logic/weight';
@@ -19,13 +18,12 @@ import { useToday } from '@/lib/useToday';
 import { FEATURES } from '@/lib/features';
 import { useSession } from '@/lib/session';
 import { useSettings } from '@/lib/settings';
-import { radius, spacing, useTheme } from '@/theme';
+import { icon, motion, spacing } from '@/theme';
 
 const STREAK_WINDOW = 120;
 const FULL_DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 export default function Today() {
-  const { c } = useTheme();
   // `picked` = a day the user tapped; otherwise follow today (also across midnight).
   const t = useToday();
   const [picked, setPicked] = useState<string | null>(null);
@@ -99,13 +97,18 @@ export default function Today() {
     <View style={{ gap: spacing.lg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.sm }}>
         <View style={{ flex: 1 }}>
-          <Pressable onPress={() => router.push('/calendar')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Open calendar" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Text size="sm" weight="semibold" color="textSecondary">
+          <Pressable
+            onPress={() => router.push('/calendar')}
+            hitSlop={spacing.sm}
+            accessibilityRole="button"
+            accessibilityLabel="Open calendar"
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, opacity: pressed ? motion.pressedOpacity : 1 })}>
+            <Text size="sm" weight="medium" color="textSecondary">
               {FULL_DOW[date.getDay()]}, {date.getDate()} {monthName(date.getMonth())}
             </Text>
-            <Ionicons name="chevron-down" size={14} color={c.textSecondary} />
+            <Icon name="chevron-down" size={icon.sm} tone="textSecondary" />
           </Pressable>
-          <Text size={name.length > 9 ? 'xl' : 'xxl'} weight="heavy" numberOfLines={2}>
+          <Text size="xl" weight="semibold" numberOfLines={2}>
             {greeting(new Date().getHours())}
             {name ? `, ${name}` : ''}
           </Text>
@@ -113,26 +116,12 @@ export default function Today() {
         <Avatar initials={initials(settings.name, email)} size={44} onPress={() => router.push('/profile')} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 6,
-            paddingHorizontal: spacing.md,
-            height: 32,
-            borderRadius: radius.pill,
-            backgroundColor: streak ? c.accentSoft : c.surface,
-            borderWidth: 1,
-            borderColor: streak ? c.accent : c.border,
-          }}>
-          <Ionicons name="flame" size={16} color={streak ? c.warning : c.textMuted} />
-          <Text size="sm" weight="bold" color={streak ? 'text' : 'textSecondary'}>
-            {streak ? `${streak}-day streak` : 'Start a streak today'}
-          </Text>
-        </View>
-        {day !== t ? <Chip small label="Back to today" onPress={() => setDay(t)} /> : null}
-        <View style={{ flex: 1 }} />
-        <IconButton icon="calendar-outline" soft size={20} onPress={() => router.push('/calendar')} label="Calendar" />
+        <Icon name="flame" size={icon.sm} tone={streak ? 'warning' : 'textMuted'} />
+        <Text size="sm" weight="medium" color={streak ? 'text' : 'textSecondary'} style={{ flex: 1 }} numberOfLines={1}>
+          {streak ? `${streak}-day streak` : 'No streak yet'}
+        </Text>
+        {day !== t ? <Chip small label="Today" onPress={() => setDay(t)} /> : null}
+        <IconButton icon="calendar" color="textSecondary" onPress={() => router.push('/calendar')} label="Calendar" />
       </View>
       <WeekStrip days={week} selected={day} logged={weekSet} onSelect={setDay} onLongPress={(d) => router.push({ pathname: '/day/[date]', params: { date: d } })} />
     </View>
@@ -142,7 +131,7 @@ export default function Today() {
     <>
       <TabScreen title="Today" header={header} onRefresh={refresh} refreshing={items.isRefetching}>
         {day !== t ? (
-          <Text size="sm" weight="semibold" color="textSecondary">
+          <Text size="sm" weight="medium" color="textSecondary">
             Showing {formatDayLabel(day)}
           </Text>
         ) : null}
@@ -161,7 +150,7 @@ export default function Today() {
         {FEATURES.runs ? (
           <Enter index={4}>
             <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
-              <ListItem icon="walk-outline" title="Runs & walks" subtitle="GPS tracking, routes and splits" onPress={() => router.push('/run')} />
+              <ListItem icon="footprints" title="Runs & walks" subtitle="GPS tracking, routes and splits" onPress={() => router.push('/run')} />
             </Card>
           </Enter>
         ) : null}

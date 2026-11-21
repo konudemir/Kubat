@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { Image } from 'expo-image';
 import { useEffect, useRef } from 'react';
 import { Animated, View } from 'react-native';
@@ -29,11 +29,11 @@ export function ExerciseAnimation({ exerciseId, size = 220, still = false }: { e
     return () => loop.stop();
   }, [imgs, still, fade]);
 
-  const box = { width: size, height: size * 0.75, borderRadius: radius.lg, overflow: 'hidden' as const, backgroundColor: c.white };
+  const box = { width: size, height: size * 0.75, borderRadius: radius.md, overflow: 'hidden' as const, backgroundColor: c.white };
   if (!imgs) {
     return (
       <View style={[box, { backgroundColor: c.surfaceRaised, alignItems: 'center', justifyContent: 'center' }]}>
-        <Ionicons name="barbell-outline" size={size / 4} color={c.textMuted} />
+        <Icon name="dumbbell" size={size / 4} color={c.textMuted} />
       </View>
     );
   }

@@ -1,36 +1,53 @@
 import { View } from 'react-native';
 
-import { Card, Label, MacroBar, Odometer, Ring, Text } from '@/components';
+import { Card, Label, Odometer, ProgressBar, Text } from '@/components';
 import type { Macros } from '@/features/diet/types';
 import type { DietTargets } from '@/lib/settings';
-import { spacing } from '@/theme';
+import { groupNumber } from '@/lib/units';
+import { spacing, type ColorTokens } from '@/theme';
 
-/** Hero: big calorie ring counting up to "kcal left" + three slim macro bars ("g left"). */
+/** One clear number (calories left, rolling odometer), a bar, then the three macros as small columns. */
 export function CalorieHero({ total, targets, onPress, enterIndex }: { total: Macros; targets: DietTargets; onPress?: () => void; enterIndex?: number }) {
   const left = Math.round(targets.calories - total.calories);
   const over = left < 0;
   return (
-    <Card onPress={onPress} enterIndex={enterIndex} style={{ gap: spacing.lg }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
-        <Ring value={total.calories} max={targets.calories} size={136} stroke={13} color="calories" overColor="warning" celebrate>
-          <Odometer value={Math.abs(left).toLocaleString('en-US')} size={26} color={over ? 'warning' : 'text'} />
-          <Text size="xs" weight="medium" color="textSecondary">
-            {over ? 'kcal over' : 'kcal left'}
+    <Card onPress={onPress} enterIndex={enterIndex} style={{ gap: spacing.md }}>
+      <View>
+        <Label>{over ? 'Calories over' : 'Calories left'}</Label>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs }}>
+          <Odometer value={groupNumber(Math.abs(left))} size="display" color={over ? 'warning' : 'text'} />
+          <Text size="lg" weight="medium" color="textSecondary" style={{ paddingBottom: spacing.xs }}>
+            kcal
           </Text>
-        </Ring>
-        <View style={{ flex: 1, gap: spacing.md }}>
-          <View>
-            <Label>Eaten</Label>
-            <Text size="xl" weight="heavy" tabular numberOfLines={1}>
-              {Math.round(total.calories)}
-              <Text size="sm" color="textSecondary">{` / ${targets.calories} kcal`}</Text>
-            </Text>
-          </View>
-          <MacroBar label="Protein" value={total.protein_g} target={targets.protein_g} color="protein" mode="left" badge />
-          <MacroBar label="Carbs" value={total.carbs_g} target={targets.carbs_g} color="carbs" mode="left" />
-          <MacroBar label="Fat" value={total.fat_g} target={targets.fat_g} color="fat" mode="left" />
         </View>
+        <Text size="sm" color="textSecondary">
+          {groupNumber(total.calories)} eaten · {groupNumber(targets.calories)} goal
+        </Text>
+      </View>
+      <ProgressBar value={total.calories} max={targets.calories} color="calories" />
+      <View style={{ flexDirection: 'row', gap: spacing.lg }}>
+        <MacroCol label="Protein" value={total.protein_g} target={targets.protein_g} color="protein" />
+        <MacroCol label="Carbs" value={total.carbs_g} target={targets.carbs_g} color="carbs" />
+        <MacroCol label="Fat" value={total.fat_g} target={targets.fat_g} color="fat" />
       </View>
     </Card>
+  );
+}
+
+/** "Protein / 92 / 150 g" with a thin bar in the macro's data color. */
+export function MacroCol({ label, value, target, color }: { label: string; value: number; target: number; color: keyof ColorTokens }) {
+  return (
+    <View style={{ flex: 1, gap: spacing.xs, minWidth: 0 }}>
+      <View>
+        <Label numberOfLines={1}>{label}</Label>
+        <Text size="xs" color="textSecondary" numberOfLines={1}>
+          <Text size="md" weight="semibold">
+            {Math.round(value)}
+          </Text>
+          {` / ${Math.round(target)} g`}
+        </Text>
+      </View>
+      <ProgressBar value={value} max={target} color={color} />
+    </View>
   );
 }

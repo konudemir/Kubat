@@ -20,7 +20,7 @@ export default function MeasurementDetail() {
   const q = useMeasurements();
   const rows = useMemo(() => q.data ?? [], [q.data]);
   const sum = info ? summarize(rows, info.key) : null;
-  if (!info) return <EmptyState icon="help-circle-outline" title="Unknown measurement" />;
+  if (!info) return <EmptyState icon="help" title="Unknown measurement" />;
   const k = info.key as MeasureKey;
   const disp = (v: number) => (info.kind === 'length' ? lengthToDisplay(v, unit) : v);
   const fmt = (v: number, signed = false) => formatMeasure(v, info.kind, unit, signed);
@@ -68,13 +68,13 @@ export default function MeasurementDetail() {
                   subtitle={formatDayLabel(p.date)}
                   chevron={false}
                   onPress={() => router.push({ pathname: '/body/log', params: { date: p.date } })}
-                  right={<IconButton icon="trash-outline" color="textSecondary" size={18} onPress={() => void removeValue(p.date)} label="Delete" />}
+                  right={<IconButton icon="trash" color="textSecondary" size={18} onPress={() => void removeValue(p.date)} label="Delete" />}
                 />
               ))}
             </Card>
           </>
         )}
-        <Button title="Log measurements" icon="add" variant="secondary" onPress={() => router.push('/body/log')} />
+        <Button title="Log measurements" icon="plus" variant="secondary" onPress={() => router.push('/body/log')} />
       </Screen>
     </>
   );

@@ -4,7 +4,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { haptic } from '@/lib/haptics';
 import { monthGrid, today } from '@/lib/dates';
-import { radius, spacing, useTheme, type ColorTokens } from '@/theme';
+import { radius, spacing, touch, useTheme, type ColorTokens } from '@/theme';
 import { Text } from './Text';
 
 const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -70,22 +70,20 @@ export function MonthGrid({ year, month, selected, onSelect, onLongPress, onShif
                   {day ? (
                     <View
                       style={{
-                        width: 40,
-                        height: 40,
+                        width: touch.min - spacing.xs,
+                        height: touch.min - spacing.xs,
                         borderRadius: radius.pill,
                         alignItems: 'center',
                         justifyContent: 'center',
-                        backgroundColor: sel ? c.accent : c.transparent,
-                        borderWidth: isToday && !sel ? 1.5 : 0,
-                        borderColor: c.accent,
+                        backgroundColor: sel ? c.text : isToday ? c.surfaceRaised : c.transparent,
                       }}>
-                      <Text weight={sel || isToday ? 'bold' : 'medium'} color={sel ? 'onAccent' : 'text'} tabular>
+                      <Text weight={sel || isToday ? 'bold' : 'medium'} color={sel ? 'bg' : 'text'}>
                         {Number(day.slice(8))}
                       </Text>
                       {ds.length ? (
-                        <View style={{ position: 'absolute', bottom: 3, flexDirection: 'row', gap: 2 }}>
+                        <View style={{ position: 'absolute', bottom: spacing.xs, flexDirection: 'row', gap: spacing.xs / 2 }}>
                           {ds.map((k, n) => (
-                            <View key={n} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: sel ? c.onAccent : c[k] }} />
+                            <View key={n} style={{ width: spacing.xs + 1, height: spacing.xs + 1, borderRadius: radius.pill, backgroundColor: sel ? c.bg : c[k] }} />
                           ))}
                         </View>
                       ) : null}

@@ -36,7 +36,7 @@ export default function ExerciseLibrary() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Stack.Screen options={{ title: picking ? 'Add exercise' : 'Exercises', headerRight: () => <Button title="New" icon="add" small variant="ghost" onPress={() => router.push('/exercises/new')} /> }} />
+      <Stack.Screen options={{ title: picking ? 'Add exercise' : 'Exercises', headerRight: () => <Button title="New" icon="plus" small variant="ghost" onPress={() => router.push('/exercises/new')} /> }} />
       <View style={{ padding: spacing.lg, paddingBottom: spacing.sm, gap: spacing.sm }}>
         <Input placeholder="Search exercises" value={q} onChangeText={setQ} autoCorrect={false} />
         <ChipRow>
@@ -56,7 +56,7 @@ export default function ExerciseLibrary() {
         data={filtered}
         keyExtractor={(e) => e.id}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl + insets.bottom }}
+        contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl + insets.bottom }}
         ListEmptyComponent={
           <Text color="textSecondary" align="center" style={{ marginTop: spacing.xl }}>
             No exercises match. Create a custom one with “New”.
@@ -74,7 +74,7 @@ export default function ExerciseLibrary() {
                 {e.custom ? ' · Custom' : ''}
               </Text>
             </View>
-            {picking ? <Text color="accent" weight="bold" size="xl">+</Text> : null}
+            {picking ? <Text color="accent" weight="bold" size="lg">+</Text> : null}
           </Pressable>
         )}
       />

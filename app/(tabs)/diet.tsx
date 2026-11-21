@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { SlideInLeft, SlideInRight } from 'react-native-reanimated';
 
-import { Button, Card, ListItem, ParentGesturesContext, Row, SkeletonList, TabScreen, Text } from '@/components';
+import { Button, Card, ListItem, ParentGesturesContext, Rows, Skeleton, SkeletonRows, TabScreen, Text } from '@/components';
 import { useEntries, useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
 import { copyDay } from '@/features/diet/api/mutations';
 import { DateNav } from '@/features/diet/components/DateNav';
@@ -23,7 +23,7 @@ import { useSettings } from '@/lib/settings';
 import { useToday } from '@/lib/useToday';
 import { toast } from '@/lib/toast';
 import { formatWeight } from '@/lib/units';
-import { spacing } from '@/theme';
+import { motion, spacing } from '@/theme';
 
 export default function DietToday() {
   const { day, dir, setDay } = useDietDay();
@@ -75,13 +75,17 @@ export default function DietToday() {
           <TabScreen title="Diet" onRefresh={refresh} refreshing={entriesQ.isRefetching}>
             <DateNav day={day} onChange={setDay} />
             {entriesQ.isLoading || itemsQ.isLoading ? (
-              <SkeletonList rows={3} />
+              <DaySkeleton />
             ) : (
-              <Animated.View key={day} entering={(dir > 0 ? SlideInRight : SlideInLeft).springify().damping(20).mass(0.7)} style={{ gap: spacing.lg }}>
+              <Animated.View key={day} entering={(dir > 0 ? SlideInRight : SlideInLeft).duration(motion.base)} style={{ gap: spacing.md }}>
                 <DaySummary total={total} targets={settings.targets} />
-                {MEAL_SLOTS.map((slot, i) => (
+                {entries.length === 0 ? (
+                  <Text size="sm" color="textSecondary" align="center">
+                    {day === t ? 'No meals logged today' : formatDayLabel(day) === 'Yesterday' ? 'No meals logged yesterday' : `No meals logged on ${formatDayLabel(day)}`}
+                  </Text>
+                ) : null}
+                {MEAL_SLOTS.map((slot) => (
                   <MealSlotSection
-                    enterIndex={i + 1}
                     key={slot}
                     slot={slot}
                     entries={entries.filter((e) => e.slot === slot)}
@@ -92,33 +96,50 @@ export default function DietToday() {
                   />
                 ))}
                 {entries.length === 0 && (prevEntries.data?.length ?? 0) > 0 ? (
-                  <Button title={`Same as ${formatDayLabel(addDays(day, -1)).toLowerCase()}`} icon="copy-outline" variant="secondary" onPress={copyYesterday} />
+                  <Button title={`Same as ${formatDayLabel(addDays(day, -1)).toLowerCase()}`} icon="copy" variant="secondary" onPress={copyYesterday} />
                 ) : null}
               </Animated.View>
             )}
             <WaterTodayCard day={day} logs={waterQ.data ?? []} goalMl={settings.waterGoalMl} unit={settings.units.water} />
             <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
-              <ListItem
-                tint="fat"
-                icon="scale-outline"
-                title="Weight"
-                subtitle={latestWeight ? `${formatWeight(latestWeight.weight_kg, settings.units.weight)} · ${formatDayLabel(latestWeight.date)}` : 'Log your first weigh-in'}
-                onPress={() => router.push('/diet/weight')}
-              />
-              <ListItem icon="stats-chart-outline" tint="success" title="Weekly summary" onPress={() => router.push('/diet/weekly')} />
-              <ListItem icon="bookmark-outline" tint="warning" title="Saved meals" onPress={() => router.push('/diet/saved-meals')} />
-              <ListItem icon="nutrition-outline" tint="protein" title="My foods" onPress={() => router.push('/diet/foods')} />
+              <Rows inset>
+                <ListItem
+                  icon="weight"
+                  title="Weight"
+                  value={latestWeight ? formatWeight(latestWeight.weight_kg, settings.units.weight) : undefined}
+                  subtitle={latestWeight ? formatDayLabel(latestWeight.date) : 'No weigh-ins yet'}
+                  onPress={() => router.push('/diet/weight')}
+                />
+                <ListItem icon="chart" title="Weekly summary" onPress={() => router.push('/diet/weekly')} />
+                <ListItem icon="bookmark" title="Saved meals" onPress={() => router.push('/diet/saved-meals')} />
+                <ListItem icon="apple" title="My foods" onPress={() => router.push('/diet/foods')} />
+              </Rows>
             </Card>
-            <Row style={{ justifyContent: 'center' }}>
-              <Text size="xs" color="textMuted">
-                Swipe left/right to change day
-              </Text>
-            </Row>
+            <Text size="xs" color="textMuted" align="center">
+              Swipe left or right to change the day
+            </Text>
           </TabScreen>
           </ParentGesturesContext.Provider>
         </View>
       </GestureDetector>
       <EntryActionsSheet entry={actionsFor} items={items} onClose={() => setActionsFor(null)} />
+    </>
+  );
+}
+
+/** Matches the loaded layout: calorie card, then meal cards. */
+function DaySkeleton() {
+  return (
+    <>
+      <Card style={{ gap: spacing.md }}>
+        <Skeleton line="xs" width="30%" />
+        <Skeleton line="display" width="45%" />
+        <Skeleton line="sm" width="50%" />
+        <Skeleton height={spacing.xs + 2} />
+        <Skeleton line="md" width="100%" />
+      </Card>
+      <SkeletonRows rows={2} />
+      <SkeletonRows rows={1} />
     </>
   );
 }

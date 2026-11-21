@@ -1,20 +1,24 @@
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { haptic } from '@/lib/haptics';
 import { motion } from '@/theme';
 
 const APressable = Animated.createAnimatedComponent(Pressable);
+const EASE = Easing.out(Easing.quad);
 
 type Props = Omit<PressableProps, 'style'> & {
   style?: StyleProp<ViewStyle>;
-  /** Scale while pressed (default 0.97). */
+  /** Scale while pressed (default motion.pressScale). */
   scaleTo?: number;
   /** Light haptic on press. */
   haptics?: boolean;
 };
 
-/** Pressable with a springy scale-down while pressed (+ optional haptic). */
+/**
+ * The pressed state for controls (buttons, tiles, cards): a quick, eased
+ * scale-down — no spring, no bounce. List rows use `motion.pressedOpacity`.
+ */
 export function PressableScale({ style, scaleTo = motion.pressScale, haptics, onPressIn, onPressOut, onPress, disabled, ...rest }: Props) {
   const s = useSharedValue(1);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
@@ -23,11 +27,11 @@ export function PressableScale({ style, scaleTo = motion.pressScale, haptics, on
       {...rest}
       disabled={disabled}
       onPressIn={(e) => {
-        s.set(withSpring(scaleTo, { damping: 20, stiffness: 400 }));
+        s.set(withTiming(scaleTo, { duration: 90, easing: EASE }));
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        s.set(withSpring(1, { damping: 14, stiffness: 300 }));
+        s.set(withTiming(1, { duration: motion.fast, easing: EASE }));
         onPressOut?.(e);
       }}
       onPress={

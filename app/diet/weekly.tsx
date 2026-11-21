@@ -40,11 +40,11 @@ export default function WeeklySummary() {
       <Stack.Screen options={{ title: 'Weekly summary' }} />
       <Screen onRefresh={() => (items.refetch(), water.refetch())} refreshing={items.isRefetching}>
         <Row style={{ justifyContent: 'space-between' }}>
-          <IconButton icon="chevron-back" onPress={() => setStart(addDays(start, -7))} />
+          <IconButton icon="chevron-left" onPress={() => setStart(addDays(start, -7))} />
           <Text weight="bold" size="lg">
             {formatShortDate(fromDay(start))} – {formatShortDate(fromDay(end))}
           </Text>
-          <IconButton icon="chevron-forward" onPress={() => setStart(addDays(start, 7))} disabled={start >= startOfWeek(today())} />
+          <IconButton icon="chevron-right" onPress={() => setStart(addDays(start, 7))} disabled={start >= startOfWeek(today())} />
         </Row>
         <Card style={{ gap: spacing.md }}>
           <Label>Calories per day</Label>
@@ -87,8 +87,8 @@ function Stat({ label, value, unit }: { label: string; value: string; unit?: str
   return (
     <Card style={{ flex: 1 }}>
       <Label>{label}</Label>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-        <Text size="xl" weight="bold">
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs }}>
+        <Text size="lg" weight="bold">
           {value}
         </Text>
         {unit ? <Text color="textSecondary">{unit}</Text> : null}

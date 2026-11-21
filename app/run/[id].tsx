@@ -40,7 +40,7 @@ export default function RunDetail() {
   const splits = useMemo(() => (points.length ? computeSplits(points, unitM) : []), [points, unitM]);
 
   if (q.isLoading) return <Screen><SkeletonList /></Screen>;
-  if (!run) return <Screen><EmptyState icon="map-outline" title="Activity not found" /></Screen>;
+  if (!run) return <Screen><EmptyState icon="map" title="Activity not found" /></Screen>;
 
   const dist = Number(run.distance_m);
   const fastest = splits.filter((s) => s.distance_m >= unitM * 0.99).reduce((m, s) => Math.min(m, s.duration_s), Infinity);
@@ -52,7 +52,7 @@ export default function RunDetail() {
           title: run.activity_type === 'walk' ? 'Walk' : 'Run',
           headerRight: () => (
             <IconButton
-              icon="trash-outline"
+              icon="trash"
               color="danger"
               onPress={async () => {
                 if (await confirm('Delete activity?', run.title)) {

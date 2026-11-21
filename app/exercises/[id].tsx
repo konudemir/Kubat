@@ -98,7 +98,7 @@ export default function ExerciseDetail() {
         ) : null}
         {tab === 'history' ? (
           byWorkout.length === 0 ? (
-            <EmptyState icon="time-outline" title="No history yet" message="Complete a set of this exercise to see it here." />
+            <EmptyState icon="clock" title="No history yet" message="Complete a set of this exercise to see it here." />
           ) : (
             byWorkout.map((list) => (
               <Card key={list[0].workout_id} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: list[0].workout_id } })} style={{ gap: 2 }}>
@@ -106,7 +106,7 @@ export default function ExerciseDetail() {
                 {[...list].sort((a, b) => a.position - b.position).map((s) => (
                   <Text key={s.id} color="textSecondary" tabular>
                     {w(s.weight_kg)} {unit} × {s.reps}
-                    {s.is_pr ? '  🏆' : ''}
+                    {s.is_pr ? ' · PR' : ''}
                   </Text>
                 ))}
               </Card>

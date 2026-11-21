@@ -93,3 +93,15 @@ describe('body lengths', () => {
     expect(formatLength(82.5, 'cm')).toBe('82.5 cm');
   });
 });
+
+describe('groupNumber', () => {
+  const { groupNumber } = jest.requireActual('../units') as typeof import('../units');
+  it('groups thousands and trims decimals', () => {
+    expect(groupNumber(4250)).toBe('4,250');
+    expect(groupNumber(1234567.891, 1)).toBe('1,234,567.9');
+    expect(groupNumber(82.5, 1)).toBe('82.5');
+    expect(groupNumber(80, 1)).toBe('80');
+    expect(groupNumber(-1500)).toBe('-1,500');
+    expect(groupNumber(NaN)).toBe('0');
+  });
+});

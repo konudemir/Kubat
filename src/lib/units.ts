@@ -96,3 +96,13 @@ export function lengthFromDisplay(value: number, unit: LengthUnit): number {
 export function formatLength(cm: number, unit: LengthUnit, dp = 1): string {
   return `${trimNumber(lengthToDisplay(cm, unit), dp)} ${unit}`;
 }
+
+/** Grouped number for display: 4250 -> "4,250", 82.45 (dp 1) -> "82.5". */
+export function groupNumber(n: number, dp = 0): string {
+  if (!Number.isFinite(n)) return '0';
+  const f = Math.pow(10, dp);
+  const r = Math.round(n * f) / f;
+  const [int, frac] = String(Math.abs(r)).split('.');
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${r < 0 ? '-' : ''}${grouped}${frac ? `.${frac}` : ''}`;
+}

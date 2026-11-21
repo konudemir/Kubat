@@ -2,10 +2,9 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { useSettings } from '@/lib/settings';
-import { darkColors, lightColors, type ColorTokens } from './colors';
+import { darkColors, lightColors, type ColorTokens } from './tokens';
 
 export * from './tokens';
-export type { ColorTokens } from './colors';
 
 export type Theme = {
   dark: boolean;

@@ -33,11 +33,11 @@ function NumField({
   };
   const differs = recommended !== undefined && Math.abs(recommended - value) > (suffix === 'ml' ? 50 : 1);
   return (
-    <View style={{ flex: 1, gap: 4 }}>
+    <View style={{ flex: 1, gap: spacing.xs }}>
       <Input label={label} value={text} onChangeText={setText} onBlur={commit} onSubmitEditing={commit} keyboardType="decimal-pad" suffix={suffix} />
       {recommended !== undefined ? (
         <Text size="xs" color={differs ? 'textSecondary' : 'success'} numberOfLines={2}>
-          {differs ? 'Recommended ' : '✓ Recommended'}
+          {differs ? 'Recommended ' : 'Recommended'}
           {differs ? (
             <>
               <Text size="xs" weight="bold" color="textSecondary">
@@ -121,7 +121,7 @@ export function WorkoutSection({ bare }: { bare?: boolean } = {}) {
         ))}
       </View>
       <Text size="xs" color="textMuted">
-        Per-exercise rest can be changed with the ⏱ button on each exercise during a workout.
+        Change the rest for one exercise from its timer button during a workout.
       </Text>
     </Wrap>
   );

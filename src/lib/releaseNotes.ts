@@ -9,6 +9,18 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-21.6',
+    title: 'A calmer, faster Kubat',
+    notes: [
+      'New look: calmer colors, one accent color, clear big numbers with small units, and one icon set everywhere',
+      'Workouts: each set shows what you lifted last time. Tick a set and the rest timer starts on its own, with −15 / +15 / Skip at the bottom',
+      'The workout header always shows time, volume and sets. Tap the arrow to minimize it: it stays in a bar above the tabs while you use the app',
+      'New workout summary with time, volume, sets and personal records',
+      'Logging food starts with search: recent and frequent meals on top, Quick add for just calories and macros, and the AI options one tap away',
+      'Numbers line up and no longer jump; big numbers stay readable with larger system text',
+    ],
+  },
+  {
     label: '2026-11-21.5',
     title: 'Premium: Log with AI',
     notes: [

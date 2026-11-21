@@ -17,7 +17,7 @@ export const ftIn = (inches: number) => `${Math.floor(Math.round(inches) / 12)}â
 
 function BigValue({ value, unit, active }: { value: string; unit?: string; active?: boolean }) {
   const { c } = useTheme();
-  const heavy = useFontStyle('heavy');
+  const heavy = useFontStyle('bold');
   const a = useSharedValue(active ? 1 : 0);
   useEffect(() => {
     a.value = withTiming(active ? 1 : 0, { duration: 220, easing: EASE });
@@ -45,7 +45,7 @@ function MeasureCard({ label, value, unit, index, extra, children }: { label: st
   const border = useAnimatedStyle(() => ({ borderColor: interpolateColor(a.value, [0, 1], [c.border, c.accent]) }));
   return (
     <Animated.View entering={enterUp(120 + index * 70)}>
-      <Animated.View style={[{ backgroundColor: c.surface, borderRadius: radius.card, borderWidth: 1.5, paddingTop: spacing.md, overflow: 'hidden' }, border]}>
+      <Animated.View style={[{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1.5, paddingTop: spacing.md, overflow: 'hidden' }, border]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, gap: spacing.sm }}>
           <Label>{label}</Label>
           {extra}
@@ -152,8 +152,8 @@ export function BodyStep({ name, sex, birthYear, heightCm, weightKg, unit, onCha
           value={sex}
           onChange={(v) => onChange({ sex: v })}
           options={[
-            { value: 'male', label: 'Male', icon: 'male' },
-            { value: 'female', label: 'Female', icon: 'female' },
+            { value: 'male', label: 'Male', icon: 'mars' },
+            { value: 'female', label: 'Female', icon: 'venus' },
           ]}
         />
       </Animated.View>

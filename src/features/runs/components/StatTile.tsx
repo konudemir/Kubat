@@ -5,9 +5,9 @@ import { font } from '@/theme';
 
 export function StatTile({ label, value, unit, big }: { label: string; value: string; unit?: string; big?: boolean }) {
   return (
-    <View style={{ flex: 1, alignItems: 'center', gap: 2 }}>
+    <View style={{ flex: 1, alignItems: 'center' }}>
       <Label>{label}</Label>
-      <Text weight="heavy" tabular style={{ fontSize: big ? font.display : font.xxl }}>
+      <Text weight="bold" tabular style={{ fontSize: big ? font.display : font.xl }}>
         {value}
       </Text>
       {unit ? (

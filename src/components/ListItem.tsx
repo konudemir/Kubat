@@ -1,35 +1,32 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { radius, spacing, touch, useTheme, type ColorTokens } from '@/theme';
-import { PressableScale } from './PressableScale';
+import { control, icon as iconSize, motion, spacing, useTheme, type ColorTokens } from '@/theme';
+import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
-/** Settings-style list row with an optional tinted icon tile. */
+/**
+ * Plain list row: optional neutral icon, title/subtitle, value, chevron.
+ * Pressed = dims (motion.pressedOpacity). Use inside a Card or a plain list
+ * with <Divider inset />.
+ */
 export function ListItem({
   title,
   subtitle,
   value,
   icon,
-  tint,
+  iconTone,
   onPress,
   onLongPress,
   right,
   danger,
   chevron = !!onPress,
-  tinted,
-  bounce,
 }: {
-  /** Springy press-and-bounce (one-tap actions like re-logging a meal). */
-  bounce?: boolean;
-  /** Tint the icon tile background with the icon color. */
-  tinted?: boolean;
   title: string;
   subtitle?: string;
   value?: string;
-  icon?: keyof typeof Ionicons.glyphMap;
-  /** Icon tile color (defaults to accent). */
-  tint?: keyof ColorTokens;
+  icon?: IconName;
+  /** Icon color (default textSecondary). Use `accent` only for the key row. */
+  iconTone?: keyof ColorTokens;
   onPress?: () => void;
   onLongPress?: () => void;
   right?: React.ReactNode;
@@ -37,17 +34,23 @@ export function ListItem({
   chevron?: boolean;
 }) {
   const { c } = useTheme();
-  const color = danger ? c.danger : c[tint ?? 'accent'];
-  const content = (
-    <>
-      {icon ? (
-        <View style={{ width: 34, height: 34, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
-          {tinted ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: color, opacity: 0.16 }} /> : null}
-          <Ionicons name={icon} size={19} color={color} />
-        </View>
-      ) : null}
+  return (
+    <Pressable
+      onPress={onPress}
+      onLongPress={onLongPress}
+      disabled={!onPress && !onLongPress}
+      accessibilityRole={onPress ? 'button' : undefined}
+      style={({ pressed }) => ({
+        minHeight: control.lg,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+        paddingVertical: spacing.sm,
+        opacity: pressed ? motion.pressedOpacity : 1,
+      })}>
+      {icon ? <Icon name={icon} size={iconSize.md} color={danger ? c.danger : c[iconTone ?? 'textSecondary']} /> : null}
       <View style={{ flex: 1 }}>
-        <Text color={danger ? 'danger' : 'text'} weight="medium" numberOfLines={1}>
+        <Text color={danger ? 'danger' : 'text'} weight="medium" numberOfLines={2}>
           {title}
         </Text>
         {subtitle ? (
@@ -62,41 +65,28 @@ export function ListItem({
         </Text>
       ) : null}
       {right}
-      {chevron ? <Ionicons name="chevron-forward" size={18} color={c.textMuted} /> : null}
-    </>
-  );
-  if (bounce) {
-    return (
-      <PressableScale
-        onPress={onPress}
-        onLongPress={onLongPress}
-        disabled={!onPress && !onLongPress}
-        scaleTo={0.94}
-        style={{ minHeight: touch.large, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm }}>
-        {content}
-      </PressableScale>
-    );
-  }
-  return (
-    <Pressable
-      onPress={onPress}
-      onLongPress={onLongPress}
-      disabled={!onPress && !onLongPress}
-      style={({ pressed }) => ({
-        minHeight: touch.large,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
-        paddingVertical: spacing.sm,
-        opacity: pressed ? 0.75 : 1,
-        transform: [{ scale: pressed ? 0.97 : 1 }],
-      })}>
-      {content}
+      {chevron ? <Icon name="chevron-right" size={iconSize.sm} color={c.textMuted} /> : null}
     </Pressable>
   );
 }
 
-export function Divider() {
+/** Hairline divider. `inset` lines up with row text after an icon. */
+export function Divider({ inset }: { inset?: boolean }) {
   const { c } = useTheme();
-  return <View style={{ height: 1, backgroundColor: c.border }} />;
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.border, marginLeft: inset ? iconSize.md + spacing.md : 0 }} />;
+}
+
+/** Rows separated by hairline dividers (no dividers before the first / after the last). */
+export function Rows({ children, inset }: { children: React.ReactNode; inset?: boolean }) {
+  const items = (Array.isArray(children) ? children : [children]).flat().filter(Boolean) as React.ReactNode[];
+  return (
+    <View>
+      {items.map((child, i) => (
+        <View key={i}>
+          {i > 0 ? <Divider inset={inset} /> : null}
+          {child}
+        </View>
+      ))}
+    </View>
+  );
 }

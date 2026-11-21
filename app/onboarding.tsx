@@ -171,7 +171,7 @@ export default function Onboarding() {
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.bg }}>
         <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
         <View style={{ paddingTop: insets.top + spacing.sm, paddingHorizontal: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: insets.top + 56 }}>
-          <View style={{ width: 44 }}>{idx > 0 ? <IconButton icon="chevron-back" onPress={back} label="Back" /> : null}</View>
+          <View style={{ width: 44 }}>{idx > 0 ? <IconButton icon="chevron-left" onPress={back} label="Back" /> : null}</View>
           <View style={{ flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
             <Animated.View style={[{ height: 6, borderRadius: radius.pill, backgroundColor: c.accent }, bar]} />
           </View>

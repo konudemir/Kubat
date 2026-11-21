@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AppState, View } from 'react-native';
@@ -40,8 +40,8 @@ export default function RunPermissions() {
       <Stack.Screen options={{ title: 'Location access' }} />
       <Screen>
         <View style={{ alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg }}>
-          <Ionicons name="navigate-circle" size={72} color={c.accent} />
-          <Text size="xl" weight="bold" align="center">
+          <Icon name="navigation" size={72} color={c.accent} />
+          <Text size="lg" weight="bold" align="center">
             Kubat needs your location to record runs
           </Text>
           <Text color="textSecondary" align="center">
@@ -49,14 +49,14 @@ export default function RunPermissions() {
           </Text>
         </View>
         <Card style={{ gap: spacing.sm }}>
-          <Text weight="bold">1 · While using the app {state?.foreground ? '✅' : ''}</Text>
+          <Text weight="bold">1 · While using the app {state?.foreground ? '· done' : ''}</Text>
           <Text color="textSecondary" size="sm">
             Lets Kubat read GPS while the app is open.
           </Text>
           {!state?.foreground ? <Button title="Allow location" onPress={step1} /> : null}
         </Card>
         <Card style={{ gap: spacing.sm, opacity: state?.foreground ? 1 : 0.5 }}>
-          <Text weight="bold">2 · Allow all the time {state?.background ? '✅' : ''}</Text>
+          <Text weight="bold">2 · Allow all the time {state?.background ? '· done' : ''}</Text>
           <Text color="textSecondary" size="sm">
             Keeps recording with the screen off or when you switch apps. Android will open a settings page — choose “Allow all the time”. A notification shows
             while a run is recording.

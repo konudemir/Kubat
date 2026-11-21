@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 
-import { font, radius, spacing, touch, useTheme } from '@/theme';
+import { font, maxFontScale, radius, spacing, touch, useTheme } from '@/theme';
 import { Label, Text, useFontStyle } from './Text';
 
 type Props = TextInputProps & { label?: string; error?: string | null; suffix?: string };
 
-export function Input({ label, error, suffix, style, ...rest }: Props) {
+/** Text field: elevation-2 fill, accent outline while focused, label above, error below. */
+export function Input({ label, error, suffix, style, onFocus, onBlur, ...rest }: Props) {
   const { c } = useTheme();
   const ff = useFontStyle('medium');
+  const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: spacing.xs }}>
       {label ? <Label>{label}</Label> : null}
@@ -17,18 +19,31 @@ export function Input({ label, error, suffix, style, ...rest }: Props) {
           flexDirection: 'row',
           alignItems: 'center',
           backgroundColor: c.surfaceRaised,
-          borderRadius: radius.lg,
+          borderRadius: radius.sm,
           borderWidth: 1,
-          borderColor: error ? c.danger : c.border,
+          borderColor: error ? c.danger : focused ? c.accent : c.surfaceRaised,
           paddingHorizontal: spacing.md,
         }}>
         <TextInput
           placeholderTextColor={c.textMuted}
           selectionColor={c.accent}
+          maxFontSizeMultiplier={maxFontScale.md}
           {...rest}
-          style={[{ flex: 1, minHeight: touch.min + 4, color: c.text, fontSize: font.md, paddingVertical: spacing.sm }, ff, style]}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
+          style={[{ flex: 1, minHeight: touch.min + spacing.xs, color: c.text, fontSize: font.md, paddingVertical: spacing.sm }, ff, style]}
         />
-        {suffix ? <Text color="textSecondary">{suffix}</Text> : null}
+        {suffix ? (
+          <Text size="sm" color="textSecondary">
+            {suffix}
+          </Text>
+        ) : null}
       </View>
       {error ? (
         <Text size="xs" color="danger">
@@ -39,7 +54,7 @@ export function Input({ label, error, suffix, style, ...rest }: Props) {
   );
 }
 
-/** Compact numeric cell input (set weight/reps, macro numbers). */
+/** Numeric cell (set weight/reps, macro numbers): big tap target, numeric keypad, select-all on focus. */
 export function NumberCell({
   value,
   onChangeText,
@@ -48,6 +63,7 @@ export function NumberCell({
   done,
   decimal = true,
   selectTextOnFocus = true,
+  accessibilityLabel,
 }: {
   value: string;
   onChangeText: (t: string) => void;
@@ -56,9 +72,11 @@ export function NumberCell({
   done?: boolean;
   decimal?: boolean;
   selectTextOnFocus?: boolean;
+  accessibilityLabel?: string;
 }) {
   const { c } = useTheme();
   const ff = useFontStyle('semibold');
+  const [focused, setFocused] = useState(false);
   // Keep the raw text while typing ("62." / "62,") and only resync when the
   // numeric value changes from outside.
   const [text, setText] = useState(value);
@@ -69,20 +87,27 @@ export function NumberCell({
   return (
     <TextInput
       value={text}
+      accessibilityLabel={accessibilityLabel}
       onChangeText={(t) => {
         setText(t);
         onChangeText(t);
       }}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       placeholder={placeholder}
       placeholderTextColor={c.textMuted}
       keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
+      returnKeyType="done"
       selectTextOnFocus={selectTextOnFocus}
       selectionColor={c.accent}
+      maxFontSizeMultiplier={maxFontScale.lg}
       style={{
         width,
-        height: 40,
-        borderRadius: radius.md,
-        backgroundColor: done ? c.successSoft : c.surfaceRaised,
+        height: touch.min,
+        borderRadius: radius.sm,
+        borderWidth: 1,
+        borderColor: focused ? c.accent : c.transparent,
+        backgroundColor: done ? c.transparent : c.surfaceRaised,
         color: c.text,
         textAlign: 'center',
         fontSize: font.md,

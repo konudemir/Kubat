@@ -46,7 +46,7 @@ export async function scheduleRestDone(seconds: number, exerciseName?: string) {
   try {
     notifId = await Notifications.scheduleNotificationAsync({
       content: {
-        title: 'Rest finished 💪',
+        title: 'Rest finished',
         body: exerciseName ? `Time for your next set of ${exerciseName}.` : 'Time for your next set.',
         sound: 'default',
         vibrate: [0, 400, 200, 400],

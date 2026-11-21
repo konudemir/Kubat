@@ -18,7 +18,7 @@ Every push to `main` or `claude/**` deploys automatically to their phone. Optimi
    Check locally: `npx expo-updates runtimeversion:resolve --platform android | jq -r .runtimeVersion` before vs after.
 4. **Database changes = new migration file** in `supabase/migrations/` named `YYYYMMDDHHMMSS_description.sql` (timestamp later than all existing). **Never edit an existing migration.** Every new table needs `user_id`, RLS enabled and the 4 own-rows policies (copy the pattern from the initial migration). Then update `src/lib/database.types.ts` (CI prints freshly generated types in the *database* job log — copy them in) and `src/lib/db-types.ts` aliases.
 5. **Store metric, display user units.** kg, meters, ml, seconds in state/DB; convert only in UI via `src/lib/units.ts`.
-6. **Colors only from `src/theme/colors.ts`** via `useTheme().c.<token>`. Lint forbids raw hex elsewhere.
+6. **All design tokens live in `src/theme/tokens.ts`** (colors, spacing, type scale, radii, control/icon sizes, elevation, motion). Colors via `useTheme().c.<token>`; lint forbids raw hex elsewhere. No hard-coded spacing/font sizes/radii in screens.
    Build screens with `<Screen>` / `<TabScreen>` (keyboard avoidance, tab-bar padding) and `Sheet` for bottom sheets.
 7. **No giant files** (split anything ~300+ lines). Pure logic goes in `logic/` files with Jest tests in `__tests__/`.
 8. **Push to the current branch** (`git push -u origin <branch>`). The workflow deploys `main` and `claude/**` — no merge needed.
@@ -50,10 +50,10 @@ app/                      Routes only (Expo Router). Thin screens that compose f
   body/                   log (log measurements for a date), [key] (one measurement: trend + history)
   run/                    index (runs home), permissions, active (live map), [id] — only reachable when FEATURES.runs
 src/
-  components/             Shared UI kit (Text, Button, Card, PressableScale, Input, Sheet, TabScreen, Charts, Progress, AnimatedNumber,
-                          Odometer, TrendArrow, Shimmer, SwipeToDelete, FloatChips, MetricTile, Avatar, MonthGrid, CalendarSheet,
-                          States, Toasts, UpdateBanner)
-  theme/                  colors.ts (ONLY place for colors), tokens.ts (spacing/radius/font/tabBar/motion), fonts.ts (Inter), index.tsx (useTheme)
+  components/             Shared UI kit (Icon [Lucide], Text/Num/Label/Caps, Button, Card/SectionHeader, ListItem/Rows/Divider,
+                          PressableScale, Input/NumberCell, Sheet, TabScreen, Charts, Progress, Odometer, TrendArrow, Shimmer,
+                          SwipeToDelete, MetricTile, Avatar, MonthGrid, CalendarSheet, States (EmptyState, Skeleton, SkeletonRows), Toasts, UpdateBanner)
+  theme/                  tokens.ts (ONLY place for colors + all tokens; contrast test in __tests__), fonts.ts (Inter), index.tsx (useTheme)
   lib/                    supabase client, db access layer, offline queue, session, settings, units, dates, updates, version,
                           releaseNotes, features (flags), haptics, chart (pure chart math), toast
   features/
@@ -65,7 +65,9 @@ src/
     body/                 body measurements: api.ts, logic/measurements.ts (series/summary/merge), components/ (BodyCard, MeasurementsChart), types.ts
     today/                Today dashboard: logic/today.ts (greeting, streak, week strip, template suggestion), components/
     progress/             logic/aggregate.ts (ranges, weekly buckets, nutrition summary, heatmap), components/ (Body/Strength/Nutrition, Heatmap)
-    navigation/           TabBar.tsx (floating pill bar + animated indicator + center +)
+    navigation/           TabBar.tsx (floating bar + center +), WorkoutMiniBar.tsx (minimized workout above the tabs)
+    export/               logic.ts (buildExport, tested), api.ts (fetch/share/save), ExportSheet.tsx
+    premium/              api.ts (usePremium, requestAiMeal), logic.ts (aiErrorMessage)
     quickadd/             QuickAddSheet.tsx (+ button: start workout, log meal, weigh-in, water +250 ml, repeat last meal, templates)
     calendar/             logic/calendar.ts (markers, month summary, local-day placement, tested), useCalendarData.ts,
                           components/ (DayPickerSheet = shared date picker with markers, DaySections)
@@ -125,21 +127,32 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **Feature flags**: `src/lib/features.ts`. `FEATURES.runs = false` hides Runs completely (no UI entry, no permission prompts, the
   background location task is not defined, `stopTracking` skipped on sign-out). Code, routes (`app/run/*`), tables and data stay.
   Turn it back on with one line → entry points appear on Today (card) and in the quick-add sheet ("Start run").
-- **Design system** (Ocean palette, 2026 premium look):
-  - **Inter** via `@expo-google-fonts/inter` loaded at runtime with `useFonts` (OTA-safe; NOT in the expo-font config plugin, which
-    would change the fingerprint). Android ignores `fontWeight` for custom fonts → `<Text weight>` maps to a family (`theme/fonts.ts`);
-    raw `TextInput`/SVG text use `useFontStyle()` / `FONT_FAMILY`. Splash waits for fonts max 2.5 s, then falls back to system font.
-  - Cards: `surface`, radius 20 (`radius.card`), 1px `border`, 16 padding, no heavy shadows. Spacing scale 16/24.
-  - Press feedback: `PressableScale` (spring scale 0.97) for cards/buttons/tiles; `haptic.tap()` on primary actions (`lib/haptics.ts`).
-  - Entrance: `Card enterIndex={i}` / `<Enter index>` = staggered FadeInDown (reanimated layout animations respect reduce-motion).
-  - `Sheet`: reanimated spring slide-in, drag handle to dismiss, fading backdrop, Android back closes; stays mounted while animating out.
-  - `TabScreen`: large title that collapses into a compact top bar on scroll (Android native-stack has no large titles).
-  - Charts (`components/Charts.tsx`): monotone smooth curves (`lib/chart.ts`), gradient fill, dashed grid, tap/drag tooltip
-    (LineChart), tap-to-show-value bars, `Sparkline`. Ring/ProgressBar animate (reanimated), numbers count up (`AnimatedNumber`).
-  - Loading = skeleton cards (`SkeletonList`); empty = `EmptyState` (icon + one line + CTA). Toasts: pill above the tab bar, optional action (Undo).
-  - Icons: `@expo/vector-icons` Ionicons, outline variants (filled only for the active tab).
-  - Reanimated: write shared values from JS handlers with `sv.set(...)` (the React-compiler lint rule rejects `sv.value =` there);
-    call JS from worklets with `scheduleOnRN` (react-native-worklets).
+- **Design system** (Part 4 overhaul, 2026-11-21 — "calm, data-first"):
+  - **Tokens** (`theme/tokens.ts`): spacing 4/8/12/16/24/32 (`xs…xxl`); type scale 12/14/16/20/28/40 (`xs, sm, md, lg, xl, display`)
+    with per-size line height, tracking and `maxFontScale` (caps system font scaling so numbers don't truncate); radii
+    `sm 8` (inputs, set rows) / `md 14` (buttons, chips, tiles) / `lg 22` (cards, sheets, tab bar) + `pill` for circles;
+    `control` heights 32/36/48/56; `icon` sizes 16/20/24 + one stroke (1.75); `elevation` 0–3 = bg / surface / surfaceRaised
+    (no shadows); `motion` fast 150 / base 220, critically damped spring (no overshoot), `pressScale 0.98`, `pressedOpacity 0.6`.
+  - **Color**: refined Ocean — ink-navy neutrals, ONE accent (Kubat cyan `#45C8E4` dark / `#0A7891` light) for primary actions and
+    key data only. Selection states are neutral-inverted (text-colored fill: chips, week strip, calendar), not accent.
+    Semantic success/warning/danger only where they mean something; macro colors (protein/carbs/fat) and water are data colors
+    for bars/dots only. `__tests__/contrast.test.ts` enforces WCAG AA for text in both themes.
+  - **Type**: Inter, tabular figures on every `<Text>` and `useFontStyle()` input. `<Num value unit>` = big number + smaller muted
+    unit on the same baseline ("82.4 kg"). `Label` = small muted sentence-case label; `Caps` = table headers only.
+    Weights: regular/medium/semibold/bold (no 800).
+  - **Icons**: Lucide only (`components/Icon.tsx`, deep imports, semantic names like `plus`, `dumbbell`). Add one = one line there.
+    No emoji in UI copy.
+  - **Surfaces**: cards = surface, no border, no shadow; lists = rows with hairline `Divider`/`Rows`; settings = small label above a
+    card of rows. No gradients or glows anywhere (charts are lines + hairline grid; Sparkline has no fill).
+  - **Motion**: only meaningful things animate — calorie `Odometer`, `WaterGlass`, set completion (row tint + check pop), new-PR
+    toast, just-logged row highlight; confetti only on the onboarding plan reveal. Everything else: ≤220 ms eased fades/slides.
+    `AnimatedNumber` no longer counts (kept for call sites).
+  - **Press & haptics**: controls use `PressableScale` (eased 0.98 scale); rows dim (`pressedOpacity`). `haptic.tap` (light) for taps,
+    `haptic.select` for pickers, `haptic.success` for saves/sets/PRs — `toast.success` fires it automatically (deduped 400 ms).
+  - **Headers**: one native-stack header everywhere (bg = screen bg, centered semibold title, minimal back chevron); tab roots use
+    `TabScreen` (large title → compact bar). The live workout has its own pinned header (it's full-screen).
+  - **Skeletons** mirror real layouts (`SkeletonRows` = ListItem rows; Diet day + Workouts templates have dedicated ones).
+  - Reanimated: write shared values from JS handlers with `sv.set(...)`; call JS from worklets with `scheduleOnRN`.
 
 ## Feature notes
 
@@ -158,6 +171,17 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `{"nodeModulesDir":"auto"}` (tsc/eslint ignore `supabase/`).
 
 - **Diet AI flow**: `logic/prompt.ts` builds the prompt (exact JSON shape `{"items":[{"name","amount","calories","protein_g","carbs_g","fat_g"}],"total":{…}}`); `logic/parse.ts` is the robust parser (code fences, prose, string numbers, alt keys, recomputes totals) — heavily tested. Draft state is persisted so it survives switching to ChatGPT/Claude.
+- **Live workout (Hevy-style)**: `app/workout/active.tsx` (header hidden) = `WorkoutHeader` (minimize ▾, Finish, Time · Volume ·
+  Sets from `sessionStats`, tested) + `ExerciseCard`s with `SetRow` columns SET · PREVIOUS · weight · reps · ✓ (`SET_COLS`).
+  PREVIOUS = `previousForSets(lastSession, sets)` (warm-ups ↔ warm-ups, working ↔ working by order; tested). Ticking a set fills
+  blanks from PREVIOUS, success haptic, starts the rest timer; a set beating the historic best e1RM gets a trophy + "New PR" toast.
+  `RestDock` = bottom bar (−15/+15/Skip), content reserves `REST_DOCK_SPACE`. Minimize = `router.back()`; `WorkoutMiniBar` shows
+  above the tab bar while a workout exists (`useTabBarSpace` and toasts add its height). Summary: time, volume, sets, PRs.
+- **Food logging (MacroFactor-style)**: `app/diet/add.tsx` = slot chips, three entry points (Describe with AI → `AiDescribe`,
+  Quick add → `QuickMacrosSheet` logs kcal/macros directly, Manual → Review), then `FoodSearch`: one search over recent meals
+  (grouped by title, `logic/search.ts`, tested), starred meals, my foods and saved meals. Empty query → Recent / Frequent / Favorites.
+  Recent meals re-log in one tap; foods & saved meals open `PortionSheet` (servings presets + custom, live macros).
+  Diet day = `CalorieHero` (same card as Today) + one card per meal with plain rows (kcal right-aligned).
 - **Workouts**: Epley e1RM; PR = best working set beating historic best e1RM (not on first-ever session). Rest timer: in-app countdown + scheduled local notification (works backgrounded). Per-exercise default rest stored in `useRestPrefs` → `profiles.exercise_rest`.
 - **Exercise library**: 29 exercises from free-exercise-db (public domain). Add more: append ids in `scripts/fetch-exercises.mjs`, run `npm run exercises` (JS/asset-only → OTA).
 - **Runs**: one GPS path for foreground+background (`task.ts` → `useRunStore.addLocations`), filters bad fixes (accuracy > 25 m, impossible speed, jitter < 2 m). Pauses start a new segment (no distance across gaps). Foreground-service notification text refreshes every 60 s (`config.ts`). Map style URL in `runs/config.ts`.
@@ -167,10 +191,9 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   days with any log (meal, water, weigh-in, workout); still alive if today is empty. Shared start helper: `features/workouts/start.ts`.
 - **Progress**: Body / Strength / Nutrition × 1W/1M/3M/1Y/All. Strength PRs come from `sets.is_pr` (`usePRSets`); tapping opens
   `/exercises/[id]?tab=progress`. Heatmap intensity is scaled between the month's min and max volume.
-- **Profile** (`app/profile.tsx`, header hidden): SVG-gradient hero with glow + big avatar (name editable → `settings.name` →
-  `profiles.display_name`), collapses into a compact bar on scroll; stats row (workouts, streak, days logged, weight Δ/month);
-  goals card (mini rings = today's progress, Edit sheet); Body card; settings grouped into Preferences / Account / App (technical
-  details collapsed) / Danger zone; footer "Kubat · <build label>". "Member since" = auth user `created_at`.
+- **Profile** (`app/profile.tsx`, normal header): identity block (avatar, name editable → `settings.name` → `profiles.display_name`,
+  e-mail, Premium badge, member since); 2×2 stats card; Daily goals (plain list, Edit sheet); Body card; settings groups
+  Preferences / Account / App (technical details collapsed) / Your data (Export) / Danger zone; footer "Kubat · <build label>".
 - **Onboarding** (`app/onboarding.tsx`): welcome → name → goal → body (sex, birth year, height, weight rulers) → goal weight + pace
   (skipped for maintain; live projection) → activity → plan reveal (confetti; Let's go / Adjust). Root layout redirects any signed-in
   user with `settings.onboardingDone = false` once the profile row was pulled (`hydratedForUser === userId`) — existing accounts too.
@@ -191,17 +214,12 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   Logging a past workout: `logPastWorkout(startedAt, minutes, template?)` opens the normal editor with a backdated `startedAt`
   and `durationOverride`; `finishWorkout` uses them, so sets get that date. Saving a new meal returns to where logging started
   (`router.dismiss(2)`), editing goes back one screen.
-- **Food-logging motion** (reanimated + svg only; reduce-motion: springs/timings jump, confetti/splash/wave skipped):
-  AI parse → `ShimmerCard` "reading your meal…" (750 ms) → review with `?fresh=1` (items stagger in, kcal counts up,
-  total card uses `Odometer`). Save → button morphs into a check, total card flies down, success haptic, navigate after ~600 ms;
-  `logMeal` sets `useJustLogged` so the new row zooms in + flashes in its slot (`MealSlotSection`, `Card animateLayout`).
-  `Ring` fades to `overColor` past 105 % and pulses a glow + haptic when the target is reached during the session (`celebrate`);
-  `MacroBar badge` pops a check (protein). `WaterGlass`: springy level + sine wave (animated SVG path) + splash at the goal.
-  Quick re-logs: `ListItem bounce` + `floatChip('+520 kcal')` (`FloatChipHost` in the root layout). Swipe-to-delete
-  (`SwipeToDelete`) with an Undo toast (`restoreMeal` re-saves the rows). Diet day change slides in the swipe direction
-  (`useDietDay.dir`). Weight: `Odometer` + `TrendArrow` (goal-aware color).
-- **Water logging**: `WaterTodayCard` (Today, Diet, Day) = animated glass + Small glass / Large glass / Custom buttons
-  (`GlassIcon`, `CustomWaterSheet`). Sizes from `logic/water.ts` `waterPresets(unit)`: 250/500 ml or 8/16 fl oz; custom input
+- **Food-logging motion** (trimmed in Part 4): AI parse → `ShimmerCard` "reading your meal…" (750 ms) → Review (`Odometer`
+  total). Save → success haptic, navigate back; `logMeal` sets `useJustLogged` so the new row briefly highlights in its meal.
+  `Ring` fades to `overColor` past 105 % (+ success haptic with `celebrate`, no glow). `WaterGlass`: level + wave + splash at goal.
+  Swipe-to-delete with an Undo toast. Diet day change slides (220 ms) in the swipe direction. Float chips were removed.
+- **Water logging**: `WaterTodayCard` (Today, Diet, Day) = animated glass + small / large / Custom buttons
+  (Lucide glass icon at two sizes, `CustomWaterSheet`). Sizes from `logic/water.ts` `waterPresets(unit)`: 250/500 ml or 8/16 fl oz; custom input
   validated by `parseWaterInput` (1 ml – 5 l).
 - **Targets vs recommendation**: targets are fully editable (`TargetsSection`, Profile → Daily goals → Edit, onboarding Adjust).
   The recommendation is computed, not stored: `planFromBody(settings.body, latest weigh-in)` (`useRecommendedPlan`), so it
@@ -229,7 +247,7 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **React-Compiler lint rules** (`react-hooks/set-state-in-effect`, `purity`, `refs`, `preserve-manual-memoization`) are warnings, not errors — the compiler isn't enabled.
 - `fingerprint.config.js` skips npm scripts, `.gitignore` and the config `extra` section so those edits stay OTA-only.
 - `expo-dev-client` is installed for the `development` profile only; preview builds are normal release APKs.
-- Favorites: logged meal entries can be starred (`is_favorite`) and re-logged from the ★ tab; saved meals and foods have their own favorite flag.
+- Favorites: logged meal entries can be starred (`is_favorite`, long-press a meal → actions) and appear under Favorites in food search; saved meals and foods have their own favorite flag.
 - Weigh-ins: one per date (logging again for the same date updates it).
 
 ## Roadmap
@@ -239,7 +257,7 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 ## Needs next APK
 
 Native-only ideas parked until a new APK is acceptable (nothing here is required today):
-- (none yet)
+- `expo-sharing`: share the export as a real .json file (today: text share + Save as file).
 
 ## TODO
 
@@ -283,6 +301,7 @@ Found and fixed during the full-app pass (visual harness in light/dark at 390×8
   serve the folder (SPA fallback), and drive it with the pre-installed Playwright: put a fake session JSON in localStorage
   `sb-abcdefghijklmnop-auth-token` and mock `/rest/v1/*` with fixture rows (see `scripts/visual/`).
 - *New table*: migration + RLS (copy pattern) → `database.types.ts` → `db-types.ts` alias → queries with `useRows` + mutations with `save/remove`.
-- *Change colors*: edit `src/theme/colors.ts` only.
+- *Change colors*: edit `src/theme/tokens.ts` only (`npm test` checks contrast in both themes).
+- *New icon*: add one line to `src/components/Icon.tsx` (Lucide file name).
 - *Change the AI prompt*: `src/features/diet/logic/prompt.ts` (keep the JSON shape; update tests).
 - *Local run*: see README.md (needs a dev build because of native modules; Expo Go won't work).

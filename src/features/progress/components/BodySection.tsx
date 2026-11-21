@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, EmptyState, Label, Legend, LineChart, MetricTile, SkeletonList } from '@/components';
+import { Button, Card, EmptyState, Label, Legend, LineChart, MetricTile, Num, SkeletonList, Text } from '@/components';
 import { MeasurementsChart } from '@/features/body/components/MeasurementsChart';
 import { useWeighIns } from '@/features/diet/api/queries';
 import { dailyWeights, movingAverage } from '@/features/diet/logic/weight';
@@ -23,12 +23,12 @@ export function BodySection({ start, end }: { start: string; end: string }) {
     list.filter((p) => p.date >= start && p.date <= end).map((p) => ({ x: fromDay(p.date).getTime(), y: weightToDisplay(p.weight_kg, unit) }));
   const w = (kg: number) => trimNumber(weightToDisplay(kg, unit), 1);
 
-  if (q.isLoading && daily.length === 0) return <SkeletonList rows={2} height={120} />;
+  if (q.isLoading && daily.length === 0) return <SkeletonList rows={2} />;
   if (daily.length === 0) {
     return (
       <View style={{ gap: spacing.lg }}>
         <Card>
-          <EmptyState icon="scale-outline" title="No weigh-ins yet" message="Log your weight a few times a week to see your trend." action="Log weight" onAction={() => router.push('/diet/weight')} />
+          <EmptyState icon="weight" title="No weigh-ins yet" message="Log your weight a few times a week to see your trend." action="Log weight" onAction={() => router.push('/diet/weight')} />
         </Card>
         <MeasurementsChart start={start} end={end} />
       </View>
@@ -36,25 +36,24 @@ export function BodySection({ start, end }: { start: string; end: string }) {
   }
   return (
     <View style={{ gap: spacing.lg }}>
-      <View style={{ flexDirection: 'row', gap: spacing.md }}>
-        <MetricTile label="Start" value={stats ? w(stats.start) : '—'} unit={stats ? unit : undefined} />
-        <MetricTile label="Current" value={stats ? w(stats.current) : '—'} unit={stats ? unit : undefined} />
-        <MetricTile
-          label="Change"
-          value={stats ? `${stats.change > 0 ? '+' : ''}${w(stats.change)}` : '—'}
-          unit={stats ? unit : undefined}
-          sub={stats ? (stats.change < 0 ? '▼ down' : stats.change > 0 ? '▲ up' : 'steady') : undefined}
-          subColor={stats && stats.change !== 0 ? 'accent' : 'textSecondary'}
-        />
-      </View>
       <Card style={{ gap: spacing.md }}>
-        <Label>Weight trend</Label>
+        <View>
+          <Label>Current weight</Label>
+          <Num value={stats ? w(stats.current) : '—'} unit={stats ? unit : undefined} size="xl" />
+        </View>
+        <View style={{ flexDirection: 'row', gap: spacing.lg }}>
+          <MetricTile label="Start of range" value={stats ? w(stats.start) : '—'} unit={stats ? unit : undefined} />
+          <MetricTile label="Change" value={stats ? `${stats.change > 0 ? '+' : ''}${w(stats.change)}` : '—'} unit={stats ? unit : undefined} />
+        </View>
+      </Card>
+      <Card style={{ gap: spacing.md }}>
+        <Text weight="semibold">Weight trend</Text>
         <LineChart
           height={200}
           tooltipSeries={1}
           series={[
             { points: pts(daily), color: 'textMuted', dots: true, line: false },
-            { points: pts(ma), color: 'accent', width: 3, fill: true },
+            { points: pts(ma), color: 'accent', fill: true },
           ]}
           formatY={(v) => trimNumber(v, 1)}
           formatX={(x) => formatShortDate(new Date(x))}
@@ -62,7 +61,7 @@ export function BodySection({ start, end }: { start: string; end: string }) {
           emptyText="Log at least two weigh-ins in this range"
         />
         <Legend items={[{ label: 'Weigh-ins', color: 'textMuted' }, { label: '7-day average', color: 'accent' }]} />
-        <Button title="Log weight" icon="add" variant="secondary" small onPress={() => router.push('/diet/weight')} />
+        <Button title="Log weight" icon="plus" variant="secondary" small onPress={() => router.push('/diet/weight')} />
       </Card>
       <MeasurementsChart start={start} end={end} />
     </View>

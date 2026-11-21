@@ -19,7 +19,7 @@ export * from './Avatar';
 export * from './MetricTile';
 export * from './MonthGrid';
 export * from './Odometer';
-export * from './FloatChips';
 export * from './SwipeToDelete';
 export * from './Shimmer';
 export * from './TrendArrow';
+export * from './Icon';

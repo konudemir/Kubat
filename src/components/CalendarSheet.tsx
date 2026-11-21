@@ -47,11 +47,11 @@ export function CalendarSheet({
   return (
     <Sheet visible={visible} onClose={onClose} title={title}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <IconButton icon="chevron-back" onPress={() => shift(-1)} label="Previous month" />
+        <IconButton icon="chevron-left" onPress={() => shift(-1)} label="Previous month" />
         <Text weight="bold" size="lg">
           {monthName(ym.m)} {ym.y}
         </Text>
-        <IconButton icon="chevron-forward" onPress={() => shift(1)} label="Next month" />
+        <IconButton icon="chevron-right" onPress={() => shift(1)} label="Next month" />
       </View>
       <MonthGrid
         year={ym.y}

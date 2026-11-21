@@ -3,10 +3,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, Input, Label, ShimmerCard, Text } from '@/components';
+import { Button, Card, Input, ShimmerCard, Text } from '@/components';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { toast } from '@/lib/toast';
-import { spacing, useTheme } from '@/theme';
+import { control, font, radius, spacing, useTheme } from '@/theme';
 import { buildMealPrompt } from '../logic/prompt';
 import { parseMealJson } from '../logic/parse';
 import { useMealDraft } from '../state/draft';
@@ -49,7 +49,7 @@ export function AiDescribe() {
     await Clipboard.setStringAsync(buildMealPrompt(draft.description, draft.slot));
     draft.set({ promptCopiedAt: Date.now() });
     setCopied(true);
-    toast.success('Prompt copied — paste it into ChatGPT or Claude');
+    toast.info('Prompt copied. Paste it into ChatGPT or Claude');
   };
 
   const pasteAnswer = async () => {
@@ -87,17 +87,17 @@ export function AiDescribe() {
         }}
       />
       <Card style={{ gap: spacing.md }}>
-        <Label>1 · Describe your meal</Label>
+        <Text weight="semibold">Describe your meal</Text>
         <Input
           value={draft.description}
           onChangeText={(t) => draft.set({ description: t })}
           placeholder="e.g. 2 scrambled eggs, 2 slices sourdough with butter, black coffee"
           multiline
-          style={{ minHeight: 90, textAlignVertical: 'top' }}
+          style={{ minHeight: control.lg * 2 - spacing.lg, textAlignVertical: 'top' }}
         />
         {premium ? (
           <>
-            <Button title="Log with AI" icon="sparkles-outline" onPress={() => void logWithAi()} loading={aiBusy} disabled={reading} large />
+            <Button title="Log with AI" icon="sparkles" onPress={() => void logWithAi()} loading={aiBusy} disabled={reading} large />
             {aiError ? (
               <Text size="sm" color="danger">
                 {aiError}
@@ -107,36 +107,36 @@ export function AiDescribe() {
         ) : null}
         <Button
           title={copied ? 'Copy prompt again' : 'Copy AI prompt'}
-          icon="copy-outline"
+          icon="copy"
           variant={premium ? 'secondary' : 'primary'}
           onPress={copyPrompt}
           large={!premium}
         />
-        <Text size="xs" color="textMuted">
-          Paste the prompt into any AI chat, then copy its whole answer.
+        <Text size="xs" color="textSecondary">
+          Paste the prompt into any AI chat, then copy its whole answer and come back.
         </Text>
       </Card>
       <Card style={{ gap: spacing.md }}>
-        <Label>2 · Paste the AI answer</Label>
-        <Button title="Paste answer from clipboard" icon="clipboard-outline" variant="secondary" onPress={pasteAnswer} large />
+        <Text weight="semibold">Paste the AI answer</Text>
+        <Button title="Paste from clipboard" icon="clipboard" variant="secondary" onPress={pasteAnswer} />
         <Input
           value={draft.pasted}
           onChangeText={(t) => draft.set({ pasted: t })}
           placeholder="…or paste / type the JSON here"
           multiline
-          style={{ minHeight: 80, textAlignVertical: 'top', fontSize: 12 }}
+          style={{ minHeight: control.lg + spacing.xl, textAlignVertical: 'top', fontSize: font.sm }}
         />
-        <Button title="Parse & review" icon="checkmark-done" onPress={() => parse()} disabled={!draft.pasted.trim() || reading} />
+        <Button title="Review" icon="check-check" variant="secondary" onPress={() => parse()} disabled={!draft.pasted.trim() || reading} />
         {reading ? (
           <Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(150)} style={{ gap: spacing.sm }}>
-            <Text weight="semibold" color="accent">
+            <Text size="sm" color="textSecondary">
               Reading your meal…
             </Text>
             <ShimmerCard lines={3} height={96} />
           </Animated.View>
         ) : null}
         {error ? (
-          <View style={{ gap: spacing.sm, backgroundColor: c.dangerSoft, borderRadius: 10, padding: spacing.md }}>
+          <View style={{ gap: spacing.sm, backgroundColor: c.dangerSoft, borderRadius: radius.sm, padding: spacing.md }}>
             <Text color="danger" weight="semibold">
               {error.message}
             </Text>
@@ -146,14 +146,6 @@ export function AiDescribe() {
           </View>
         ) : null}
       </Card>
-      <Button
-        title="Enter manually instead"
-        variant="ghost"
-        onPress={() => {
-          draft.loadItems([{ name: draft.description.trim() || '', amount: '', calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 }]);
-          router.push('/diet/review');
-        }}
-      />
     </View>
   );
 }

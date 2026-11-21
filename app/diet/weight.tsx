@@ -12,7 +12,7 @@ import { addDays, formatDayLabel, formatShortDate, fromDay, today } from '@/lib/
 import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
 import { parseDecimal, trimNumber, weightFromDisplay, weightToDisplay } from '@/lib/units';
-import { spacing } from '@/theme';
+import { icon, spacing } from '@/theme';
 
 type RangeKey = '30' | '90' | '365' | 'all';
 
@@ -49,16 +49,16 @@ export default function WeightScreen() {
       <Stack.Screen options={{ title: 'Weight' }} />
       <Screen onRefresh={() => q.refetch()} refreshing={q.isRefetching}>
         {daily.length ? (
-          <Card tone="accent" style={{ gap: spacing.xs }}>
+          <Card style={{ gap: spacing.xs }}>
             <Label>Current · {formatDayLabel(daily[daily.length - 1].date)}</Label>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm }}>
-              <Odometer value={weightToDisplay(daily[daily.length - 1].weight_kg, unit).toFixed(1)} size={44} />
-              <Text color="textSecondary" style={{ marginBottom: 9 }}>
+              <Odometer value={weightToDisplay(daily[daily.length - 1].weight_kg, unit).toFixed(1)} size="display" />
+              <Text size="lg" weight="medium" color="textSecondary" style={{ paddingBottom: spacing.xs }}>
                 {unit}
               </Text>
               <View style={{ flex: 1 }} />
-              <View style={{ alignItems: 'center', marginBottom: 6 }}>
-                <TrendArrow delta={week} good={goal === 'gain' ? 'up' : goal === 'lose' ? 'down' : 'none'} size={26} />
+              <View style={{ alignItems: 'center', paddingBottom: spacing.xs }}>
+                <TrendArrow delta={week} good={goal === 'gain' ? 'up' : goal === 'lose' ? 'down' : 'none'} size={icon.lg} />
                 <Text size="xs" color="textSecondary">
                   {fmtChange(week)} / 7d
                 </Text>
@@ -71,20 +71,20 @@ export default function WeightScreen() {
             <View style={{ flex: 1 }}>
               <Input value={value} onChangeText={setValue} keyboardType="decimal-pad" placeholder="Weight" suffix={unit} onSubmitEditing={submit} />
             </View>
-            <Button title={formatDayLabel(date)} variant="secondary" icon="calendar-outline" onPress={() => setPick(true)} />
+            <Button title={formatDayLabel(date)} variant="secondary" icon="calendar" onPress={() => setPick(true)} />
           </Row>
-          <Button title="Log weight" icon="add" onPress={submit} />
+          <Button title="Log weight" icon="plus" onPress={submit} />
         </Card>
         <Row gap={spacing.md}>
           <Card style={{ flex: 1 }}>
             <Label>7 days</Label>
-            <Text size="xl" weight="bold">
+            <Text size="lg" weight="bold">
               {fmtChange(week)}
             </Text>
           </Card>
           <Card style={{ flex: 1 }}>
             <Label>30 days</Label>
-            <Text size="xl" weight="bold">
+            <Text size="lg" weight="bold">
               {fmtChange(month)}
             </Text>
           </Card>
@@ -113,7 +113,7 @@ export default function WeightScreen() {
         {q.isLoading ? (
           <SkeletonList />
         ) : daily.length === 0 ? (
-          <EmptyState icon="scale-outline" title="No weigh-ins yet" message="Log your weight a few times a week to see the trend." />
+          <EmptyState icon="weight" title="No weigh-ins yet" message="Log your weight a few times a week to see the trend." />
         ) : (
           <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
             {[...(q.data ?? [])].reverse().slice(0, 60).map((w) => (
@@ -124,7 +124,7 @@ export default function WeightScreen() {
                 chevron={false}
                 right={
                   <IconButton
-                    icon="trash-outline"
+                    icon="trash"
                     color="textSecondary"
                     size={18}
                     onPress={async () => (await confirm('Delete weigh-in?')) && deleteWeight(w.id)}

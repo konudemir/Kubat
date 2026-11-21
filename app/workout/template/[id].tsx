@@ -73,7 +73,7 @@ export default function TemplateEditor() {
                   </Text>
                   <IconButton icon="arrow-up" size={18} onPress={() => move(e.key, -1)} />
                   <IconButton icon="arrow-down" size={18} onPress={() => move(e.key, 1)} />
-                  <IconButton icon="trash-outline" color="danger" size={18} onPress={() => setExercises((l) => l.filter((x) => x.key !== e.key))} />
+                  <IconButton icon="trash" color="danger" size={18} onPress={() => setExercises((l) => l.filter((x) => x.key !== e.key))} />
                 </Row>
                 {e.sets.map((s, i) => (
                   <Row key={i}>
@@ -100,14 +100,14 @@ export default function TemplateEditor() {
                       }}
                     />
                     <View style={{ flex: 1 }} />
-                    <IconButton icon="remove-circle-outline" size={20} color="textSecondary" onPress={() => update(e.key, (x) => ({ ...x, sets: x.sets.filter((_, j) => j !== i) }))} />
+                    <IconButton icon="minus-circle" size={20} color="textSecondary" onPress={() => update(e.key, (x) => ({ ...x, sets: x.sets.filter((_, j) => j !== i) }))} />
                   </Row>
                 ))}
-                <Button title="Add set" icon="add" variant="secondary" small onPress={() => update(e.key, (x) => ({ ...x, sets: [...x.sets, { ...(x.sets[x.sets.length - 1] ?? { reps: 8, weight_kg: null }) }] }))} />
+                <Button title="Add set" icon="plus" variant="secondary" small onPress={() => update(e.key, (x) => ({ ...x, sets: [...x.sets, { ...(x.sets[x.sets.length - 1] ?? { reps: 8, weight_kg: null }) }] }))} />
               </Card>
             ))}
-            <Button title="Add exercise" icon="add" variant="secondary" large onPress={add} />
-            <Button title="Save template" icon="checkmark" large onPress={submit} />
+            <Button title="Add exercise" icon="plus" variant="secondary" large onPress={add} />
+            <Button title="Save template" icon="check" large onPress={submit} />
           </>
         )}
       </Screen>

@@ -1,10 +1,12 @@
-import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
 import { Pressable, Vibration, View } from 'react-native';
+import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ProgressBar, Text } from '@/components';
+import { Text } from '@/components';
 import { formatDuration } from '@/lib/dates';
-import { radius, spacing, useTheme } from '@/theme';
+import { haptic } from '@/lib/haptics';
+import { control, motion, radius, spacing, touch, useTheme, type font } from '@/theme';
 import { cancelRestDone, scheduleRestDone } from '../logic/restNotifications';
 import { useActiveWorkout } from '../state/active';
 
@@ -17,78 +19,89 @@ export function useTick(ms = 1000) {
   }, [ms]);
 }
 
-export function ElapsedTimer({ since, size = 'md' as const }: { since: number; size?: 'md' | 'lg' | 'xl' }) {
+export function ElapsedTimer({ since, size = 'md', color = 'text' }: { since: number; size?: keyof typeof font; color?: 'text' | 'accent' | 'textSecondary' }) {
   useTick();
   return (
-    <Text size={size} weight="bold" tabular color="accent">
+    <Text size={size} weight="semibold" color={color}>
       {formatDuration((Date.now() - since) / 1000)}
     </Text>
   );
 }
 
-/** Rest countdown bar with -15 / +15 / skip. Vibrates when finished. */
-export function RestTimerBar() {
+/** Height reserved under the workout content while the rest dock is visible. */
+export const REST_DOCK_SPACE = control.lg + spacing.lg * 2;
+
+/**
+ * Rest countdown docked at the bottom: a compact bar that fills as time runs
+ * out, with −15 / +15 / Skip. It never covers the set you're editing — the
+ * workout list reserves space for it. Vibrates + success haptic when done.
+ */
+export function RestDock() {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const rest = useActiveWorkout((s) => s.rest);
   const adjust = useActiveWorkout((s) => s.adjustRest);
   const clear = useActiveWorkout((s) => s.clearRest);
-  useTick(500);
+  useTick(250);
+  // eslint-disable-next-line react-hooks/purity -- countdown reads the clock on every tick
   const remaining = rest ? Math.max(0, Math.ceil((rest.endsAt - Date.now()) / 1000)) : 0;
 
   useEffect(() => {
     if (rest && remaining === 0) {
       Vibration.vibrate([0, 400, 200, 400]);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      haptic.success();
       clear();
     }
   }, [rest, remaining, clear]);
 
   if (!rest) return null;
+  const pct = rest.duration > 0 ? Math.min(1, remaining / rest.duration) : 0;
   const change = (d: number) => {
+    haptic.tap();
     adjust(d);
     const left = Math.max(0, (rest.endsAt + d * 1000 - Date.now()) / 1000);
     void scheduleRestDone(left, rest.exerciseName);
   };
   return (
-    <View style={{ backgroundColor: c.surfaceRaised, borderTopWidth: 1, borderTopColor: c.border, padding: spacing.md, gap: spacing.sm }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Text size="sm" color="textSecondary" style={{ flex: 1 }} numberOfLines={1}>
-          Rest · {rest.exerciseName}
-        </Text>
-        <RestBtn label="−15" onPress={() => change(-15)} />
-        <Text size="xl" weight="heavy" tabular style={{ minWidth: 64, textAlign: 'center' }}>
-          {formatDuration(remaining)}
-        </Text>
-        <RestBtn label="+15" onPress={() => change(15)} />
-        <RestBtn
+    <Animated.View
+      entering={FadeInDown.duration(motion.base)}
+      exiting={FadeOutDown.duration(motion.fast)}
+      style={{ position: 'absolute', left: spacing.lg, right: spacing.lg, bottom: insets.bottom + spacing.lg }}>
+      <View style={{ height: control.lg, borderRadius: radius.md, backgroundColor: c.surfaceRaised, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.lg, gap: spacing.xs }}>
+        <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct * 100}%`, backgroundColor: c.accentSoft }} />
+        <View style={{ flex: 1 }}>
+          <Text size="xs" color="textSecondary" numberOfLines={1}>
+            Rest · {rest.exerciseName}
+          </Text>
+          <Text size="lg" weight="semibold">
+            {formatDuration(remaining)}
+          </Text>
+        </View>
+        <DockBtn label="−15" a11y="15 seconds less" onPress={() => change(-15)} />
+        <DockBtn label="+15" a11y="15 seconds more" onPress={() => change(15)} />
+        <DockBtn
           label="Skip"
-          accent
+          a11y="Skip rest"
+          strong
           onPress={() => {
+            haptic.tap();
             clear();
             void cancelRestDone();
           }}
         />
       </View>
-      <ProgressBar value={remaining} max={rest.duration || 1} />
-    </View>
+    </Animated.View>
   );
 }
 
-function RestBtn({ label, onPress, accent }: { label: string; onPress: () => void; accent?: boolean }) {
-  const { c } = useTheme();
+function DockBtn({ label, a11y, onPress, strong }: { label: string; a11y: string; onPress: () => void; strong?: boolean }) {
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => ({
-        minWidth: 48,
-        height: 40,
-        borderRadius: radius.md,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: spacing.sm,
-        backgroundColor: accent ? c.accent : pressed ? c.border : c.surface,
-      })}>
-      <Text weight="semibold" color={accent ? 'onAccent' : 'text'} size="sm">
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      style={({ pressed }) => ({ minWidth: touch.large, height: control.lg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.sm, opacity: pressed ? motion.pressedOpacity : 1 })}>
+      <Text weight="semibold" color={strong ? 'accent' : 'text'}>
         {label}
       </Text>
     </Pressable>

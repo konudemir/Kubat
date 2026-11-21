@@ -3,12 +3,14 @@ import { useContext } from 'react';
 import { KeyboardAvoidingView, RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useActiveWorkout } from '@/features/workouts/state/active';
 import { spacing, tabBar, useTheme } from '@/theme';
 
-/** Bottom padding that keeps content clear of the floating tab bar. */
+/** Bottom padding that keeps content clear of the floating tab bar (and the minimized workout above it). */
 export function useTabBarSpace(): number {
   const insets = useSafeAreaInsets();
-  return insets.bottom + tabBar.inset + tabBar.height + spacing.xl;
+  const workout = useActiveWorkout((s) => !!s.workout);
+  return insets.bottom + tabBar.inset + tabBar.height + spacing.xl + (workout ? tabBar.workoutBar + spacing.sm : 0);
 }
 
 type Props = {
@@ -45,7 +47,7 @@ export function Screen({ children, scroll = true, onRefresh, refreshing = false,
         <ScrollView
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          contentContainerStyle={[pad, { paddingBottom: tabs ? tabSpace : insets.bottom + spacing.xxxl * 2 }, contentStyle]}
+          contentContainerStyle={[pad, { paddingBottom: tabs ? tabSpace : insets.bottom + spacing.xxl }, contentStyle]}
           refreshControl={
             onRefresh ? (
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.accent} colors={[c.accent]} progressBackgroundColor={c.surface} />
@@ -56,7 +58,7 @@ export function Screen({ children, scroll = true, onRefresh, refreshing = false,
       ) : (
         <View style={[{ flex: 1 }, pad, contentStyle]}>{children}</View>
       )}
-      {footer ? <View style={{ paddingBottom: insets.bottom, backgroundColor: c.surface }}>{footer}</View> : null}
+      {footer ? <View style={{ paddingBottom: insets.bottom, backgroundColor: c.bg }}>{footer}</View> : null}
     </KeyboardAvoidingView>
   );
 }

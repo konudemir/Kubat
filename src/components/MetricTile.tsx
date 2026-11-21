@@ -1,9 +1,9 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { radius, spacing, useTheme, type ColorTokens } from '@/theme';
-import { Label, Text } from './Text';
+import { Label, Num, Text } from './Text';
 
-/** Small stat block: muted label, big tabular number, optional sub line. */
+/** Stat block: small muted label, one clear number with a smaller unit, optional sub line. */
 export function MetricTile({
   label,
   value,
@@ -11,7 +11,7 @@ export function MetricTile({
   sub,
   subColor = 'textSecondary',
   style,
-  framed = true,
+  framed = false,
 }: {
   label: string;
   value: string;
@@ -19,23 +19,14 @@ export function MetricTile({
   sub?: string;
   subColor?: keyof ColorTokens;
   style?: StyleProp<ViewStyle>;
+  /** Own card background (default: sits on a card). */
   framed?: boolean;
 }) {
   const { c } = useTheme();
   return (
-    <View
-      style={[
-        { flex: 1, gap: 2 },
-        framed && { backgroundColor: c.surface, borderRadius: radius.card, borderWidth: 1, borderColor: c.border, paddingVertical: spacing.lg, paddingHorizontal: spacing.md },
-        style,
-      ]}>
-      <Label numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ letterSpacing: 0.3 }}>
-        {label}
-      </Label>
-      <Text size="xl" weight="heavy" tabular numberOfLines={1} adjustsFontSizeToFit>
-        {value}
-        {unit ? <Text size="xs" color="textSecondary">{` ${unit}`}</Text> : null}
-      </Text>
+    <View style={[{ flex: 1, minWidth: 0 }, framed && { backgroundColor: c.surface, borderRadius: radius.lg, padding: spacing.lg }, style]}>
+      <Label numberOfLines={1}>{label}</Label>
+      <Num value={value} unit={unit} size="lg" />
       {sub ? (
         <Text size="xs" color={subColor} numberOfLines={1}>
           {sub}

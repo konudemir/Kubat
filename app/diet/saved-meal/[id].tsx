@@ -54,9 +54,9 @@ export default function SavedMealScreen() {
           headerRight: () =>
             meal ? (
               <View style={{ flexDirection: 'row' }}>
-                <IconButton icon={meal.is_favorite ? 'star' : 'star-outline'} color="warning" onPress={() => setSavedMealFavorite(meal, !meal.is_favorite)} />
+                <IconButton icon={meal.is_favorite ? 'star' : 'star'} color="warning" onPress={() => setSavedMealFavorite(meal, !meal.is_favorite)} />
                 <IconButton
-                  icon="trash-outline"
+                  icon="trash"
                   color="danger"
                   onPress={async () => {
                     if (await confirm('Delete saved meal?', meal.name)) {
@@ -79,7 +79,7 @@ export default function SavedMealScreen() {
             <MealItemsEditor items={items} onChange={setItems} />
             <Button
               title="Save meal"
-              icon="save-outline"
+              icon="save"
               variant="secondary"
               onPress={() => {
                 if (persist()) {

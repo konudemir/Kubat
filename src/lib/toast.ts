@@ -1,3 +1,4 @@
+import { haptic } from './haptics';
 import { create } from 'zustand';
 
 export type ToastKind = 'info' | 'success' | 'error';
@@ -25,6 +26,9 @@ export const useToasts = create<ToastState>()((set) => ({
 /** Fire-and-forget toast from anywhere (also outside React). */
 export const toast = {
   info: (m: string, action?: ToastAction) => useToasts.getState().show(m, 'info', action),
-  success: (m: string, action?: ToastAction) => useToasts.getState().show(m, 'success', action),
+  success: (m: string, action?: ToastAction) => {
+    haptic.success();
+    useToasts.getState().show(m, 'success', action);
+  },
   error: (m: string) => useToasts.getState().show(m, 'error'),
 };

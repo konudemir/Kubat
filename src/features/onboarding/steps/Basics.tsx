@@ -9,7 +9,7 @@ import type { Activity, Goal } from '../logic/plan';
 export function StepTitle({ title, sub }: { title: string; sub?: string }) {
   return (
     <Animated.View entering={enterUp()} style={{ gap: spacing.xs }}>
-      <Text weight="heavy" style={{ fontSize: font.xxl + 2, lineHeight: font.xxl + 10 }}>
+      <Text weight="bold" style={{ fontSize: font.xl + 2, lineHeight: font.xl + 10 }}>
         {title}
       </Text>
       {sub ? <Text color="textSecondary">{sub}</Text> : null}
@@ -22,7 +22,7 @@ export function WelcomeStep() {
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xl }}>
       <Wordmark />
       <Animated.View entering={FadeIn.delay(900).duration(500)} style={{ alignItems: 'center', gap: spacing.sm }}>
-        <Text size="xl" weight="bold" align="center">
+        <Text size="lg" weight="bold" align="center">
           Train. Eat. Progress.
         </Text>
         <Text color="textSecondary" align="center">
@@ -35,7 +35,7 @@ export function WelcomeStep() {
 
 export function NameStep({ name, onChange, onSubmit }: { name: string; onChange: (s: string) => void; onSubmit: () => void }) {
   const { c } = useTheme();
-  const ff = useFontStyle('heavy');
+  const ff = useFontStyle('bold');
   return (
     <View style={{ gap: spacing.xxl }}>
       <StepTitle title="What should we call you?" />
@@ -57,16 +57,16 @@ export function NameStep({ name, onChange, onSubmit }: { name: string; onChange:
   );
 }
 
-const GOALS: { value: Goal; title: string; sub: string; icon: 'flame-outline' | 'swap-horizontal-outline' | 'barbell-outline' }[] = [
-  { value: 'lose', title: 'Lose fat', sub: 'Lean out, keep the muscle', icon: 'flame-outline' },
-  { value: 'maintain', title: 'Maintain', sub: 'Stay where you are, get fitter', icon: 'swap-horizontal-outline' },
-  { value: 'gain', title: 'Build muscle', sub: 'Grow stronger with a small surplus', icon: 'barbell-outline' },
+const GOALS: { value: Goal; title: string; sub: string; icon: 'flame' | 'swap' | 'dumbbell' }[] = [
+  { value: 'lose', title: 'Lose fat', sub: 'Lean out, keep the muscle', icon: 'flame' },
+  { value: 'maintain', title: 'Maintain', sub: 'Stay where you are, get fitter', icon: 'swap' },
+  { value: 'gain', title: 'Build muscle', sub: 'Grow stronger with a small surplus', icon: 'dumbbell' },
 ];
 
 export function GoalStep({ name, value, onPick }: { name: string; value: Goal | null; onPick: (g: Goal) => void }) {
   return (
     <View style={{ gap: spacing.xl }}>
-      <StepTitle title={name ? `Nice to meet you, ${name}! What’s the goal?` : 'What’s the goal?'} />
+      <StepTitle title={name ? `What’s your goal, ${name}?` : 'What’s your goal?'} />
       <View style={{ gap: spacing.md }}>
         {GOALS.map((g, i) => (
           <ChoiceCard key={g.value} index={i} icon={g.icon} title={g.title} subtitle={g.sub} selected={value === g.value} onPress={() => onPick(g.value)} tint={g.value === 'lose' ? 'warning' : g.value === 'gain' ? 'accent' : 'success'} />
@@ -76,11 +76,11 @@ export function GoalStep({ name, value, onPick }: { name: string; value: Goal | 
   );
 }
 
-const ACTIVITIES: { value: Activity; title: string; sub: string; icon: 'desktop-outline' | 'walk-outline' | 'bicycle-outline' | 'flash-outline' }[] = [
-  { value: 'sedentary', title: 'Mostly sitting', sub: 'Desk job, a few short walks', icon: 'desktop-outline' },
-  { value: 'light', title: 'Lightly active', sub: 'On your feet some, walks most days', icon: 'walk-outline' },
-  { value: 'moderate', title: 'Active', sub: 'Training 3–5× a week or an active job', icon: 'bicycle-outline' },
-  { value: 'active', title: 'Very active', sub: 'Hard training most days or a physical job', icon: 'flash-outline' },
+const ACTIVITIES: { value: Activity; title: string; sub: string; icon: 'monitor' | 'footprints' | 'bike' | 'zap' }[] = [
+  { value: 'sedentary', title: 'Mostly sitting', sub: 'Desk job, a few short walks', icon: 'monitor' },
+  { value: 'light', title: 'Lightly active', sub: 'On your feet some, walks most days', icon: 'footprints' },
+  { value: 'moderate', title: 'Active', sub: 'Training 3–5× a week or an active job', icon: 'bike' },
+  { value: 'active', title: 'Very active', sub: 'Hard training most days or a physical job', icon: 'zap' },
 ];
 
 export function ActivityStep({ name, value, onPick }: { name: string; value: Activity | null; onPick: (a: Activity) => void }) {

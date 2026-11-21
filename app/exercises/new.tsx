@@ -46,7 +46,7 @@ export default function NewExercise() {
           ))}
         </View>
         <Input label="Instructions (one per line)" value={instructions} onChangeText={setInstructions} multiline style={{ minHeight: 90, textAlignVertical: 'top' }} />
-        <Button title="Create exercise" icon="checkmark" large onPress={submit} />
+        <Button title="Create exercise" icon="check" large onPress={submit} />
       </Screen>
     </>
   );

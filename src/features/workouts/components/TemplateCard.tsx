@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Card, Divider, IconButton, ListItem, Sheet, Text } from '@/components';
+import { Button, Card, Divider, ListItem, Sheet, Text } from '@/components';
 import { confirm } from '@/lib/confirm';
 import type { TemplateExerciseRow, TemplateRow } from '@/lib/db-types';
 import { formatShortDate } from '@/lib/dates';
@@ -27,12 +27,12 @@ export function TemplateCard({
   return (
     <Card onPress={() => setMenu(true)} enterIndex={enterIndex}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-        <View style={{ flex: 1, gap: spacing.xs }}>
-          <Text weight="bold" size="lg" numberOfLines={1}>
+        <View style={{ flex: 1 }}>
+          <Text weight="semibold" numberOfLines={1}>
             {template.name}
           </Text>
           <Text size="sm" color="textSecondary" numberOfLines={2}>
-            {mine.length ? mine.map((r) => `${Array.isArray(r.sets) ? r.sets.length : 0}× ${r.exercise_name}`).join(', ') : 'No exercises yet'}
+            {mine.length ? mine.map((r) => `${Array.isArray(r.sets) ? r.sets.length : 0} × ${r.exercise_name}`).join(' · ') : 'No exercises yet'}
           </Text>
           {template.last_used_at ? (
             <Text size="xs" color="textMuted">
@@ -40,15 +40,15 @@ export function TemplateCard({
             </Text>
           ) : null}
         </View>
-        <IconButton icon="play" filled color="onAccent" size={20} onPress={onStart} label={`Start ${template.name}`} />
+        <Button title="Start" variant="secondary" small onPress={onStart} />
       </View>
       <Sheet visible={menu} onClose={() => setMenu(false)} title={template.name}>
         <ListItem icon="play" title="Start workout" onPress={() => (setMenu(false), onStart())} />
-        <ListItem icon="create-outline" title="Edit template" onPress={() => (setMenu(false), router.push({ pathname: '/workout/template/[id]', params: { id: template.id } }))} />
-        <ListItem icon="copy-outline" title="Duplicate" onPress={() => (setMenu(false), duplicateTemplate(template, rows, nextPosition))} />
+        <ListItem icon="pencil" title="Edit template" onPress={() => (setMenu(false), router.push({ pathname: '/workout/template/[id]', params: { id: template.id } }))} />
+        <ListItem icon="copy" title="Duplicate" onPress={() => (setMenu(false), duplicateTemplate(template, rows, nextPosition))} />
         <Divider />
         <ListItem
-          icon="trash-outline"
+          icon="trash"
           danger
           title="Delete template"
           onPress={async () => {

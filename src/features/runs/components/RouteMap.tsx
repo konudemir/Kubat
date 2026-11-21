@@ -47,7 +47,7 @@ export function RouteMap({ segments, follow, style, interactive = true }: Props)
   const b = follow ? null : bounds(all);
 
   return (
-    <View style={[{ overflow: 'hidden', borderRadius: radius.lg, backgroundColor: c.surfaceRaised }, style]}>
+    <View style={[{ overflow: 'hidden', borderRadius: radius.md, backgroundColor: c.surfaceRaised }, style]}>
       <Map
         style={{ flex: 1 }}
         mapStyle={MAP_STYLE_URL}

@@ -25,7 +25,7 @@ export default function WorkoutDetail() {
   const setRows = setQ.data ?? [];
 
   if (workouts.isLoading || exQ.isLoading) return <Screen><SkeletonList /></Screen>;
-  if (!w) return <Screen><EmptyState icon="alert-circle-outline" title="Workout not found" /></Screen>;
+  if (!w) return <Screen><EmptyState icon="alert" title="Workout not found" /></Screen>;
 
   const remove = async () => {
     if (await confirm('Delete workout?', w.name)) {
@@ -43,7 +43,7 @@ export default function WorkoutDetail() {
 
   return (
     <>
-      <Stack.Screen options={{ title: w.name, headerRight: () => <IconButton icon="trash-outline" color="danger" onPress={remove} label="Delete workout" /> }} />
+      <Stack.Screen options={{ title: w.name, headerRight: () => <IconButton icon="trash" color="danger" onPress={remove} label="Delete workout" /> }} />
       <Screen onRefresh={() => (exQ.refetch(), setQ.refetch())} refreshing={exQ.isRefetching}>
         <Text color="textSecondary">{formatDateTime(w.started_at)}</Text>
         <Row gap={spacing.md}>
@@ -68,7 +68,7 @@ export default function WorkoutDetail() {
                 <View key={s.id} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <Text tabular>
                     {s.set_type === 'warmup' ? 'W' : i + 1}. {trimNumber(weightToDisplay(Number(s.weight_kg), unit), 1)} {unit} × {s.reps}
-                    {s.is_pr ? '  🏆' : ''}
+                    {s.is_pr ? ' · PR' : ''}
                   </Text>
                   <Text size="sm" color="textMuted" tabular>
                     1RM ≈ {trimNumber(weightToDisplay(estimate1RM(Number(s.weight_kg), s.reps), unit), 1)}
@@ -80,7 +80,7 @@ export default function WorkoutDetail() {
         <Button title="Repeat this workout" icon="repeat" onPress={repeat} />
         <Button
           title="Save as template"
-          icon="bookmark-outline"
+          icon="bookmark"
           variant="secondary"
           onPress={() => {
             saveTemplate({ name: w.name }, workoutToTemplate(exRows, setRows), [], templates.data?.length ?? 0);

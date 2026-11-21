@@ -66,13 +66,13 @@ export function ExportSheet({ visible, onClose }: { visible: boolean; onClose: (
             </Text>
           </View>
           {state.data.json.length <= SHARE_TEXT_LIMIT ? (
-            <Button title="Share" icon="share-outline" large onPress={() => void share(state.data)} />
+            <Button title="Share" icon="share" large onPress={() => void share(state.data)} />
           ) : (
             <Text size="sm" color="textSecondary">
               Too large to share as text. Save it as a file instead.
             </Text>
           )}
-          <Button title="Save as file" icon="download-outline" variant="secondary" onPress={() => void saveFile(state.data)} />
+          <Button title="Save as file" icon="download" variant="secondary" onPress={() => void saveFile(state.data)} />
           <Text size="xs" color="textMuted">
             Includes your profile, workouts, sets, templates, meals, foods, saved meals, water, weigh-ins, measurements and runs. Values are metric.
           </Text>

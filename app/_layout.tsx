@@ -13,7 +13,7 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { FloatChipHost, Text, ToastHost, UpdateBanner } from '@/components';
+import { Text, ToastHost, UpdateBanner } from '@/components';
 import { WhatsNewHost } from '@/features/whatsnew/WhatsNew';
 import { setupNotifications } from '@/features/workouts/logic/restNotifications';
 import { isSupabaseConfigured } from '@/lib/env';
@@ -22,7 +22,7 @@ import { startSyncLoop } from '@/lib/queue/sync';
 import { startSessionListener, useSession } from '@/lib/session';
 import { useSettings } from '@/lib/settings';
 import { useUpdateChecks } from '@/lib/updates';
-import { AppThemeProvider, spacing, useTheme } from '@/theme';
+import { AppThemeProvider, font, motion, spacing, useTheme, weight } from '@/theme';
 import { FONT_FAMILY, INTER_FONTS, useFontsReady } from '@/theme/fonts';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -86,7 +86,7 @@ function RootNavigator() {
   if (!isSupabaseConfigured) {
     return (
       <View style={{ flex: 1, backgroundColor: c.bg, justifyContent: 'center', padding: spacing.xl, gap: spacing.md }}>
-        <Text size="xl" weight="bold">
+        <Text size="lg" weight="bold">
           Kubat isn&apos;t configured
         </Text>
         <Text color="textSecondary">
@@ -105,18 +105,20 @@ function RootNavigator() {
       <StatusBar style={dark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: c.surface },
+          // One header everywhere: same color as the screen, centered semibold title, minimal back chevron.
+          headerStyle: { backgroundColor: c.bg },
           headerTintColor: c.text,
-          headerTitleStyle: fontsReady ? { fontFamily: FONT_FAMILY.bold } : { fontWeight: '700' },
+          headerTitleAlign: 'center',
+          headerTitleStyle: { fontSize: font.md, ...(fontsReady ? { fontFamily: FONT_FAMILY.semibold } : { fontWeight: weight.semibold }) },
           headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: c.bg },
           headerShadowVisible: false,
           animation: 'slide_from_right',
-          animationDuration: 280,
+          animationDuration: motion.base,
         }}>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'fade' }} />
-          <Stack.Screen name="profile" options={{ headerShown: false }} />
+          <Stack.Screen name="profile" options={{ title: 'Profile' }} />
           <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
@@ -125,7 +127,6 @@ function RootNavigator() {
       </Stack>
       {signedIn ? <WhatsNewHost blocked={needsOnboarding || onOnboarding} /> : null}
       <UpdateBanner />
-      <FloatChipHost />
       <ToastHost />
     </ThemeProvider>
   );

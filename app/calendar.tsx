@@ -8,13 +8,13 @@ import { markerDots, useCalendarData } from '@/features/calendar/useCalendarData
 import { monthName, today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { trimNumber, weightToDisplay } from '@/lib/units';
-import { spacing, useTheme, type ColorTokens } from '@/theme';
+import { radius, spacing, useTheme, type ColorTokens } from '@/theme';
 
 function LegendDot({ color, label }: { color: keyof ColorTokens; label: string }) {
   const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c[color] }} />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+      <View style={{ width: spacing.sm, height: spacing.sm, borderRadius: radius.pill, backgroundColor: c[color] }} />
       <Text size="xs" color="textSecondary">
         {label}
       </Text>
@@ -48,11 +48,11 @@ export default function CalendarScreen() {
         </View>
         <Card style={{ gap: spacing.md }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <IconButton icon="chevron-back" onPress={() => shift(-1)} label="Previous month" />
-            <Text size="xl" weight="heavy" align="center" style={{ flex: 1 }}>
+            <IconButton icon="chevron-left" onPress={() => shift(-1)} label="Previous month" />
+            <Text size="lg" weight="bold" align="center" style={{ flex: 1 }}>
               {monthName(ym.m)} {ym.y}
             </Text>
-            <IconButton icon="chevron-forward" onPress={() => shift(1)} label="Next month" />
+            <IconButton icon="chevron-right" onPress={() => shift(1)} label="Next month" />
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.md }}>
             <LegendDot color="accent" label="Workout" />

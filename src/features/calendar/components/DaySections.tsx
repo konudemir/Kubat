@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
@@ -49,7 +49,7 @@ export function DayWorkouts({ date }: { date: string }) {
     <View style={{ gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Label style={{ flex: 1 }}>Workouts</Label>
-        {!isFuture ? <Button title="Log workout" icon="add" small variant="ghost" onPress={() => setOpen(true)} /> : null}
+        {!isFuture ? <Button title="Log workout" icon="plus" small variant="ghost" onPress={() => setOpen(true)} /> : null}
       </View>
       {list.length === 0 ? (
         <Card>
@@ -61,8 +61,8 @@ export function DayWorkouts({ date }: { date: string }) {
         list.map((w) => (
           <Card key={w.id} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: w.id } })}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-              <View style={{ width: 40, height: 40, borderRadius: radius.lg, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name="barbell" size={20} color={c.accent} />
+              <View style={{ width: 40, height: 40, borderRadius: radius.md, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="dumbbell" size={20} color={c.accent} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text weight="bold" numberOfLines={1}>
@@ -73,7 +73,7 @@ export function DayWorkouts({ date }: { date: string }) {
                   {w.pr_count ? ` · ${w.pr_count} PR` : ''}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={c.textMuted} />
+              <Icon name="chevron-right" size={18} color={c.textMuted} />
             </View>
           </Card>
         ))
@@ -98,7 +98,7 @@ export function DayWorkouts({ date }: { date: string }) {
             <Chip key={m} label={`${m} min`} selected={mins === m} onPress={() => setMins(m)} />
           ))}
         </View>
-        <Button title="Continue" icon="arrow-forward" onPress={start} style={{ marginTop: spacing.sm }} />
+        <Button title="Continue" icon="arrow-right" onPress={start} style={{ marginTop: spacing.sm }} />
       </Sheet>
     </View>
   );
@@ -119,29 +119,25 @@ export function DayBody({ date }: { date: string }) {
       <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
         {w ? (
           <ListItem
-            icon="scale-outline"
-            tint="fat"
-            tinted
+            icon="weight"
             title={formatWeight(Number(w.weight_kg), unit)}
             subtitle="Weigh-in"
             onPress={() => router.push({ pathname: '/diet/weight', params: { date } })}
-            right={<IconButton icon="trash-outline" color="textSecondary" size={18} onPress={async () => (await confirm('Delete weigh-in?')) && deleteWeight(w.id)} label="Delete weigh-in" />}
+            right={<IconButton icon="trash" color="textSecondary" size={18} onPress={async () => (await confirm('Delete weigh-in?')) && deleteWeight(w.id)} label="Delete weigh-in" />}
             chevron={false}
           />
         ) : (
-          <ListItem icon="scale-outline" tint="fat" tinted title="Log weigh-in" onPress={() => router.push({ pathname: '/diet/weight', params: { date } })} />
+          <ListItem icon="weight" title="Log weigh-in" onPress={() => router.push({ pathname: '/diet/weight', params: { date } })} />
         )}
         {values.length ? (
           <ListItem
-            icon="body-outline"
-            tint="fat"
-            tinted
+            icon="body"
             title="Measurements"
             subtitle={values.map((k) => `${k.label} ${formatMeasure(Number(m![k.key]), k.kind, lu)}`).join(' · ')}
             onPress={() => router.push({ pathname: '/body/log', params: { date } })}
           />
         ) : (
-          <ListItem icon="body-outline" tint="fat" tinted title="Log measurements" onPress={() => router.push({ pathname: '/body/log', params: { date } })} />
+          <ListItem icon="body" title="Log measurements" onPress={() => router.push({ pathname: '/body/log', params: { date } })} />
         )}
       </Card>
     </View>
@@ -149,5 +145,5 @@ export function DayBody({ date }: { date: string }) {
 }
 
 export function DayEmptyHint() {
-  return <EmptyState compact icon="calendar-outline" title="Nothing logged" message="Use the buttons above to add anything to this day." />;
+  return <EmptyState compact icon="calendar" title="Nothing logged" message="Use the buttons above to add anything to this day." />;
 }

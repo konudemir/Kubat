@@ -20,7 +20,7 @@ function Building() {
   return (
     <Animated.View entering={FadeIn} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xl }}>
       <Animated.View style={[{ width: 96, height: 96, borderRadius: radius.pill, borderWidth: 8, borderColor: c.surfaceRaised, borderTopColor: c.accent, borderRightColor: c.accent }, ring]} />
-      <Text size="xl" weight="bold">
+      <Text size="lg" weight="bold">
         Building your plan…
       </Text>
     </Animated.View>
@@ -53,14 +53,14 @@ export function PlanStep({ name, plan, explanation, waterUnit }: { name: string;
   return (
     <View style={{ gap: spacing.lg }}>
       <Animated.View entering={enterUp()} style={{ gap: spacing.xs }}>
-        <Text weight="heavy" style={{ fontSize: 30 }}>
+        <Text weight="bold" style={{ fontSize: 30 }}>
           {name ? `Your plan, ${name}` : 'Your plan'}
         </Text>
         <Text color="textSecondary">{explanation}</Text>
       </Animated.View>
       <View style={{ alignItems: 'center', paddingVertical: spacing.sm }}>
         <Ring value={plan.calories} max={plan.calories} size={190} stroke={16} color="calories">
-          <AnimatedNumber value={plan.calories} duration={1300} weight="heavy" style={{ fontSize: 44 }} format={(n) => Math.round(n).toLocaleString('en-US')} />
+          <AnimatedNumber value={plan.calories} duration={1300} weight="bold" style={{ fontSize: 44 }} format={(n) => Math.round(n).toLocaleString('en-US')} />
           <Text size="sm" color="textSecondary">
             kcal / day
           </Text>

@@ -1,33 +1,33 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
+import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
 import { motion, radius, spacing, useTheme } from '@/theme';
 import { PressableScale } from './PressableScale';
+import { Text } from './Text';
 
 type Props = {
   children: React.ReactNode;
   onPress?: () => void;
   onLongPress?: () => void;
   style?: StyleProp<ViewStyle>;
+  /** Elevation 2 instead of 1 (a card on a card, or inside a sheet). */
   raised?: boolean;
   padded?: boolean;
-  /** Accent-tinted card (active workout, highlights). */
+  /** Accent-tinted (only for the one thing that needs attention: active workout). */
   tone?: 'default' | 'accent';
-  /** Staggered fade/slide-in on mount: pass the card's index on the screen. */
+  /** Quick fade-in on mount (kept short and un-staggered on purpose). */
   enterIndex?: number;
-  /** Animate size/position changes (rows added/removed inside). */
+  /** Animate size changes (rows added/removed inside). */
   animateLayout?: boolean;
   haptics?: boolean;
 };
 
-/** Surface card: 20px radius, thin border, 16px padding, press-scale when tappable. */
+/** Surface card: elevation 1, radius lg, 16 padding, no border, no shadow. */
 export function Card({ children, onPress, onLongPress, style, raised, padded = true, tone = 'default', enterIndex, haptics, animateLayout }: Props) {
   const { c } = useTheme();
   const base: ViewStyle = {
     backgroundColor: tone === 'accent' ? c.accentSoft : raised ? c.surfaceRaised : c.surface,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: tone === 'accent' ? c.accent : c.border,
+    borderRadius: radius.lg,
     padding: padded ? spacing.lg : 0,
     overflow: 'hidden',
   };
@@ -41,19 +41,34 @@ export function Card({ children, onPress, onLongPress, style, raised, padded = t
     );
   if (enterIndex === undefined && !animateLayout) return body;
   return (
-    <Animated.View
-      entering={enterIndex === undefined ? undefined : FadeInDown.duration(420).delay(enterIndex * motion.stagger).springify().damping(18)}
-      layout={animateLayout ? LinearTransition.springify().damping(18) : undefined}>
+    <Animated.View entering={enterIndex === undefined ? undefined : FadeIn.duration(motion.base)} layout={animateLayout ? LinearTransition.duration(motion.base) : undefined}>
       {body}
     </Animated.View>
   );
 }
 
-/** Fade/slide-in wrapper for any block (same motion as Card enterIndex). */
-export function Enter({ index = 0, children, style }: { index?: number; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+/** Quick fade-in wrapper for any block (same motion as Card enterIndex). */
+export function Enter({ children, style }: { index?: number; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <Animated.View style={style} entering={FadeInDown.duration(420).delay(index * motion.stagger).springify().damping(18)}>
+    <Animated.View style={style} entering={FadeIn.duration(motion.base)}>
       {children}
     </Animated.View>
+  );
+}
+
+/** Section header: title on the left, optional action on the right. Not a card — plain text on the background. */
+export function SectionHeader({ title, action, onAction, right }: { title: string; action?: string; onAction?: () => void; right?: React.ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, minHeight: spacing.xxl }}>
+      <Text size="lg" weight="semibold" style={{ flexShrink: 1 }} numberOfLines={1}>
+        {title}
+      </Text>
+      {right}
+      {action && onAction ? (
+        <Text size="sm" weight="semibold" color="accent" onPress={onAction} suppressHighlighting accessibilityRole="button" style={{ paddingVertical: spacing.xs }}>
+          {action}
+        </Text>
+      ) : null}
+    </View>
   );
 }

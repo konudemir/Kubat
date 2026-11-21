@@ -1,4 +1,4 @@
-import { bestSet, e1rmTimeline, estimate1RM, historicBest, previousSets, prIndex, totalVolume } from '../strength';
+import { bestSet, e1rmTimeline, estimate1RM, historicBest, previousForSets, previousSets, prIndex, sessionStats, totalVolume } from '../strength';
 
 describe('estimate1RM (Epley)', () => {
   it('1 rep = weight', () => expect(estimate1RM(100, 1)).toBe(100));
@@ -48,5 +48,61 @@ describe('previousSets & timeline', () => {
   });
   it('timeline: best e1RM per workout, sorted by date', () => {
     expect(e1rmTimeline(h).map((p) => p.e1rm)).toEqual([80, 82.3, 81.7]);
+  });
+});
+
+describe('previousForSets (PREVIOUS column)', () => {
+  const prev = [
+    { set_type: 'warmup', weight_kg: 40, reps: 10 },
+    { set_type: 'normal', weight_kg: 80, reps: 8 },
+    { set_type: 'normal', weight_kg: 80, reps: 7 },
+    { set_type: 'failure', weight_kg: 75, reps: 9 },
+  ];
+  const t = (type: 'normal' | 'warmup' | 'drop' | 'failure') => ({ type });
+
+  it('matches working sets by order, skipping warm-ups', () => {
+    const r = previousForSets(prev, [t('normal'), t('normal'), t('normal')]);
+    expect(r.map((p) => p?.reps)).toEqual([8, 7, 9]);
+  });
+
+  it('matches warm-ups with warm-ups', () => {
+    const r = previousForSets(prev, [t('warmup'), t('normal')]);
+    expect(r.map((p) => p?.weight_kg)).toEqual([40, 80]);
+  });
+
+  it('a new warm-up does not shift the working sets', () => {
+    const r = previousForSets(prev, [t('warmup'), t('warmup'), t('normal')]);
+    expect(r.map((p) => p?.weight_kg)).toEqual([40, undefined, 80]);
+  });
+
+  it('extra sets beyond last session have no previous', () => {
+    const r = previousForSets(prev.slice(0, 2), [t('normal'), t('normal')]);
+    expect(r[0]?.reps).toBe(8);
+    expect(r[1]).toBeUndefined();
+  });
+
+  it('no history → all undefined', () => {
+    expect(previousForSets([], [t('normal'), t('warmup')])).toEqual([undefined, undefined]);
+  });
+
+  it('drop / failure sets count as working sets', () => {
+    const r = previousForSets(prev, [t('normal'), t('drop'), t('failure')]);
+    expect(r.map((p) => p?.reps)).toEqual([8, 7, 9]);
+  });
+});
+
+describe('sessionStats (workout header)', () => {
+  it('counts done sets and working volume only', () => {
+    const s = sessionStats([
+      {
+        sets: [
+          { weightKg: 40, reps: 10, done: true, type: 'warmup' },
+          { weightKg: 100, reps: 5, done: true, type: 'normal' },
+          { weightKg: 100, reps: 5, done: false, type: 'normal' },
+        ],
+      },
+      { sets: [{ weightKg: null, reps: 12, done: true, type: 'normal' }] },
+    ]);
+    expect(s).toEqual({ volumeKg: 500, doneSets: 3, totalSets: 4 });
   });
 });

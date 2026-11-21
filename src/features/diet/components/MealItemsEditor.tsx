@@ -23,7 +23,7 @@ export function MealItemsEditor({ items, onChange, stagger }: { items: DraftItem
           <ItemCard item={it} onField={(f, v) => update(it.key, f, v)} onDelete={() => onChange(items.filter((x) => x.key !== it.key))} />
         </Animated.View>
       ))}
-      <Button title="Add item" icon="add" variant="secondary" onPress={() => onChange([...items, emptyDraftItem()])} />
+      <Button title="Add item" icon="plus" variant="secondary" onPress={() => onChange([...items, emptyDraftItem()])} />
       <TotalsLine total={total} />
     </View>
   );
@@ -35,7 +35,7 @@ function ItemCard({ item, onField, onDelete }: { item: DraftItem; onField: (f: F
   const regular = useFontStyle('regular');
   const kcal = Number(item.calories.replace(',', '.')) || 0;
   return (
-    <View style={{ backgroundColor: c.surface, borderRadius: radius.card, borderWidth: 1, borderColor: c.border, padding: spacing.md, gap: spacing.sm }}>
+    <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
         <TextInput
           value={item.name}
@@ -44,8 +44,8 @@ function ItemCard({ item, onField, onDelete }: { item: DraftItem; onField: (f: F
           placeholderTextColor={c.textMuted}
           style={[{ flex: 1, color: c.text, fontSize: font.md, paddingVertical: spacing.xs }, ff]}
         />
-        <AnimatedNumber value={kcal} weight="heavy" color="calories" format={(n) => `${Math.round(n)} kcal`} duration={900} numberOfLines={1} />
-        <IconButton icon="trash-outline" color="danger" onPress={onDelete} label="Delete item" size={20} />
+        <AnimatedNumber value={kcal} weight="bold" color="calories" format={(n) => `${Math.round(n)} kcal`} duration={900} numberOfLines={1} />
+        <IconButton icon="trash" color="danger" onPress={onDelete} label="Delete item" size={20} />
       </View>
       <TextInput
         value={item.amount}
@@ -85,7 +85,7 @@ function NumField({
   const { c } = useTheme();
   const ff = useFontStyle('semibold');
   return (
-    <View style={{ flex: 1, gap: 2 }}>
+    <View style={{ flex: 1 }}>
       <Text size="xs" color={color} weight="semibold">
         {label}
       </Text>
@@ -96,7 +96,7 @@ function NumField({
         placeholder={placeholder}
         placeholderTextColor={c.textMuted}
         selectTextOnFocus
-        style={[{ backgroundColor: c.surfaceRaised, borderRadius: radius.md, color: c.text, fontSize: font.md, textAlign: 'center', height: 40, padding: 0 }, ff]}
+        style={[{ backgroundColor: c.surfaceRaised, borderRadius: radius.sm, color: c.text, fontSize: font.md, textAlign: 'center', height: 40, padding: 0 }, ff]}
       />
     </View>
   );

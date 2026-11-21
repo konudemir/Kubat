@@ -54,7 +54,7 @@ export default function RunsHome() {
               {formatDuration(activeSeconds(run))}
             </Text>
           </Row>
-          <Text size="xl" weight="heavy">
+          <Text size="lg" weight="bold">
             {distanceToDisplay(run.distance, unit).toFixed(2)} {unit}
           </Text>
           <Text size="sm" color="textSecondary">
@@ -67,8 +67,8 @@ export default function RunsHome() {
             value={run.activity}
             onChange={run.setActivity}
             options={[
-              { value: 'run', label: '🏃 Run' },
-              { value: 'walk', label: '🚶 Walk' },
+              { value: 'run', label: 'Run' },
+              { value: 'walk', label: 'Walk' },
             ]}
           />
           <Button title={`Start ${run.activity}`} icon="play" large onPress={start} />
@@ -94,13 +94,13 @@ export default function RunsHome() {
       {runs.isLoading ? (
         <SkeletonList />
       ) : !runs.data?.length ? (
-        <EmptyState icon="map-outline" title="No runs yet" message="Your runs and walks with route maps will show up here." />
+        <EmptyState icon="map" title="No runs yet" message="Your runs and walks with route maps will show up here." />
       ) : (
         runs.data.map((r) => (
           <Card key={r.id} onPress={() => router.push({ pathname: '/run/[id]', params: { id: r.id } })}>
             <Row gap={spacing.md}>
               <MiniRoute polyline={r.polyline} />
-              <View style={{ flex: 1, gap: 2 }}>
+              <View style={{ flex: 1 }}>
                 <Text weight="bold">{r.title || (r.activity_type === 'walk' ? 'Walk' : 'Run')}</Text>
                 <Text size="sm" color="textSecondary">
                   {formatDateTime(r.started_at)}

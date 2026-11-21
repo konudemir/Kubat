@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
-import { BarChart, Card, EmptyState, SkeletonList, Label, LineChart, ListItem, MetricTile, Text } from '@/components';
+import { BarChart, Card, EmptyState, Label, LineChart, ListItem, MetricTile, Num, SkeletonList, Text } from '@/components';
 import { usePRSets, useWorkouts } from '@/features/workouts/api/queries';
 import { useExerciseLibrary } from '@/features/workouts/exercises';
 import { estimate1RM } from '@/features/workouts/logic/strength';
@@ -30,30 +30,35 @@ export function StrengthSection({ start, end }: { start: string; end: string }) 
   const totalVol = weeks.reduce((s, w) => s + w.volume, 0);
   const avg = weeks.length ? total / weeks.length : 0;
 
-  if (workouts.isLoading && list.length === 0) return <SkeletonList rows={3} height={120} />;
+  if (workouts.isLoading && list.length === 0) return <SkeletonList rows={3} />;
   if (list.length === 0) {
     return (
       <Card>
-        <EmptyState icon="barbell-outline" title="No workouts yet" message="Finish your first workout to see strength progress here." action="Start workout" onAction={() => void startWorkout()} />
+        <EmptyState icon="dumbbell" title="No workouts yet" message="Finish your first workout to see strength progress here." action="Start workout" onAction={() => void startWorkout()} />
       </Card>
     );
   }
   return (
     <View style={{ gap: spacing.lg }}>
-      <View style={{ flexDirection: 'row', gap: spacing.md }}>
-        <MetricTile label="Workouts" value={String(total)} />
-        <MetricTile label="Per week" value={trimNumber(avg, 1)} />
-        <MetricTile label="Volume" value={compact(weightToDisplay(totalVol, unit))} unit={unit} />
-      </View>
       <Card style={{ gap: spacing.md }}>
-        <Label>Workouts per week</Label>
+        <View>
+          <Label>Workouts</Label>
+          <Num value={String(total)} size="xl" />
+        </View>
+        <View style={{ flexDirection: 'row', gap: spacing.lg }}>
+          <MetricTile label="Per week" value={trimNumber(avg, 1)} />
+          <MetricTile label="Volume" value={compact(weightToDisplay(totalVol, unit))} unit={unit} />
+        </View>
+      </Card>
+      <Card style={{ gap: spacing.md }}>
+        <Text weight="semibold">Workouts per week</Text>
         <BarChart height={140} bars={weeks.map((w, i) => ({ label: formatShortDate(fromDay(w.week)), value: w.count, highlight: i === weeks.length - 1 }))} />
       </Card>
       <Card style={{ gap: spacing.md }}>
-        <Label>Weekly volume</Label>
+        <Text weight="semibold">Weekly volume</Text>
         <LineChart
           height={170}
-          series={[{ points: weeks.map((w) => ({ x: fromDay(w.week).getTime(), y: weightToDisplay(w.volume, unit) })), color: 'accent', fill: true, width: 3 }]}
+          series={[{ points: weeks.map((w) => ({ x: fromDay(w.week).getTime(), y: weightToDisplay(w.volume, unit) })), color: 'accent', fill: true }]}
           formatY={compact}
           formatX={(x) => formatShortDate(new Date(x))}
           formatTooltip={(p) => `${compact(p.y)} ${unit} · wk of ${formatShortDate(new Date(p.x))}`}
@@ -61,17 +66,15 @@ export function StrengthSection({ start, end }: { start: string; end: string }) 
         />
       </Card>
       <Card style={{ gap: spacing.sm }}>
-        <Label>Recent PRs</Label>
+        <Text weight="semibold">Recent PRs</Text>
         {recent.length === 0 ? (
           <Text size="sm" color="textSecondary">
-            Beat your best set on any exercise to earn a PR 🏆
+            Beat your best set on an exercise to set a PR.
           </Text>
         ) : (
           recent.map((s) => (
             <ListItem
               key={s.id}
-              icon="trophy-outline"
-              tint="warning"
               title={byId.get(s.exercise_id)?.name ?? 'Exercise'}
               subtitle={`${trimNumber(weightToDisplay(Number(s.weight_kg), unit), 1)} ${unit} × ${s.reps} · e1RM ${trimNumber(weightToDisplay(estimate1RM(Number(s.weight_kg), s.reps), unit), 0)} ${unit}`}
               value={formatShortDate(s.performed_at)}

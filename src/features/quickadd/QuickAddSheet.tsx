@@ -1,9 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
-import { EmptyState, ListItem, PressableScale, Sheet, Text } from '@/components';
+import { EmptyState, Icon, ListItem, PressableScale, Rows, Sheet, Text, type IconName } from '@/components';
 import { addWater, copyMeal } from '@/features/diet/api/mutations';
 import { recentRange, useEntries, useEntryItems, useWater } from '@/features/diet/api/queries';
 import { useMealDraft } from '@/features/diet/state/draft';
@@ -13,16 +12,14 @@ import { resumeOrStartWorkout, startWorkout } from '@/features/workouts/start';
 import { useActiveWorkout } from '@/features/workouts/state/active';
 import { today } from '@/lib/dates';
 import { FEATURES } from '@/lib/features';
-import { floatChip } from '@/lib/floatChip';
 import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
 import { formatWater, waterFromDisplay } from '@/lib/units';
-import { radius, spacing, useTheme, type ColorTokens } from '@/theme';
+import { control, icon, radius, spacing, useTheme } from '@/theme';
 
-type IconName = keyof typeof Ionicons.glyphMap;
-
-function Tile({ icon, title, subtitle, tint, onPress }: { icon: IconName; title: string; subtitle?: string; tint: keyof ColorTokens; onPress: () => void }) {
+/** Large tile: neutral surface, icon in text color, title + one line. */
+function Tile({ icon: name, title, subtitle, onPress }: { icon: IconName; title: string; subtitle?: string; onPress: () => void }) {
   const { c } = useTheme();
   return (
     <PressableScale
@@ -30,12 +27,10 @@ function Tile({ icon, title, subtitle, tint, onPress }: { icon: IconName; title:
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={title}
-      style={{ flex: 1, minHeight: 112, borderRadius: radius.card, backgroundColor: c.surfaceRaised, borderWidth: 1, borderColor: c.border, padding: spacing.lg, justifyContent: 'space-between' }}>
-      <View style={{ width: 40, height: 40, borderRadius: radius.lg, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name={icon} size={22} color={c[tint]} />
-      </View>
+      style={{ flex: 1, minHeight: control.lg * 2, borderRadius: radius.md, backgroundColor: c.surfaceRaised, padding: spacing.lg, justifyContent: 'space-between', gap: spacing.md }}>
+      <Icon name={name} size={icon.lg} color={c.text} />
       <View>
-        <Text weight="bold" numberOfLines={1}>
+        <Text weight="semibold" numberOfLines={1}>
           {title}
         </Text>
         {subtitle ? (
@@ -97,8 +92,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
     const mine = (recentItems.data ?? []).filter((i) => i.meal_entry_id === lastMeal.id);
     copyMeal(lastMeal, recentItems.data ?? [], t, slot);
     haptic.success();
-    floatChip(`+${Math.round(mine.reduce((s, i) => s + Number(i.calories), 0))} kcal`);
-    toast.success(`Logged “${lastMeal.title || 'Meal'}” to ${SLOT_LABEL[slot].toLowerCase()}`);
+    toast.success(`Logged ${lastMeal.title || 'meal'} · ${Math.round(mine.reduce((s, i) => s + Number(i.calories), 0))} kcal to ${SLOT_LABEL[slot].toLowerCase()}`);
     close();
   };
 
@@ -106,24 +100,24 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
     <Sheet visible={visible} onClose={close} title={mode === 'main' ? 'Quick add' : 'Start from template'}>
       {mode === 'main' ? (
         <>
-          <View style={{ flexDirection: 'row', gap: spacing.md }}>
-            <Tile icon="barbell-outline" tint="accent" title={active ? 'Resume workout' : 'Start workout'} subtitle={active ? active.name : 'Empty session'} onPress={() => go(resumeOrStartWorkout)} />
-            <Tile icon="restaurant-outline" tint="protein" title="Log meal" subtitle={SLOT_LABEL[slotForTime()]} onPress={logMeal} />
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            <Tile icon="dumbbell" title={active ? 'Resume workout' : 'Start workout'} subtitle={active ? active.name : 'Empty session'} onPress={() => go(resumeOrStartWorkout)} />
+            <Tile icon="utensils" title="Log meal" subtitle={SLOT_LABEL[slotForTime()]} onPress={logMeal} />
           </View>
-          <View style={{ flexDirection: 'row', gap: spacing.md }}>
-            <Tile icon="scale-outline" tint="fat" title="Weigh-in" subtitle="Log today's weight" onPress={() => go(() => router.push('/diet/weight'))} />
-            <Tile icon="water-outline" tint="water" title={`Water +${formatWater(waterMl, units.water)}`} subtitle="Logs instantly" onPress={addGlass} />
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            <Tile icon="weight" title="Weigh-in" subtitle="Log today's weight" onPress={() => go(() => router.push('/diet/weight'))} />
+            <Tile icon="droplet" title={`Water +${formatWater(waterMl, units.water)}`} subtitle="Logs instantly" onPress={addGlass} />
           </View>
-          <View style={{ gap: 0, marginTop: spacing.xs }}>
-            {lastMeal ? <ListItem icon="repeat" tint="calories" title="Repeat last meal" subtitle={lastMeal.title || 'Meal'} onPress={repeatLast} chevron={false} /> : null}
-            <ListItem icon="list-outline" title="Start from template" onPress={() => setMode('templates')} />
-            {FEATURES.runs ? <ListItem icon="walk-outline" title="Start run" onPress={() => go(() => router.push('/run'))} /> : null}
-          </View>
+          <Rows inset>
+            {lastMeal ? <ListItem icon="repeat" title="Repeat last meal" subtitle={lastMeal.title || 'Meal'} onPress={repeatLast} chevron={false} /> : null}
+            <ListItem icon="list" title="Start from template" onPress={() => setMode('templates')} />
+            {FEATURES.runs ? <ListItem icon="footprints" title="Start run" onPress={() => go(() => router.push('/run'))} /> : null}
+          </Rows>
         </>
       ) : (
         <>
           {(templates.data ?? []).length === 0 ? (
-            <EmptyState compact icon="list-outline" title="No templates yet" message="Create one in the Workouts tab." action="Go to Workouts" onAction={() => go(() => router.navigate('/workouts'))} />
+            <EmptyState compact icon="list" title="No templates yet" message="Create one in the Workouts tab." action="Go to Workouts" onAction={() => go(() => router.navigate('/workouts'))} />
           ) : (
             (templates.data ?? []).map((tpl) => {
               const n = (tplRows.data ?? []).filter((r) => r.template_id === tpl.id).length;
@@ -138,7 +132,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
               );
             })
           )}
-          <ListItem icon="arrow-back" tint="textSecondary" title="Back" onPress={() => setMode('main')} chevron={false} />
+          <ListItem icon="arrow-left" title="Back" onPress={() => setMode('main')} chevron={false} />
         </>
       )}
     </Sheet>

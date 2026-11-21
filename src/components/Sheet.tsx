@@ -9,6 +9,9 @@ import { motion, radius, spacing, useTheme } from '@/theme';
 import { IconButton } from './Button';
 import { Text } from './Text';
 
+const DISMISS_DRAG = 90;
+const DISMISS_VELOCITY = 900;
+
 type Props = {
   visible: boolean;
   onClose: () => void;
@@ -41,9 +44,9 @@ export function Sheet({ visible, onClose, title, subtitle, children, scroll = tr
     if (!mounted) return;
     if (visible) {
       drag.value = 0;
-      progress.value = reduce ? withTiming(1, { duration: 180 }) : withSpring(1, motion.spring);
+      progress.value = reduce ? withTiming(1, { duration: motion.fast }) : withSpring(1, motion.spring);
     } else {
-      progress.value = withTiming(0, { duration: 200, easing: Easing.in(Easing.quad) }, (done) => {
+      progress.value = withTiming(0, { duration: motion.fast, easing: Easing.in(Easing.quad) }, (done) => {
         if (done) scheduleOnRN(setMounted, false);
       });
     }
@@ -63,7 +66,7 @@ export function Sheet({ visible, onClose, title, subtitle, children, scroll = tr
       drag.set(Math.max(0, e.translationY));
     })
     .onEnd((e) => {
-      if (e.translationY > 90 || e.velocityY > 900) scheduleOnRN(onClose);
+      if (e.translationY > DISMISS_DRAG || e.velocityY > DISMISS_VELOCITY) scheduleOnRN(onClose);
       else drag.set(withSpring(0, motion.spring));
     });
 
@@ -88,25 +91,22 @@ export function Sheet({ visible, onClose, title, subtitle, children, scroll = tr
               {
                 maxHeight: '90%',
                 backgroundColor: c.surface,
-                borderTopLeftRadius: radius.xxl,
-                borderTopRightRadius: radius.xxl,
+                borderTopLeftRadius: radius.lg,
+                borderTopRightRadius: radius.lg,
                 paddingBottom: insets.bottom + spacing.md,
-                borderWidth: 1,
-                borderBottomWidth: 0,
-                borderColor: c.border,
               },
               sheetStyle,
             ]}>
             <GestureDetector gesture={pan}>
               <View collapsable={false}>
                 <View style={{ alignItems: 'center', paddingTop: spacing.sm }}>
-                  <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: c.border }} />
+                  <View style={{ width: spacing.xxl, height: spacing.xs, borderRadius: radius.pill, backgroundColor: c.surfaceRaised }} />
                 </View>
                 {title || !hideClose ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.xl, paddingRight: spacing.sm, paddingTop: spacing.xs }}>
                     <View style={{ flex: 1 }}>
                       {title ? (
-                        <Text size="xl" weight="bold">
+                        <Text size="lg" weight="semibold">
                           {title}
                         </Text>
                       ) : null}
@@ -116,7 +116,7 @@ export function Sheet({ visible, onClose, title, subtitle, children, scroll = tr
                         </Text>
                       ) : null}
                     </View>
-                    {hideClose ? null : <IconButton icon="close" onPress={onClose} label="Close" soft size={20} />}
+                    {hideClose ? null : <IconButton icon="x" onPress={onClose} label="Close" color="textSecondary" />}
                   </View>
                 ) : null}
               </View>

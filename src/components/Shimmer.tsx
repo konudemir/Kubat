@@ -18,9 +18,9 @@ export function ShimmerCard({ lines = 3, height = 120 }: { lines?: number; heigh
   return (
     <View
       onLayout={(e) => setW(e.nativeEvent.layout.width)}
-      style={{ height, borderRadius: radius.card, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, padding: spacing.lg, gap: spacing.md, overflow: 'hidden' }}>
+      style={{ height, borderRadius: radius.lg, backgroundColor: c.surface, padding: spacing.lg, gap: spacing.md, overflow: 'hidden' }}>
       {Array.from({ length: lines }, (_, i) => (
-        <View key={i} style={{ height: 12, width: `${85 - i * 18}%`, borderRadius: radius.pill, backgroundColor: c.surfaceRaised }} />
+        <View key={i} style={{ height: spacing.md, width: `${85 - i * 18}%`, borderRadius: radius.pill, backgroundColor: c.surfaceRaised }} />
       ))}
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, bottom: 0, width: w * 0.6, left: 0 }, sweep]}>
         <Svg width="100%" height="100%">

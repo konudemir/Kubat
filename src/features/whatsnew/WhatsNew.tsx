@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -14,17 +14,17 @@ function NoteBlock({ note, showLabel }: { note: ReleaseNote; showLabel: boolean 
   return (
     <View style={{ gap: spacing.sm }}>
       {showLabel ? (
-        <View style={{ gap: 2 }}>
+        <View>
           <Text weight="bold" size="lg">
             {note.title}
           </Text>
-          <Label style={{ letterSpacing: 0.3 }}>Build {note.label}</Label>
+          <Label>Build {note.label}</Label>
         </View>
       ) : null}
       {note.notes.map((line, i) => (
         <View key={i} style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' }}>
           <View style={{ width: 24, height: 24, borderRadius: radius.pill, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
-            <Ionicons name="sparkles" size={13} color={c.accent} />
+            <Icon name="sparkles" size={13} color={c.accent} />
           </View>
           <Text style={{ flex: 1 }}>{line}</Text>
         </View>

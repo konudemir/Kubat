@@ -1,44 +1,31 @@
-import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
-import { PressableScale, Text } from '@/components';
+import { Icon, PressableScale, Text, type IconName } from '@/components';
 import { QuickAddSheet } from '@/features/quickadd/QuickAddSheet';
 import { haptic } from '@/lib/haptics';
-import { motion, radius, tabBar, useTheme } from '@/theme';
-
-type IconName = keyof typeof Ionicons.glyphMap;
+import { icon, radius, spacing, tabBar, useTheme } from '@/theme';
+import { WorkoutMiniBar } from './WorkoutMiniBar';
 
 /** Tab routes in bar order. The + button sits in the middle (not a route). */
-export const TAB_ITEMS: { name: string; title: string; icon: IconName; iconActive: IconName }[] = [
-  { name: 'today', title: 'Today', icon: 'home-outline', iconActive: 'home' },
-  { name: 'workouts', title: 'Workouts', icon: 'barbell-outline', iconActive: 'barbell' },
-  { name: 'diet', title: 'Diet', icon: 'restaurant-outline', iconActive: 'restaurant' },
-  { name: 'progress', title: 'Progress', icon: 'stats-chart-outline', iconActive: 'stats-chart' },
+export const TAB_ITEMS: { name: string; title: string; icon: IconName }[] = [
+  { name: 'today', title: 'Today', icon: 'home' },
+  { name: 'workouts', title: 'Workouts', icon: 'dumbbell' },
+  { name: 'diet', title: 'Diet', icon: 'utensils' },
+  { name: 'progress', title: 'Progress', icon: 'chart' },
 ];
 const PLUS_SLOT = 2;
-const SLOTS = TAB_ITEMS.length + 1;
-const slotOf = (tabIndex: number) => (tabIndex >= PLUS_SLOT ? tabIndex + 1 : tabIndex);
 
 /**
- * Floating pill tab bar: inset from the edges and above the system nav bar,
- * animated cyan pill sliding behind the active tab, raised + in the center
- * that opens the quick-add sheet.
+ * Floating tab bar: one surface pill above the system nav bar. Active tab =
+ * full-contrast icon + label (no indicator blob); the accent is reserved for
+ * the + (quick add) in the middle. A minimized workout sits right above it.
  */
 export function FloatingTabBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const { c } = useTheme();
-  const [width, setWidth] = useState(0);
   const [quick, setQuick] = useState(false);
   const activeName = state.routes[state.index]?.name;
-  const activeTab = TAB_ITEMS.findIndex((t) => t.name === activeName);
-  const slotW = width / SLOTS;
-  const x = useSharedValue(0);
-  useEffect(() => {
-    if (activeTab >= 0 && slotW > 0) x.value = withSpring(slotOf(activeTab) * slotW, motion.spring);
-  }, [activeTab, slotW, x]);
-  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
 
   const press = (name: string) => {
     const route = state.routes.find((r) => r.name === name);
@@ -53,32 +40,11 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
 
   return (
     <>
-      <View
-        pointerEvents="box-none"
-        style={{ position: 'absolute', left: tabBar.inset, right: tabBar.inset, bottom: insets.bottom + tabBar.inset, height: tabBar.height }}>
-        <View
-          onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-          style={{
-            flex: 1,
-            flexDirection: 'row',
-            alignItems: 'center',
-            backgroundColor: c.surface,
-            borderRadius: radius.pill,
-            borderWidth: 1,
-            borderColor: c.border,
-            elevation: 12,
-            shadowColor: c.black,
-            shadowOpacity: 0.25,
-            shadowRadius: 16,
-            shadowOffset: { width: 0, height: 6 },
-          }}>
-          {activeTab >= 0 && slotW > 0 ? (
-            <Animated.View
-              style={[{ position: 'absolute', left: 4, top: 6, bottom: 6, width: slotW - 8, borderRadius: radius.pill, backgroundColor: c.accentSoft }, pill]}
-            />
-          ) : null}
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: tabBar.inset, right: tabBar.inset, bottom: insets.bottom + tabBar.inset, gap: spacing.sm }}>
+        <WorkoutMiniBar />
+        <View style={{ height: tabBar.height, flexDirection: 'row', alignItems: 'center', backgroundColor: c.tabBar, borderRadius: radius.lg, paddingHorizontal: spacing.xs }}>
           {TAB_ITEMS.map((t, i) => {
-            const focused = i === activeTab;
+            const focused = t.name === activeName;
             const item = (
               <Pressable
                 key={t.name}
@@ -86,9 +52,9 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
                 accessibilityState={{ selected: focused }}
                 accessibilityLabel={t.title}
                 onPress={() => press(t.name)}
-                style={{ flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                <Ionicons name={focused ? t.iconActive : t.icon} size={22} color={focused ? c.accent : c.textSecondary} />
-                <Text size="xs" weight={focused ? 'bold' : 'medium'} color={focused ? 'accent' : 'textSecondary'} style={{ fontSize: 10.5 }} numberOfLines={1}>
+                style={{ flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center', gap: spacing.xs }}>
+                <Icon name={t.icon} size={icon.lg - 2} color={focused ? c.tabActive : c.tabInactive} />
+                <Text size="xs" weight={focused ? 'semibold' : 'medium'} color={focused ? 'tabActive' : 'tabInactive'} numberOfLines={1} maxFontSizeMultiplier={1.15}>
                   {t.title}
                 </Text>
               </Pressable>
@@ -99,28 +65,12 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
                 <PressableScale
                   accessibilityRole="button"
                   accessibilityLabel="Quick add"
-                  scaleTo={0.9}
                   onPress={() => {
-                    haptic.medium();
+                    haptic.tap();
                     setQuick(true);
                   }}
-                  style={{
-                    width: tabBar.plus,
-                    height: tabBar.plus,
-                    marginTop: -18,
-                    borderRadius: radius.pill,
-                    backgroundColor: c.accent,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderWidth: 4,
-                    borderColor: c.bg,
-                    elevation: 10,
-                    shadowColor: c.accent,
-                    shadowOpacity: 0.45,
-                    shadowRadius: 12,
-                    shadowOffset: { width: 0, height: 4 },
-                  }}>
-                  <Ionicons name="add" size={30} color={c.onAccent} />
+                  style={{ width: tabBar.plus, height: tabBar.plus - spacing.sm, borderRadius: radius.md, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="plus" size={icon.lg + 2} color={c.onAccent} strokeWidth={2.25} />
                 </PressableScale>
               </View>,
               item,

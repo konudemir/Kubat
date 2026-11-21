@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/Icon';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
@@ -23,7 +23,7 @@ export function Wordmark() {
     <Animated.View style={[{ flexDirection: 'row', alignItems: 'flex-end' }, style]}>
       {'Kubat'.split('').map((ch, i) => (
         <Animated.View key={i} entering={FadeInDown.duration(480).delay(120 + i * 80).easing(EASE)}>
-          <Text weight="heavy" style={{ fontSize: 64, letterSpacing: -2, color: i === 0 ? c.accent : c.text }}>
+          <Text weight="bold" style={{ fontSize: 64, letterSpacing: -2, color: i === 0 ? c.accent : c.text }}>
             {ch}
           </Text>
         </Animated.View>
@@ -43,7 +43,7 @@ export function ChoiceCard({
   tint = 'accent',
   index = 0,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   title: string;
   subtitle?: string;
   selected: boolean;
@@ -76,9 +76,9 @@ export function ChoiceCard({
           if (!selected) haptic.select();
           onPress();
         }}>
-        <Animated.View style={[{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg, minHeight: 84, borderRadius: radius.card, borderWidth: 2 }, card]}>
-          <Animated.View style={[{ width: 52, height: 52, borderRadius: radius.lg, backgroundColor: c.surfaceRaised, alignItems: 'center', justifyContent: 'center' }, iconBox]}>
-            <Ionicons name={icon} size={26} color={c[tint]} />
+        <Animated.View style={[{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg, minHeight: 84, borderRadius: radius.lg, borderWidth: 2 }, card]}>
+          <Animated.View style={[{ width: 52, height: 52, borderRadius: radius.md, backgroundColor: c.surfaceRaised, alignItems: 'center', justifyContent: 'center' }, iconBox]}>
+            <Icon name={icon} size={26} color={c[tint]} />
           </Animated.View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text size="lg" weight="bold">
@@ -93,10 +93,10 @@ export function ChoiceCard({
           <View style={{ width: 26, height: 26, alignItems: 'center', justifyContent: 'center' }}>
             {selected ? (
               <Animated.View key="on" entering={FadeIn.duration(200)}>
-                <Ionicons name="checkmark-circle" size={26} color={c.accent} />
+                <Icon name="check-circle" size={26} color={c.accent} />
               </Animated.View>
             ) : (
-              <Ionicons name="ellipse-outline" size={26} color={c.border} />
+              <Icon name="circle" size={26} color={c.border} />
             )}
           </View>
         </Animated.View>
@@ -106,7 +106,7 @@ export function ChoiceCard({
 }
 
 /** Two-option toggle with a pill that glides to the selection (sex: male / female). */
-export function GlideToggle<T extends string>({ options, value, onChange }: { options: { value: T; label: string; icon: keyof typeof Ionicons.glyphMap }[]; value: T | null; onChange: (v: T) => void }) {
+export function GlideToggle<T extends string>({ options, value, onChange }: { options: { value: T; label: string; icon: IconName }[]; value: T | null; onChange: (v: T) => void }) {
   const { c } = useTheme();
   const [w, setW] = useState(0);
   const idx = options.findIndex((o) => o.value === value);
@@ -135,7 +135,7 @@ export function GlideToggle<T extends string>({ options, value, onChange }: { op
               onChange(o.value);
             }}
             style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm }}>
-            <Ionicons name={o.icon} size={19} color={sel ? c.onAccent : c.textSecondary} />
+            <Icon name={o.icon} size={19} color={sel ? c.onAccent : c.textSecondary} />
             <Text weight="bold" color={sel ? 'onAccent' : 'text'}>
               {o.label}
             </Text>

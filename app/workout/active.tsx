@@ -1,35 +1,44 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, EmptyState, Screen, Text, useFontStyle } from '@/components';
 import { finishWorkout } from '@/features/workouts/api/mutations';
 import { ExerciseCard } from '@/features/workouts/components/ExerciseCard';
-import { ElapsedTimer, RestTimerBar } from '@/features/workouts/components/Timers';
+import { REST_DOCK_SPACE, RestDock } from '@/features/workouts/components/Timers';
+import { WorkoutHeader } from '@/features/workouts/components/WorkoutHeader';
 import { cancelRestDone, ensureNotificationPermission } from '@/features/workouts/logic/restNotifications';
 import { useActiveWorkout } from '@/features/workouts/state/active';
 import { useExercisePicker } from '@/features/workouts/state/picker';
 import { useRestPrefs } from '@/features/workouts/state/restPrefs';
 import { confirm } from '@/lib/confirm';
-import { formatDateTime } from '@/lib/dates';
+import { haptic } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import { font, spacing, useTheme } from '@/theme';
 
+/**
+ * Live workout. Pinned header (minimize · time · volume · sets · Finish),
+ * exercise cards with SET / PREVIOUS / weight / reps / ✓ rows, and a rest
+ * dock at the bottom. Minimize keeps it running in the bar above the tabs.
+ */
 export default function ActiveWorkoutScreen() {
   useKeepAwake();
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const workout = useActiveWorkout((s) => s.workout);
+  const resting = useActiveWorkout((s) => !!s.rest);
   const store = useActiveWorkout();
   const [saving, setSaving] = useState(false);
-  const heavy = useFontStyle('heavy');
+  const titleFont = useFontStyle('semibold');
   const regular = useFontStyle('regular');
 
   if (!workout) {
     return (
       <Screen>
         <Stack.Screen options={{ title: 'Workout' }} />
-        <EmptyState icon="barbell-outline" title="No workout in progress" action="Back" onAction={() => router.back()} />
+        <EmptyState icon="dumbbell" title="No workout in progress" action="Back" onAction={() => router.back()} />
       </Screen>
     );
   }
@@ -57,6 +66,7 @@ export default function ActiveWorkoutScreen() {
       const summary = await finishWorkout(workout);
       store.discard();
       void cancelRestDone();
+      haptic.success();
       router.replace({ pathname: '/workout/summary', params: { data: JSON.stringify(summary) } });
     } catch (e) {
       toast.error(`Couldn't save workout: ${e instanceof Error ? e.message : String(e)}`);
@@ -73,58 +83,48 @@ export default function ActiveWorkoutScreen() {
   };
 
   return (
-    <>
-      <Stack.Screen
-        options={{
-          title: '',
-          headerLeft: () => (
-            <View style={{ paddingHorizontal: spacing.xs }}>
-              {workout.durationOverride ? (
-                <Text weight="bold" color="accent">
-                  Past · {formatDateTime(new Date(workout.startedAt).toISOString())}
-                </Text>
-              ) : (
-                <ElapsedTimer since={workout.startedAt} size="lg" />
-              )}
-            </View>
-          ),
-          headerRight: () => (
-            <View style={{ paddingHorizontal: spacing.xs }}>
-              <Button title="Finish" small onPress={finish} loading={saving} />
-            </View>
-          ),
-        }}
-      />
-      <Screen footer={<RestTimerBar />}>
-        <TextInput
-          value={workout.name}
-          onChangeText={store.rename}
-          style={[{ color: c.text, fontSize: font.xxl, paddingVertical: 0 }, heavy]}
-          placeholder="Workout name"
-          placeholderTextColor={c.textMuted}
-        />
-        <TextInput
-          value={workout.notes}
-          onChangeText={store.setNotes}
-          placeholder="Workout notes"
-          placeholderTextColor={c.textMuted}
-          multiline
-          style={[{ color: c.textSecondary, fontSize: font.sm, paddingVertical: 0 }, regular]}
-        />
-        {workout.exercises.length === 0 ? (
-          <EmptyState icon="add-circle-outline" title="Add your first exercise" message="Tap below to pick from the library." />
-        ) : (
-          workout.exercises.map((ex, i) => <ExerciseCard key={ex.id} ex={ex} workoutId={workout.id} index={i} count={workout.exercises.length} />)
-        )}
-        <Button title="Add exercise" icon="add" large onPress={addExercise} />
-        <View style={{ height: spacing.md }} />
-        <Button title="Discard workout" variant="danger" onPress={discard} />
-        <Text size="xs" color="textMuted" align="center">
-          {workout.durationOverride
-            ? `Logging a past workout (${Math.round(workout.durationOverride / 60)} min). Tick the sets you did, then Finish.`
-            : 'Your workout is saved on the phone as you go — it survives closing the app.'}
-        </Text>
-      </Screen>
-    </>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Stack.Screen options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+      <WorkoutHeader workout={workout} onMinimize={() => router.back()} onFinish={() => void finish()} saving={saving} />
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: insets.bottom + spacing.xxl + (resting ? REST_DOCK_SPACE : 0) }}>
+          <View style={{ gap: spacing.xs, paddingBottom: spacing.sm }}>
+            <TextInput
+              value={workout.name}
+              onChangeText={store.rename}
+              style={[{ color: c.text, fontSize: font.lg, paddingVertical: 0 }, titleFont]}
+              placeholder="Workout name"
+              placeholderTextColor={c.textMuted}
+              accessibilityLabel="Workout name"
+            />
+            <TextInput
+              value={workout.notes}
+              onChangeText={store.setNotes}
+              placeholder="Add a note"
+              placeholderTextColor={c.textMuted}
+              multiline
+              style={[{ color: c.textSecondary, fontSize: font.sm, paddingVertical: 0 }, regular]}
+              accessibilityLabel="Workout notes"
+            />
+          </View>
+          {workout.exercises.length === 0 ? (
+            <EmptyState icon="plus-circle" title="No exercises yet" message="Add one to start logging sets." />
+          ) : (
+            workout.exercises.map((ex, i) => <ExerciseCard key={ex.id} ex={ex} workoutId={workout.id} index={i} count={workout.exercises.length} />)
+          )}
+          <Button title="Add exercise" icon="plus" large variant={workout.exercises.length ? 'secondary' : 'primary'} onPress={addExercise} />
+          <Button title="Discard workout" variant="ghost" onPress={() => void discard()} />
+          <Text size="xs" color="textMuted" align="center">
+            {workout.durationOverride
+              ? `Logging a past workout (${Math.round(workout.durationOverride / 60)} min). Tick the sets you did, then Finish.`
+              : 'Saved on your phone as you go.'}
+          </Text>
+        </ScrollView>
+      </KeyboardAvoidingView>
+      <RestDock />
+    </View>
   );
 }

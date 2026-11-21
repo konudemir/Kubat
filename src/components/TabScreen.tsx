@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { RefreshControl, View } from 'react-native';
+import { RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { interpolate, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, Extrapolation } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { spacing, useTheme } from '@/theme';
+import { control, spacing, useTheme } from '@/theme';
 import { useTabBarSpace } from './Screen';
 import { Text } from './Text';
 
@@ -20,7 +20,7 @@ type Props = {
   refreshing?: boolean;
 };
 
-const COMPACT_H = 52;
+const COMPACT_H = control.lg;
 
 /**
  * Tab root screen with a large title that collapses into a compact top bar
@@ -65,11 +65,11 @@ export function TabScreen({ title, subtitle, right, header, children, onRefresh,
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, paddingTop: spacing.sm }}>
               <View style={{ flex: 1 }}>
                 {subtitle ? (
-                  <Text size="sm" weight="semibold" color="textSecondary">
+                  <Text size="sm" weight="medium" color="textSecondary">
                     {subtitle}
                   </Text>
                 ) : null}
-                <Text size="xxl" weight="heavy" numberOfLines={1}>
+                <Text size="xl" weight="semibold" numberOfLines={1}>
                   {title}
                 </Text>
               </View>
@@ -90,7 +90,7 @@ export function TabScreen({ title, subtitle, right, header, children, onRefresh,
             paddingTop: insets.top,
             height: insets.top + COMPACT_H,
             backgroundColor: c.bg,
-            borderBottomWidth: 1,
+            borderBottomWidth: StyleSheet.hairlineWidth,
             borderBottomColor: c.border,
             flexDirection: 'row',
             alignItems: 'center',
@@ -98,7 +98,7 @@ export function TabScreen({ title, subtitle, right, header, children, onRefresh,
           },
           compact,
         ]}>
-        <Text size="lg" weight="bold" style={{ flex: 1 }} numberOfLines={1}>
+        <Text weight="semibold" style={{ flex: 1 }} numberOfLines={1}>
           {title}
         </Text>
         {right}

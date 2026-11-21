@@ -84,3 +84,37 @@ export function historicBest(history: readonly DoneSet[]): number | null {
   const b = bestSet(history);
   return b ? estimate1RM(b.weight_kg, b.reps) : null;
 }
+
+/**
+ * PREVIOUS column: for each set of the current exercise, the matching set of
+ * the last session. Warm-ups match warm-ups and working sets match working
+ * sets, each by order ("2nd working set ↔ 2nd working set"), so adding a
+ * warm-up doesn't shift the comparison. Missing → undefined.
+ */
+export function previousForSets<P extends { set_type?: SetType | string | null }>(prev: readonly P[], current: readonly { type: SetType }[]): (P | undefined)[] {
+  const warm = prev.filter((p) => p.set_type === 'warmup');
+  const work = prev.filter((p) => p.set_type !== 'warmup');
+  let w = 0;
+  let k = 0;
+  return current.map((s) => (s.type === 'warmup' ? warm[w++] : work[k++]));
+}
+
+/** Live numbers for the workout header: volume of completed working sets, done / total sets. */
+export function sessionStats(exercises: readonly { sets: readonly { weightKg: number | null; reps: number | null; done: boolean; type: SetType }[] }[]): {
+  volumeKg: number;
+  doneSets: number;
+  totalSets: number;
+} {
+  let volumeKg = 0;
+  let doneSets = 0;
+  let totalSets = 0;
+  for (const e of exercises) {
+    for (const s of e.sets) {
+      totalSets++;
+      if (!s.done) continue;
+      doneSets++;
+      if (s.type !== 'warmup') volumeKg += Math.max(0, s.weightKg ?? 0) * Math.max(0, s.reps ?? 0);
+    }
+  }
+  return { volumeKg: round1(volumeKg), doneSets, totalSets };
+}

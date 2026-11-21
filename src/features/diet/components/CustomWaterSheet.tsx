@@ -37,7 +37,7 @@ export function CustomWaterSheet({ visible, onClose, unit, onAdd }: { visible: b
           <Chip key={c} label={unit === 'ml' ? `${c} ml` : `${trimNumber(waterToDisplay(c, unit), 0)} fl oz`} onPress={() => add(c)} />
         ))}
       </View>
-      <Button title={ml !== null ? `Add ${formatWater(ml, unit)}` : 'Add'} icon="water" disabled={ml === null} onPress={() => ml !== null && add(ml)} />
+      <Button title={ml !== null ? `Add ${formatWater(ml, unit)}` : 'Add'} icon="droplet" disabled={ml === null} onPress={() => ml !== null && add(ml)} />
       <Text size="xs" color="textMuted" align="center">
         Logged to the selected day.
       </Text>

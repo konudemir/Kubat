@@ -5,9 +5,9 @@ import { Chip, Input } from '@/components';
 import { parseDecimal } from '@/lib/units';
 import { spacing } from '@/theme';
 
-const PRESETS = [0.5, 1, 1.5, 2];
+const PRESETS = [0.5, 1, 1.5, 2, 3];
 
-/** Portion multiplier: 0.5× / 1× / 1.5× / 2× / custom. */
+/** Servings: one-tap presets plus a custom amount. */
 export function MultiplierPicker({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   const [custom, setCustom] = useState(PRESETS.includes(value) ? '' : String(value));
   return (
@@ -18,7 +18,7 @@ export function MultiplierPicker({ value, onChange }: { value: number; onChange:
         ))}
       </View>
       <Input
-        placeholder="Custom (e.g. 0.75)"
+        placeholder="Other amount, e.g. 0.75"
         value={custom}
         keyboardType="decimal-pad"
         onChangeText={(t) => {
@@ -26,7 +26,7 @@ export function MultiplierPicker({ value, onChange }: { value: number; onChange:
           const n = parseDecimal(t);
           if (n && n > 0) onChange(n);
         }}
-        suffix="×"
+        suffix="servings"
       />
     </View>
   );

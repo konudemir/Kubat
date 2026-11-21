@@ -16,7 +16,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: spacing.xl, paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
         <View style={{ alignItems: 'center', gap: spacing.sm, marginBottom: spacing.lg }}>
           <Wordmark />
-          <Text size="xxl" weight="bold" style={{ marginTop: spacing.md }}>
+          <Text size="xl" weight="bold" style={{ marginTop: spacing.md }}>
             {title}
           </Text>
           {subtitle ? (

@@ -8,7 +8,7 @@ import { Linking } from 'react-native';
 
 import { formatDuration } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
-import { darkColors } from '@/theme/colors';
+import { darkColors } from '@/theme/tokens';
 import { distanceToDisplay } from '@/lib/units';
 import { GPS_DISTANCE_INTERVAL_M, GPS_TIME_INTERVAL_MS, NOTIFICATION_REFRESH_MS, RUN_TASK } from './config';
 import { activeSeconds, useRunStore } from './state/run';

@@ -2,10 +2,11 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
-import { BarChart, Card, EmptyState, SkeletonList, Label, MetricTile, Text } from '@/components';
+import { BarChart, Card, EmptyState, Label, MetricTile, Num, SkeletonList, Text } from '@/components';
 import { useEntryItems } from '@/features/diet/api/queries';
 import { isOnTarget, totalsByDay } from '@/features/diet/logic/totals';
 import { fromDay, formatShortDate } from '@/lib/dates';
+import { groupNumber } from '@/lib/units';
 import { useSettings } from '@/lib/settings';
 import { radius, spacing, useTheme } from '@/theme';
 import { dailyCalories, nutritionSummary } from '../logic/aggregate';
@@ -24,7 +25,7 @@ export function NutritionSection({ start, end }: { start: string; end: string })
   if (s.loggedDays === 0) {
     return (
       <Card>
-        <EmptyState icon="restaurant-outline" title="Nothing logged in this range" message="Log meals to see your averages and macro split." action="Go to Diet" onAction={() => router.navigate('/diet')} />
+        <EmptyState icon="utensils" title="Nothing logged in this range" message="Log meals to see your averages and macro split." action="Go to Diet" onAction={() => router.navigate('/diet')} />
       </Card>
     );
   }
@@ -35,46 +36,47 @@ export function NutritionSection({ start, end }: { start: string; end: string })
   ];
   return (
     <View style={{ gap: spacing.lg }}>
-      <View style={{ flexDirection: 'row', gap: spacing.md }}>
-        <MetricTile
-          label="Avg kcal"
-          value={String(s.avgCalories)}
-          sub={`${diff > 0 ? '+' : ''}${diff} vs goal`}
-          subColor={isOnTarget(s.avgCalories, targets.calories) ? 'success' : 'warning'}
-        />
-        <MetricTile label="On target" value={`${s.daysOnTarget}/${s.loggedDays}`} sub="days ±10%" />
-        <MetricTile label="Logged" value={String(s.loggedDays)} sub="days" />
-      </View>
       <Card style={{ gap: spacing.md }}>
-        <Label>Calories{days.length >= 31 ? ' · last 31 days' : ''}</Label>
+        <View>
+          <Label>Average per logged day</Label>
+          <Num value={groupNumber(s.avgCalories)} unit="kcal" size="xl" />
+          <Text size="xs" color={isOnTarget(s.avgCalories, targets.calories) ? 'success' : 'warning'}>
+            {`${diff > 0 ? '+' : ''}${groupNumber(diff)} kcal vs goal`}
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: spacing.lg }}>
+          <MetricTile label="On target (±10%)" value={`${s.daysOnTarget}`} unit={`/ ${s.loggedDays} days`} />
+          <MetricTile label="Days logged" value={String(s.loggedDays)} />
+        </View>
+      </Card>
+      <Card style={{ gap: spacing.md }}>
+        <Text weight="semibold">Calories{days.length >= 31 ? ' · last 31 days' : ''}</Text>
         <BarChart
           height={150}
           target={targets.calories}
           bars={days.map((d) => ({ label: days.length > 10 ? formatShortDate(fromDay(d.day)) : String(fromDay(d.day).getDate()), value: d.kcal, highlight: isOnTarget(d.kcal, targets.calories) }))}
         />
         <Text size="xs" color="textMuted">
-          Filled bars are within ±10% of your {targets.calories} kcal target (dashed line). Tap a bar for its value.
+          Highlighted bars are within ±10% of your {groupNumber(targets.calories)} kcal goal (line). Tap a bar for its value.
         </Text>
       </Card>
       <Card style={{ gap: spacing.md }}>
-        <Label>Macro split (avg per logged day)</Label>
-        <View style={{ flexDirection: 'row', height: 14, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: c.surfaceRaised }}>
+        <Text weight="semibold">Macro split</Text>
+        <View style={{ flexDirection: 'row', height: spacing.sm, gap: spacing.xs / 2, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: c.surfaceRaised }}>
           {split.map((m) => (
             <View key={m.key} style={{ flex: Math.max(0.001, m.pct), backgroundColor: m.color }} />
           ))}
         </View>
         <View style={{ flexDirection: 'row', gap: spacing.md }}>
           {split.map((m) => (
-            <View key={m.key} style={{ flex: 1, gap: 2 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: m.color }} />
+            <View key={m.key} style={{ flex: 1 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+                <View style={{ width: spacing.sm, height: spacing.sm, borderRadius: radius.pill, backgroundColor: m.color }} />
                 <Text size="xs" color="textSecondary">
                   {m.key}
                 </Text>
               </View>
-              <Text size="lg" weight="heavy" tabular>
-                {Math.round(m.pct * 100)}%
-              </Text>
+              <Num value={String(Math.round(m.pct * 100))} unit="%" size="lg" />
               <Text size="xs" color="textMuted" tabular>
                 {m.g} g
               </Text>

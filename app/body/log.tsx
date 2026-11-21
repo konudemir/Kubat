@@ -57,10 +57,10 @@ export default function LogMeasurements() {
   return (
     <>
       <Stack.Screen options={{ title: 'Log measurements' }} />
-      <Screen footer={<View style={{ padding: spacing.lg }}><Button title="Save" icon="checkmark" large onPress={submit} /></View>}>
+      <Screen footer={<View style={{ padding: spacing.lg }}><Button title="Save" icon="check" large onPress={submit} /></View>}>
         <Card style={{ gap: spacing.sm }}>
           <Label>Date</Label>
-          <Button title={formatDayLabel(date)} icon="calendar-outline" variant="secondary" onPress={() => setPick(true)} />
+          <Button title={formatDayLabel(date)} icon="calendar" variant="secondary" onPress={() => setPick(true)} />
           {existing ? (
             <Text size="xs" color="textSecondary">
               Editing the entry for this date — clear a field to remove it.
