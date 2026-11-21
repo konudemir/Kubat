@@ -7,6 +7,9 @@ import { defaultUnitsForRegion, type Units } from './units';
 
 export type ThemePref = 'system' | 'light' | 'dark';
 
+/** Reading the clipboard for AI meal answers: not asked yet / allowed / never. Device-only. */
+export type ClipboardAccess = 'ask' | 'allow' | 'never';
+
 export type DietTargets = {
   calories: number;
   protein_g: number;
@@ -43,6 +46,7 @@ export type SettingsState = {
   waterGoalMl: number;
   defaultRestSeconds: number;
   keepAwakeOnRun: boolean;
+  clipboardAccess: ClipboardAccess;
   /** Set once the profile row was pulled from Supabase for this user. */
   hydratedForUser: string | null;
   set: (patch: Partial<Omit<SettingsState, 'set' | 'reset'>>) => void;
@@ -69,6 +73,7 @@ const defaults = () => ({
   waterGoalMl: 2500,
   defaultRestSeconds: 120,
   keepAwakeOnRun: true,
+  clipboardAccess: 'ask' as ClipboardAccess,
   hydratedForUser: null as string | null,
 });
 

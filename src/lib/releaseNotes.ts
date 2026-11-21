@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-21.3',
+    title: 'Faster AI meal logging',
+    notes: [
+      'Copied the AI prompt? When you come back, Kubat can read the answer from your clipboard and open the review screen for you',
+      'Kubat asks once before reading the clipboard — pick Allow, Not now or Never',
+      'Only a valid meal answer is used; anything else on your clipboard is left alone',
+      'Turn it on or off any time in Profile → Preferences',
+    ],
+  },
+  {
     label: '2026-11-21.2',
     title: 'Easier water, your own targets, ready-made workouts',
     notes: [

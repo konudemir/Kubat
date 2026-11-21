@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Button, Card, Divider, Label, ListItem, Segmented, Sheet, Text } from '@/components';
@@ -53,8 +53,10 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
   const units = useSettings((s) => s.units);
   const theme = useSettings((s) => s.theme);
   const rest = useSettings((s) => s.defaultRestSeconds);
+  const clip = useSettings((s) => s.clipboardAccess);
   const set = useSettings((s) => s.set);
   const [restOpen, setRestOpen] = useState(false);
+  const { c } = useTheme();
   return (
     <Section title="Preferences" enterIndex={enterIndex}>
       <InlineRow icon="color-palette-outline" tint="tintBlue" title="Theme">
@@ -80,6 +82,21 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
       </InlineRow>
       <Divider />
       <ListItem icon="timer-outline" tint="tintBlue" tinted title="Default rest timer" value={formatDuration(rest)} onPress={() => setRestOpen(true)} />
+      <ListItem
+        icon="clipboard-outline"
+        tint="tintBlue"
+        tinted
+        title="Read AI answers from clipboard"
+        subtitle={clip === 'ask' ? 'Asks the next time you copy a prompt' : 'After you copy the AI prompt'}
+        right={
+          <Switch
+            value={clip === 'allow'}
+            onValueChange={(on) => set({ clipboardAccess: on ? 'allow' : 'never' })}
+            trackColor={{ true: c.accent, false: c.border }}
+            thumbColor={c.white}
+          />
+        }
+      />
       <ListItem
         icon="refresh-circle-outline"
         tint="tintBlue"

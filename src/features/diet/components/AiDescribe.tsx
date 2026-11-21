@@ -10,6 +10,7 @@ import { spacing, useTheme } from '@/theme';
 import { buildMealPrompt } from '../logic/prompt';
 import { parseMealJson } from '../logic/parse';
 import { useMealDraft } from '../state/draft';
+import { ClipboardWatcher } from './ClipboardWatcher';
 
 /**
  * Fuel-Log flow: describe -> copy prompt -> paste into any AI chat ->
@@ -24,6 +25,7 @@ export function AiDescribe() {
 
   const copyPrompt = async () => {
     await Clipboard.setStringAsync(buildMealPrompt(draft.description, draft.slot));
+    draft.set({ promptCopiedAt: Date.now() });
     setCopied(true);
     toast.success('Prompt copied — paste it into ChatGPT or Claude');
   };
@@ -42,6 +44,7 @@ export function AiDescribe() {
       return;
     }
     setError(null);
+    draft.set({ promptCopiedAt: null });
     draft.loadItems(r.items);
     if (!draft.title.trim()) draft.set({ title: draft.description.trim().slice(0, 60) });
     r.warnings.forEach((w) => toast.info(w));
@@ -55,6 +58,12 @@ export function AiDescribe() {
 
   return (
     <View style={{ gap: spacing.lg }}>
+      <ClipboardWatcher
+        onAnswer={(text) => {
+          toast.info('Found the AI answer on your clipboard');
+          parse(text);
+        }}
+      />
       <Card style={{ gap: spacing.md }}>
         <Label>1 · Describe your meal</Label>
         <Input

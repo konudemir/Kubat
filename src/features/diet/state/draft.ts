@@ -33,6 +33,8 @@ type DraftState = {
   /** When editing an existing meal entry. */
   entryId: string | null;
   saveAsMeal: boolean;
+  /** When the AI prompt was last copied (ms) — enables the clipboard check on return. */
+  promptCopiedAt: number | null;
   set: (patch: Partial<Omit<DraftState, 'set' | 'reset' | 'loadItems'>>) => void;
   loadItems: (items: MealItem[]) => void;
   reset: (date: string, slot: MealSlot) => void;
@@ -91,11 +93,12 @@ export const useMealDraft = create<DraftState>()(
       items: [],
       entryId: null,
       saveAsMeal: false,
+      promptCopiedAt: null,
       set: (patch) => set(patch),
       loadItems: (items) => set({ items: items.map(toDraftItem) }),
       // An empty date (e.g. after sign-out cleared the draft) falls back to today.
       reset: (date, slot) =>
-        set({ date: date || today(), slot, description: '', pasted: '', title: '', note: '', items: [], entryId: null, saveAsMeal: false }),
+        set({ date: date || today(), slot, description: '', pasted: '', title: '', note: '', items: [], entryId: null, saveAsMeal: false, promptCopiedAt: null }),
     }),
     { name: 'kubat-meal-draft', storage: zustandStorage },
   ),

@@ -4,6 +4,9 @@ import { SLOT_LABEL, type MealSlot } from '../types';
 export const MEAL_JSON_SHAPE =
   '{"items":[{"name":"","amount":"","calories":0,"protein_g":0,"carbs_g":0,"fat_g":0}],"total":{"calories":0,"protein_g":0,"carbs_g":0,"fat_g":0}}';
 
+/** First line of every prompt — lets the clipboard check recognise our own prompt. */
+export const PROMPT_MARKER = 'Estimate the nutrition of this meal.';
+
 /**
  * Build a copy-ready prompt for any AI chat (ChatGPT, Claude, ...) that asks
  * for a strict JSON answer describing the meal's nutrition.
@@ -11,7 +14,7 @@ export const MEAL_JSON_SHAPE =
 export function buildMealPrompt(description: string, slot?: MealSlot): string {
   const meal = description.trim() || `a typical ${slot ? SLOT_LABEL[slot].toLowerCase() : 'meal'}`;
   return [
-    'Estimate the nutrition of this meal.',
+    PROMPT_MARKER,
     '',
     `Meal${slot ? ` (${SLOT_LABEL[slot].toLowerCase()})` : ''}: ${meal}`,
     '',
