@@ -8,12 +8,12 @@ import { sumMacros } from '@/features/diet/logic/totals';
 import { dailyWeights, weightChange } from '@/features/diet/logic/weight';
 import { useDietDay } from '@/features/diet/state/day';
 import { CalorieHero } from '@/features/today/components/CalorieHero';
-import { WaterTodayCard, WeightTodayCard, WorkoutTodayCard } from '@/features/today/components/TodayCards';
+import { LogMealCard } from '@/features/today/components/LogMealCard';
+import { WaterTodayCard, WeightTodayCard } from '@/features/today/components/TodayCards';
 import { WeekStrip } from '@/features/today/components/WeekStrip';
-import { computeStreak, dayOfIso, displayName, greeting, initials, loggedDaySet, suggestTemplate, weekDays } from '@/features/today/logic/today';
-import { useTemplateExercises, useTemplates, useWorkouts } from '@/features/workouts/api/queries';
-import { useActiveWorkout } from '@/features/workouts/state/active';
-import { addDays, formatDayLabel, fromDay, monthName, startOfWeek } from '@/lib/dates';
+import { computeStreak, displayName, greeting, initials, loggedDaySet, weekDays } from '@/features/today/logic/today';
+import { useWorkouts } from '@/features/workouts/api/queries';
+import { addDays, formatDayLabel, fromDay, monthName } from '@/lib/dates';
 import { useToday } from '@/lib/useToday';
 import { FEATURES } from '@/lib/features';
 import { useSession } from '@/lib/session';
@@ -44,9 +44,7 @@ export default function Today() {
   const weekWater = useWater(weekStart, weekEnd);
   const weigh = useWeighIns();
   const workouts = useWorkouts();
-  const templates = useTemplates();
-  const tplRows = useTemplateExercises();
-  const active = useActiveWorkout((s) => s.workout);
+  const dayEntries = useEntries(day);
 
   const total = useMemo(() => sumMacros(items.data ?? []), [items.data]);
   const daily = useMemo(() => dailyWeights(weigh.data ?? []), [weigh.data]);
@@ -75,20 +73,13 @@ export default function Today() {
     [weekEntries.data, weekWater.data, daily, workouts.data, weekStart, weekEnd],
   );
   const streak = computeStreak(streakSet, t);
-  const thisWeek = startOfWeek(t);
-  const weekCount = (workouts.data ?? []).filter((w) => {
-    const d = dayOfIso(w.started_at);
-    return d >= thisWeek && d <= addDays(thisWeek, 6);
-  }).length;
-  const suggestion = suggestTemplate(templates.data ?? []);
-
   const refresh = () => {
     void items.refetch();
     void water.refetch();
     void streakEntries.refetch();
     void weigh.refetch();
     void workouts.refetch();
-    void templates.refetch();
+    void dayEntries.refetch();
   };
 
   const name = displayName(settings.name, email);
@@ -144,7 +135,7 @@ export default function Today() {
             router.navigate('/diet');
           }}
         />
-        <WorkoutTodayCard enterIndex={1} active={active} suggestion={suggestion} rows={tplRows.data ?? []} weekCount={weekCount} />
+        <LogMealCard day={day} entries={dayEntries.data ?? []} items={items.data ?? []} />
         <WaterTodayCard enterIndex={2} day={day} logs={water.data ?? []} goalMl={settings.waterGoalMl} unit={settings.units.water} />
         <WeightTodayCard enterIndex={3} latest={latest} change7={change7} spark={spark} unit={settings.units.weight} />
         {FEATURES.runs ? (

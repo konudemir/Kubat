@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-21.7',
+    title: 'Log meals right from Today',
+    notes: [
+      'Today now has a Log meal card in place of the suggested workout',
+      'It shows the meal for this time of day and what you have logged in it so far',
+      'Search food, copy the AI prompt or (Premium) Log with AI in one tap',
+      'Repeat your last meal with one tap, and tap a logged meal to edit it',
+      'A workout in progress is still one tap away in the bar above the tabs',
+    ],
+  },
+  {
     label: '2026-11-21.6',
     title: 'A calmer, faster Kubat',
     notes: [

@@ -77,3 +77,14 @@ export function suggestTemplate<T extends { last_used_at: string | null; positio
     return a.position - b.position;
   })[0];
 }
+
+/**
+ * Meal to offer for "Repeat last meal": the most recent entry logged to this
+ * slot (yesterday's breakfast at breakfast time), else the most recent entry
+ * of any slot. Entries already logged on `day` are skipped so a tap doesn't
+ * just duplicate what's already there.
+ */
+export function pickRepeatMeal<E extends { id: string; slot: string; date: string; logged_at: string }>(entries: readonly E[], slot: string, day: string): E | null {
+  const older = entries.filter((e) => e.date !== day).sort((a, b) => b.logged_at.localeCompare(a.logged_at));
+  return older.find((e) => e.slot === slot) ?? older[0] ?? null;
+}

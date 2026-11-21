@@ -191,7 +191,9 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **Runs**: one GPS path for foreground+background (`task.ts` → `useRunStore.addLocations`), filters bad fixes (accuracy > 25 m, impossible speed, jitter < 2 m). Pauses start a new segment (no distance across gaps). Foreground-service notification text refreshes every 60 s (`config.ts`). Map style URL in `runs/config.ts`.
 - **Units default** from device region (`defaultUnitsForRegion`): US → imperial, GB → km+mi…, else metric.
 - **Today**: greeting with name (`settings.name`, else from e-mail), week strip (dots = any log), calorie hero (tap → Diet for that day),
-  workout card (resume / next template = least recently used), water +250/+500, weight + 30-day sparkline, streak = consecutive
+  **Log meal card** (`LogMealCard`, the primary action: meal for the time of day via `slotForTime`, its logged entries → tap to edit,
+  Search food / AI prompt / Log with AI (premium) → `/diet/add?mode=ai`, Repeat = `pickRepeatMeal`, tested). No workout card —
+  an active workout lives in `WorkoutMiniBar`. water +250/+500, weight + 30-day sparkline, streak = consecutive
   days with any log (meal, water, weigh-in, workout); still alive if today is empty. Shared start helper: `features/workouts/start.ts`.
 - **Progress**: Body / Strength / Nutrition × 1W/1M/3M/1Y/All. Strength PRs come from `sets.is_pr` (`usePRSets`); tapping opens
   `/exercises/[id]?tab=progress`. Heatmap intensity is scaled between the month's min and max volume.

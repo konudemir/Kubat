@@ -75,3 +75,17 @@ describe('suggestTemplate', () => {
     expect(suggestTemplate([{ ...c, id: 'x', position: 3 }, { ...c, id: 'y', position: 1 }])?.id).toBe('y');
   });
 });
+
+describe('pickRepeatMeal', () => {
+  const { pickRepeatMeal } = jest.requireActual('../today') as typeof import('../today');
+  const e = (id: string, slot: string, date: string, logged_at: string) => ({ id, slot, date, logged_at });
+  const list = [
+    e('a', 'breakfast', '2026-11-19', '2026-11-19T07:00:00Z'),
+    e('b', 'lunch', '2026-11-20', '2026-11-20T12:00:00Z'),
+    e('c', 'breakfast', '2026-11-20', '2026-11-20T07:30:00Z'),
+    e('d', 'breakfast', '2026-11-21', '2026-11-21T07:10:00Z'),
+  ];
+  it('prefers the latest meal of the same slot from an earlier day', () => expect(pickRepeatMeal(list, 'breakfast', '2026-11-21')?.id).toBe('c'));
+  it('falls back to the latest meal of any slot', () => expect(pickRepeatMeal(list, 'dinner', '2026-11-21')?.id).toBe('b'));
+  it('nothing logged before → null', () => expect(pickRepeatMeal([list[3]], 'breakfast', '2026-11-21')).toBeNull());
+});

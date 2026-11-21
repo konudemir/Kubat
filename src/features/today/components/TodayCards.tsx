@@ -2,16 +2,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, Icon, IconButton, Label, Num, Odometer, PressableScale, Sparkline, Text, TrendArrow } from '@/components';
+import { Card, Icon, IconButton, Num, Odometer, PressableScale, Sparkline, Text, TrendArrow } from '@/components';
 import { useSettings } from '@/lib/settings';
 import { addWater, deleteWater } from '@/features/diet/api/mutations';
 import { CustomWaterSheet } from '@/features/diet/components/CustomWaterSheet';
 import { WaterGlass } from '@/features/diet/components/WaterGlass';
 import { waterPresets } from '@/features/diet/logic/water';
-import { ElapsedTimer } from '@/features/workouts/components/Timers';
-import { startWorkout } from '@/features/workouts/start';
-import type { ActiveWorkout } from '@/features/workouts/types';
-import type { TemplateExerciseRow, TemplateRow, WaterLogRow } from '@/lib/db-types';
+import type { WaterLogRow } from '@/lib/db-types';
 import { formatShortDate } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { formatWater, trimNumber, waterToDisplay, weightToDisplay, type WaterUnit, type WeightUnit } from '@/lib/units';
@@ -26,63 +23,6 @@ function CardTitle({ title, right }: { title: string; right?: React.ReactNode })
       </Text>
       {right}
     </View>
-  );
-}
-
-/** Resume an in-progress workout, or start the suggested template / an empty one. */
-export function WorkoutTodayCard({
-  active,
-  suggestion,
-  rows,
-  weekCount,
-  enterIndex,
-}: {
-  active: ActiveWorkout | null;
-  suggestion: TemplateRow | null;
-  rows: TemplateExerciseRow[];
-  weekCount: number;
-  enterIndex?: number;
-}) {
-  const weekText = `${weekCount} this week`;
-  if (active) {
-    return (
-      <Card tone="accent" enterIndex={enterIndex} onPress={() => router.push('/workout/active')} style={{ gap: spacing.md }}>
-        <CardTitle title="Workout in progress" right={active.durationOverride ? <Label>Past workout</Label> : <ElapsedTimer since={active.startedAt} />} />
-        <Text size="lg" weight="semibold" numberOfLines={1}>
-          {active.name}
-        </Text>
-        <Button title="Resume" icon="play" onPress={() => router.push('/workout/active')} />
-      </Card>
-    );
-  }
-  const mine = suggestion ? rows.filter((r) => r.template_id === suggestion.id) : [];
-  return (
-    <Card enterIndex={enterIndex} style={{ gap: spacing.md }}>
-      <CardTitle title={suggestion ? 'Up next' : 'Workout'} right={<Label>{weekText}</Label>} />
-      {suggestion ? (
-        <View>
-          <Text size="lg" weight="semibold" numberOfLines={1}>
-            {suggestion.name}
-          </Text>
-          <Text size="sm" color="textSecondary" numberOfLines={2}>
-            {mine.length ? mine.map((r) => r.exercise_name).join(' · ') : 'No exercises yet'}
-          </Text>
-          {suggestion.last_used_at ? (
-            <Text size="xs" color="textMuted">
-              Last done {formatShortDate(suggestion.last_used_at)}
-            </Text>
-          ) : null}
-        </View>
-      ) : (
-        <Text size="sm" color="textSecondary">
-          Start an empty session and add exercises as you go.
-        </Text>
-      )}
-      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        <Button title={suggestion ? `Start ${suggestion.name}` : 'Start workout'} icon="play" onPress={() => void startWorkout(suggestion ?? undefined, rows)} style={{ flex: 1 }} />
-        {suggestion ? <Button title="Empty" variant="secondary" onPress={() => void startWorkout()} /> : null}
-      </View>
-    </Card>
   );
 }
 

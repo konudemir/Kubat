@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
@@ -17,12 +17,13 @@ import { control, icon, radius, spacing, useTheme } from '@/theme';
 /** Log food: search first; AI (describe / copy-paste), quick add and manual entry as entry points. */
 export default function AddMeal() {
   const draft = useMealDraft();
+  const params = useLocalSearchParams<{ mode?: string }>();
   // Opened without a fresh draft (deep link / cleared draft): log to today.
   useEffect(() => {
     if (!useMealDraft.getState().date) useMealDraft.getState().set({ date: today() });
   }, []);
   // Coming back from the AI chat with a copied prompt → reopen the AI flow.
-  const [mode, setMode] = useState<'search' | 'ai'>(() => (useMealDraft.getState().promptCopiedAt ? 'ai' : 'search'));
+  const [mode, setMode] = useState<'search' | 'ai'>(() => (params.mode === 'ai' || useMealDraft.getState().promptCopiedAt ? 'ai' : 'search'));
   const [quick, setQuick] = useState(false);
   const day = draft.date || today();
 
