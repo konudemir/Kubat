@@ -22,6 +22,10 @@ Every push to `main` or `claude/**` deploys automatically to their phone. Optimi
    Build screens with `<Screen>` / `<TabScreen>` (keyboard avoidance, tab-bar padding) and `Sheet` for bottom sheets.
 7. **No giant files** (split anything ~300+ lines). Pure logic goes in `logic/` files with Jest tests in `__tests__/`.
 8. **Push to the current branch** (`git push -u origin <branch>`). The workflow deploys `main` and `claude/**` — no merge needed.
+   **Owner instruction for 2026-11-21 to 2026-11-23 (inclusive): push everything to `main`** (`git push origin HEAD:main`),
+   even if the session was set up with another branch name (e.g. `ccr-…`, which does NOT deploy). This is the owner's explicit
+   permission for those dates. After 2026-11-23, ask before pushing anywhere other than the session branch or a `claude/**` branch.
+   Check the deploy started (GitHub Actions → Deploy) and tell the owner.
 9. Never commit secrets or a real `.env` (only `.env.example`). Never create `android/` or `ios/` (CNG/prebuild only). Never create `src/app/` (Expo Router would switch its root there).
 10. Use `npx expo install <pkg>` (not plain npm) so versions match the SDK.
 
