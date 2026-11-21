@@ -1,4 +1,4 @@
-import { ageFromBirthYear, bmrMifflin, computePlan, explainPlan, MIN_KCAL, projectedDate, waterGoalMl, type PlanInput } from '../plan';
+import { ageFromBirthYear, bmi, bmiCategory, bmrMifflin, computePlan, explainPlan, MIN_KCAL, projectedDate, waterGoalMl, type PlanInput } from '../plan';
 
 const base: PlanInput = { sex: 'male', age: 30, heightCm: 180, weightKg: 80, activity: 'moderate', goal: 'maintain', pace: 'steady' };
 
@@ -93,5 +93,20 @@ describe('water & dates', () => {
     const p = computePlan({ ...base, goal: 'lose', goalWeightKg: 75 });
     expect(explainPlan(p, 'lose', (kg) => `${kg} kg`)).toMatch(/under your daily burn of 2,759/);
     expect(explainPlan(computePlan(base), 'maintain', (kg) => `${kg} kg`)).toMatch(/steady/);
+  });
+});
+
+describe('bmi', () => {
+  it('computes kg/m² with one decimal', () => {
+    expect(bmi(78, 178)).toBe(24.6);
+    expect(bmi(0, 178)).toBe(0);
+    expect(bmi(70, 0)).toBe(0);
+  });
+  it('maps WHO categories at the boundaries', () => {
+    expect(bmiCategory(18.4)).toBe('under');
+    expect(bmiCategory(18.5)).toBe('healthy');
+    expect(bmiCategory(24.9)).toBe('healthy');
+    expect(bmiCategory(25)).toBe('over');
+    expect(bmiCategory(30)).toBe('obese');
   });
 });

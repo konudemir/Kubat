@@ -2,7 +2,7 @@ import { router, Stack } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { SlideInLeft, SlideInRight, SlideOutLeft, SlideOutRight, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { FadeInLeft, FadeInRight, FadeOutLeft, FadeOutRight, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -16,13 +16,14 @@ import { stepsFor, useOnboarding, type StepId } from '@/features/onboarding/stat
 import { ActivityStep, GoalStep, NameStep, WelcomeStep } from '@/features/onboarding/steps/Basics';
 import { BodyStep, fmtKg, TargetStep } from '@/features/onboarding/steps/BodySteps';
 import { PlanStep } from '@/features/onboarding/steps/PlanStep';
+import { EASE } from '@/features/onboarding/components/Bits';
 import { TargetsSection } from '@/features/profile/components/SettingsSections';
 import { useWhatsNew } from '@/features/whatsnew/store';
 import { today } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/lib/settings';
 import { BUILD_LABEL } from '@/lib/version';
-import { motion, radius, spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 
 /** One question per screen setup flow (~60 s). Answers persist per step. */
 export default function Onboarding() {
@@ -108,13 +109,13 @@ export default function Onboarding() {
       const st = stepsFor(g);
       setDir(1);
       useOnboarding.getState().set({ step: st[st.indexOf('goal') + 1] });
-    }, 380);
+    }, 450);
   };
 
   // progress bar
   const progress = useSharedValue(0);
   useEffect(() => {
-    progress.value = withSpring(idx / (steps.length - 1), motion.springSoft);
+    progress.value = withTiming(idx / (steps.length - 1), { duration: 420, easing: EASE });
   }, [idx, steps.length, progress]);
   const bar = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
 
@@ -158,7 +159,7 @@ export default function Onboarding() {
           setTimeout(() => {
             setDir(1);
             useOnboarding.getState().set({ step: 'plan' });
-          }, 380);
+          }, 450);
         }}
       />
     );
@@ -186,8 +187,8 @@ export default function Onboarding() {
         </View>
         <Animated.View
           key={step}
-          entering={(dir > 0 ? SlideInRight : SlideInLeft).springify().damping(20).mass(0.8)}
-          exiting={(dir > 0 ? SlideOutLeft : SlideOutRight).duration(200)}
+          entering={(dir > 0 ? FadeInRight : FadeInLeft).duration(340).delay(60).easing(EASE)}
+          exiting={(dir > 0 ? FadeOutLeft : FadeOutRight).duration(180)}
           style={{ flex: 1 }}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, padding: spacing.xl, paddingTop: spacing.lg }} showsVerticalScrollIndicator={false}>
             {content}

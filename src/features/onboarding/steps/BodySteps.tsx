@@ -1,35 +1,129 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolateColor, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
-import { Label, Segmented, Text } from '@/components';
+import { Label, Segmented, Text, useFontStyle } from '@/components';
 import { formatShortDate } from '@/lib/dates';
 import { kgToLb, lbToKg, trimNumber, type WeightUnit } from '@/lib/units';
-import { spacing, useTheme } from '@/theme';
-import { BigChip, PaceSlider } from '../components/Bits';
+import { radius, spacing, useTheme } from '@/theme';
+import { EASE, enterUp, GlideToggle, PaceSlider } from '../components/Bits';
 import { Ruler } from '../components/Ruler';
-import { PACE_KG_PER_WEEK, projectedDate, type Goal, type Pace, type Sex } from '../logic/plan';
+import { ageFromBirthYear, bmi, bmiCategory, PACE_KG_PER_WEEK, projectedDate, type BmiCategory, type Goal, type Pace, type Sex } from '../logic/plan';
 import { StepTitle } from './Basics';
 
 const CM_PER_IN = 2.54;
 export const ftIn = (inches: number) => `${Math.floor(Math.round(inches) / 12)}′${Math.round(inches) % 12}″`;
 
-function BigValue({ value, unit }: { value: string; unit?: string }) {
+function BigValue({ value, unit, active }: { value: string; unit?: string; active?: boolean }) {
+  const { c } = useTheme();
+  const heavy = useFontStyle('heavy');
+  const a = useSharedValue(active ? 1 : 0);
+  useEffect(() => {
+    a.value = withTiming(active ? 1 : 0, { duration: 220, easing: EASE });
+  }, [active, a]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: 1 + a.value * 0.08 }] }));
+  const color = useAnimatedStyle(() => ({ color: interpolateColor(a.value, [0, 1], [c.text, c.accent]) }));
   return (
-    <Text tabular weight="heavy" style={{ fontSize: 34 }} numberOfLines={1}>
-      {value}
+    <Animated.View style={[{ flexDirection: 'row', alignItems: 'baseline', transformOrigin: 'right' }, style]}>
+      <Animated.Text style={[{ fontSize: 32, fontVariant: ['tabular-nums'] }, heavy, color]} numberOfLines={1}>
+        {value}
+      </Animated.Text>
       {unit ? <Text size="md" color="textSecondary">{` ${unit}`}</Text> : null}
-    </Text>
+    </Animated.View>
+  );
+}
+
+/** A card holding one value + its ruler; the border lights up while the ruler is moving. */
+function MeasureCard({ label, value, unit, index, extra, children }: { label: string; value: string; unit?: string; index: number; extra?: React.ReactNode; children: (onActive: (a: boolean) => void) => React.ReactNode }) {
+  const { c } = useTheme();
+  const [active, setActive] = useState(false);
+  const a = useSharedValue(0);
+  useEffect(() => {
+    a.value = withTiming(active ? 1 : 0, { duration: 220, easing: EASE });
+  }, [active, a]);
+  const border = useAnimatedStyle(() => ({ borderColor: interpolateColor(a.value, [0, 1], [c.border, c.accent]) }));
+  return (
+    <Animated.View entering={enterUp(120 + index * 70)}>
+      <Animated.View style={[{ backgroundColor: c.surface, borderRadius: radius.card, borderWidth: 1.5, paddingTop: spacing.md, overflow: 'hidden' }, border]}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, gap: spacing.sm }}>
+          <Label>{label}</Label>
+          {extra}
+          <BigValue value={value} unit={unit} active={active} />
+        </View>
+        {children(setActive)}
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+/** Live "31 yrs · BMI 24.6 · Healthy range" pill; the dot color glides between ranges. */
+function LiveSummary({ age, kg, cm }: { age: number; kg: number; cm: number }) {
+  const { c } = useTheme();
+  const value = bmi(kg, cm);
+  const cat = bmiCategory(value);
+  const meta: Record<BmiCategory, { label: string; color: string; idx: number }> = {
+    under: { label: 'Below healthy range', color: c.water, idx: 0 },
+    healthy: { label: 'Healthy range', color: c.success, idx: 1 },
+    over: { label: 'Above healthy range', color: c.warning, idx: 2 },
+    obese: { label: 'Well above range', color: c.danger, idx: 3 },
+  };
+  const t = useSharedValue(meta[cat].idx);
+  useEffect(() => {
+    t.value = withTiming(meta[cat].idx, { duration: 400, easing: EASE });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cat]);
+  const colors = [meta.under.color, meta.healthy.color, meta.over.color, meta.obese.color];
+  const dot = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(t.value, [0, 1, 2, 3], colors) }));
+  return (
+    <Animated.View entering={enterUp(380)} style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
+      <Animated.View style={[{ width: 10, height: 10, borderRadius: 5 }, dot]} />
+      <Text size="sm" weight="semibold" tabular>
+        {age} yrs · BMI {value.toFixed(1)}
+      </Text>
+      <Text size="sm" color="textSecondary">
+        · {meta[cat].label}
+      </Text>
+    </Animated.View>
   );
 }
 
 /** Weight ruler in the user's unit; value stays in kg. */
-export function WeightRuler({ kg, unit, onChange, minKg = 30, maxKg = 250, width }: { kg: number; unit: WeightUnit; onChange: (kg: number) => void; minKg?: number; maxKg?: number; width: number }) {
+export function WeightRuler({
+  kg,
+  unit,
+  onChange,
+  minKg = 30,
+  maxKg = 250,
+  width,
+  fadeColor,
+  onActiveChange,
+}: {
+  kg: number;
+  unit: WeightUnit;
+  onChange: (kg: number) => void;
+  minKg?: number;
+  maxKg?: number;
+  width: number;
+  fadeColor?: 'bg' | 'surface';
+  onActiveChange?: (a: boolean) => void;
+}) {
   if (unit === 'lb') {
-    return <Ruler width={width} min={Math.ceil(kgToLb(minKg))} max={Math.floor(kgToLb(maxKg))} step={1} labelEvery={10} value={Math.round(kgToLb(kg))} onChange={(lb) => onChange(Math.round(lbToKg(lb) * 10) / 10)} />;
+    return (
+      <Ruler
+        width={width}
+        fadeColor={fadeColor}
+        onActiveChange={onActiveChange}
+        min={Math.ceil(kgToLb(minKg))}
+        max={Math.floor(kgToLb(maxKg))}
+        step={1}
+        labelEvery={10}
+        value={Math.round(kgToLb(kg))}
+        onChange={(lb) => onChange(Math.round(lbToKg(lb) * 10) / 10)}
+      />
+    );
   }
-  return <Ruler width={width} min={Math.ceil(minKg * 2) / 2} max={Math.floor(maxKg * 2) / 2} step={0.5} labelEvery={10} value={Math.round(kg * 2) / 2} onChange={onChange} />;
+  return <Ruler width={width} fadeColor={fadeColor} onActiveChange={onActiveChange} min={Math.ceil(minKg * 2) / 2} max={Math.floor(maxKg * 2) / 2} step={0.5} labelEvery={10} value={Math.round(kg * 2) / 2} onChange={onChange} />;
 }
 
 export const fmtKg = (kg: number, unit: WeightUnit) => (unit === 'lb' ? String(Math.round(kgToLb(kg))) : trimNumber(Math.round(kg * 2) / 2, 1));
@@ -45,48 +139,49 @@ type BodyProps = {
   onUnit: (u: WeightUnit) => void;
 };
 
-/** Sex, birth year, height, weight — rulers, no typing. */
+/** Sex, birth year, height, weight — glide toggle + rulers in cards that light up, with a live summary. */
 export function BodyStep({ name, sex, birthYear, heightCm, weightKg, unit, onChange, onUnit }: BodyProps) {
   const { width } = useWindowDimensions();
-  const w = width - spacing.xl * 2;
+  const w = width - spacing.xl * 2 - 3;
   const thisYear = new Date().getFullYear();
   return (
-    <View style={{ gap: spacing.lg }}>
-      <StepTitle title={name ? `A bit about you, ${name}` : 'A bit about you'} sub="Scroll the rulers — no typing needed." />
-      <View style={{ flexDirection: 'row', gap: spacing.md }}>
-        <BigChip label="Male" icon="male" selected={sex === 'male'} onPress={() => onChange({ sex: 'male' })} />
-        <BigChip label="Female" icon="female" selected={sex === 'female'} onPress={() => onChange({ sex: 'female' })} />
-      </View>
-      <View style={{ gap: spacing.xs }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-          <Label>Born in</Label>
-          <BigValue value={String(birthYear)} />
-        </View>
-        <Ruler width={w} min={1930} max={thisYear - 13} step={1} labelEvery={10} value={birthYear} onChange={(v) => onChange({ birthYear: v })} />
-      </View>
-      <View style={{ gap: spacing.xs }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-          <Label>Height</Label>
-          <BigValue value={unit === 'lb' ? ftIn(heightCm / CM_PER_IN) : String(Math.round(heightCm))} unit={unit === 'lb' ? undefined : 'cm'} />
-        </View>
-        {unit === 'lb' ? (
-          <Ruler width={w} min={48} max={90} step={1} labelEvery={12} formatLabel={(v) => ftIn(v)} value={Math.round(heightCm / CM_PER_IN)} onChange={(v) => onChange({ heightCm: Math.round(v * CM_PER_IN * 10) / 10 })} />
-        ) : (
-          <Ruler width={w} min={120} max={220} step={1} labelEvery={10} value={Math.round(heightCm)} onChange={(v) => onChange({ heightCm: v })} />
-        )}
-      </View>
-      <View style={{ gap: spacing.xs }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: spacing.md }}>
-          <Label>Weight</Label>
-          <View style={{ flex: 1, alignItems: 'center' }}>
-            <View style={{ width: 120 }}>
-              <Segmented<WeightUnit> value={unit} onChange={onUnit} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} />
-            </View>
+    <View style={{ gap: spacing.md }}>
+      <StepTitle title={name ? `A bit about you, ${name}` : 'A bit about you'} sub="Slide the rulers — no typing needed." />
+      <Animated.View entering={enterUp(60)}>
+        <GlideToggle<Sex>
+          value={sex}
+          onChange={(v) => onChange({ sex: v })}
+          options={[
+            { value: 'male', label: 'Male', icon: 'male' },
+            { value: 'female', label: 'Female', icon: 'female' },
+          ]}
+        />
+      </Animated.View>
+      <MeasureCard index={0} label="Born in" value={String(birthYear)}>
+        {(onActive) => <Ruler width={w} fadeColor="surface" onActiveChange={onActive} min={1930} max={thisYear - 13} step={1} labelEvery={10} value={birthYear} onChange={(v) => onChange({ birthYear: v })} />}
+      </MeasureCard>
+      <MeasureCard index={1} label="Height" value={unit === 'lb' ? ftIn(heightCm / CM_PER_IN) : String(Math.round(heightCm))} unit={unit === 'lb' ? undefined : 'cm'}>
+        {(onActive) =>
+          unit === 'lb' ? (
+            <Ruler width={w} fadeColor="surface" onActiveChange={onActive} min={48} max={90} step={1} labelEvery={12} formatLabel={(v) => ftIn(v)} value={Math.round(heightCm / CM_PER_IN)} onChange={(v) => onChange({ heightCm: Math.round(v * CM_PER_IN * 10) / 10 })} />
+          ) : (
+            <Ruler width={w} fadeColor="surface" onActiveChange={onActive} min={120} max={220} step={1} labelEvery={10} value={Math.round(heightCm)} onChange={(v) => onChange({ heightCm: v })} />
+          )
+        }
+      </MeasureCard>
+      <MeasureCard
+        index={2}
+        label="Weight"
+        value={fmtKg(weightKg, unit)}
+        unit={unit}
+        extra={
+          <View style={{ width: 104 }}>
+            <Segmented<WeightUnit> value={unit} onChange={onUnit} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} />
           </View>
-          <BigValue value={fmtKg(weightKg, unit)} unit={unit} />
-        </View>
-        <WeightRuler width={w} kg={weightKg} unit={unit} onChange={(kg) => onChange({ weightKg: kg })} />
-      </View>
+        }>
+        {(onActive) => <WeightRuler width={w} fadeColor="surface" onActiveChange={onActive} kg={weightKg} unit={unit} onChange={(kg) => onChange({ weightKg: kg })} />}
+      </MeasureCard>
+      <LiveSummary age={ageFromBirthYear(birthYear)} kg={weightKg} cm={heightCm} />
     </View>
   );
 }
@@ -151,17 +246,24 @@ export function TargetStep({
   return (
     <View style={{ gap: spacing.lg }}>
       <StepTitle title={lose ? 'Where do you want to land?' : 'What are you building up to?'} />
-      <View style={{ gap: spacing.xs }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-          <Label>Goal weight</Label>
-          <BigValue value={fmtKg(goalWeightKg, unit)} unit={unit} />
-        </View>
-        <WeightRuler width={w} kg={goalWeightKg} unit={unit} minKg={lose ? 30 : weightKg + 0.5} maxKg={lose ? weightKg - 0.5 : 250} onChange={(kg) => onChange({ goalWeightKg: kg })} />
-      </View>
-      <View style={{ gap: spacing.sm }}>
+      <MeasureCard index={0} label="Goal weight" value={fmtKg(goalWeightKg, unit)} unit={unit}>
+        {(onActive) => (
+          <WeightRuler
+            width={w - 3}
+            fadeColor="surface"
+            onActiveChange={onActive}
+            kg={goalWeightKg}
+            unit={unit}
+            minKg={lose ? 30 : weightKg + 0.5}
+            maxKg={lose ? weightKg - 0.5 : 250}
+            onChange={(kg) => onChange({ goalWeightKg: kg })}
+          />
+        )}
+      </MeasureCard>
+      <Animated.View entering={enterUp(200)} style={{ gap: spacing.sm }}>
         <Label>Pace</Label>
         <PaceSlider<Pace> value={pace} onChange={(p) => onChange({ pace: p })} options={(['slow', 'steady', 'fast'] as Pace[]).map((p) => ({ value: p, label: PACE_LABEL[p], sub: rate(p) }))} />
-      </View>
+      </Animated.View>
       <View style={{ gap: spacing.sm, alignItems: 'center' }}>
         <Projection fromKg={weightKg} toKg={goalWeightKg} weeks={weeks} />
         <Text weight="bold" align="center" size="lg">

@@ -122,3 +122,20 @@ export function explainPlan(p: Plan, goal: Goal, fmtWeight: (kg: number) => stri
     ? `${diff} kcal under your daily burn of ${maint} — about ${rate} lighter each week${p.capped ? ' (kept at a safe pace)' : ''}.`
     : `${diff} kcal over your daily burn of ${maint} — about ${rate} gained each week, mostly muscle if you train${p.capped ? ' (kept at a lean pace)' : ''}.`;
 }
+
+export type BmiCategory = 'under' | 'healthy' | 'over' | 'obese';
+
+/** Body-mass index (kg / m²), one decimal. 0 for invalid input. */
+export function bmi(weightKg: number, heightCm: number): number {
+  if (!(weightKg > 0) || !(heightCm > 0)) return 0;
+  const m = heightCm / 100;
+  return Math.round((weightKg / (m * m)) * 10) / 10;
+}
+
+/** WHO adult categories: < 18.5 under, < 25 healthy, < 30 over, else obese. */
+export function bmiCategory(value: number): BmiCategory {
+  if (value < 18.5) return 'under';
+  if (value < 25) return 'healthy';
+  if (value < 30) return 'over';
+  return 'obese';
+}

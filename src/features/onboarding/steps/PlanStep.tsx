@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
 import { AnimatedNumber, Label, ProgressBar, Ring, Text } from '@/components';
 import { haptic } from '@/lib/haptics';
 import { formatWater, type WaterUnit } from '@/lib/units';
 import { radius, spacing, useTheme, type ColorTokens } from '@/theme';
+import { enterUp } from '../components/Bits';
 import { Confetti } from '../components/Confetti';
 import type { Plan } from '../logic/plan';
 
@@ -28,7 +29,7 @@ function Building() {
 
 function MacroRow({ label, grams, color, index }: { label: string; grams: number; color: keyof ColorTokens; index: number }) {
   return (
-    <Animated.View entering={FadeInDown.delay(500 + index * 150).springify().damping(16)} style={{ gap: 6 }}>
+    <Animated.View entering={enterUp(500 + index * 150)} style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Text weight="semibold">{label}</Text>
         <AnimatedNumber value={grams} weight="bold" format={(n) => `${Math.round(n)} g`} duration={1000} />
@@ -51,7 +52,7 @@ export function PlanStep({ name, plan, explanation, waterUnit }: { name: string;
   if (!revealed) return <Building />;
   return (
     <View style={{ gap: spacing.lg }}>
-      <Animated.View entering={FadeInDown.springify().damping(16)} style={{ gap: spacing.xs }}>
+      <Animated.View entering={enterUp()} style={{ gap: spacing.xs }}>
         <Text weight="heavy" style={{ fontSize: 30 }}>
           {name ? `Your plan, ${name}` : 'Your plan'}
         </Text>
@@ -70,7 +71,7 @@ export function PlanStep({ name, plan, explanation, waterUnit }: { name: string;
         <MacroRow index={1} label="Carbs" grams={plan.carbs_g} color="carbs" />
         <MacroRow index={2} label="Fat" grams={plan.fat_g} color="fat" />
       </View>
-      <Animated.View entering={FadeInDown.delay(1000).springify()} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Animated.View entering={enterUp(1000)} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Label>Water goal</Label>
         <Text weight="bold" color="water">
           {formatWater(plan.waterMl, waterUnit)}

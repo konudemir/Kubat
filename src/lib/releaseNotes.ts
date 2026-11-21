@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-21.1',
+    title: 'Smoother setup',
+    notes: [
+      'Picking your goal and activity now glides smoothly instead of bouncing',
+      'Calmer rulers: a light tick every few steps instead of constant vibration',
+      'Rulers come alive: the marks swell as they pass the center and the number lights up while you slide',
+      'New live summary shows your age and BMI range as you set height and weight',
+      'Smooth sliding switch for male / female',
+    ],
+  },
+  {
     label: '2026-11-20.10',
     title: 'Polish & fixes',
     notes: [

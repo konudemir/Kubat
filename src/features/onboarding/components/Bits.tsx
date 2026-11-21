@@ -1,35 +1,39 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming, ZoomIn } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 
-import { PressableScale, Text } from '@/components';
+import { Text } from '@/components';
 import { haptic } from '@/lib/haptics';
-import { motion, radius, spacing, useTheme, type ColorTokens } from '@/theme';
+import { radius, spacing, useTheme, type ColorTokens } from '@/theme';
 
-/** "Kubat" wordmark: letters spring in one by one, then a soft pulse. */
+/** Onboarding motion: eased, no overshoot (springs made selections wobble). */
+export const EASE = Easing.out(Easing.cubic);
+export const enterUp = (delay = 0) => FadeInDown.duration(380).delay(delay).easing(EASE);
+
+/** "Kubat" wordmark: letters glide in one by one, then one soft breath. */
 export function Wordmark() {
   const { c } = useTheme();
   const pulse = useSharedValue(1);
   useEffect(() => {
-    pulse.value = withSequence(withTiming(1, { duration: 900 }), withSpring(1.06, { damping: 6 }), withSpring(1, { damping: 10 }));
+    pulse.value = withDelay(900, withSequence(withTiming(1.03, { duration: 260, easing: EASE }), withTiming(1, { duration: 360, easing: Easing.inOut(Easing.quad) })));
   }, [pulse]);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
   return (
     <Animated.View style={[{ flexDirection: 'row', alignItems: 'flex-end' }, style]}>
       {'Kubat'.split('').map((ch, i) => (
-        <Animated.View key={i} entering={FadeInDown.delay(120 + i * 90).springify().damping(12)}>
+        <Animated.View key={i} entering={FadeInDown.duration(480).delay(120 + i * 80).easing(EASE)}>
           <Text weight="heavy" style={{ fontSize: 64, letterSpacing: -2, color: i === 0 ? c.accent : c.text }}>
             {ch}
           </Text>
         </Animated.View>
       ))}
-      <Animated.View entering={ZoomIn.delay(700).springify()} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: c.accent, marginLeft: 4, marginBottom: 16 }} />
+      <Animated.View entering={FadeIn.duration(400).delay(650)} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: c.accent, marginLeft: 4, marginBottom: 16 }} />
     </Animated.View>
   );
 }
 
-/** Big tappable choice card (goal, activity). */
+/** Big tappable choice card (goal, activity). Selection cross-fades colors and lifts slightly — no bounce. */
 export function ChoiceCard({
   icon,
   title,
@@ -48,78 +52,101 @@ export function ChoiceCard({
   index?: number;
 }) {
   const { c } = useTheme();
-  const s = useSharedValue(1);
-  const style = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
+  const sel = useSharedValue(selected ? 1 : 0);
+  const press = useSharedValue(0);
+  useEffect(() => {
+    sel.value = withTiming(selected ? 1 : 0, { duration: 240, easing: EASE });
+  }, [selected, sel]);
+  const from = { bg: c.surface, border: c.border };
+  const to = { bg: c.accentSoft, border: c.accent };
+  const card = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(sel.value, [0, 1], [from.bg, to.bg]),
+    borderColor: interpolateColor(sel.value, [0, 1], [from.border, to.border]),
+    transform: [{ scale: 1 - press.value * 0.02 + sel.value * 0.01 }],
+  }));
+  const iconBox = useAnimatedStyle(() => ({ transform: [{ scale: 1 + sel.value * 0.08 }] }));
   return (
-    <Animated.View entering={FadeInDown.delay(80 + index * 70).springify().damping(16)} style={style}>
+    <Animated.View entering={enterUp(60 + index * 60)}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected }}
+        onPressIn={() => press.set(withTiming(1, { duration: 120, easing: EASE }))}
+        onPressOut={() => press.set(withTiming(0, { duration: 200, easing: EASE }))}
         onPress={() => {
-          haptic.select();
-          s.set(withSequence(withSpring(0.95, { damping: 20, stiffness: 500 }), withSpring(1, { damping: 8 })));
+          if (!selected) haptic.select();
           onPress();
-        }}
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing.lg,
-          padding: spacing.lg,
-          minHeight: 84,
-          borderRadius: radius.card,
-          borderWidth: 2,
-          borderColor: selected ? c.accent : c.border,
-          backgroundColor: selected ? c.accentSoft : c.surface,
         }}>
-        <View style={{ width: 52, height: 52, borderRadius: radius.lg, backgroundColor: c.surfaceRaised, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={icon} size={26} color={c[tint]} />
-        </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text size="lg" weight="bold">
-            {title}
-          </Text>
-          {subtitle ? (
-            <Text size="sm" color="textSecondary">
-              {subtitle}
+        <Animated.View style={[{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg, minHeight: 84, borderRadius: radius.card, borderWidth: 2 }, card]}>
+          <Animated.View style={[{ width: 52, height: 52, borderRadius: radius.lg, backgroundColor: c.surfaceRaised, alignItems: 'center', justifyContent: 'center' }, iconBox]}>
+            <Ionicons name={icon} size={26} color={c[tint]} />
+          </Animated.View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text size="lg" weight="bold">
+              {title}
             </Text>
-          ) : null}
-        </View>
-        <Ionicons name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={selected ? c.accent : c.border} />
+            {subtitle ? (
+              <Text size="sm" color="textSecondary">
+                {subtitle}
+              </Text>
+            ) : null}
+          </View>
+          <View style={{ width: 26, height: 26, alignItems: 'center', justifyContent: 'center' }}>
+            {selected ? (
+              <Animated.View key="on" entering={FadeIn.duration(200)}>
+                <Ionicons name="checkmark-circle" size={26} color={c.accent} />
+              </Animated.View>
+            ) : (
+              <Ionicons name="ellipse-outline" size={26} color={c.border} />
+            )}
+          </View>
+        </Animated.View>
       </Pressable>
     </Animated.View>
   );
 }
 
-/** Big chip used for sex selection. */
-export function BigChip({ label, icon, selected, onPress }: { label: string; icon: keyof typeof Ionicons.glyphMap; selected: boolean; onPress: () => void }) {
+/** Two-option toggle with a pill that glides to the selection (sex: male / female). */
+export function GlideToggle<T extends string>({ options, value, onChange }: { options: { value: T; label: string; icon: keyof typeof Ionicons.glyphMap }[]; value: T | null; onChange: (v: T) => void }) {
   const { c } = useTheme();
+  const [w, setW] = useState(0);
+  const idx = options.findIndex((o) => o.value === value);
+  const seg = w > 0 ? (w - 8) / options.length : 0;
+  const x = useSharedValue(Math.max(0, idx) * seg);
+  const shown = useSharedValue(idx >= 0 ? 1 : 0);
+  useEffect(() => {
+    if (idx >= 0) x.value = withTiming(idx * seg, { duration: 280, easing: EASE });
+    shown.value = withTiming(idx >= 0 ? 1 : 0, { duration: 220 });
+  }, [idx, seg, x, shown]);
+  const pill = useAnimatedStyle(() => ({ opacity: shown.value, transform: [{ translateX: x.value }] }));
   return (
-    <PressableScale
-      onPress={() => {
-        haptic.select();
-        onPress();
-      }}
-      style={{
-        flex: 1,
-        height: 56,
-        flexDirection: 'row',
-        gap: spacing.sm,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: radius.pill,
-        borderWidth: 2,
-        borderColor: selected ? c.accent : c.border,
-        backgroundColor: selected ? c.accentSoft : c.surface,
-      }}>
-      <Ionicons name={icon} size={20} color={selected ? c.accent : c.textSecondary} />
-      <Text weight="bold" color={selected ? 'accent' : 'text'}>
-        {label}
-      </Text>
-    </PressableScale>
+    <View
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      style={{ flexDirection: 'row', height: 58, padding: 4, borderRadius: radius.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
+      {seg > 0 ? <Animated.View style={[{ position: 'absolute', top: 4, bottom: 4, left: 4, width: seg, borderRadius: radius.pill, backgroundColor: c.accent }, pill]} /> : null}
+      {options.map((o) => {
+        const sel = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="button"
+            accessibilityState={{ selected: sel }}
+            onPress={() => {
+              if (!sel) haptic.select();
+              onChange(o.value);
+            }}
+            style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm }}>
+            <Ionicons name={o.icon} size={19} color={sel ? c.onAccent : c.textSecondary} />
+            <Text weight="bold" color={sel ? 'onAccent' : 'text'}>
+              {o.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
-/** 3-stop slider (slow / steady / fast): tap or drag-free stops with a springy knob. */
+/** 3-stop slider (slow / steady / fast) with a knob that glides between stops. */
 export function PaceSlider<T extends string>({ options, value, onChange }: { options: { value: T; label: string; sub: string }[]; value: T; onChange: (v: T) => void }) {
   const { c } = useTheme();
   const [w, setW] = useState(0);
@@ -127,7 +154,7 @@ export function PaceSlider<T extends string>({ options, value, onChange }: { opt
   const seg = options.length > 1 ? w / (options.length - 1) : 0;
   const x = useSharedValue(0);
   useEffect(() => {
-    x.value = withSpring(idx * seg, motion.spring);
+    x.value = withTiming(idx * seg, { duration: 300, easing: EASE });
   }, [idx, seg, x]);
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value - 14 }] }));
   const fill = useAnimatedStyle(() => ({ width: x.value }));

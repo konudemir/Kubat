@@ -1,14 +1,14 @@
 import { TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Text, useFontStyle } from '@/components';
 import { font, radius, spacing, useTheme } from '@/theme';
-import { ChoiceCard, Wordmark } from '../components/Bits';
+import { ChoiceCard, enterUp, Wordmark } from '../components/Bits';
 import type { Activity, Goal } from '../logic/plan';
 
 export function StepTitle({ title, sub }: { title: string; sub?: string }) {
   return (
-    <Animated.View entering={FadeInDown.springify().damping(16)} style={{ gap: spacing.xs }}>
+    <Animated.View entering={enterUp()} style={{ gap: spacing.xs }}>
       <Text weight="heavy" style={{ fontSize: font.xxl + 2, lineHeight: font.xxl + 10 }}>
         {title}
       </Text>

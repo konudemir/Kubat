@@ -166,6 +166,10 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   deficit ≤ min(25 % TDEE, 1000), surplus ≤ min(15 % TDEE, 500); floor 1200 (f) / 1500 (m); protein 2.2/1.8/2.0 g/kg
   (lose/maintain/gain, ≤ 40 % kcal), fat 25 %, rest carbs; water 35 ml/kg (2–4 l).
   Known limitation: `onboarding_completed` is only pulled on first sign-in per device (like all profile settings).
+  **Motion rule for onboarding: no springs/bounces** (the owner found them shaky) — use `EASE`/`enterUp()` from
+  `components/Bits.tsx` (eased timing, no overshoot). Rulers: ticks swell near the center (RN Animated, native driver),
+  edge fades, majors on round values (`logic/ruler.ts`), haptic only every 5 steps (throttled) + once when settled.
+  Body step: `GlideToggle` (sex), `MeasureCard` (border/value light up while its ruler moves), live age · BMI pill.
 - **Calendar**: markers = workout (accent), diet (success within ±10 % of the kcal target, warning outside), weigh-in/measurement
   (fat/purple). Workouts land on the LOCAL day of `started_at`. Shared picker: `components/CalendarSheet` (+ `MonthGrid`, swipe
   to change month); `DayPickerSheet` adds markers and is used by Diet's DateNav and Workout history. Entry points: Today header
@@ -187,7 +191,7 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **Local DB check**: Postgres 16 exists in cloud sessions — apply all migrations to a scratch DB with a stub `auth` schema
   (`auth.users`, `auth.uid()` from `request.jwt.claim.sub`, roles `authenticated`/`anon`) to test SQL + RLS before pushing.
 - **What's new**: `WhatsNewHost` (root layout, signed-in only) compares `BUILD_LABEL` with the persisted last-seen label
-  (`kubat-whatsnew`) and shows every entry since then (first run: only the current one).
+  (`kubat-whatsnew`) and shows every entry since then (never seen anything → everything after `NOTES_BASELINE` = 2026-11-20.4).
 
 ## Decisions & assumptions (made autonomously)
 
