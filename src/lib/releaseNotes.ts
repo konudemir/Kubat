@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-22.5',
+    title: 'New colors: Desert Clay and Ember Night',
+    notes: [
+      'Light mode is now Desert Clay: warm clay tones with a terracotta accent',
+      'Dark mode is now Ember Night: warm charcoal with a glowing amber accent',
+      'Theme is now just Light or Dark (Light by default). If you used System, you are now on Light',
+      'The palette preview is gone from Preferences',
+    ],
+  },
+  {
     label: '2026-11-22.4',
     title: 'Your profile everywhere, honest streaks',
     notes: [

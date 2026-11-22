@@ -20,7 +20,7 @@ import { supabase } from '@/lib/supabase';
  * Clear ALL local per-user state: query cache (memory + persisted), offline
  * queue (pending + rejected), in-progress workout/run, drafts, onboarding
  * answers, per-exercise rest and every synced setting. Device-only preferences
- * (theme, units, clipboard permission, palette) are kept.
+ * (theme, units, clipboard permission) are kept.
  */
 export async function clearLocal() {
   await queryClient.cancelQueries();
@@ -33,9 +33,9 @@ export async function clearLocal() {
   useMealDraft.getState().reset('', 'breakfast');
   useOnboarding.setState(useOnboarding.getInitialState());
   useRestPrefs.setState({ byExercise: {} });
-  const { theme, units, clipboardAccess, paletteId, keepAwakeOnRun } = useSettings.getState();
+  const { theme, units, clipboardAccess, keepAwakeOnRun } = useSettings.getState();
   useSettings.getState().reset();
-  useSettings.getState().set({ theme, units, clipboardAccess, paletteId, keepAwakeOnRun });
+  useSettings.getState().set({ theme, units, clipboardAccess, keepAwakeOnRun });
   useLocalOwner.setState({ owner: null });
   await cancelWeighReminder();
 }

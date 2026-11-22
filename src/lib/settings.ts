@@ -5,7 +5,7 @@ import { persist } from 'zustand/middleware';
 import { zustandStorage } from './storage';
 import { defaultUnitsForRegion, type Units } from './units';
 
-export type ThemePref = 'system' | 'light' | 'dark';
+export type ThemePref = 'light' | 'dark';
 
 /** Reading the clipboard for AI meal answers: not asked yet / allowed / never. Device-only. */
 export type ClipboardAccess = 'ask' | 'allow' | 'never';
@@ -75,8 +75,6 @@ export type SettingsState = {
   clipboardAccess: ClipboardAccess;
   /** Privacy Notice version last shown on this device (an updated notice is shown once). Device-only. */
   privacyNoticeSeen: string | null;
-  /** TEMPORARY palette preview (theme/palettes.ts); null = the real theme. Device-only, not synced. */
-  paletteId: string | null;
   /** Set once the profile row was pulled from Supabase for this user. */
   hydratedForUser: string | null;
   set: (patch: Partial<Omit<SettingsState, 'set' | 'reset'>>) => void;
@@ -111,7 +109,6 @@ const defaults = () => ({
   weighReminder: { enabled: false, hour: 7, minute: 30 } as WeighReminder,
   keepAwakeOnRun: true,
   clipboardAccess: 'ask' as ClipboardAccess,
-  paletteId: null as string | null,
   privacyNoticeSeen: null as string | null,
   hydratedForUser: null as string | null,
 });
@@ -127,14 +124,18 @@ export const useSettings = create<SettingsState>()(
     {
       name: 'kubat-settings',
       storage: zustandStorage,
-      version: 3,
+      version: 4,
       // v2: light mode became the default — move existing installs to light once.
       // v3: Ink & Mint / Midnight Lime became the defaults — drop any preview palette once.
+      // v4: Desert Clay / Ember Night; preview palettes and the System theme removed (System → Light).
       migrate: (persisted, version) => {
         if (!persisted || typeof persisted !== 'object') return persisted as SettingsState;
         let s = persisted as Partial<SettingsState>;
         if (version < 2) s = { ...s, theme: 'light' };
-        if (version < 3) s = { ...s, paletteId: null };
+        if (version < 4) {
+          const { paletteId: _p, ...rest } = s as Partial<SettingsState> & { paletteId?: unknown };
+          s = { ...rest, theme: s.theme === 'dark' ? 'dark' : 'light' };
+        }
         return s as SettingsState;
       },
     },

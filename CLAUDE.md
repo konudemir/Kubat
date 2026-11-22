@@ -157,15 +157,15 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
     `sm 8` (inputs, set rows) / `md 14` (buttons, chips, tiles) / `lg 22` (cards, sheets, tab bar) + `pill` for circles;
     `control` heights 32/36/48/56; `icon` sizes 16/20/24 + one stroke (1.75); `elevation` 0–3 = bg / surface / surfaceRaised
     (no shadows); `motion` fast 150 / base 220, critically damped spring (no overshoot), `pressScale 0.98`, `pressedOpacity 0.6`.
-  - **Color — "Ink & Mint" (light) + "Midnight Lime" (dark)** (owner's pick, 2026-11-21.11; light is the default):
-    Light = near-white paper `#F1F2EF`, white cards, ink text, **ink buttons** (`accent #121318`, so actions never compete with
-    data) and vivid mint calories `#0A8C68`. Dark = near-black `#0D100E`, electric lime accent + calories `#C5F23A` (ink text on it).
+  - **Color — "Desert Clay" (light) + "Ember Night" (dark)** (owner's pick, 2026-11-22.5; light is the default; Theme is
+    Light/Dark only — no System). Light = clay paper `#F1E6DA`, cream cards, terracotta accent + calories `#B0431F`.
+    Dark = warm charcoal `#15110E`, amber accent + calories `#FF9F43` (dark text on it).
     **Category colors, used the same everywhere** (rings, bars, charts, calendar dots, tags): calories = mint/lime, protein =
     raspberry, carbs = honey, fat = violet (light) / teal (dark), water = blue, workouts = ember (also runs/route). Key cards use a
     soft category tint (`Card tone="calories" | "water" | "workouts"` → `…Soft`): calorie card, water card, Workouts "This week".
     Weight/body data is neutral ink. Selection states are neutral-inverted (ink fill). Semantic success/warning/danger only where
     they mean something. `__tests__/contrast.test.ts` checks AA text on every surface and tint, 3:1 for category colors, both
-    themes. Settings v3 clears any preview palette once. Splash/native colors live in app.config.ts (needs a new APK — not done).
+    themes. Settings v4 drops the old palette preview and maps System → Light. Splash/native colors live in app.config.ts (needs a new APK — not done).
   - **Type**: Inter, tabular figures on every `<Text>` and `useFontStyle()` input. `<Num value unit>` = big number + smaller muted
     unit on the same baseline ("82.4 kg"); xl/display numbers are bold for contrast. The wordmark size is `brand.wordmark`. `Label` = small muted sentence-case label; `Caps` = table headers only.
     Weights: regular/medium/semibold/bold (no 800).
@@ -363,7 +363,7 @@ calories, meals, workouts: **special-category data** (GDPR Art. 9 / KVKK Art. 6)
 - **Expo owner = `konudemirs-team`**: the given EAS project id belongs to that account (not the personal `konudemir` account); EAS refuses a mismatched `owner`.
 - **Expo SDK 58** (latest stable at creation). `typedRoutes` off so `tsc` gives the same result locally and in CI.
 - **Charts are custom SVG** (`src/components/Charts.tsx`) instead of react-native-gifted-charts: no extra native peer deps (it wants linear-gradient libs), full token theming, pure JS. Swap later if desired (OTA if pure JS).
-- **Theme default = light** (light-first since 2026-11-21.9; Ink & Mint / Midnight Lime since .11); user can choose System/Light/Dark.
+- **Theme default = light** (light-first since 2026-11-21.9; Desert Clay / Ember Night since 2026-11-22.5); user can choose Light or Dark.
 - **Forgot password** uses a 6-digit recovery **code** (OTP) entered in-app — requires the Supabase "Reset password" email template to include `{{ .Token }}` (SETUP.md). No deep links needed.
 - **Delete account** (2026-11-21): the `delete-account` Edge Function deletes all rows and the auth user. "Delete all data" keeps the login.
 - **React-Compiler lint rules** (`react-hooks/set-state-in-effect`, `purity`, `refs`, `preserve-manual-memoization`) are warnings, not errors — the compiler isn't enabled.
@@ -389,15 +389,10 @@ Native-only items parked until a new APK is acceptable. **Before publishing on G
 - Release build hardening review (production profile: AAB, `distribution: store`, versionCode).
 - `expo-sharing`: share the export as a real .json file (today: text share + Save as file).
 - Splash / window background / notification color in `app.config.ts` are still the old navy (`#0B1220`, `#22D3EE`) → switch to
-  Ink & Mint / Midnight Lime (light splash `#F1F2EF`, dark `#0D100E`, notification accent `#0A8C68`) with the next APK.
+  Desert Clay / Ember Night (light splash `#F1E6DA`, dark `#15110E`, notification accent `#B0431F`) with the next APK.
 
 ## TODO
 
-- **TEMPORARY palette preview (2026-11-21.10)** — owner picked Ink & Mint + Midnight Lime (now the tokens.ts defaults, .11); the preview
-  screen stays until the owner asks to remove it: `src/theme/palettes.ts` (10 candidates, `build()` derives tints; contrast-tested in
-  `theme/__tests__/palettes.test.ts`), `settings.paletteId` (device-only, overrides Theme in `AppThemeProvider`), `app/palettes.tsx`,
-  Preferences row "Palettes (preview)". When the owner picks one light + one dark: copy their colors into `lightColors` /
-  `darkColors` in tokens.ts, then delete palettes.ts, its test, the screen, the row and `paletteId` (bump settings version).
 
 - Legal: everything in `docs/security-legal-report.md` part 4 (controller details, lawyer review, VERBİS, DPAs, transfers, SMTP).
 - Drop the unused `weigh_ins.note` / `body_measurements.note` columns once no installed build sends them (stop sending first).
