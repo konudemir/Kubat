@@ -7,6 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { control, spacing, useTheme } from '@/theme';
 import { useTabBarSpace } from './Screen';
 import { Text } from './Text';
+import { ProfileAvatar } from './ProfileAvatar';
 
 type Props = {
   title: string;
@@ -24,7 +25,8 @@ const COMPACT_H = control.lg;
 
 /**
  * Tab root screen with a large title that collapses into a compact top bar
- * on scroll (reanimated). Reserves space for the floating tab bar.
+ * on scroll (reanimated). Reserves space for the floating tab bar. The
+ * profile avatar (tap → Profile) is always in the top right of both bars.
  */
 export function TabScreen({ title, subtitle, right, header, children, onRefresh, refreshing = false }: Props) {
   const { c } = useTheme();
@@ -74,6 +76,7 @@ export function TabScreen({ title, subtitle, right, header, children, onRefresh,
                 </Text>
               </View>
               {right}
+              <ProfileAvatar />
             </View>
           )}
         </Animated.View>
@@ -101,7 +104,10 @@ export function TabScreen({ title, subtitle, right, header, children, onRefresh,
         <Text weight="semibold" style={{ flex: 1 }} numberOfLines={1}>
           {title}
         </Text>
-        {right}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          {right}
+          <ProfileAvatar size={control.sm} />
+        </View>
       </Animated.View>
     </View>
   );

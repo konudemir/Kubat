@@ -1,26 +1,13 @@
 import { useMemo } from 'react';
 
-import { useEntries, useWater, useWeighIns } from '@/features/diet/api/queries';
-import { useWorkouts } from '@/features/workouts/api/queries';
+import { useEntryItems } from '@/features/diet/api/queries';
 import { today } from '@/lib/dates';
-import { loggedDaySet } from './logic/today';
+import { foodLoggedDays } from './logic/today';
 
-/** Days (>= from) with any log: meal, water, weigh-in or workout. */
+/** Days (>= from) with food logged (calories > 0). Water / weigh-ins / workouts alone don't count. */
 export function useLoggedDays(from: string): { days: Set<string>; loading: boolean } {
   const t = today();
-  const entries = useEntries(from, t);
-  const water = useWater(from, t);
-  const weigh = useWeighIns();
-  const workouts = useWorkouts();
-  const days = useMemo(
-    () =>
-      loggedDaySet([
-        { dates: (entries.data ?? []).map((e) => e.date) },
-        { dates: (water.data ?? []).map((w) => w.date) },
-        { dates: (weigh.data ?? []).map((w) => w.date).filter((d) => d >= from) },
-        { isoTimes: (workouts.data ?? []).map((w) => w.started_at) },
-      ]),
-    [entries.data, water.data, weigh.data, workouts.data, from],
-  );
-  return { days, loading: entries.isLoading || workouts.isLoading };
+  const items = useEntryItems(from, t);
+  const days = useMemo(() => foodLoggedDays(items.data ?? []), [items.data]);
+  return { days, loading: items.isLoading };
 }

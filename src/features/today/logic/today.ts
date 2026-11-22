@@ -36,7 +36,21 @@ export function weekDays(day: string): string[] {
 }
 
 /**
- * Consecutive days with any log, ending today. If today has nothing yet the
+ * Days that count as "logged": food with calories was logged that day.
+ * Water, weigh-ins or workouts alone don't make a day logged, and neither do
+ * empty meals (0 kcal). Used for the streak, the week-strip dots and
+ * Profile → Days logged.
+ */
+export function foodLoggedDays(items: readonly { date: string; calories: number | string | null }[]): Set<string> {
+  const kcal = new Map<string, number>();
+  for (const i of items) kcal.set(i.date, (kcal.get(i.date) ?? 0) + (Number(i.calories) || 0));
+  const out = new Set<string>();
+  for (const [d, k] of kcal) if (k > 0) out.add(d);
+  return out;
+}
+
+/**
+ * Consecutive logged days (see foodLoggedDays), ending today. If today has nothing yet the
  * streak is still alive and counts back from yesterday.
  */
 export function computeStreak(logged: ReadonlySet<string>, ref: string): number {

@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-22.4',
+    title: 'Your profile everywhere, honest streaks',
+    notes: [
+      'Your profile picture is now in the top right of Today, Workouts, Diet and Progress. Tap it to open your profile',
+      'Streaks and logged days only count days where you logged food. Water, a weigh-in or a workout alone no longer count',
+      'The dots in the week strip on Today follow the same rule',
+      'Profile → Days logged and Day streak use it too',
+    ],
+  },
+  {
     label: '2026-11-22.3',
     title: 'AI first, creatine in quick add, Kubat-style confirmations',
     notes: [

@@ -11,7 +11,7 @@ import { CalorieHero } from '@/features/today/components/CalorieHero';
 import { LogMealCard } from '@/features/today/components/LogMealCard';
 import { WaterTodayCard, WeightTodayCard } from '@/features/today/components/TodayCards';
 import { WeekStrip } from '@/features/today/components/WeekStrip';
-import { computeStreak, displayName, greeting, initials, loggedDaySet, weekDays } from '@/features/today/logic/today';
+import { computeStreak, displayName, foodLoggedDays, greeting, initials, weekDays } from '@/features/today/logic/today';
 import { useWorkouts } from '@/features/workouts/api/queries';
 import { addDays, formatDayLabel, fromDay, monthName } from '@/lib/dates';
 import { useToday } from '@/lib/useToday';
@@ -38,10 +38,8 @@ export default function Today() {
 
   const items = useEntryItems(day);
   const water = useWater(day);
-  const streakEntries = useEntries(from, t);
-  const streakWater = useWater(from, t);
-  const weekEntries = useEntries(weekStart, weekEnd);
-  const weekWater = useWater(weekStart, weekEnd);
+  const streakItems = useEntryItems(from, t);
+  const weekItems = useEntryItems(weekStart, weekEnd);
   const weigh = useWeighIns();
   const workouts = useWorkouts();
   const dayEntries = useEntries(day);
@@ -52,31 +50,14 @@ export default function Today() {
   const spark = useMemo(() => daily.filter((w) => w.date >= addDays(day, -30) && w.date <= day).map((w) => w.weight_kg), [daily, day]);
   const change7 = useMemo(() => weightChange(daily, 7, day), [daily, day]);
 
-  const streakSet = useMemo(
-    () =>
-      loggedDaySet([
-        { dates: (streakEntries.data ?? []).map((e) => e.date) },
-        { dates: (streakWater.data ?? []).map((w) => w.date) },
-        { dates: daily.map((w) => w.date) },
-        { isoTimes: (workouts.data ?? []).map((w) => w.started_at) },
-      ]),
-    [streakEntries.data, streakWater.data, daily, workouts.data],
-  );
-  const weekSet = useMemo(
-    () =>
-      loggedDaySet([
-        { dates: (weekEntries.data ?? []).map((e) => e.date) },
-        { dates: (weekWater.data ?? []).map((w) => w.date) },
-        { dates: daily.filter((w) => w.date >= weekStart && w.date <= weekEnd).map((w) => w.date) },
-        { isoTimes: (workouts.data ?? []).map((w) => w.started_at) },
-      ]),
-    [weekEntries.data, weekWater.data, daily, workouts.data, weekStart, weekEnd],
-  );
+  // A day counts only when food was logged (calories > 0): water, weigh-ins or workouts alone don't.
+  const streakSet = useMemo(() => foodLoggedDays(streakItems.data ?? []), [streakItems.data]);
+  const weekSet = useMemo(() => foodLoggedDays(weekItems.data ?? []), [weekItems.data]);
   const streak = computeStreak(streakSet, t);
   const refresh = () => {
     void items.refetch();
     void water.refetch();
-    void streakEntries.refetch();
+    void streakItems.refetch();
     void weigh.refetch();
     void workouts.refetch();
     void dayEntries.refetch();

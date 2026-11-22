@@ -178,6 +178,8 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
     `AnimatedNumber` no longer counts (kept for call sites).
   - **Press & haptics**: controls use `PressableScale` (eased 0.98 scale); rows dim (`pressedOpacity`). `haptic.tap` (light) for taps,
     `haptic.select` for pickers, `haptic.success` for saves/sets/PRs — `toast.success` fires it automatically (deduped 400 ms).
+  - **Profile avatar**: `ProfileAvatar` (tap → /profile) sits top right on every tab screen (`TabScreen` adds it to the large
+    title row and the compact bar; Today has it in its own header).
   - **Headers**: one native-stack header everywhere (bg = screen bg, centered semibold title, minimal back chevron); tab roots use
     `TabScreen` (large title → compact bar). The live workout has its own pinned header (it's full-screen).
   - **Skeletons** mirror real layouts (`SkeletonRows` = ListItem rows; Diet day + Workouts templates have dedicated ones).
@@ -237,7 +239,8 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   **Log meal card** (`LogMealCard`, the primary action: meal for the time of day via `slotForTime`, its logged entries → tap to edit,
   Search food / AI prompt / Log with AI (premium) → `/diet/add?mode=ai`, Repeat = `pickRepeatMeal`, tested). No workout card —
   an active workout lives in `WorkoutMiniBar`. water +250/+500, weight + 30-day sparkline, streak = consecutive
-  days with any log (meal, water, weigh-in, workout); still alive if today is empty. Shared start helper: `features/workouts/start.ts`.
+  days with FOOD logged (`foodLoggedDays`: calories > 0; water / weigh-ins / workouts alone don't count — owner's rule,
+  2026-11-22; same for week-strip dots and Profile → Days logged); still alive if today is empty. Shared start helper: `features/workouts/start.ts`.
 - **Progress**: Body / Strength / Nutrition × 1W/1M/3M/1Y/All. Strength PRs come from `sets.is_pr` (`usePRSets`); tapping opens
   `/exercises/[id]?tab=progress`. Heatmap intensity is scaled between the month's min and max volume.
 - **Profile** (`app/profile.tsx`, normal header): identity block (avatar, name editable → `settings.name` → `profiles.display_name`,

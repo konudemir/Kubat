@@ -1,4 +1,4 @@
-import { computeStreak, displayName, greeting, initials, loggedDaySet, suggestTemplate, weekDays } from '../today';
+import { computeStreak, displayName, foodLoggedDays, greeting, initials, loggedDaySet, suggestTemplate, weekDays } from '../today';
 
 describe('greeting', () => {
   it('maps hours to greetings', () => {
@@ -88,4 +88,26 @@ describe('pickRepeatMeal', () => {
   it('prefers the latest meal of the same slot from an earlier day', () => expect(pickRepeatMeal(list, 'breakfast', '2026-11-21')?.id).toBe('c'));
   it('falls back to the latest meal of any slot', () => expect(pickRepeatMeal(list, 'dinner', '2026-11-21')?.id).toBe('b'));
   it('nothing logged before → null', () => expect(pickRepeatMeal([list[3]], 'breakfast', '2026-11-21')).toBeNull());
+});
+
+describe('foodLoggedDays (what counts as a logged day)', () => {
+  it('only days with food calories count', () => {
+    const days = foodLoggedDays([
+      { date: '2026-11-20', calories: 500 },
+      { date: '2026-11-20', calories: '200' },
+      { date: '2026-11-21', calories: 0 }, // empty meal -> not logged
+      { date: '2026-11-22', calories: null },
+    ]);
+    expect([...days]).toEqual(['2026-11-20']);
+  });
+  it('an unlogged day breaks the streak (water / workouts alone do not count)', () => {
+    const days = foodLoggedDays([
+      { date: '2026-11-18', calories: 1800 },
+      { date: '2026-11-20', calories: 2000 },
+      { date: '2026-11-21', calories: 2100 },
+    ]);
+    expect(computeStreak(days, '2026-11-22')).toBe(2);
+    expect(computeStreak(days, '2026-11-21')).toBe(2);
+    expect(computeStreak(new Set(), '2026-11-21')).toBe(0);
+  });
 });
