@@ -48,7 +48,8 @@ app/                      Routes only (Expo Router). Thin screens that compose f
   profile.tsx             Profile/settings (pushed from the avatar on Today)
   calendar.tsx            Month calendar (markers + monthly summary); day/[date].tsx = everything for one day + log to it
   onboarding.tsx          Setup flow (one question per screen; shown while profiles.onboarding_completed = false)
-  workout/                active, summary, history, [id], template/[id]
+  workout/                active, summary, history, calendar (month of workout days), [id], template/[id] (editor),
+                          routine/[id] (a saved workout's page: exercises + sets, sticky Start Workout)
   exercises/              index (library, ?pick=1 mode), [id] (about/history/progress), new
   diet/                   add (AI prompt + quick add), review (edit before save), weight, weekly, foods, saved-meals, saved-meal/[id]
   body/                   log (log measurements for a date), [key] (one measurement: trend + history)
@@ -77,6 +78,8 @@ src/
                           components/ (DayPickerSheet = shared date picker with markers, DaySections)
     onboarding/           logic/plan.ts (BMR/TDEE/targets, tested), state.ts (persisted draft), seed.ts, components/ (Ruler, Bits, Confetti), steps/
     whatsnew/             logic.ts (which notes to show), store.ts (last seen label), WhatsNew.tsx (sheet + host)
+    tdee/                 logic.ts (adaptive maintenance, tested), useMaintenance, useAutoTargets, MaintenanceCard
+    creatine/             api.ts (creatine_logs, stable ids per day), CreatineCard (Diet), CreatineSetupSheet, useCreatineMarker
 assets/exercises/<id>/    Bundled free-exercise-db images (0.jpg start, 1.jpg end)
 scripts/                  generate-icons.mjs, fetch-exercises.mjs
 supabase/                 config.toml, migrations/
@@ -98,9 +101,9 @@ supabase/                 config.toml, migrations/
 
 | table | notes |
 |---|---|
-| profiles | one row per user, `id = user_id`; `is_premium` (set by hand in Supabase; a trigger ignores it from app requests, app never sends it — `ProfileWrite`); `display_name`, onboarding answers (`onboarding_completed`, `sex`, `birth_year`, `height_cm`, `goal`, `goal_weight_kg`, `goal_pace`, `activity_level`), units, theme, diet targets, water goal, default rest, `exercise_rest` jsonb |
+| profiles | one row per user, `id = user_id`; `is_premium` (set by hand in Supabase; a trigger ignores it from app requests, app never sends it — `ProfileWrite`); `display_name`, onboarding answers (`onboarding_completed`, `sex`, `birth_year`, `height_cm`, `goal`, `goal_weight_kg`, `goal_pace`, `activity_level`), creatine setup (`creatine_setup_done`, `_used_before`, `_frequency`, `_dose_g`, `_since`), units, theme, diet targets, water goal, default rest, `exercise_rest` jsonb |
 | exercises | custom exercises only (built-ins are bundled in the app) |
-| workout_templates → template_exercises | `sets` jsonb `[{reps, weight_kg}]`; `exercise_id` is text (bundled id or custom uuid) |
+| workout_templates → template_exercises | `sets` jsonb `[{reps, weight_kg}]`; `exercise_id` is text (bundled id or custom uuid); `archived_at` (Archived section, hidden from quick-add / day logging) |
 | workouts → workout_exercises → sets | sets carry denormalized `workout_id`, `exercise_id`, `performed_at`, `is_pr` |
 | foods | single foods, macros per serving, `is_favorite` |
 | saved_meals → saved_meal_items | reusable meals, logged with a portion multiplier |
@@ -108,6 +111,8 @@ supabase/                 config.toml, migrations/
 | water_logs | `date`, `amount_ml` |
 | weigh_ins | `date`, `weight_kg` (one per date by convention) |
 | body_measurements | `date` (one per date by convention), `waist_cm`, `chest_cm`, `hips_cm`, `arms_cm`, `thighs_cm`, `neck_cm`, `body_fat_pct` — all nullable |
+| creatine_logs | one row per day taken: `date`, `dose_g`; id = `stableUuid(uid:creatine:date)` (tap again = delete) |
+| diet_day_flags | answer to "Was <date> a full day of eating?": `date`, `status` full/partial/skipped; id = `stableUuid(uid:dayflag:date)` |
 | runs | `polyline` (Google encoded, precision 5), `splits` jsonb (per km), `points` jsonb `[[t_ms, lat, lng, alt, seg], …]` |
 
 RPC `delete_my_data()` deletes all of the caller's rows.
@@ -179,7 +184,16 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `aiErrorMessage`), button in `AiDescribe` → same parse → Review. Local check: `npx deno@2 check` in a scratch copy with
   `{"nodeModulesDir":"auto"}` (tsc/eslint ignore `supabase/`).
 
-- **Diet AI flow**: `logic/prompt.ts` builds the prompt (exact JSON shape `{"items":[{"name","amount","calories","protein_g","carbs_g","fat_g"}],"total":{…}}`); `logic/parse.ts` is the robust parser (code fences, prose, string numbers, alt keys, recomputes totals) — heavily tested. Draft state is persisted so it survives switching to ChatGPT/Claude.
+- **Diet AI flow**: `logic/prompt.ts` builds the prompt — instructions ONLY, no food (the user describes the meal in the AI chat).
+  The AI estimates, asks which meals to save as regular meals, then answers with
+  `{"meals":[{"name","saveAsMeal":bool,"items":[{"name","amount","calories","protein_g","carbs_g","fat_g"}]}]}`.
+  `logic/parse.ts` is the robust parser (code fences, prose, string numbers, alt keys, old `{"items"}` shape, recomputes totals) and
+  returns `meals` — heavily tested. Draft: first meal = `title/items/saveAsMeal`, the rest `extraMeals` (`loadMeals`); Review shows
+  one "Save as regular meal" checkbox per meal (`SaveAsMealCheck`, `ExtraMealCard`); checked meals are logged AND saved to Saved
+  meals (same name → updated, not duplicated). "Open in AI" (`logic/aiApps.ts`): ChatGPT `chatgpt.com/?q=`, Claude
+  `claude.ai/new?q=` (both prefill where the app honours it; not officially documented), Gemini has no prefill (copy + open
+  `gemini.google.com/app`). The prompt is always copied too. https links open the installed app (App Links) or the website.
+  The premium Edge Function returns the same `meals` shape (saveAsMeal false; the checkbox decides). Draft state is persisted.
 - **Live workout (Hevy-style)**: `app/workout/active.tsx` (header hidden) = `WorkoutHeader` (minimize ▾, Finish, Time · Volume ·
   Sets from `sessionStats`, tested) + `ExerciseCard`s with `SetRow` columns SET · PREVIOUS · weight · reps · ✓ (`SET_COLS`).
   PREVIOUS = `previousForSets(lastSession, sets)` (warm-ups ↔ warm-ups, working ↔ working by order; tested). Ticking a set fills
@@ -251,6 +265,28 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   date — logging again merges into that date's row (`mergeForDate`); deleting a value clears just that column.
 - **Local DB check**: Postgres 16 exists in cloud sessions — apply all migrations to a scratch DB with a stub `auth` schema
   (`auth.users`, `auth.uid()` from `request.jwt.claim.sub`, roles `authenticated`/`anon`) to test SQL + RLS before pushing.
+- **Adaptive maintenance (TDEE)** (`features/tdee/logic.ts`, tested): TDEE = avg intake over valid days − slope(trend weight) × 7700.
+  Window = 21 days ending yesterday, grows to 28 to find 14 valid days; trend = least-squares line through the window's weigh-ins
+  (≥ 4 spanning ≥ 7 days; never two raw weigh-ins); ± = SE of intake mean ⊕ SE of slope × 7700 (min 50); outside 1000–6000 = rejected.
+  Creatine: expected water (1.5 kg ramping over 28 days from the start date) is subtracted from those weigh-ins. Fewer than 14
+  valid days → `planFromBody` TDEE labeled "Initial estimate". `useMaintenance()` recomputes daily (`useToday`). The
+  recommendation (`useRecommendedPlan`) uses the adaptive TDEE via `computePlan({ tdeeOverride })`; `useAutoTargets` (tab layout)
+  applies it to calories + macros once a day when `settings.autoTargets` (Goals toggle; editing a target turns it off, "Reset to
+  recommended" turns it on). Shown by `MaintenanceCard` (Goals, Progress → Nutrition): "2,450 kcal ± 120 · based on N days".
+- **Partial days** (`diet/logic/dayFlags.ts`, tested): threshold = min(1000, 50 % of maintenance). `PartialDaysHost` (tab layout,
+  after What's new) asks once about unanswered low days from the last 7 (one sheet, foods + total per day). Yes = `full`, No =
+  `partial`, closing = `skipped`. `partial` days are excluded from weeklySummary, nutritionSummary, calendar monthSummary /
+  markers ('partial' = grey dot) and TDEE; low days count for TDEE only when `full`. `dailyCalories` returns `kcal: null` for
+  empty days → `BarChart` draws a muted dash (no 0 bars); partial days are dashed outlines.
+- **Creatine**: Diet `CreatineCard` (tap = taken that day, again = undo; first tap → `CreatineSetupSheet`, long-press/Profile →
+  Preferences → Creatine edits). `settings.creatine` ↔ profiles. Start = `since` or first log → `LineChart markers` on weight charts.
+- **Weigh-ins**: `WeighInTip` (weight screen + onboarding body step). Daily reminder = expo-notifications DAILY trigger
+  (`features/body/reminder.ts`, channel `reminders`, id `kubat-weigh-in-reminder`), device-only `settings.weighReminder`,
+  cancelled on sign-out. OTA-safe (same module/permission as the rest timer).
+- **Workouts tab**: "Your Workouts" first — `TemplateCard` (workouts-colored edge, bold name, `templateSummary` "6 exercises ·
+  ~50 min · last done 3 days ago" (tested), small muted Edit/Archive/Delete), collapsible Archived (Restore/Delete). Tap →
+  `/workout/routine/[id]`. Header: History, Calendar (`/workout/calendar`: MonthGrid with workouts dots, tap day → sessions).
+  Exercise page Progress tab lists PRs.
 - **What's new**: `WhatsNewHost` (root layout, signed-in only) compares `BUILD_LABEL` with the persisted last-seen label
   (`kubat-whatsnew`) and shows every entry since then (never seen anything → everything after `NOTES_BASELINE` = 2026-11-20.4).
 
@@ -290,6 +326,7 @@ Native-only ideas parked until a new APK is acceptable (nothing here is required
 - `onboarding_completed` (like every profile setting) is only pulled from the server on the first sign-in per device; a second
   device would show onboarding again until finished there. Fix idea: pull `onboarding_completed`/`display_name` on every launch.
 - Sheets whose parent unmounts them (e.g. `EntryActionsSheet` returns null when closed) skip the exit animation (cosmetic).
+- Verify on the phone whether ChatGPT / Claude apps keep the `?q=` prefill when opened via an https link (else the user pastes).
 - Keyboard handling on Android relies on `KeyboardAvoidingView behavior="padding"` (edge-to-edge doesn't resize the window);
   verify on the phone that inputs in sheets/forms stay visible. If something double-shifts, check `Screen` (header offset).
 

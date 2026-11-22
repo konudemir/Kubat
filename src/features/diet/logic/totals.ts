@@ -82,9 +82,9 @@ export type WeeklySummary = {
   daysOnTarget: number;
 };
 
-/** Averages over days that have any food logged. */
-export function weeklySummary(byDay: Map<string, Macros>, days: string[], calorieTarget: number, tolerance = 0.1): WeeklySummary {
-  const logged = days.map((d) => byDay.get(d)).filter((m): m is Macros => !!m && m.calories > 0);
+/** Averages over days that have any food logged. `exclude` = days answered "not a full day of eating". */
+export function weeklySummary(byDay: Map<string, Macros>, days: string[], calorieTarget: number, tolerance = 0.1, exclude?: ReadonlySet<string>): WeeklySummary {
+  const logged = days.filter((d) => !exclude?.has(d)).map((d) => byDay.get(d)).filter((m): m is Macros => !!m && m.calories > 0);
   const n = logged.length || 1;
   const sum = sumMacros(logged);
   return {

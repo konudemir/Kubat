@@ -34,6 +34,8 @@ export type PlanInput = {
   goal: Goal;
   pace: Pace;
   goalWeightKg?: number | null;
+  /** Measured maintenance (adaptive TDEE estimate) — replaces BMR × activity when given. */
+  tdeeOverride?: number | null;
 };
 
 export type Plan = {
@@ -71,7 +73,7 @@ export function waterGoalMl(weightKg: number): number {
 
 export function computePlan(i: PlanInput): Plan {
   const bmr = bmrMifflin(i.sex, i.weightKg, i.heightCm, i.age);
-  const tdee = bmr * ACTIVITY_FACTOR[i.activity];
+  const tdee = i.tdeeOverride && i.tdeeOverride > 0 ? i.tdeeOverride : bmr * ACTIVITY_FACTOR[i.activity];
   let delta = 0;
   let capped = false;
   if (i.goal !== 'maintain') {
@@ -154,7 +156,7 @@ export type BodyAnswers = {
  * The recommended plan for saved setup answers + current weight, or null when
  * setup wasn't completed (missing sex / birth year / height / weight).
  */
-export function planFromBody(b: BodyAnswers, weightKg: number | null, now: Date = new Date()): Plan | null {
+export function planFromBody(b: BodyAnswers, weightKg: number | null, now: Date = new Date(), tdeeOverride?: number | null): Plan | null {
   if (!b.sex || !b.birthYear || !b.heightCm || !weightKg) return null;
   return computePlan({
     sex: b.sex,
@@ -165,6 +167,7 @@ export function planFromBody(b: BodyAnswers, weightKg: number | null, now: Date 
     goal: b.goal ?? 'maintain',
     pace: b.pace ?? 'steady',
     goalWeightKg: b.goalWeightKg,
+    tdeeOverride,
   });
 }
 

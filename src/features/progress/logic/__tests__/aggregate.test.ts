@@ -95,14 +95,31 @@ describe('nutritionSummary', () => {
   });
 });
 
+describe('nutritionSummary exclusions', () => {
+  it('leaves out partial days', () => {
+    const byDay = new Map([
+      ['2026-11-18', macros(2000)],
+      ['2026-11-19', macros(500)],
+    ]);
+    const all = nutritionSummary(byDay, '2026-11-18', '2026-11-19', 2000);
+    const ex = nutritionSummary(byDay, '2026-11-18', '2026-11-19', 2000, 0.1, new Set(['2026-11-19']));
+    expect(all.loggedDays).toBe(2);
+    expect(ex).toMatchObject({ loggedDays: 1, avgCalories: 2000, daysOnTarget: 1 });
+  });
+});
+
 describe('dailyCalories', () => {
-  it('fills missing days with 0', () => {
+  it('marks empty days as not logged (null), not 0', () => {
     const r = dailyCalories(new Map([['2026-11-19', macros(1800)]]), '2026-11-18', '2026-11-20');
     expect(r).toEqual([
-      { day: '2026-11-18', kcal: 0 },
-      { day: '2026-11-19', kcal: 1800 },
-      { day: '2026-11-20', kcal: 0 },
+      { day: '2026-11-18', kcal: null, partial: false },
+      { day: '2026-11-19', kcal: 1800, partial: false },
+      { day: '2026-11-20', kcal: null, partial: false },
     ]);
+  });
+  it('flags days answered "not a full day"', () => {
+    const r = dailyCalories(new Map([['2026-11-19', macros(600)]]), '2026-11-19', '2026-11-19', 366, new Set(['2026-11-19']));
+    expect(r).toEqual([{ day: '2026-11-19', kcal: 600, partial: true }]);
   });
 });
 

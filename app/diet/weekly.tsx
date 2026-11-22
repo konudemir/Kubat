@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { BarChart, Card, IconButton, Label, MacroBar, Row, Screen, Text } from '@/components';
+import { useDayFlags } from '@/features/diet/api/dayFlags';
 import { useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
 import { isOnTarget, totalsByDay, weeklySummary } from '@/features/diet/logic/totals';
 import { dailyWeights, movingAverage } from '@/features/diet/logic/weight';
@@ -24,7 +25,8 @@ export default function WeeklySummary() {
   const weigh = useWeighIns();
 
   const byDay = useMemo(() => totalsByDay(items.data ?? []), [items.data]);
-  const summary = weeklySummary(byDay, days, goals.calories, goals.onTarget);
+  const { partial } = useDayFlags();
+  const summary = weeklySummary(byDay, days, goals.calories, goals.onTarget, partial);
   const waterTotal = (water.data ?? []).reduce((s, w) => s + Number(w.amount_ml), 0);
   const waterDays = new Set((water.data ?? []).map((w) => w.date)).size || 1;
 
@@ -55,7 +57,7 @@ export default function WeeklySummary() {
             color="calories"
             bars={days.map((d) => {
               const kcal = byDay.get(d)?.calories ?? 0;
-              return { label: dowShort(fromDay(d).getDay()), value: kcal, highlight: isOnTarget(kcal, goals.calories, goals.onTarget) };
+              return { label: dowShort(fromDay(d).getDay()), value: kcal > 0 ? kcal : null, muted: partial.has(d), highlight: !partial.has(d) && isOnTarget(kcal, goals.calories, goals.onTarget) };
             })}
             target={goals.calories}
           />

@@ -4,6 +4,9 @@ import { View } from 'react-native';
 
 import { Button, CalendarSheet, Card, EmptyState, IconButton, Input, Label, Legend, LineChart, ListItem, Odometer, Row, Screen, Segmented, SkeletonList, Text, TrendArrow } from '@/components';
 import { haptic } from '@/lib/haptics';
+import { useCreatineMarker } from '@/features/creatine/useCreatineMarker';
+import { WeighInTip } from '@/features/body/components/WeighInTip';
+import { WeighReminderRow } from '@/features/body/components/WeighReminder';
 import { deleteWeight, logWeight } from '@/features/diet/api/mutations';
 import { useWeighIns } from '@/features/diet/api/queries';
 import { dailyWeights, movingAverage, weightChange } from '@/features/diet/logic/weight';
@@ -27,6 +30,7 @@ export default function WeightScreen() {
   const [range, setRange] = useState<RangeKey>('90');
 
   const daily = useMemo(() => dailyWeights(q.data ?? []), [q.data]);
+  const creatineMarker = useCreatineMarker();
   const ma = useMemo(() => movingAverage(daily), [daily]);
   const from = range === 'all' ? '0000' : addDays(today(), -Number(range));
   const toPts = (list: { date: string; weight_kg: number }[]) =>
@@ -74,6 +78,10 @@ export default function WeightScreen() {
             <Button title={formatDayLabel(date)} variant="secondary" icon="calendar" onPress={() => setPick(true)} />
           </Row>
           <Button title="Log weight" icon="plus" onPress={submit} />
+          <WeighInTip compact />
+        </Card>
+        <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
+          <WeighReminderRow />
         </Card>
         <Row gap={spacing.md}>
           <Card style={{ flex: 1 }}>
@@ -101,6 +109,7 @@ export default function WeightScreen() {
             ]}
           />
           <LineChart
+            markers={creatineMarker}
             series={[
               { points: toPts(daily), color: 'textMuted', dots: true, width: 1 },
               { points: toPts(ma), color: 'text' },

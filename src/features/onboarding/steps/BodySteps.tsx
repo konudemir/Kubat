@@ -6,6 +6,7 @@ import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { Label, Segmented, Text, useFontStyle } from '@/components';
 import { formatShortDate } from '@/lib/dates';
 import { kgToLb, lbToKg, trimNumber, type WeightUnit } from '@/lib/units';
+import { WeighInTip } from '@/features/body/components/WeighInTip';
 import { font, radius, spacing, useTheme } from '@/theme';
 import { EASE, enterUp, GlideToggle, PaceSlider } from '../components/Bits';
 import { Ruler } from '../components/Ruler';
@@ -182,6 +183,7 @@ export function BodyStep({ name, sex, birthYear, heightCm, weightKg, unit, onCha
         {(onActive) => <WeightRuler width={w} fadeColor="surface" onActiveChange={onActive} kg={weightKg} unit={unit} onChange={(kg) => onChange({ weightKg: kg })} />}
       </MeasureCard>
       <LiveSummary age={ageFromBirthYear(birthYear)} kg={weightKg} cm={heightCm} />
+      <WeighInTip />
     </View>
   );
 }

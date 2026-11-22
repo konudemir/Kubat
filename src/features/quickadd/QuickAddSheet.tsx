@@ -118,10 +118,10 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
         </>
       ) : (
         <>
-          {(templates.data ?? []).length === 0 ? (
+          {(templates.data ?? []).filter((t) => !t.archived_at).length === 0 ? (
             <EmptyState compact icon="list" title="No templates yet" message="Create one in the Workouts tab." action="Go to Workouts" onAction={() => go(() => router.navigate('/workouts'))} />
           ) : (
-            (templates.data ?? []).map((tpl) => {
+            (templates.data ?? []).filter((t) => !t.archived_at).map((tpl) => {
               const n = (tplRows.data ?? []).filter((r) => r.template_id === tpl.id).length;
               return (
                 <ListItem

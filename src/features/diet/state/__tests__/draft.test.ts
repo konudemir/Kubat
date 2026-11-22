@@ -37,3 +37,22 @@ describe('diet day midnight rollover', () => {
     expect(useDietDay.getState().day).toBe('2026-11-15');
   });
 });
+
+describe('loadMeals', () => {
+  it('first meal -> main draft, the rest -> extraMeals, flags kept', () => {
+    const item = (name: string) => ({ name, amount: '', calories: 100, protein_g: 1, carbs_g: 1, fat_g: 1 });
+    const s = useMealDraft.getState();
+    s.reset('2026-11-22', 'lunch');
+    s.loadMeals([
+      { name: 'Oats', saveAsMeal: true, items: [item('Oats')] },
+      { name: null, saveAsMeal: false, items: [item('Cake'), item('Coffee')] },
+    ]);
+    const d = useMealDraft.getState();
+    expect(d.title).toBe('Oats');
+    expect(d.saveAsMeal).toBe(true);
+    expect(d.items.map((i) => i.name)).toEqual(['Oats']);
+    expect(d.extraMeals.map((m) => [m.title, m.saveAsMeal, m.items.length])).toEqual([['Meal 2', false, 2]]);
+    s.reset('2026-11-22', 'lunch');
+    expect(useMealDraft.getState().extraMeals).toEqual([]);
+  });
+});

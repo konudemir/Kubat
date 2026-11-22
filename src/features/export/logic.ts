@@ -19,6 +19,8 @@ export const EXPORT_TABLES = [
   'water_logs',
   'weigh_ins',
   'body_measurements',
+  'creatine_logs',
+  'diet_day_flags',
   'runs',
 ] as const satisfies readonly TableName[];
 

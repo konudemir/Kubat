@@ -125,6 +125,7 @@ export function saveTemplate(tpl: Partial<TemplateRow> & { name: string }, exerc
     notes: tpl.notes ?? null,
     position: tpl.position ?? position,
     last_used_at: tpl.last_used_at ?? null,
+    archived_at: tpl.archived_at ?? null,
     created_at: tpl.created_at ?? now(),
     updated_at: now(),
   });
@@ -151,6 +152,11 @@ export function saveTemplate(tpl: Partial<TemplateRow> & { name: string }, exerc
 export function deleteTemplate(t: TemplateRow, rows: TemplateExerciseRow[]) {
   remove('template_exercises', rows.filter((r) => r.template_id === t.id).map((r) => r.id));
   remove('workout_templates', t.id);
+}
+
+/** Archive (hide in the "Archived" section) or restore a template. */
+export function setTemplateArchived(t: TemplateRow, archived: boolean) {
+  save('workout_templates', { ...t, archived_at: archived ? now() : null });
 }
 
 export function duplicateTemplate(t: TemplateRow, rows: TemplateExerciseRow[], position: number) {
@@ -236,7 +242,7 @@ export function seedStarterTemplates(userId: string, existing: readonly Template
   let pos = existing.reduce((m, t) => Math.max(m, t.position + 1), 0);
   for (const t of missing) {
     const tplId = stableUuid(`${userId}:tpl:${t.key}`);
-    save('workout_templates', { id: tplId, user_id: userId, name: t.name, notes: t.notes, position: pos++, last_used_at: null, created_at: now(), updated_at: now() });
+    save('workout_templates', { id: tplId, user_id: userId, name: t.name, notes: t.notes, position: pos++, last_used_at: null, archived_at: null, created_at: now(), updated_at: now() });
     save(
       'template_exercises',
       t.exercises.map((e, i) => ({

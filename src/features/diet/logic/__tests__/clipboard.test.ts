@@ -30,7 +30,7 @@ describe('clipboardMealAnswer', () => {
   });
 
   it('ignores our own copied prompt (it contains the JSON shape)', () => {
-    const prompt = buildMealPrompt('2 eggs', 'breakfast');
+    const prompt = buildMealPrompt();
     expect(clipboardMealAnswer(prompt)).toBeNull();
     expect(clipboardMealAnswer(prompt, prompt)).toBeNull();
   });
@@ -49,6 +49,11 @@ describe('clipboardMealAnswer', () => {
     const custom = '{"items":[{"name":"x","calories":100}]}';
     expect(clipboardMealAnswer(custom, custom)).toBeNull();
     expect(clipboardMealAnswer(custom, 'something else')).not.toBeNull();
+  });
+
+  it('accepts the multi-meal answer with saveAsMeal', () => {
+    const r = clipboardMealAnswer('{"meals":[{"name":"Oats","saveAsMeal":true,"items":[{"name":"Oats","amount":"60 g","calories":230,"protein_g":8,"carbs_g":40,"fat_g":4}]}]}');
+    expect(r?.items).toHaveLength(1);
   });
 
   it('ignores huge clipboard contents', () => {

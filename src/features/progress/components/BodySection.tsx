@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Button, Card, EmptyState, Label, Legend, LineChart, MetricTile, Num, SkeletonList, Text } from '@/components';
 import { MeasurementsChart } from '@/features/body/components/MeasurementsChart';
 import { useWeighIns } from '@/features/diet/api/queries';
+import { useCreatineMarker } from '@/features/creatine/useCreatineMarker';
 import { dailyWeights, movingAverage } from '@/features/diet/logic/weight';
 import { formatShortDate, fromDay } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
@@ -18,6 +19,7 @@ export function BodySection({ start, end }: { start: string; end: string }) {
   const q = useWeighIns();
   const daily = useMemo(() => dailyWeights(q.data ?? []), [q.data]);
   const ma = useMemo(() => movingAverage(daily), [daily]);
+  const creatineMarker = useCreatineMarker();
   const stats = bodyStats(daily, start, end);
   const pts = (list: { date: string; weight_kg: number }[]) =>
     list.filter((p) => p.date >= start && p.date <= end).map((p) => ({ x: fromDay(p.date).getTime(), y: weightToDisplay(p.weight_kg, unit) }));
@@ -49,6 +51,7 @@ export function BodySection({ start, end }: { start: string; end: string }) {
       <Card style={{ gap: spacing.md }}>
         <Text weight="semibold">Weight trend</Text>
         <LineChart
+          markers={creatineMarker}
           height={200}
           tooltipSeries={1}
           series={[

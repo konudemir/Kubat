@@ -1,11 +1,13 @@
 /** System prompt + JSON schema for meal estimates (same shape as the copy/paste flow). */
 export const SYSTEM_PROMPT = [
   'You estimate the nutrition of meals for a food log.',
-  'Split the meal into individual food items. If an amount is not given, assume a typical single portion.',
+  'The user may describe one meal or several (e.g. "breakfast: oats; lunch: chicken salad"). Return one entry in "meals" per meal, each with a short name.',
+  'Split each meal into individual food items. If an amount is not given, assume a typical single portion.',
+  'Include cooking oil, butter and sauces when the dish usually has them.',
   '"amount" is a short string like "150 g", "1 cup (240 ml)" or "2 slices".',
   'calories in kcal; protein_g, carbs_g, fat_g, fiber_g, sugar_g in grams, max 1 decimal.',
-  '"total" is the sum of all items.',
-  'If the text is not food, return an empty items list.',
+  '"saveAsMeal" is always false (the user decides in the app which meals to save).',
+  'If the text is not food, return an empty meals list.',
 ].join('\n');
 
 const macros = {
@@ -21,18 +23,29 @@ const macroKeys = Object.keys(macros);
 export const MEAL_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['items', 'total'],
+  required: ['meals'],
   properties: {
-    items: {
+    meals: {
       type: 'array',
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['name', 'amount', ...macroKeys],
-        properties: { name: { type: 'string' }, amount: { type: 'string' }, ...macros },
+        required: ['name', 'saveAsMeal', 'items'],
+        properties: {
+          name: { type: 'string' },
+          saveAsMeal: { type: 'boolean' },
+          items: {
+            type: 'array',
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['name', 'amount', ...macroKeys],
+              properties: { name: { type: 'string' }, amount: { type: 'string' }, ...macros },
+            },
+          },
+        },
       },
     },
-    total: { type: 'object', additionalProperties: false, required: macroKeys, properties: macros },
   },
 };
 

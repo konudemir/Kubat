@@ -34,9 +34,8 @@ export function ClipboardWatcher({ onAnswer }: { onAnswer: (text: string) => voi
     if (busy.current) return;
     busy.current = true;
     try {
-      const d = useMealDraft.getState();
       const text = await Clipboard.getStringAsync().catch(() => '');
-      const prompt = buildMealPrompt(d.description, d.slot);
+      const prompt = buildMealPrompt();
       if (!clipboardMealAnswer(text, prompt)) return;
       useMealDraft.getState().set({ promptCopiedAt: null, pasted: text });
       handler.current(text);

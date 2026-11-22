@@ -1,11 +1,14 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, CalendarSheet, Card, Chip, ChipRow, Input, Label, ListItem, Num, Odometer, Screen, SectionHeader, SkeletonList, Text } from '@/components';
 import { logMeal, saveSavedMeal, toMealItem, updateMeal } from '@/features/diet/api/mutations';
 import { useEntries, useEntryItems } from '@/features/diet/api/queries';
 import { MealItemsEditor } from '@/features/diet/components/MealItemsEditor';
+import { ExtraMealCard } from '@/features/diet/components/ExtraMealCard';
+import { SaveAsMealCheck } from '@/features/diet/components/SaveAsMealCheck';
+import { useSavedMealItems, useSavedMeals } from '@/features/diet/api/queries';
 import { useDietDay } from '@/features/diet/state/day';
 import { fromDraftItem, useMealDraft } from '@/features/diet/state/draft';
 import { sumMacros } from '@/features/diet/logic/totals';
@@ -35,6 +38,13 @@ export default function ReviewMeal() {
   const entryItems = (items.data ?? []).filter((i) => i.meal_entry_id === entryId);
   const [loaded, setLoaded] = useState(!entryId);
   const [pickDate, setPickDate] = useState(false);
+  const savedMeals = useSavedMeals();
+  const savedItems = useSavedMealItems();
+  /** Save as a regular meal; a saved meal with the same name is updated instead of duplicated. */
+  const saveRegularMeal = (name: string, list: ReturnType<typeof fromDraftItem>[]) => {
+    const same = savedMeals.data?.find((m) => m.name.trim().toLowerCase() === name.trim().toLowerCase());
+    saveSavedMeal(same ? { ...same, name } : { name }, list, same ? (savedItems.data ?? []) : []);
+  };
 
   useEffect(() => {
     if (!entryId || loaded || !entry || items.isLoading) return;
@@ -48,16 +58,31 @@ export default function ReviewMeal() {
 
   const submit = () => {
     if (saved) return;
-    const list = draft.items.map(fromDraftItem).filter((i) => i.name.trim() || i.calories > 0);
-    if (!list.length) return toast.error('Add at least one item');
+    const clean = (items: typeof draft.items) => items.map(fromDraftItem).filter((i) => i.name.trim() || i.calories > 0);
+    const list = clean(draft.items);
+    const extras = draft.extraMeals.map((m) => ({ ...m, list: clean(m.items) })).filter((m) => m.list.length);
+    if (!list.length && !extras.length) return toast.error('Add at least one item');
+    const source = draft.pasted ? 'ai' : 'manual';
+    let savedCount = 0;
     if (draft.entryId && entry) {
       updateMeal(entry, { title: draft.title.trim() || entry.title, note: draft.note.trim() || null, slot: draft.slot, date: draft.date }, list, entryItems);
       toast.success('Meal updated');
     } else {
-      logMeal({ date: draft.date, slot: draft.slot, title: draft.title, note: draft.note, items: list, source: draft.pasted ? 'ai' : 'manual' });
-      toast.success(`Logged to ${SLOT_LABEL[draft.slot]}`);
+      if (list.length) logMeal({ date: draft.date, slot: draft.slot, title: draft.title, note: draft.note, items: list, source });
+      for (const m of extras) logMeal({ date: draft.date, slot: draft.slot, title: m.title, items: m.list, source });
+      const n = (list.length ? 1 : 0) + extras.length;
+      toast.success(n > 1 ? `Logged ${n} meals to ${SLOT_LABEL[draft.slot]}` : `Logged to ${SLOT_LABEL[draft.slot]}`);
     }
-    if (draft.saveAsMeal) saveSavedMeal({ name: draft.title.trim() || 'Saved meal' }, list);
+    if (draft.saveAsMeal && list.length) {
+      saveRegularMeal(draft.title.trim() || list.map((i) => i.name).slice(0, 3).join(', '), list);
+      savedCount++;
+    }
+    for (const m of extras) {
+      if (!m.saveAsMeal) continue;
+      saveRegularMeal(m.title.trim() || m.list.map((i) => i.name).slice(0, 3).join(', '), m.list);
+      savedCount++;
+    }
+    if (savedCount) toast.info(savedCount > 1 ? `${savedCount} meals added to Saved meals` : 'Added to Saved meals');
     const editing = !!draft.entryId;
     setSaved(true);
     haptic.success();
@@ -78,7 +103,10 @@ export default function ReviewMeal() {
             <Button title={draft.entryId ? 'Save changes' : 'Save meal'} icon="check" large onPress={submit} disabled={saved} />
           </View>
         }>
-        <MealTotal items={draft.items.map(fromDraftItem)} slot={SLOT_LABEL[draft.slot]} />
+        <MealTotal
+          items={[...draft.items, ...draft.extraMeals.flatMap((m) => m.items)].map(fromDraftItem)}
+          slot={draft.extraMeals.length ? `${draft.extraMeals.length + 1} meals · ${SLOT_LABEL[draft.slot]}` : SLOT_LABEL[draft.slot]}
+        />
         <Input label="Meal name" value={draft.title} onChangeText={(t) => draft.set({ title: t })} placeholder="e.g. Chicken rice bowl" />
         <ChipRow>
           {MEAL_SLOTS.map((s) => (
@@ -91,12 +119,18 @@ export default function ReviewMeal() {
         <SectionHeader title="Items" />
         <MealItemsEditor items={draft.items} onChange={(items) => draft.set({ items })} stagger={fresh === '1'} />
         <Input label="Note" value={draft.note} onChangeText={(t) => draft.set({ note: t })} placeholder="Optional" />
-        {!draft.entryId ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md }}>
-            <Text style={{ flex: 1 }}>Also save as a reusable meal</Text>
-            <Switch value={draft.saveAsMeal} onValueChange={(v) => draft.set({ saveAsMeal: v })} trackColor={{ true: c.accent, false: c.border }} thumbColor={c.white} />
-          </View>
-        ) : null}
+        {!draft.entryId ? <SaveAsMealCheck value={draft.saveAsMeal} onChange={(v) => draft.set({ saveAsMeal: v })} /> : null}
+        {!draft.entryId
+          ? draft.extraMeals.map((m, i) => (
+              <ExtraMealCard
+                key={m.key}
+                meal={m}
+                index={i + 2}
+                onChange={(next) => draft.set({ extraMeals: draft.extraMeals.map((x) => (x.key === m.key ? next : x)) })}
+                onRemove={() => draft.set({ extraMeals: draft.extraMeals.filter((x) => x.key !== m.key) })}
+              />
+            ))
+          : null}
         {draft.entryId ? (
           <Button
             title="Discard changes"

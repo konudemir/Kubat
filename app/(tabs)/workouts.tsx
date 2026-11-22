@@ -1,32 +1,50 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
-import { Button, Card, EmptyState, Icon, IconButton, Label, ListItem, Num, ProgressBar, Rows, SectionHeader, Skeleton, TabScreen } from '@/components';
+import { Button, Card, EmptyState, Icon, IconButton, Label, ListItem, Num, ProgressBar, Rows, SectionHeader, Skeleton, TabScreen, Text } from '@/components';
 import { weekProgress } from '@/features/goals/logic';
 import { useGoals } from '@/features/goals/useGoals';
 import { dayOfIso } from '@/features/today/logic/today';
+import { deleteTemplate, setTemplateArchived } from '@/features/workouts/api/mutations';
 import { useTemplateExercises, useTemplates, useWorkouts } from '@/features/workouts/api/queries';
 import { TemplateCard } from '@/features/workouts/components/TemplateCard';
+import { latestIso } from '@/features/workouts/logic/templateSummary';
 import { startWorkout } from '@/features/workouts/start';
 import { useActiveWorkout } from '@/features/workouts/state/active';
+import { confirm } from '@/lib/confirm';
 import type { TemplateRow } from '@/lib/db-types';
 import { formatDateTime, formatDurationShort, startOfWeek, today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
+import { toast } from '@/lib/toast';
 import { formatWeight } from '@/lib/units';
-import { control, icon, spacing } from '@/theme';
+import { control, icon, motion, spacing } from '@/theme';
 
 export default function WorkoutsHome() {
   const active = useActiveWorkout((s) => s.workout);
   const unit = useSettings((s) => s.units.weight);
+  const defaultRest = useSettings((s) => s.defaultRestSeconds);
   const templates = useTemplates();
   const rows = useTemplateExercises();
   const workouts = useWorkouts();
+  const [showArchived, setShowArchived] = useState(false);
 
   const goals = useGoals();
   const thisWeek = startOfWeek(today());
   const week = weekProgress((workouts.data ?? []).filter((w) => dayOfIso(w.started_at) >= thisWeek).length, goals.workoutsPerWeek);
 
+  const all = templates.data ?? [];
+  const current = all.filter((t) => !t.archived_at);
+  const archived = all.filter((t) => !!t.archived_at);
+  /** Last session per template (workouts are newest first). */
+  const lastByTemplate = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const w of workouts.data ?? []) if (w.template_id && !m.has(w.template_id)) m.set(w.template_id, w.started_at);
+    return m;
+  }, [workouts.data]);
+
   const begin = (tpl?: TemplateRow) => void startWorkout(tpl, rows.data ?? []);
+  const newTemplate = () => router.push({ pathname: '/workout/template/[id]', params: { id: 'new' } });
 
   const refresh = () => {
     void templates.refetch();
@@ -34,36 +52,74 @@ export default function WorkoutsHome() {
     void workouts.refetch();
   };
 
+  const card = (t: TemplateRow, i: number) => (
+    <TemplateCard
+      key={t.id}
+      enterIndex={i}
+      template={t}
+      rows={(rows.data ?? []).filter((r) => r.template_id === t.id)}
+      lastDone={latestIso(t.last_used_at, lastByTemplate.get(t.id))}
+      defaultRestSeconds={defaultRest}
+      onOpen={() => router.push({ pathname: '/workout/routine/[id]', params: { id: t.id } })}
+      onEdit={() => router.push({ pathname: '/workout/template/[id]', params: { id: t.id } })}
+      onArchive={() => {
+        setTemplateArchived(t, true);
+        toast.success(`Archived ${t.name}`);
+      }}
+      onRestore={() => {
+        setTemplateArchived(t, false);
+        toast.success(`Restored ${t.name}`);
+      }}
+      onDelete={async () => {
+        if (await confirm('Delete workout?', `"${t.name}" will be removed. Past sessions stay in History.`, 'Delete')) deleteTemplate(t, rows.data ?? []);
+      }}
+    />
+  );
+
   return (
     <TabScreen
       title="Workouts"
       onRefresh={refresh}
       refreshing={templates.isRefetching}
-      right={<IconButton icon="history" onPress={() => router.push('/workout/history')} label="History" />}>
+      right={
+        <View style={{ flexDirection: 'row' }}>
+          <IconButton icon="history" onPress={() => router.push('/workout/history')} label="History" />
+          <IconButton icon="calendar" onPress={() => router.push('/workout/calendar')} label="Workout calendar" />
+        </View>
+      }>
+      <SectionHeader title="Your Workouts" action="New" onAction={newTemplate} />
+      {templates.isLoading ? (
+        <TemplateSkeleton />
+      ) : !current.length ? (
+        <Card>
+          <EmptyState compact icon="list" title="No workouts yet" message="Save a routine like Push day to start it in one tap." action="Create workout" onAction={newTemplate} />
+        </Card>
+      ) : (
+        current.map(card)
+      )}
+      {archived.length ? (
+        <>
+          <Pressable
+            onPress={() => setShowArchived((v) => !v)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showArchived }}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.xs, opacity: pressed ? motion.pressedOpacity : 1 })}>
+            <Icon name={showArchived ? 'chevron-down' : 'chevron-right'} size={icon.sm} tone="textSecondary" />
+            <Text size="sm" weight="semibold" color="textSecondary">
+              Archived ({archived.length})
+            </Text>
+          </Pressable>
+          {showArchived ? archived.map(card) : null}
+        </>
+      ) : null}
+
+      {active ? null : <Button title="Start empty workout" icon="plus" variant="secondary" large onPress={() => begin()} />}
+
       <Card tone="workouts" style={{ gap: spacing.sm }} onPress={() => router.push('/goals')}>
         <Label>This week</Label>
         <Num value={String(week.count)} unit={`of ${week.goal} workouts`} size="xl" color={week.done ? 'success' : 'text'} />
         <ProgressBar value={week.count} max={week.goal} color="workouts" track="surface" height={spacing.sm} />
       </Card>
-      {active ? null : <Button title="Start empty workout" icon="plus" large onPress={() => begin()} />}
-
-      <SectionHeader title="Templates" action="New" onAction={() => router.push({ pathname: '/workout/template/[id]', params: { id: 'new' } })} />
-      {templates.isLoading ? (
-        <TemplateSkeleton />
-      ) : !templates.data?.length ? (
-        <Card>
-          <EmptyState
-            compact
-            icon="list"
-            title="No templates yet"
-            message="Save a routine like Push day to start it in one tap."
-            action="Create template"
-            onAction={() => router.push({ pathname: '/workout/template/[id]', params: { id: 'new' } })}
-          />
-        </Card>
-      ) : (
-        templates.data.map((t) => <TemplateCard key={t.id} template={t} rows={rows.data ?? []} onStart={() => begin(t)} nextPosition={templates.data?.length ?? 0} />)
-      )}
 
       <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
         <Rows inset>
@@ -94,17 +150,18 @@ export default function WorkoutsHome() {
   );
 }
 
-/** Matches TemplateCard: name, one line of exercises, a Start button. */
+/** Matches TemplateCard: name, summary line, exercise line, small buttons on the right. */
 function TemplateSkeleton() {
   return (
     <>
       {[0, 1].map((i) => (
-        <Card key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-          <View style={{ flex: 1 }}>
+        <Card key={i} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md }}>
+          <View style={{ flex: 1, gap: spacing.xs }}>
             <Skeleton line="md" width="40%" />
-            <Skeleton line="sm" width="85%" />
+            <Skeleton line="sm" width="75%" />
+            <Skeleton line="xs" width="60%" />
           </View>
-          <Skeleton height={control.sm} width={spacing.xxl * 2} />
+          <Skeleton height={control.sm} width={control.sm * 3} />
         </Card>
       ))}
     </>

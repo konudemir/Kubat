@@ -73,6 +73,22 @@ describe('monthSummary', () => {
     );
     expect(r).toEqual({ workouts: 2, daysOnTarget: 1, loggedDays: 2, weightChangeKg: -1.4 });
   });
+  it('skips partial days (answered "not a full day")', () => {
+    const input = {
+      workouts: [],
+      kcalByDay: new Map([
+        ['2026-11-02', 2000],
+        ['2026-11-03', 600],
+      ]),
+      weighInDays: [],
+      measurementDays: [],
+      calorieTarget: 2000,
+      partialDays: new Set(['2026-11-03']),
+      weights: [],
+    };
+    expect(monthSummary(input, '2026-11-01', '2026-11-30')).toMatchObject({ daysOnTarget: 1, loggedDays: 1 });
+    expect(buildMarkers(input).get('2026-11-03')?.diet).toBe('partial');
+  });
   it('February in a leap year', () => {
     expect(monthBounds(2028, 1)).toEqual(['2028-02-01', '2028-02-29']);
   });

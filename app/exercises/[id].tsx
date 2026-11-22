@@ -27,6 +27,7 @@ export default function ExerciseDetail() {
   const timeline = useMemo(() => e1rmTimeline(history), [history]);
   const best = bestSet(history);
   const heaviest = history.reduce((m, s) => Math.max(m, s.weight_kg), 0);
+  const prs = useMemo(() => history.filter((s) => s.is_pr).slice(0, 10), [history]);
   const w = (kg: number) => trimNumber(weightToDisplay(kg, unit), 1);
 
   const byWorkout = useMemo(() => {
@@ -135,6 +136,25 @@ export default function ExerciseDetail() {
                 </Text>
               </Card>
             </Row>
+            <Card style={{ gap: spacing.sm }}>
+              <Label>Personal records</Label>
+              {prs.length === 0 ? (
+                <Text size="sm" color="textSecondary">
+                  No PRs yet. A PR is a working set that beats your best estimated 1RM.
+                </Text>
+              ) : (
+                prs.map((s) => (
+                  <Row key={s.id} style={{ justifyContent: 'space-between' }}>
+                    <Text tabular onPress={() => router.push({ pathname: '/workout/[id]', params: { id: s.workout_id } })}>
+                      {w(s.weight_kg)} {unit} × {s.reps}
+                    </Text>
+                    <Text size="sm" color="textSecondary">
+                      {formatShortDate(s.performed_at)} · 1RM {w(estimate1RM(s.weight_kg, s.reps))}
+                    </Text>
+                  </Row>
+                ))
+              )}
+            </Card>
             <Card style={{ gap: spacing.sm }}>
               <Label>Estimated 1RM per workout</Label>
               <LineChart

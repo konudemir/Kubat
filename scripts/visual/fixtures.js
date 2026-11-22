@@ -28,4 +28,12 @@ for (let i = 58; i >= 1; i -= 2 + (i % 3 === 0 ? 1 : 0)) {
   if (w.pr_count) T.sets.push(base({ workout_id: w.id, workout_exercise_id: id(), exercise_id: exs[i % 3][0], position: 0, weight_kg: 60 + (58 - i), reps: 5, done: true, set_type: 'normal', is_pr: true, performed_at: w.started_at }));
 }
 T.profiles = []; T.foods = []; T.saved_meals = []; T.saved_meal_items = []; T.exercises = []; T.runs = []; T.workout_exercises = []; T.body_measurements = [0, 14, 28, 42].map((k, i) => base({ date: day(-k), waist_cm: 86 - (3 - i) * 0.8, chest_cm: 102 + i * 0.3, hips_cm: null, arms_cm: 36 + i * 0.2, thighs_cm: null, neck_cm: 39, body_fat_pct: 21 - i * 0.6, note: null })).reverse();
+T.creatine_logs = []; T.diet_day_flags = [];
+// PARTIAL=1: two days ago only breakfast was logged (triggers "Was … a full day of eating?").
+if (process.env.PARTIAL) {
+  const d = day(-2);
+  const drop = new Set(T.meal_entries.filter((e) => e.date === d && e.slot !== 'breakfast').map((e) => e.id));
+  T.meal_entries = T.meal_entries.filter((e) => !drop.has(e.id));
+  T.meal_entry_items = T.meal_entry_items.filter((x) => !drop.has(x.meal_entry_id));
+}
 module.exports = T;

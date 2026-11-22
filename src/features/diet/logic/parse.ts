@@ -1,8 +1,11 @@
 import type { Macros, MealItem } from '../types';
 import { sumMacros } from './totals';
 
+/** One meal of the answer. `name` null = not given; `saveAsMeal` = keep as a regular (saved) meal. */
+export type ParsedMeal = { name: string | null; saveAsMeal: boolean; items: MealItem[] };
+
 export type ParseResult =
-  | { ok: true; items: MealItem[]; total: Macros; warnings: string[] }
+  | { ok: true; items: MealItem[]; total: Macros; warnings: string[]; meals: ParsedMeal[] }
   | { ok: false; error: string; raw: string };
 
 /**
@@ -139,6 +142,51 @@ function findItems(v: unknown): unknown[] | null {
   return null;
 }
 
+/** true / "true" / "yes" / 1 -> true. */
+function toBool(v: unknown): boolean {
+  if (typeof v === 'boolean') return v;
+  if (typeof v === 'number') return v === 1;
+  if (typeof v === 'string') return ['true', 'yes', 'y', '1', 'save', 'regular'].includes(v.trim().toLowerCase());
+  return false;
+}
+
+const SAVE_KEYS = ['saveAsMeal', 'save_as_meal', 'saveasmeal', 'save', 'regular', 'is_regular', 'isRegular'];
+const MEAL_NAME_KEYS = ['name', 'title', 'meal', 'meal_name', 'mealName'];
+const ITEM_KEYS = ['items', 'foods', 'food_items', 'ingredients'];
+
+function mealName(o: Record<string, unknown>): string | null {
+  const n = pick(o, MEAL_NAME_KEYS);
+  return typeof n === 'string' && n.trim() ? n.trim() : null;
+}
+
+/** Meals in the answer: a "meals" array, or the whole answer as one meal. */
+function findMeals(v: unknown): { name: string | null; saveAsMeal: boolean; raw: unknown[] }[] | null {
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    const o = v as Record<string, unknown>;
+    const meals = pick(o, ['meals']);
+    if (Array.isArray(meals)) {
+      const out = meals.flatMap((m) => {
+        if (!m || typeof m !== 'object') return [];
+        const mo = m as Record<string, unknown>;
+        const items = findItems(mo);
+        return items ? [{ name: mealName(mo), saveAsMeal: toBool(pick(mo, SAVE_KEYS)), raw: items }] : [];
+      });
+      if (out.length) return out;
+    }
+    for (const key of ['result', 'data']) {
+      const inner = pick(o, [key]);
+      const found = inner && typeof inner === 'object' ? findMeals(inner) : null;
+      if (found) return found;
+    }
+    const items = findItems(o);
+    if (!items) return null;
+    const isMeal = Array.isArray(pick(o, ITEM_KEYS));
+    return [{ name: isMeal ? mealName(o) : null, saveAsMeal: toBool(pick(o, SAVE_KEYS)), raw: items }];
+  }
+  const items = findItems(v);
+  return items ? [{ name: null, saveAsMeal: false, raw: items }] : null;
+}
+
 /**
  * Robustly parse an AI answer into meal items.
  * - extracts JSON from code fences / surrounding prose
@@ -151,9 +199,13 @@ export function parseMealJson(text: string): ParseResult {
   for (const candidate of extractJsonCandidates(raw)) {
     const value = tryParse(candidate);
     if (value === undefined) continue;
-    const list = findItems(value);
-    if (!list) continue;
-    const items = list.map(toItem).filter((x): x is MealItem => x !== null);
+    const found = findMeals(value);
+    if (!found) continue;
+    let n = 0;
+    const meals: ParsedMeal[] = found
+      .map((m) => ({ name: m.name, saveAsMeal: m.saveAsMeal, items: m.raw.map((r) => toItem(r, n++)).filter((x): x is MealItem => x !== null) }))
+      .filter((m) => m.items.length > 0);
+    const items = meals.flatMap((m) => m.items);
     if (!items.length) continue;
     const total = sumMacros(items);
     const warnings: string[] = [];
@@ -165,7 +217,7 @@ export function parseMealJson(text: string): ParseResult {
       }
     }
     if (items.every((i) => i.calories === 0)) warnings.push('All calories are 0 — double-check the numbers.');
-    return { ok: true, items, total, warnings };
+    return { ok: true, items, total, warnings, meals };
   }
   return {
     ok: false,

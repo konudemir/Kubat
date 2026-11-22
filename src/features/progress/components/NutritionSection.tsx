@@ -3,7 +3,9 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import { BarChart, Card, EmptyState, Label, MetricTile, Num, SkeletonList, Text } from '@/components';
+import { useDayFlags } from '@/features/diet/api/dayFlags';
 import { useEntryItems } from '@/features/diet/api/queries';
+import { MaintenanceCard } from '@/features/tdee/MaintenanceCard';
 import { isOnTarget, totalsByDay } from '@/features/diet/logic/totals';
 import { fromDay, formatShortDate } from '@/lib/dates';
 import { groupNumber } from '@/lib/units';
@@ -18,8 +20,9 @@ export function NutritionSection({ start, end }: { start: string; end: string })
   const pct = Math.round(targets.onTarget * 100);
   const items = useEntryItems(start, end);
   const byDay = useMemo(() => totalsByDay(items.data ?? []), [items.data]);
-  const s = nutritionSummary(byDay, start, end, targets.calories, targets.onTarget);
-  const days = useMemo(() => dailyCalories(byDay, start, end, 31), [byDay, start, end]);
+  const { partial } = useDayFlags();
+  const s = nutritionSummary(byDay, start, end, targets.calories, targets.onTarget, partial);
+  const days = useMemo(() => dailyCalories(byDay, start, end, 31, partial), [byDay, start, end, partial]);
   const diff = s.avgCalories - targets.calories;
 
   if (items.isLoading && s.loggedDays === 0) return <SkeletonList rows={3} height={120} />;
@@ -37,6 +40,7 @@ export function NutritionSection({ start, end }: { start: string; end: string })
   ];
   return (
     <View style={{ gap: spacing.lg }}>
+      <MaintenanceCard compact />
       <Card style={{ gap: spacing.md }}>
         <View>
           <Label>Average per logged day</Label>
@@ -56,10 +60,15 @@ export function NutritionSection({ start, end }: { start: string; end: string })
           color="calories"
           height={150}
           target={targets.calories}
-          bars={days.map((d) => ({ label: days.length > 10 ? formatShortDate(fromDay(d.day)) : String(fromDay(d.day).getDate()), value: d.kcal, highlight: isOnTarget(d.kcal, targets.calories, targets.onTarget) }))}
+          bars={days.map((d) => ({
+            label: days.length > 10 ? formatShortDate(fromDay(d.day)) : String(fromDay(d.day).getDate()),
+            value: d.kcal,
+            muted: d.partial,
+            highlight: d.kcal !== null && isOnTarget(d.kcal, targets.calories, targets.onTarget),
+          }))}
         />
         <Text size="xs" color="textMuted">
-          Highlighted bars are within ±{pct}% of your {groupNumber(targets.calories)} kcal goal (line). Tap a bar for its value.
+          Highlighted bars are within ±{pct}% of your {groupNumber(targets.calories)} kcal goal (line). A dash means nothing was logged; outlined bars are days you marked as not a full day. Tap a bar for its value.
         </Text>
       </Card>
       <Card style={{ gap: spacing.md }}>

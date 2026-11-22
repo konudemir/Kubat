@@ -154,14 +154,64 @@ describe('extractJsonCandidates', () => {
 });
 
 describe('buildMealPrompt', () => {
-  it('includes the description, slot and exact JSON shape', () => {
-    const p = buildMealPrompt('2 eggs and toast', 'breakfast');
-    expect(p).toContain('2 eggs and toast');
-    expect(p).toContain('breakfast');
+  const p = buildMealPrompt();
+  it('holds only instructions + the exact JSON shape (no food)', () => {
     expect(p).toContain(MEAL_JSON_SHAPE);
-    expect(p).toMatch(/ONLY the JSON/);
+    expect(p).toMatch(/ONLY the final JSON/);
+    expect(p).not.toMatch(/Meal:/);
   });
-  it('falls back to the slot when description is empty', () => {
-    expect(buildMealPrompt('  ', 'lunch')).toContain('a typical lunch');
+  it('asks which meals to save as regular meals before the JSON', () => {
+    expect(p).toMatch(/save as regular meals/);
+    expect(p).toContain('"saveAsMeal": true');
+  });
+});
+
+describe('meals + saveAsMeal', () => {
+  const answer = JSON.stringify({
+    meals: [
+      { name: 'Oats', saveAsMeal: true, items: [{ name: 'Oats', amount: '60 g', calories: 230, protein_g: 8, carbs_g: 40, fat_g: 4 }] },
+      {
+        name: 'Birthday cake',
+        saveAsMeal: false,
+        items: [
+          { name: 'Cake', amount: '1 slice', calories: 400, protein_g: 4, carbs_g: 50, fat_g: 20 },
+          { name: 'Coffee', amount: '1 cup', calories: 5, protein_g: 0, carbs_g: 0, fat_g: 0 },
+        ],
+      },
+    ],
+  });
+  it('splits meals and keeps the flag', () => {
+    const r = parseMealJson(answer);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.meals.map((m) => [m.name, m.saveAsMeal, m.items.length])).toEqual([
+      ['Oats', true, 1],
+      ['Birthday cake', false, 2],
+    ]);
+    expect(r.items).toHaveLength(3);
+    expect(r.total.calories).toBe(635);
+  });
+  it('accepts string / alt-key flags', () => {
+    const r = parseMealJson('{"meals":[{"title":"A","save_as_meal":"yes","items":[{"name":"x","calories":100}]},{"name":"B","saveAsMeal":"false","foods":[{"name":"y","calories":50}]}]}');
+    expect(r.ok && r.meals.map((m) => [m.name, m.saveAsMeal])).toEqual([
+      ['A', true],
+      ['B', false],
+    ]);
+  });
+  it('a plain items answer is one unnamed meal, not saved', () => {
+    const r = parseMealJson('{"items":[{"name":"x","calories":100}]}');
+    expect(r.ok && r.meals).toEqual([{ name: null, saveAsMeal: false, items: [expect.objectContaining({ name: 'x' })] }]);
+  });
+  it('a single meal object with saveAsMeal', () => {
+    const r = parseMealJson('{"name":"Toast","saveAsMeal":true,"items":[{"name":"x","calories":100}]}');
+    expect(r.ok && r.meals[0]).toMatchObject({ name: 'Toast', saveAsMeal: true });
+  });
+  it('drops meals without items', () => {
+    const r = parseMealJson('{"meals":[{"name":"Empty","items":[]},{"name":"Ok","items":[{"name":"x","calories":10}]}]}');
+    expect(r.ok && r.meals.map((m) => m.name)).toEqual(['Ok']);
+  });
+  it('the JSON template itself parses (zero calories)', () => {
+    const r = parseMealJson(MEAL_JSON_SHAPE);
+    expect(r.ok && r.meals).toHaveLength(1);
   });
 });

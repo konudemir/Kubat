@@ -4,7 +4,7 @@ import { save } from '@/lib/db';
 import type { ProfileRow } from '@/lib/db-types';
 import { supabase } from '@/lib/supabase';
 import { useSettings, type SettingsState } from '@/lib/settings';
-import { profileToBody } from './logic';
+import { profileToBody, profileToCreatine } from './logic';
 import { useSession } from '@/lib/session';
 import { useRestPrefs } from '@/features/workouts/state/restPrefs';
 
@@ -44,6 +44,11 @@ export function settingsToProfile(userId: string, s: SettingsState, exerciseRest
     water_large_ml: s.waterPresetsMl ? Math.round(s.waterPresetsMl.large) : null,
     default_rest_seconds: Math.round(s.defaultRestSeconds),
     exercise_rest: exerciseRest,
+    creatine_setup_done: s.creatine.setupDone,
+    creatine_used_before: s.creatine.usedBefore,
+    creatine_frequency: s.creatine.frequency,
+    creatine_dose_g: s.creatine.doseG,
+    creatine_since: s.creatine.since,
     created_at: now,
     updated_at: now,
   };
@@ -79,6 +84,7 @@ export function useProfileSync() {
           onTargetPct: data.on_target_pct ?? 10,
           waterPresetsMl: data.water_small_ml && data.water_large_ml ? { small: data.water_small_ml, large: data.water_large_ml } : null,
           defaultRestSeconds: data.default_rest_seconds,
+          creatine: profileToCreatine(data),
           hydratedForUser: userId,
         });
         if (data.exercise_rest && typeof data.exercise_rest === 'object' && !Array.isArray(data.exercise_rest)) {

@@ -1,62 +1,72 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, Divider, ListItem, Sheet, Text } from '@/components';
-import { confirm } from '@/lib/confirm';
+import { Card, IconButton, Text } from '@/components';
 import type { TemplateExerciseRow, TemplateRow } from '@/lib/db-types';
-import { formatShortDate } from '@/lib/dates';
-import { spacing } from '@/theme';
-import { deleteTemplate, duplicateTemplate } from '../api/mutations';
+import { control, icon, spacing, useTheme } from '@/theme';
+import { templateSummary } from '../logic/templateSummary';
 
+/**
+ * A routine in "Your Workouts": thin workout-colored edge, bold name,
+ * "6 exercises · ~50 min · last done 3 days ago", exercises preview, and
+ * small muted Edit / Archive / Delete buttons. Tap opens the workout page.
+ * Archived cards show Restore / Delete instead.
+ */
 export function TemplateCard({
   template,
   rows,
-  onStart,
-  nextPosition,
+  lastDone,
+  defaultRestSeconds,
+  onOpen,
+  onEdit,
+  onArchive,
+  onRestore,
+  onDelete,
   enterIndex,
 }: {
   template: TemplateRow;
+  /** this template's exercises */
   rows: TemplateExerciseRow[];
-  onStart: () => void;
-  nextPosition: number;
+  lastDone: string | null;
+  defaultRestSeconds: number;
+  onOpen: () => void;
+  onEdit?: () => void;
+  onArchive?: () => void;
+  onRestore?: () => void;
+  onDelete: () => void;
   enterIndex?: number;
 }) {
-  const [menu, setMenu] = useState(false);
-  const mine = rows.filter((r) => r.template_id === template.id);
+  const { c } = useTheme();
+  const archived = !!template.archived_at;
+  const small = { width: control.sm + spacing.xs, height: control.sm + spacing.xs };
   return (
-    <Card onPress={() => setMenu(true)} enterIndex={enterIndex}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-        <View style={{ flex: 1 }}>
-          <Text weight="semibold" numberOfLines={1}>
-            {template.name}
-          </Text>
-          <Text size="sm" color="textSecondary" numberOfLines={2}>
-            {mine.length ? mine.map((r) => `${Array.isArray(r.sets) ? r.sets.length : 0} × ${r.exercise_name}`).join(' · ') : 'No exercises yet'}
-          </Text>
-          {template.last_used_at ? (
-            <Text size="xs" color="textMuted">
-              Last used {formatShortDate(template.last_used_at)}
-            </Text>
-          ) : null}
+    <Card onPress={onOpen} enterIndex={enterIndex} style={{ paddingLeft: spacing.lg + spacing.xs, gap: spacing.xs }}>
+      {archived ? null : <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, backgroundColor: c.workouts }} />}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+        <Text weight="bold" numberOfLines={1} color={archived ? 'textSecondary' : 'text'} style={{ flex: 1 }}>
+          {template.name}
+        </Text>
+        <View style={{ flexDirection: 'row', marginRight: -spacing.sm, marginVertical: -spacing.xs }}>
+          {archived ? (
+            <IconButton icon="archive-restore" size={icon.sm} color="textMuted" label={`Restore ${template.name}`} onPress={onRestore} style={small} />
+          ) : (
+            <>
+              <IconButton icon="pencil" size={icon.sm} color="textMuted" label={`Edit ${template.name}`} onPress={onEdit} style={small} />
+              <IconButton icon="archive" size={icon.sm} color="textMuted" label={`Archive ${template.name}`} onPress={onArchive} style={small} />
+            </>
+          )}
+          <IconButton icon="trash" size={icon.sm} color="textMuted" label={`Delete ${template.name}`} onPress={onDelete} style={small} />
         </View>
-        <Button title="Start" variant="secondary" small onPress={onStart} />
       </View>
-      <Sheet visible={menu} onClose={() => setMenu(false)} title={template.name}>
-        <ListItem icon="play" title="Start workout" onPress={() => (setMenu(false), onStart())} />
-        <ListItem icon="pencil" title="Edit template" onPress={() => (setMenu(false), router.push({ pathname: '/workout/template/[id]', params: { id: template.id } }))} />
-        <ListItem icon="copy" title="Duplicate" onPress={() => (setMenu(false), duplicateTemplate(template, rows, nextPosition))} />
-        <Divider />
-        <ListItem
-          icon="trash"
-          danger
-          title="Delete template"
-          onPress={async () => {
-            setMenu(false);
-            if (await confirm('Delete template?', template.name)) deleteTemplate(template, rows);
-          }}
-        />
-      </Sheet>
+      <View style={{ gap: 2 }}>
+        <Text size="sm" color="textSecondary" numberOfLines={2}>
+          {templateSummary(rows, defaultRestSeconds, lastDone)}
+        </Text>
+        {rows.length ? (
+          <Text size="xs" color="textMuted" numberOfLines={1}>
+            {rows.map((r) => r.exercise_name).join(' · ')}
+          </Text>
+        ) : null}
+      </View>
     </Card>
   );
 }

@@ -55,6 +55,16 @@ describe('targets & weekly summary', () => {
     expect(s.avg.calories).toBe(2333);
     expect(s.daysOnTarget).toBe(2);
   });
+  it('leaves out days answered "not a full day of eating"', () => {
+    const byDay = totalsByDay([
+      { date: '2026-11-16', calories: 2000, protein_g: 100, carbs_g: 200, fat_g: 70 },
+      { date: '2026-11-17', calories: 400, protein_g: 20, carbs_g: 40, fat_g: 10 },
+    ]);
+    const s = weeklySummary(byDay, ['2026-11-16', '2026-11-17'], 2000, 0.1, new Set(['2026-11-17']));
+    expect(s.loggedDays).toBe(1);
+    expect(s.avg.calories).toBe(2000);
+    expect(s.daysOnTarget).toBe(1);
+  });
 });
 
 describe('weight', () => {

@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { View } from 'react-native';
+import { Switch, View } from 'react-native';
 
 import { Button, Card, IconButton, Label, Num, Screen, Segmented, Text } from '@/components';
 import { useWeighIns } from '@/features/diet/api/queries';
@@ -12,7 +12,8 @@ import { PACE_KG_PER_WEEK, type Goal, type Pace } from '@/features/onboarding/lo
 import { useRecommendedPlan } from '@/features/profile/useRecommendedPlan';
 import { useSettings } from '@/lib/settings';
 import { groupNumber, trimNumber, waterFromDisplay, waterToDisplay, weightFromDisplay, weightToDisplay } from '@/lib/units';
-import { spacing } from '@/theme';
+import { spacing, useTheme } from '@/theme';
+import { MaintenanceCard } from '@/features/tdee/MaintenanceCard';
 
 /**
  * Profile → Goals: every target the app compares against. Rings, bars,
@@ -25,6 +26,8 @@ export default function GoalsScreen() {
   const units = useSettings((s) => s.units);
   const set = useSettings((s) => s.set);
   const customWater = useSettings((s) => s.waterPresetsMl);
+  const autoTargets = useSettings((s) => s.autoTargets);
+  const { c } = useTheme();
   const rec = useRecommendedPlan();
   const weigh = useWeighIns();
   const daily = dailyWeights(weigh.data ?? []);
@@ -45,6 +48,17 @@ export default function GoalsScreen() {
         <Text size="sm" color="textSecondary">
           Every ring, bar and calendar marker in Kubat uses these goals.
         </Text>
+
+        <MaintenanceCard />
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+          <View style={{ flex: 1 }}>
+            <Text weight="medium">Adjust calories automatically</Text>
+            <Text size="xs" color="textSecondary">
+              Once your maintenance is measured (14+ full days), your calorie and macro goals follow it every day. Editing a goal by hand turns this off.
+            </Text>
+          </View>
+          <Switch value={autoTargets} onValueChange={(v) => set({ autoTargets: v, autoTargetsDay: null })} trackColor={{ true: c.accent, false: c.border }} thumbColor={c.white} />
+        </Card>
 
         <Label>Calories, macros and water</Label>
         <Card>

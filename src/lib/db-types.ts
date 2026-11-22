@@ -19,3 +19,5 @@ export type WaterLogRow = Row<'water_logs'>;
 export type WeighInRow = Row<'weigh_ins'>;
 export type RunRow = Row<'runs'>;
 export type BodyMeasurementRow = Row<'body_measurements'>;
+export type CreatineLogRow = Row<'creatine_logs'>;
+export type DietDayFlagRow = Row<'diet_day_flags'>;

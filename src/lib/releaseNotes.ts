@@ -9,6 +9,18 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-22.1',
+    title: 'Smarter AI logging, your workouts, and a measured maintenance',
+    notes: [
+      'AI meal logging: copy the prompt or tap "Open in AI" for ChatGPT, Claude or Gemini, then describe your meal in the chat. The AI asks which meals to keep as regular meals and those are added to Saved meals',
+      'Workouts: "Your Workouts" at the top with edit, archive and delete buttons. Tap one to see every exercise, set and weight, then Start Workout. History and a new workout calendar are top right',
+      'Maintenance (TDEE) is now measured from what you eat and your weight trend once you have 14 full days, and your calorie goal follows it (Goals → Adjust calories automatically)',
+      'Days with very little food logged get one quick question: was it a full day? Days you say no to are left out of your averages',
+      'New Creatine card in Diet: tap when you take it. Its start shows on your weight chart',
+      'Weigh-in tip and an optional daily weigh-in reminder (Diet → Weight or Profile → Preferences)',
+    ],
+  },
+  {
     label: '2026-11-21.11',
     title: 'Ink & Mint and Midnight Lime',
     notes: [

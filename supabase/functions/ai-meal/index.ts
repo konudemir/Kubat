@@ -1,7 +1,7 @@
 // Supabase Edge Function: built-in AI meal logging (premium only).
 //
 // POST { description: string, slot?: string }  (Authorization: Bearer <user JWT>)
-// 200  { text }            -> JSON meal answer; the app parses it with the same
+// 200  { text }            -> JSON {"meals":[{name, saveAsMeal, items}]}; the app parses it with the same
 //                             parser as the copy/paste flow and opens Review.
 // 4xx/5xx { error, message } with error one of:
 //   unauthorized | not_premium | bad_request | ai_not_configured | refused | ai_error

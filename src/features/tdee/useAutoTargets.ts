@@ -1,0 +1,42 @@
+import { useEffect } from 'react';
+
+import { useRecommendedPlan } from '@/features/profile/useRecommendedPlan';
+import { useSession } from '@/lib/session';
+import { useSettings } from '@/lib/settings';
+import { toast } from '@/lib/toast';
+import { groupNumber } from '@/lib/units';
+import { useToday } from '@/lib/useToday';
+import { useMaintenance } from './useMaintenance';
+
+/** Smaller differences are left alone (no daily churn). */
+export const AUTO_TARGET_MIN_CHANGE = 25;
+
+/**
+ * Goal targets follow the measured maintenance: once a day, when the adaptive
+ * estimate exists and "Adjust automatically" is on (Goals), calories + macros
+ * move to the recommendation (maintenance ± the goal's deficit/surplus).
+ * Editing a target by hand turns the automatic adjustment off.
+ */
+export function useAutoTargets() {
+  const t = useToday();
+  const uid = useSession((s) => s.session?.user.id ?? null);
+  const auto = useSettings((s) => s.autoTargets);
+  const hydrated = useSettings((s) => s.hydratedForUser);
+  const onboarded = useSettings((s) => s.onboardingDone);
+  const { maintenance } = useMaintenance();
+  const rec = useRecommendedPlan();
+  const adaptive = maintenance?.kind === 'adaptive';
+
+  useEffect(() => {
+    if (!uid || hydrated !== uid || !onboarded || !auto || !adaptive || !rec) return;
+    const s = useSettings.getState();
+    if (s.autoTargetsDay === t) return;
+    const cur = s.targets;
+    if (Math.abs(cur.calories - rec.calories) < AUTO_TARGET_MIN_CHANGE) {
+      s.set({ autoTargetsDay: t });
+      return;
+    }
+    s.set({ targets: { calories: rec.calories, protein_g: rec.protein_g, carbs_g: rec.carbs_g, fat_g: rec.fat_g }, autoTargetsDay: t });
+    toast.info(`Daily goal updated to ${groupNumber(rec.calories)} kcal from your measured maintenance`);
+  }, [uid, hydrated, onboarded, auto, adaptive, rec, t]);
+}

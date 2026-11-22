@@ -28,6 +28,20 @@ export type BodyProfile = {
   activity: 'sedentary' | 'light' | 'moderate' | 'active' | null;
 };
 
+/** Creatine setup answers (synced to profiles.creatine_*). `since` = day they started ('YYYY-MM-DD'). */
+export type CreatineFrequency = 'daily' | 'most_days' | 'sometimes';
+export type CreatineSetup = {
+  setupDone: boolean;
+  usedBefore: boolean | null;
+  frequency: CreatineFrequency | null;
+  doseG: number | null;
+  since: string | null;
+};
+export const EMPTY_CREATINE: CreatineSetup = { setupDone: false, usedBefore: null, frequency: null, doseG: null, since: null };
+
+/** Daily weigh-in reminder (local notification, device-only). */
+export type WeighReminder = { enabled: boolean; hour: number; minute: number };
+
 export const EMPTY_BODY: BodyProfile = { sex: null, birthYear: null, heightCm: null, goal: null, goalWeightKg: null, pace: null, activity: null };
 
 export type SettingsState = {
@@ -51,6 +65,12 @@ export type SettingsState = {
   /** Water quick-add buttons in ml; null = 250/500 ml or 8/16 fl oz. */
   waterPresetsMl: { small: number; large: number } | null;
   defaultRestSeconds: number;
+  creatine: CreatineSetup;
+  /** Calorie + macro targets follow the maintenance (TDEE) estimate automatically. Device-only. */
+  autoTargets: boolean;
+  /** Day the automatic targets were last applied ('YYYY-MM-DD'). */
+  autoTargetsDay: string | null;
+  weighReminder: WeighReminder;
   keepAwakeOnRun: boolean;
   clipboardAccess: ClipboardAccess;
   /** TEMPORARY palette preview (theme/palettes.ts); null = the real theme. Device-only, not synced. */
@@ -83,6 +103,10 @@ const defaults = () => ({
   onTargetPct: 10,
   waterPresetsMl: null as { small: number; large: number } | null,
   defaultRestSeconds: 120,
+  creatine: EMPTY_CREATINE,
+  autoTargets: true,
+  autoTargetsDay: null as string | null,
+  weighReminder: { enabled: false, hour: 7, minute: 30 } as WeighReminder,
   keepAwakeOnRun: true,
   clipboardAccess: 'ask' as ClipboardAccess,
   paletteId: null as string | null,

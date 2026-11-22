@@ -6,7 +6,8 @@
 import { isOnTarget } from '@/features/diet/logic/totals';
 import { addDays, toDay } from '@/lib/dates';
 
-export type DietStatus = 'on' | 'off' | null;
+/** 'partial' = answered "not a full day of eating" (neutral marker). */
+export type DietStatus = 'on' | 'off' | 'partial' | null;
 export type DayMarkers = { workout: boolean; diet: DietStatus; body: boolean };
 
 /** Diet marker: 'on' within ±tolerance of the calorie goal (Goals → on-target range), 'off' outside, null when nothing logged. */
@@ -28,6 +29,8 @@ export type CalendarInput = {
   calorieTarget: number;
   /** On-target range from the goals (0.1 = ±10 %). */
   tolerance?: number;
+  /** Days answered "not a full day of eating": no diet marker color, not counted in the month summary. */
+  partialDays?: ReadonlySet<string>;
 };
 
 /** Markers for every day that has something. */
@@ -43,6 +46,10 @@ export function buildMarkers(i: CalendarInput): Map<string, DayMarkers> {
   };
   for (const w of i.workouts) get(localDayOf(w.started_at)).workout = true;
   for (const [d, kcal] of i.kcalByDay) {
+    if (i.partialDays?.has(d)) {
+      if (kcal > 0) get(d).diet = 'partial';
+      continue;
+    }
     const s = dietStatus(kcal, i.calorieTarget, i.tolerance);
     if (s) get(d).diet = s;
   }
@@ -67,7 +74,7 @@ export function monthSummary(i: CalendarInput & { weights: readonly { date: stri
   let daysOnTarget = 0;
   let loggedDays = 0;
   for (const [d, kcal] of i.kcalByDay) {
-    if (d < start || d > end || !(kcal > 0)) continue;
+    if (d < start || d > end || !(kcal > 0) || i.partialDays?.has(d)) continue;
     loggedDays++;
     if (isOnTarget(kcal, i.calorieTarget, i.tolerance ?? DEFAULT_TOLERANCE)) daysOnTarget++;
   }

@@ -127,3 +127,17 @@ describe('planFromBody / customizedFields', () => {
     expect(customizedFields({ calories: 2000, protein_g: 160, carbs_g: 240, fat_g: 70, waterMl: 3000 }, rec)).toEqual(['calories', 'fat_g', 'waterMl']);
   });
 });
+
+describe('tdeeOverride (adaptive maintenance)', () => {
+  it('replaces BMR × activity and keeps the goal delta', () => {
+    const p = computePlan({ sex: 'male', age: 30, heightCm: 180, weightKg: 80, activity: 'light', goal: 'lose', pace: 'steady', tdeeOverride: 2800 });
+    expect(p.tdee).toBe(2800);
+    // 0.5 kg/week = 550 kcal/day
+    expect(p.calories).toBe(2250);
+  });
+  it('planFromBody passes it through', () => {
+    const b = { sex: 'female' as const, birthYear: 1995, heightCm: 165, goal: 'maintain' as const, goalWeightKg: null, pace: null, activity: 'moderate' as const };
+    expect(planFromBody(b, 60, new Date(2026, 0, 1), 2100)?.calories).toBe(2100);
+    expect(planFromBody(b, 60, new Date(2026, 0, 1), null)?.tdee).not.toBe(2100);
+  });
+});

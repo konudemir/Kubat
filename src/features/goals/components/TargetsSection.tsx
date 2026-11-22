@@ -32,12 +32,13 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
 
   const setCalories = (calories: number) => {
     const next = { ...targets, calories: Math.round(calories) };
-    set({ targets: next });
+    // A hand-picked goal stops the automatic maintenance-based adjustment.
+    set({ targets: next, autoTargets: false });
     // Offer to keep the macro split when the macros no longer add up to the new goal.
     setOffer(macrosOutOfSync(next) ? rescaleMacros(targets, next.calories) : null);
   };
   const setMacro = (key: 'protein_g' | 'carbs_g' | 'fat_g') => (g: number) => {
-    set({ targets: { ...targets, [key]: Math.round(g) } });
+    set({ targets: { ...targets, [key]: Math.round(g) }, autoTargets: false });
     setOffer(null);
   };
 
@@ -90,7 +91,7 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
           variant="secondary"
           small
           onPress={() => {
-            set({ targets: { calories: rec.calories, protein_g: rec.protein_g, carbs_g: rec.carbs_g, fat_g: rec.fat_g }, waterGoalMl: rec.waterMl });
+            set({ targets: { calories: rec.calories, protein_g: rec.protein_g, carbs_g: rec.carbs_g, fat_g: rec.fat_g }, waterGoalMl: rec.waterMl, autoTargets: true });
             setOffer(null);
           }}
         />

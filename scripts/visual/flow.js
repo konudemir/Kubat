@@ -23,6 +23,7 @@ const session = { access_token: 'x.eyJzdWIiOiJ1MSJ9.y', token_type: 'bearer', ex
     try {
       if (op === 'goto') { await page.goto('http://localhost:8081' + arg); await page.waitForTimeout(3000); }
       else if (op === 'click') { await page.getByText(arg, { exact: true }).last().click(); await page.waitForTimeout(900); }
+      else if (op === 'clickFirst') { await page.getByText(arg, { exact: true }).first().click(); await page.waitForTimeout(900); }
       else if (op === 'clickLabel') { await page.getByLabel(arg, { exact: true }).last().click(); await page.waitForTimeout(900); }
       else if (op === 'wait') await page.waitForTimeout(arg);
       else if (op === 'scroll') { await page.mouse.move(195, 400); await page.mouse.wheel(0, arg); await page.waitForTimeout(700); }

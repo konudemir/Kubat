@@ -3,6 +3,8 @@ import { Tabs } from 'expo-router/js-tabs';
 import { FloatingTabBar, TAB_ITEMS } from '@/features/navigation/TabBar';
 import { useProfileSync } from '@/features/profile/sync';
 import { useStarterTemplates } from '@/features/workouts/useStarterTemplates';
+import { useAutoTargets } from '@/features/tdee/useAutoTargets';
+import { PartialDaysHost } from '@/features/diet/components/PartialDaysSheet';
 import { useTheme } from '@/theme';
 
 export const unstable_settings = { initialRouteName: 'today' };
@@ -12,7 +14,9 @@ export default function TabLayout() {
   const { c } = useTheme();
   useProfileSync();
   useStarterTemplates();
+  useAutoTargets();
   return (
+    <>
     <Tabs
       tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
@@ -24,5 +28,7 @@ export default function TabLayout() {
         <Tabs.Screen key={t.name} name={t.name} options={{ title: t.title }} />
       ))}
     </Tabs>
+    <PartialDaysHost />
+    </>
   );
 }

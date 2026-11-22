@@ -82,7 +82,7 @@ export function DayWorkouts({ date }: { date: string }) {
         <Label>Routine</Label>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           <Chip label="Empty" selected={!tpl} onPress={() => setTpl(null)} />
-          {(templates.data ?? []).map((t) => (
+          {(templates.data ?? []).filter((t) => !t.archived_at).map((t) => (
             <Chip key={t.id} label={t.name} selected={tpl?.id === t.id} onPress={() => setTpl(t)} />
           ))}
         </View>

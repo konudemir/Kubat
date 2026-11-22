@@ -62,6 +62,60 @@ export type Database = {
         }
         Relationships: []
       }
+      creatine_logs: {
+        Row: {
+          created_at: string
+          date: string
+          dose_g: number | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          dose_g?: number | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          dose_g?: number | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      diet_day_flags: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          id?: string
+          status: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       exercises: {
         Row: {
           category: string
@@ -290,6 +344,11 @@ export type Database = {
           water_small_ml: number | null
           workouts_per_week: number
           weight_unit: string
+          creatine_setup_done: boolean
+          creatine_used_before: boolean | null
+          creatine_frequency: string | null
+          creatine_dose_g: number | null
+          creatine_since: string | null
         }
         Insert: {
           calorie_target?: number
@@ -321,6 +380,11 @@ export type Database = {
           water_small_ml?: number | null
           workouts_per_week?: number
           weight_unit?: string
+          creatine_setup_done?: boolean
+          creatine_used_before?: boolean | null
+          creatine_frequency?: string | null
+          creatine_dose_g?: number | null
+          creatine_since?: string | null
         }
         Update: {
           calorie_target?: number
@@ -352,6 +416,11 @@ export type Database = {
           water_small_ml?: number | null
           workouts_per_week?: number
           weight_unit?: string
+          creatine_setup_done?: boolean
+          creatine_used_before?: boolean | null
+          creatine_frequency?: string | null
+          creatine_dose_g?: number | null
+          creatine_since?: string | null
         }
         Relationships: []
       }
@@ -740,6 +809,7 @@ export type Database = {
           position: number
           updated_at: string
           user_id: string
+          archived_at: string | null
         }
         Insert: {
           created_at?: string
@@ -750,6 +820,7 @@ export type Database = {
           position?: number
           updated_at?: string
           user_id?: string
+          archived_at?: string | null
         }
         Update: {
           created_at?: string
@@ -760,6 +831,7 @@ export type Database = {
           position?: number
           updated_at?: string
           user_id?: string
+          archived_at?: string | null
         }
         Relationships: []
       }

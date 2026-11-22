@@ -94,10 +94,13 @@ export type NutritionSummary = {
   daysOnTarget: number;
 };
 
-/** Averages over logged days in [start, end]; days on target = within ±tolerance of the calorie goal. */
-export function nutritionSummary(byDay: ReadonlyMap<string, Macros>, start: string, end: string, calorieTarget: number, tolerance = 0.1): NutritionSummary {
+/**
+ * Averages over logged days in [start, end]; days on target = within ±tolerance of the calorie goal.
+ * `exclude` = days answered "not a full day of eating" (left out entirely).
+ */
+export function nutritionSummary(byDay: ReadonlyMap<string, Macros>, start: string, end: string, calorieTarget: number, tolerance = 0.1, exclude?: ReadonlySet<string>): NutritionSummary {
   const logged: Macros[] = [];
-  for (const [d, m] of byDay) if (d >= start && d <= end && m.calories > 0) logged.push(m);
+  for (const [d, m] of byDay) if (d >= start && d <= end && m.calories > 0 && !exclude?.has(d)) logged.push(m);
   const n = logged.length || 1;
   const sum = logged.reduce((a, m) => ({ c: a.c + m.calories, p: a.p + m.protein_g, cb: a.cb + m.carbs_g, f: a.f + m.fat_g }), { c: 0, p: 0, cb: 0, f: 0 });
   const kP = sum.p * 4;
@@ -115,11 +118,22 @@ export function nutritionSummary(byDay: ReadonlyMap<string, Macros>, start: stri
   };
 }
 
-/** Daily calories for each day in [start, end] (0 when nothing logged). Range capped to `maxDays` most recent days. */
-export function dailyCalories(byDay: ReadonlyMap<string, Macros>, start: string, end: string, maxDays = 366): { day: string; kcal: number }[] {
+export type DailyCalories = {
+  day: string;
+  /** null = nothing logged ("not logged", drawn as a muted gap — never a 0 bar) */
+  kcal: number | null;
+  /** answered "not a full day of eating" (drawn muted, left out of averages) */
+  partial: boolean;
+};
+
+/** Daily calories for each day in [start, end]. Range capped to `maxDays` most recent days. */
+export function dailyCalories(byDay: ReadonlyMap<string, Macros>, start: string, end: string, maxDays = 366, partial?: ReadonlySet<string>): DailyCalories[] {
   const from = start === ALL_START ? ([...byDay.keys()].sort()[0] ?? end) : start;
   const days = dayRange(from, end).slice(-maxDays);
-  return days.map((d) => ({ day: d, kcal: byDay.get(d)?.calories ?? 0 }));
+  return days.map((d) => {
+    const k = byDay.get(d)?.calories ?? 0;
+    return { day: d, kcal: k > 0 ? k : null, partial: k > 0 && !!partial?.has(d) };
+  });
 }
 
 export type PRLite = { exercise_id: string; weight_kg: number | string; reps: number; performed_at: string };

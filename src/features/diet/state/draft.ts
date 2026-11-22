@@ -18,6 +18,9 @@ export type DraftItem = {
   sugar_g: string;
 };
 
+/** An additional meal from a multi-meal AI answer (the first meal uses title/items/saveAsMeal). */
+export type DraftMeal = { key: string; title: string; items: DraftItem[]; saveAsMeal: boolean };
+
 /**
  * The meal being described / reviewed. PERSISTED so it survives switching
  * to ChatGPT/Claude and back (Android may kill the app meanwhile).
@@ -33,10 +36,14 @@ type DraftState = {
   /** When editing an existing meal entry. */
   entryId: string | null;
   saveAsMeal: boolean;
+  /** More meals from the same AI answer (logged together, each with its own "Save as regular meal"). */
+  extraMeals: DraftMeal[];
   /** When the AI prompt was last copied (ms) — enables the clipboard check on return. */
   promptCopiedAt: number | null;
-  set: (patch: Partial<Omit<DraftState, 'set' | 'reset' | 'loadItems'>>) => void;
+  set: (patch: Partial<Omit<DraftState, 'set' | 'reset' | 'loadItems' | 'loadMeals'>>) => void;
   loadItems: (items: MealItem[]) => void;
+  /** Load parsed AI meals: the first becomes the main meal, the rest `extraMeals`. */
+  loadMeals: (meals: { name: string | null; saveAsMeal: boolean; items: MealItem[] }[]) => void;
   reset: (date: string, slot: MealSlot) => void;
 };
 
@@ -93,12 +100,24 @@ export const useMealDraft = create<DraftState>()(
       items: [],
       entryId: null,
       saveAsMeal: false,
+      extraMeals: [],
       promptCopiedAt: null,
       set: (patch) => set(patch),
-      loadItems: (items) => set({ items: items.map(toDraftItem) }),
+      loadItems: (items) => set({ items: items.map(toDraftItem), extraMeals: [] }),
+      loadMeals: (meals) =>
+        set((s) => {
+          if (!meals.length) return {};
+          const [first, ...rest] = meals;
+          return {
+            items: first.items.map(toDraftItem),
+            title: first.name ?? s.title,
+            saveAsMeal: first.saveAsMeal,
+            extraMeals: rest.map((m, i) => ({ key: key(), title: m.name ?? `Meal ${i + 2}`, items: m.items.map(toDraftItem), saveAsMeal: m.saveAsMeal })),
+          };
+        }),
       // An empty date (e.g. after sign-out cleared the draft) falls back to today.
       reset: (date, slot) =>
-        set({ date: date || today(), slot, description: '', pasted: '', title: '', note: '', items: [], entryId: null, saveAsMeal: false, promptCopiedAt: null }),
+        set({ date: date || today(), slot, description: '', pasted: '', title: '', note: '', items: [], entryId: null, saveAsMeal: false, extraMeals: [], promptCopiedAt: null }),
     }),
     { name: 'kubat-meal-draft', storage: zustandStorage },
   ),

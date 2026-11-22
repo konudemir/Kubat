@@ -8,7 +8,9 @@ import { paletteById } from '@/theme/palettes';
 import { WhatsNewSheet } from '@/features/whatsnew/WhatsNew';
 import { router } from 'expo-router';
 import { seedOnboarding } from '@/features/onboarding/seed';
-import { formatDuration } from '@/lib/dates';
+import { formatDayLabel, formatDuration } from '@/lib/dates';
+import { CreatineSetupSheet } from '@/features/creatine/CreatineSetupSheet';
+import { WeighReminderRow } from '@/features/body/components/WeighReminder';
 import { useQueue } from '@/lib/queue/store';
 import { flushQueue } from '@/lib/queue/sync';
 import { RELEASE_NOTES } from '@/lib/releaseNotes';
@@ -61,15 +63,20 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
   const paletteId = useSettings((s) => s.paletteId);
   const set = useSettings((s) => s.set);
   const [restOpen, setRestOpen] = useState(false);
+  const [creatineOpen, setCreatineOpen] = useState(false);
+  const creatine = useSettings((s) => s.creatine);
   const { c } = useTheme();
   return (
     <Section
       title="Preferences"
       enterIndex={enterIndex}
       sheets={
-        <Sheet visible={restOpen} onClose={() => setRestOpen(false)} title="Default rest timer">
-          <WorkoutSection bare />
-        </Sheet>
+        <>
+          <Sheet visible={restOpen} onClose={() => setRestOpen(false)} title="Default rest timer">
+            <WorkoutSection bare />
+          </Sheet>
+          <CreatineSetupSheet visible={creatineOpen} onClose={() => setCreatineOpen(false)} />
+        </>
       }>
       <ListItem
         icon="palette"
@@ -98,6 +105,13 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
         <Segmented<WaterUnit> value={units.water} onChange={(water) => set({ units: { ...units, water } })} options={[{ value: 'ml', label: 'ml' }, { value: 'floz', label: 'fl oz' }]} />
       </InlineRow>
       <ListItem icon="timer" title="Default rest timer" value={formatDuration(rest)} onPress={() => setRestOpen(true)} />
+      <ListItem
+        icon="pill"
+        title="Creatine"
+        subtitle={creatine.setupDone ? `${creatine.doseG ?? 5} g · since ${creatine.since ? formatDayLabel(creatine.since) : '—'}` : 'Not set up'}
+        onPress={() => setCreatineOpen(true)}
+      />
+      <WeighReminderRow />
       <ListItem
         icon="clipboard"
         title="Read AI answers from clipboard"

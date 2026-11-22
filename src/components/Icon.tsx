@@ -4,6 +4,11 @@
  * line below (file names: node_modules/lucide-react-native/dist/esm/icons).
  */
 import AppleIcon from 'lucide-react-native/icons/apple';
+import ArchiveIcon from 'lucide-react-native/icons/archive';
+import ArchiveRestoreIcon from 'lucide-react-native/icons/archive-restore';
+import BellIcon from 'lucide-react-native/icons/bell';
+import CalendarDaysIcon from 'lucide-react-native/icons/calendar-days';
+import PillIcon from 'lucide-react-native/icons/pill';
 import ArrowDownIcon from 'lucide-react-native/icons/arrow-down';
 import ArrowLeftIcon from 'lucide-react-native/icons/arrow-left';
 import ArrowLeftRightIcon from 'lucide-react-native/icons/arrow-left-right';
@@ -171,6 +176,11 @@ const ICONS = {
   'minus': MinusIcon,
   'glass': GlassWaterIcon,
   'salad': SaladIcon,
+  'archive': ArchiveIcon,
+  'archive-restore': ArchiveRestoreIcon,
+  'bell': BellIcon,
+  'calendar-days': CalendarDaysIcon,
+  'pill': PillIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;
