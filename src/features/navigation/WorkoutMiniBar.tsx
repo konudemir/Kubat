@@ -38,7 +38,7 @@ export function WorkoutMiniBar() {
             {workout.name}
           </Text>
           <Text size="xs" color="textSecondary" numberOfLines={1}>
-            {rest ? 'Resting' : 'In progress'}
+            {workout.editing ? 'Editing · tap to finish' : rest ? 'Resting' : 'In progress'}
           </Text>
         </View>
         {workout.durationOverride ? null : <ElapsedTimer since={workout.startedAt} size="md" />}

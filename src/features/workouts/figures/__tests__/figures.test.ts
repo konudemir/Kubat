@@ -1,4 +1,4 @@
-import { BUILTIN_EXERCISES } from '../../data/exercises';
+import { ALL_BUILTIN_EXERCISES as BUILTIN_EXERCISES } from '../../data';
 import { EXERCISE_FIGURES } from '../poses';
 import { framePoints, skeleton, GROUND, VIEW_H, VIEW_W } from '../skeleton';
 

@@ -1,5 +1,6 @@
 import type { Macros, MealItem } from '../types';
 import { sumMacros } from './totals';
+import { parseMicros } from './micros';
 
 /** One meal of the answer. `name` null = not given; `saveAsMeal` = keep as a regular (saved) meal. */
 export type ParsedMeal = { name: string | null; saveAsMeal: boolean; items: MealItem[] };
@@ -57,6 +58,7 @@ function toItem(raw: unknown, index: number): MealItem | null {
     fat_g: toNumber(get(['fat_g', 'fat', 'fats', 'total_fat', 'fat_grams'])),
     fiber_g: optNumber(get(['fiber_g', 'fiber', 'fibre', 'fibre_g', 'dietary_fiber'])),
     sugar_g: optNumber(get(['sugar_g', 'sugar', 'sugars', 'sugars_g'])),
+    micros: parseMicros(o),
   };
 }
 

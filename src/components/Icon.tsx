@@ -9,6 +9,11 @@ import ArchiveRestoreIcon from 'lucide-react-native/icons/archive-restore';
 import BellIcon from 'lucide-react-native/icons/bell';
 import CalendarDaysIcon from 'lucide-react-native/icons/calendar-days';
 import PillIcon from 'lucide-react-native/icons/pill';
+import LinkIcon from 'lucide-react-native/icons/link';
+import UnlinkIcon from 'lucide-react-native/icons/unlink';
+import ActivityIcon from 'lucide-react-native/icons/activity';
+import ClipboardCheckIcon from 'lucide-react-native/icons/clipboard-check';
+import BellOffIcon from 'lucide-react-native/icons/bell-off';
 import ArrowDownIcon from 'lucide-react-native/icons/arrow-down';
 import ArrowLeftIcon from 'lucide-react-native/icons/arrow-left';
 import ArrowLeftRightIcon from 'lucide-react-native/icons/arrow-left-right';
@@ -185,6 +190,11 @@ const ICONS = {
   'bell': BellIcon,
   'calendar-days': CalendarDaysIcon,
   'pill': PillIcon,
+  'link': LinkIcon,
+  'unlink': UnlinkIcon,
+  'activity': ActivityIcon,
+  'clipboard-check': ClipboardCheckIcon,
+  'bell-off': BellOffIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;

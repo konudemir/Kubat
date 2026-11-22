@@ -1,3 +1,5 @@
+import type { Micros } from './logic/micros';
+
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snacks';
 export const MEAL_SLOTS: MealSlot[] = ['breakfast', 'lunch', 'dinner', 'snacks'];
 export const SLOT_LABEL: Record<MealSlot, string> = {
@@ -20,6 +22,8 @@ export type Macros = {
 export type MealItem = Macros & {
   name: string;
   amount: string;
+  /** AI-estimated vitamins & minerals (logic/micros.ts); null/undefined when unknown. */
+  micros?: Micros | null;
 };
 
 /** Default slot for the current time of day. */

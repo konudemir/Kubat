@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 
 import { newId } from '@/lib/id';
 import { zustandStorage } from '@/lib/storage';
+import { linkWithNextAt, supersetAt, unlinkAt } from '../logic/superset';
 import type { ActiveExercise, ActiveSet, ActiveWorkout, Exercise } from '../types';
 
 export type RestTimer = { endsAt: number; duration: number; exerciseName: string };
@@ -14,7 +15,15 @@ type State = {
   discard: () => void;
   rename: (name: string) => void;
   setNotes: (notes: string) => void;
-  addExercise: (ex: Pick<Exercise, 'id' | 'name'>, restSeconds?: number | null) => void;
+  addExercise: (ex: Pick<Exercise, 'id' | 'name'> & { tracking?: Exercise['tracking'] }, restSeconds?: number | null) => void;
+  /** Superset this exercise with the next one (joins an existing group). */
+  linkWithNext: (id: string) => void;
+  /** Take this exercise out of its superset (a group left with one exercise is dissolved). */
+  unlinkSuperset: (id: string) => void;
+  /** Insert a warm-up set before the first working set. */
+  addWarmupSet: (exId: string) => void;
+  /** Load a workout to edit (replaces whatever is in progress). */
+  load: (w: ActiveWorkout) => void;
   removeExercise: (id: string) => void;
   moveExercise: (id: string, dir: -1 | 1) => void;
   setExerciseNotes: (id: string, notes: string) => void;
@@ -30,12 +39,26 @@ type State = {
 };
 
 export function newSet(prev?: ActiveSet): ActiveSet {
-  return { id: newId(), weightKg: prev?.weightKg ?? null, reps: prev?.reps ?? null, done: false, type: 'normal' };
+  return {
+    id: newId(),
+    weightKg: prev?.weightKg ?? null,
+    reps: prev?.reps ?? null,
+    durationSec: prev?.durationSec ?? null,
+    distanceM: prev?.distanceM ?? null,
+    done: false,
+    // a set added after a warm-up is a working set
+    type: prev && prev.type !== 'warmup' ? prev.type : 'normal',
+  };
 }
 
 function mapEx(w: ActiveWorkout, id: string, fn: (e: ActiveExercise) => ActiveExercise): ActiveWorkout {
   return { ...w, exercises: w.exercises.map((e) => (e.id === id ? fn(e) : e)) };
 }
+
+/** Superset helpers by exercise id (see logic/superset.ts). */
+export const linkWithNextIn = (list: ActiveExercise[], id: string) => linkWithNextAt(list, list.findIndex((e) => e.id === id));
+export const unlinkIn = (list: ActiveExercise[], id: string) => unlinkAt(list, list.findIndex((e) => e.id === id));
+export const supersetInfo = (list: readonly ActiveExercise[], id: string) => supersetAt(list, list.findIndex((e) => e.id === id));
 
 /**
  * In-progress workout. PERSISTED to AsyncStorage on every change so it
@@ -68,12 +91,31 @@ export const useActiveWorkout = create<State>()(
             ? {
                 workout: {
                   ...s.workout,
-                  exercises: [...s.workout.exercises, { id: newId(), exerciseId: ex.id, name: ex.name, notes: '', restSeconds, sets: [newSet()] }],
+                  exercises: [...s.workout.exercises, { id: newId(), exerciseId: ex.id, name: ex.name, notes: '', restSeconds, tracking: ex.tracking ?? 'weight_reps', supersetId: null, sets: [newSet()] }],
                 },
               }
             : s,
         ),
-      removeExercise: (id) => set((s) => (s.workout ? { workout: { ...s.workout, exercises: s.workout.exercises.filter((e) => e.id !== id) } } : s)),
+      removeExercise: (id) => set((s) => (s.workout ? { workout: { ...s.workout, exercises: unlinkIn(s.workout.exercises, id).filter((e) => e.id !== id) } } : s)),
+      linkWithNext: (id) => set((s) => (s.workout ? { workout: { ...s.workout, exercises: linkWithNextIn(s.workout.exercises, id) } } : s)),
+      unlinkSuperset: (id) => set((s) => (s.workout ? { workout: { ...s.workout, exercises: unlinkIn(s.workout.exercises, id) } } : s)),
+      addWarmupSet: (exId) =>
+        set((s) =>
+          s.workout
+            ? {
+                workout: mapEx(s.workout, exId, (e) => {
+                  const firstWork = e.sets.findIndex((x) => x.type !== 'warmup');
+                  const at = firstWork < 0 ? e.sets.length : firstWork;
+                  const ref = e.sets[at];
+                  // warm-up at about half the working weight, rounded to 2.5
+                  const w = ref?.weightKg ? Math.round((ref.weightKg * 0.5) / 2.5) * 2.5 : null;
+                  const warm: ActiveSet = { ...newSet(), type: 'warmup', weightKg: w, reps: ref?.reps ?? null };
+                  return { ...e, sets: [...e.sets.slice(0, at), warm, ...e.sets.slice(at)] };
+                }),
+              }
+            : s,
+        ),
+      load: (w) => set({ workout: w, rest: null }),
       moveExercise: (id, dir) =>
         set((s) => {
           if (!s.workout) return s;

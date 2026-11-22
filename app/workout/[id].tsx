@@ -2,7 +2,9 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { Button, Card, EmptyState, IconButton, Label, Row, Screen, SkeletonList, Text } from '@/components';
-import { deleteWorkout, saveTemplate, workoutToActive, workoutToTemplate } from '@/features/workouts/api/mutations';
+import { deleteWorkout, saveTemplate, workoutToActive, workoutToEditable, workoutToTemplate } from '@/features/workouts/api/mutations';
+import { useExerciseLibrary } from '@/features/workouts/exercises';
+import { setLabel } from '@/features/workouts/logic/tracking';
 import { useTemplates, useWorkoutExercises, useWorkouts, useWorkoutSets } from '@/features/workouts/api/queries';
 import { estimate1RM } from '@/features/workouts/logic/strength';
 import { useActiveWorkout } from '@/features/workouts/state/active';
@@ -15,7 +17,10 @@ import { spacing } from '@/theme';
 
 export default function WorkoutDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const unit = useSettings((s) => s.units.weight);
+  const units = useSettings((s) => s.units);
+  const unit = units.weight;
+  const { byId } = useExerciseLibrary();
+  const trackingOf = (id: string) => byId.get(id)?.tracking ?? 'weight_reps';
   const workouts = useWorkouts();
   const exQ = useWorkoutExercises(id);
   const setQ = useWorkoutSets(id);
@@ -32,6 +37,13 @@ export default function WorkoutDetail() {
       deleteWorkout(w.id, exRows, setRows);
       router.back();
     }
+  };
+
+  const edit = async () => {
+    const st = useActiveWorkout.getState();
+    if (st.workout && !(await confirm(st.workout.editing ? 'Stop editing the other workout?' : 'Replace current workout?', `"${st.workout.name}" is still open.`, 'Replace'))) return;
+    st.load(workoutToEditable(w, exRows, setRows, (id) => trackingOf(id)));
+    router.push('/workout/active');
   };
 
   const repeat = async () => {
@@ -54,6 +66,11 @@ export default function WorkoutDetail() {
         {w.notes ? <Text color="textSecondary">{w.notes}</Text> : null}
         {exRows.map((e) => (
           <Card key={e.id} style={{ gap: spacing.xs }}>
+            {e.superset_group ? (
+              <Text size="xs" weight="semibold" color="workouts">
+                Superset {supersetLetter(exRows, e.superset_group)}
+              </Text>
+            ) : null}
             <Text weight="semibold" onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: e.exercise_id } })}>
               {e.exercise_name}
             </Text>
@@ -62,21 +79,34 @@ export default function WorkoutDetail() {
                 {e.notes}
               </Text>
             ) : null}
-            {setRows
-              .filter((s) => s.workout_exercise_id === e.id)
-              .map((s, i) => (
-                <View key={s.id} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text tabular>
-                    {s.set_type === 'warmup' ? 'W' : i + 1}. {trimNumber(weightToDisplay(Number(s.weight_kg), unit), 1)} {unit} × {s.reps}
-                    {s.is_pr ? ' · PR' : ''}
-                  </Text>
-                  <Text size="sm" color="textMuted" tabular>
-                    1RM ≈ {trimNumber(weightToDisplay(estimate1RM(Number(s.weight_kg), s.reps), unit), 1)}
-                  </Text>
-                </View>
-              ))}
+            {(() => {
+              const tracking = trackingOf(e.exercise_id);
+              let n = 0;
+              return setRows
+                .filter((s) => s.workout_exercise_id === e.id)
+                .sort((a, b) => a.position - b.position)
+                .map((s) => {
+                  if (s.set_type !== 'warmup') n++;
+                  const tag = s.set_type === 'warmup' ? 'W' : s.set_type === 'drop' ? 'D' : s.set_type === 'failure' ? 'F' : String(n);
+                  const vals = { weight_kg: Number(s.weight_kg), reps: s.reps, duration_seconds: s.duration_seconds, distance_m: s.distance_m === null ? null : Number(s.distance_m), set_type: s.set_type };
+                  return (
+                    <View key={s.id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md }}>
+                      <Text tabular color={s.set_type === 'warmup' ? 'textSecondary' : 'text'}>
+                        {tag}. {setLabel(tracking, vals, units.weight, units.distance)}
+                        {s.is_pr ? ' · PR' : ''}
+                      </Text>
+                      {tracking === 'weight_reps' && s.set_type !== 'warmup' ? (
+                        <Text size="sm" color="textMuted" tabular>
+                          1RM ≈ {trimNumber(weightToDisplay(estimate1RM(Number(s.weight_kg), s.reps), unit), 1)}
+                        </Text>
+                      ) : null}
+                    </View>
+                  );
+                });
+            })()}
           </Card>
         ))}
+        <Button title="Edit workout" icon="pencil" variant="secondary" onPress={() => void edit()} />
         <Button title="Repeat this workout" icon="repeat" onPress={repeat} />
         <Button
           title="Save as template"
@@ -101,4 +131,11 @@ function Stat({ label, value }: { label: string; value: string }) {
       </Text>
     </Card>
   );
+}
+
+/** "A", "B"… by first appearance of the group in the workout. */
+function supersetLetter(rows: readonly { superset_group: string | null; position: number }[], group: string): string {
+  const order: string[] = [];
+  for (const r of [...rows].sort((a, b) => a.position - b.position)) if (r.superset_group && !order.includes(r.superset_group)) order.push(r.superset_group);
+  return String.fromCharCode(65 + Math.max(0, order.indexOf(group)));
 }

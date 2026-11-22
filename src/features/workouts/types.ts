@@ -1,4 +1,13 @@
-/** A bundled exercise (data/exercises.ts; own instructions and figures). */
+/**
+ * How a set is logged:
+ * - weight_reps: kg × reps (barbell, dumbbell, machine, cable)
+ * - bodyweight: reps, optional added kg (pull-ups, dips, push-ups)
+ * - duration: time held (plank, dead hang)
+ * - cardio: distance + time (treadmill, bike, rower)
+ */
+export type Tracking = 'weight_reps' | 'bodyweight' | 'duration' | 'cardio';
+
+/** A bundled exercise (data/exercises*.ts; own instructions, tips and figures). */
 export type BuiltinExercise = {
   id: string;
   name: string;
@@ -8,6 +17,12 @@ export type BuiltinExercise = {
   primaryMuscles: string[];
   secondaryMuscles: string[];
   instructions: string[];
+  /** Default weight_reps. */
+  tracking?: Tracking;
+  /** Short form cues ("Keep your ribs down"). */
+  tips?: string[];
+  /** Common mistakes to avoid. */
+  mistakes?: string[];
 };
 
 /** Unified exercise (built-in or custom). */
@@ -20,6 +35,10 @@ export type Exercise = {
   secondaryMuscles: string[];
   instructions: string[];
   custom: boolean;
+  tracking: Tracking;
+  tips: string[];
+  mistakes: string[];
+  level?: string;
 };
 
 export type SetType = 'normal' | 'warmup' | 'drop' | 'failure';
@@ -32,6 +51,10 @@ export type ActiveSet = {
   done: boolean;
   type: SetType;
   completedAt?: number;
+  /** Timed / cardio sets (seconds). */
+  durationSec?: number | null;
+  /** Cardio sets (meters). */
+  distanceM?: number | null;
 };
 
 export type ActiveExercise = {
@@ -41,6 +64,10 @@ export type ActiveExercise = {
   notes: string;
   restSeconds: number | null;
   sets: ActiveSet[];
+  /** How sets are logged (missing on workouts started before 2026-11-22 = weight_reps). */
+  tracking?: Tracking;
+  /** Exercises sharing a superset id are done back to back; rest starts after the last one. */
+  supersetId?: string | null;
 };
 
 export type ActiveWorkout = {
@@ -52,7 +79,9 @@ export type ActiveWorkout = {
   exercises: ActiveExercise[];
   /** Logging a past workout: fixed duration (seconds) instead of "now - startedAt". */
   durationOverride?: number | null;
+  /** Editing a finished workout: saving replaces that workout's exercises and sets. */
+  editing?: boolean;
 };
 
-/** Template set target. */
-export type TemplateSet = { reps: number | null; weight_kg: number | null };
+/** Template set target (stored in template_exercises.sets jsonb). */
+export type TemplateSet = { reps: number | null; weight_kg: number | null; type?: SetType; duration_seconds?: number | null; distance_m?: number | null };

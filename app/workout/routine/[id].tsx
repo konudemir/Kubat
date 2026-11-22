@@ -1,17 +1,19 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
-import { Button, Card, EmptyState, Icon, IconButton, Label, Screen, SkeletonList, Text } from '@/components';
+import { Button, Card, EmptyState, Icon, IconButton, Screen, SkeletonList, Text } from '@/components';
 import { deleteTemplate, duplicateTemplate, setTemplateArchived, templateRowToDraft } from '@/features/workouts/api/mutations';
 import { useTemplateExercises, useTemplates, useWorkouts } from '@/features/workouts/api/queries';
 import { ExerciseAnimation } from '@/features/workouts/components/ExerciseAnimation';
 import { latestIso, templateSummary } from '@/features/workouts/logic/templateSummary';
+import { useExerciseLibrary } from '@/features/workouts/exercises';
+import { supersetAt } from '@/features/workouts/logic/superset';
+import { setLabel } from '@/features/workouts/logic/tracking';
 import { startWorkout } from '@/features/workouts/start';
 import { confirm } from '@/lib/confirm';
 import { formatDuration } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
-import { trimNumber, weightToDisplay } from '@/lib/units';
 import { icon, spacing, useTheme } from '@/theme';
 
 /**
@@ -21,13 +23,16 @@ import { icon, spacing, useTheme } from '@/theme';
 export default function RoutinePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { c } = useTheme();
-  const unit = useSettings((s) => s.units.weight);
+  const units = useSettings((s) => s.units);
+  const unit = units.weight;
+  const { byId } = useExerciseLibrary();
   const defaultRest = useSettings((s) => s.defaultRestSeconds);
   const templates = useTemplates();
   const rowsQ = useTemplateExercises();
   const workouts = useWorkouts();
   const tpl = templates.data?.find((t) => t.id === id);
   const rows = (rowsQ.data ?? []).filter((r) => r.template_id === id);
+  const rowsGroups = rows.map((r) => ({ supersetId: r.superset_group }));
 
   if (templates.isLoading || rowsQ.isLoading) {
     return (
@@ -45,7 +50,6 @@ export default function RoutinePage() {
   }
 
   const lastDone = latestIso(tpl.last_used_at, (workouts.data ?? []).find((w) => w.template_id === tpl.id)?.started_at);
-  const w = (kg: number | null) => (kg === null ? '—' : `${trimNumber(weightToDisplay(kg, unit), 1)} ${unit}`);
   const edit = () => router.push({ pathname: '/workout/template/[id]', params: { id: tpl.id } });
 
   return (
@@ -79,10 +83,16 @@ export default function RoutinePage() {
             <EmptyState compact icon="dumbbell" title="No exercises yet" message="Add exercises to this workout." action="Edit workout" onAction={edit} />
           </Card>
         ) : (
-          rows.map((r) => {
+          rows.map((r, idx) => {
             const d = templateRowToDraft(r);
             return (
               <Card key={r.id} onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: r.exercise_id } })} style={{ gap: spacing.md }}>
+                {supersetAt(rowsGroups, idx) ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, backgroundColor: c.workouts }} /> : null}
+                {supersetAt(rowsGroups, idx) ? (
+                  <Text size="xs" weight="semibold" color="workouts">
+                    Superset {supersetAt(rowsGroups, idx)?.label}
+                  </Text>
+                ) : null}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
                   <ExerciseAnimation exerciseId={r.exercise_id} size={56} still />
                   <View style={{ flex: 1 }}>
@@ -96,24 +106,29 @@ export default function RoutinePage() {
                   <Icon name="chevron-right" size={icon.sm} tone="textMuted" />
                 </View>
                 <View style={{ gap: spacing.xs }}>
-                  <View style={{ flexDirection: 'row' }}>
-                    <Label style={{ width: spacing.xxl + spacing.sm }}>Set</Label>
-                    <Label style={{ flex: 1 }}>Weight</Label>
-                    <Label style={{ flex: 1 }}>Reps</Label>
-                  </View>
-                  {d.sets.map((s, i) => (
-                    <View key={i} style={{ flexDirection: 'row' }}>
-                      <Text size="sm" color="textSecondary" style={{ width: spacing.xxl + spacing.sm }}>
-                        {i + 1}
-                      </Text>
-                      <Text size="sm" style={{ flex: 1 }}>
-                        {w(s.weight_kg)}
-                      </Text>
-                      <Text size="sm" style={{ flex: 1 }}>
-                        {s.reps ?? '—'}
-                      </Text>
-                    </View>
-                  ))}
+                  {(() => {
+                    const tracking = byId.get(r.exercise_id)?.tracking ?? 'weight_reps';
+                    let n = 0;
+                    return d.sets.map((s, i) => {
+                      const type = s.type ?? 'normal';
+                      if (type !== 'warmup') n++;
+                      const tag = type === 'warmup' ? 'W' : type === 'drop' ? 'D' : type === 'failure' ? 'F' : String(n);
+                      const label =
+                        tracking === 'weight_reps' && s.weight_kg === null
+                          ? `${s.reps ?? '—'} reps`
+                          : setLabel(tracking, { weight_kg: s.weight_kg, reps: s.reps, duration_seconds: s.duration_seconds ?? null, distance_m: s.distance_m ?? null }, unit, units.distance);
+                      return (
+                        <View key={i} style={{ flexDirection: 'row' }}>
+                          <Text size="sm" color={type === 'normal' ? 'textSecondary' : type === 'warmup' ? 'warning' : 'danger'} style={{ width: spacing.xxl + spacing.sm }}>
+                            {tag}
+                          </Text>
+                          <Text size="sm" style={{ flex: 1 }}>
+                            {label}
+                          </Text>
+                        </View>
+                      );
+                    });
+                  })()}
                 </View>
                 {r.notes ? (
                   <Text size="xs" color="textSecondary">

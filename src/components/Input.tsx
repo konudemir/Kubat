@@ -64,7 +64,10 @@ export function NumberCell({
   decimal = true,
   selectTextOnFocus = true,
   accessibilityLabel,
+  display,
 }: {
+  /** Shown instead of the raw value while not editing (e.g. "1:30" for 90 seconds). */
+  display?: string;
   value: string;
   onChangeText: (t: string) => void;
   placeholder?: string;
@@ -86,7 +89,7 @@ export function NumberCell({
   }, [value]);
   return (
     <TextInput
-      value={text}
+      value={!focused && display !== undefined && text.trim() !== '' ? display : text}
       accessibilityLabel={accessibilityLabel}
       onChangeText={(t) => {
         setText(t);

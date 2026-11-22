@@ -11,7 +11,19 @@ import type { ActiveWorkout } from '../types';
 import { useTick } from './Timers';
 
 /** Pinned live-workout header: minimize, Finish, and the three numbers that matter. */
-export function WorkoutHeader({ workout, onMinimize, onFinish, saving }: { workout: ActiveWorkout; onMinimize: () => void; onFinish: () => void; saving: boolean }) {
+export function WorkoutHeader({
+  workout,
+  onMinimize,
+  onFinish,
+  saving,
+  finishLabel = 'Finish',
+}: {
+  workout: ActiveWorkout;
+  onMinimize: () => void;
+  onFinish: () => void;
+  saving: boolean;
+  finishLabel?: string;
+}) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const unit = useSettings((s) => s.units.weight);
@@ -25,9 +37,9 @@ export function WorkoutHeader({ workout, onMinimize, onFinish, saving }: { worko
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, paddingTop: spacing.xs, gap: spacing.sm }}>
         <IconButton icon="chevron-down" onPress={onMinimize} label="Minimize workout" />
         <Text weight="semibold" style={{ flex: 1 }} align="center" numberOfLines={1}>
-          {past ? `Past · ${formatDateTime(new Date(workout.startedAt).toISOString())}` : 'Workout'}
+          {workout.editing ? 'Editing workout' : past ? `Past · ${formatDateTime(new Date(workout.startedAt).toISOString())}` : 'Workout'}
         </Text>
-        <Button title="Finish" small onPress={onFinish} loading={saving} style={{ minWidth: spacing.xxl * 3 }} />
+        <Button title={finishLabel} small onPress={onFinish} loading={saving} style={{ minWidth: spacing.xxl * 3 }} />
       </View>
       <View style={{ flexDirection: 'row', paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md, gap: spacing.lg }}>
         <View style={{ flex: 1 }}>

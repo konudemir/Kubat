@@ -29,7 +29,12 @@ export type Pose = {
 };
 
 export type Prop =
-  | { kind: 'barbell'; at?: 'hand' | 'shoulder' | 'hip' }
+  | { kind: 'barbell'; at?: 'hand' | 'shoulder' | 'hip' | 'chest' }
+  | { kind: 'kettlebell' }
+  | { kind: 'box'; from: Pt; to: Pt }
+  | { kind: 'wheel'; at: Pt; r: number }
+  | { kind: 'line'; from: Pt; to: Pt }
+  | { kind: 'rope' }
   | { kind: 'dumbbell' }
   | { kind: 'bench'; from: Pt; to: Pt; legs?: boolean }
   | { kind: 'bar'; y: number; x?: number }
@@ -150,9 +155,31 @@ export function frameShapes(frame: Frame): Shape[] {
       gear.push({ type: 'line', from: step(at, p.angle, 7), to: step(at, p.angle + 180, 7), width: STROKE.gear + 3, tone: 'gear' });
     } else if (p.kind === 'platform') {
       gear.push({ type: 'line', from: step(s.ankle, p.angle, 14), to: step(s.ankle, p.angle + 180, 14), width: STROKE.gear, tone: 'gear' });
+    } else if (p.kind === 'box') {
+      const [a, b] = [p.from, p.to];
+      for (const [f, t] of [
+        [[a[0], a[1]], [b[0], a[1]]],
+        [[b[0], a[1]], [b[0], b[1]]],
+        [[b[0], b[1]], [a[0], b[1]]],
+        [[a[0], b[1]], [a[0], a[1]]],
+      ] as [Pt, Pt][])
+        gear.push({ type: 'line', from: f, to: t, width: STROKE.bar, tone: 'gear' });
+    } else if (p.kind === 'wheel') {
+      gear.push({ type: 'circle', at: p.at, r: p.r, tone: 'gear', fill: false });
+    } else if (p.kind === 'line') {
+      gear.push({ type: 'line', from: p.from, to: p.to, width: STROKE.bar, tone: 'gear' });
+    } else if (p.kind === 'rope') {
+      const mid: Pt = [s.hip[0], GROUND + 2];
+      gear.push({ type: 'line', from: s.hand, to: mid, width: STROKE.cable, tone: 'cable' });
+      gear.push({ type: 'line', from: s.farHand, to: mid, width: STROKE.cable, tone: 'cable' });
+    } else if (p.kind === 'kettlebell') {
+      front.push({ type: 'circle', at: r1([s.hand[0], s.hand[1] + 7]), r: 6, tone: 'gear', fill: true });
+      front.push({ type: 'line', from: s.hand, to: r1([s.hand[0], s.hand[1] + 3]), width: STROKE.bar, tone: 'gear' });
     } else if (p.kind === 'barbell') {
       // On the back for squats: a little below and behind the shoulder, so the head stays visible.
-      const at: Pt = p.at === 'shoulder' ? r1([s.shoulder[0] - 9, s.shoulder[1] + 4]) : p.at === 'hip' ? s.hip : s.hand;
+      // Front rack: just in front of the shoulder.
+      const at: Pt =
+        p.at === 'shoulder' ? r1([s.shoulder[0] - 9, s.shoulder[1] + 4]) : p.at === 'chest' ? r1([s.shoulder[0] + 9, s.shoulder[1] + 2]) : p.at === 'hip' ? s.hip : s.hand;
       front.push({ type: 'circle', at, r: 11, tone: 'gear', fill: true });
       front.push({ type: 'circle', at, r: 2.5, tone: 'hub', fill: true });
     } else if (p.kind === 'dumbbell') {
@@ -177,3 +204,25 @@ export function frameShapes(frame: Frame): Shape[] {
 export function framePoints(frame: Frame): Pt[] {
   return frameShapes(frame).flatMap((sh) => (sh.type === 'line' ? [sh.from, sh.to] : [[sh.at[0] - sh.r, sh.at[1] - sh.r] as Pt, [sh.at[0] + sh.r, sh.at[1] + sh.r] as Pt]));
 }
+
+/** Direction (our angle convention) from a to b. */
+export function angleTo(a: Pt, b: Pt): number {
+  return (Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180) / Math.PI;
+}
+
+/**
+ * Two-segment inverse kinematics: angles [first, second] so a limb starting at
+ * `from` ends at `to` (or as close as it can reach). bend 1 = joint on the
+ * clockwise side of the from→to line, -1 = counter-clockwise.
+ */
+export function ik(from: Pt, to: Pt, l1: number, l2: number, bend: 1 | -1): [number, number] {
+  const d = Math.min(l1 + l2 - 0.01, Math.max(Math.abs(l1 - l2) + 0.01, Math.hypot(to[0] - from[0], to[1] - from[1])));
+  const base = angleTo(from, to);
+  const alpha = (Math.acos((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)) * 180) / Math.PI;
+  const a1 = base + bend * alpha;
+  const mid = step(from, a1, l1);
+  return [Math.round(a1 * 10) / 10, Math.round(angleTo(mid, to) * 10) / 10];
+}
+
+/** Hip position + torso angle → shoulder point. */
+export const shoulderOf = (hip: Pt, torso: number): Pt => step(hip, torso, LEN.torso);

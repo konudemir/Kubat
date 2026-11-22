@@ -62,7 +62,7 @@ export default function WorkoutSummary() {
                       <Text weight="medium" style={{ flex: 1 }} numberOfLines={2}>
                         {p.exercise}
                       </Text>
-                      <Num value={`${trimNumber(weightToDisplay(p.weightKg, unit), 1)}`} unit={`${unit} × ${p.reps}`} size="md" />
+                      <Text weight="semibold">{p.label ?? (p.weightKg !== undefined ? `${trimNumber(weightToDisplay(p.weightKg, unit), 1)} ${unit} × ${p.reps}` : '')}</Text>
                     </View>
                   </View>
                 ))

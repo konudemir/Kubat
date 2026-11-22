@@ -4,6 +4,7 @@ import type { FoodRow, MealEntryItemRow, MealEntryRow, SavedMealItemRow, SavedMe
 import { newId } from '@/lib/id';
 import { currentUserId } from '@/lib/session';
 import { scaleAmount, scaleMacros } from '../logic/totals';
+import { microsFromJson } from '../logic/micros';
 import { useJustLogged } from '../state/justLogged';
 import type { MealItem, MealSlot } from '../types';
 
@@ -24,13 +25,14 @@ function itemRow(entryId: string, date: string, item: MealItem, position: number
     fat_g: item.fat_g,
     fiber_g: item.fiber_g ?? null,
     sugar_g: item.sugar_g ?? null,
+    micros: item.micros ?? null,
     position,
     created_at: now(),
     updated_at: now(),
   };
 }
 
-export function toMealItem(r: Pick<MealEntryItemRow, 'name' | 'amount' | 'calories' | 'protein_g' | 'carbs_g' | 'fat_g' | 'fiber_g' | 'sugar_g'>): MealItem {
+export function toMealItem(r: Pick<MealEntryItemRow, 'name' | 'amount' | 'calories' | 'protein_g' | 'carbs_g' | 'fat_g' | 'fiber_g' | 'sugar_g'> & { micros?: MealEntryItemRow['micros'] }): MealItem {
   return {
     name: r.name,
     amount: r.amount,
@@ -40,6 +42,7 @@ export function toMealItem(r: Pick<MealEntryItemRow, 'name' | 'amount' | 'calori
     fat_g: Number(r.fat_g),
     fiber_g: r.fiber_g === null ? null : Number(r.fiber_g),
     sugar_g: r.sugar_g === null ? null : Number(r.sugar_g),
+    micros: microsFromJson(r.micros),
   };
 }
 
@@ -197,6 +200,7 @@ export function saveSavedMeal(meal: Partial<SavedMealRow> & Pick<SavedMealRow, '
       fat_g: it.fat_g,
       fiber_g: it.fiber_g ?? null,
       sugar_g: it.sugar_g ?? null,
+      micros: it.micros ?? null,
       position: i,
       created_at: now(),
       updated_at: now(),

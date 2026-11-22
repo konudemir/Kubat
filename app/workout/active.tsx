@@ -10,12 +10,14 @@ import { ExerciseCard } from '@/features/workouts/components/ExerciseCard';
 import { REST_DOCK_SPACE, RestDock } from '@/features/workouts/components/Timers';
 import { WorkoutHeader } from '@/features/workouts/components/WorkoutHeader';
 import { cancelRestDone, ensureNotificationPermission } from '@/features/workouts/logic/restNotifications';
-import { useActiveWorkout } from '@/features/workouts/state/active';
+import { supersetInfo, useActiveWorkout } from '@/features/workouts/state/active';
 import { useExercisePicker } from '@/features/workouts/state/picker';
 import { useRestPrefs } from '@/features/workouts/state/restPrefs';
 import { confirm } from '@/lib/confirm';
 import { haptic } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
+import { useSettings } from '@/lib/settings';
+import { PastWorkoutTiming } from '@/features/workouts/components/PastWorkoutTiming';
 import { font, spacing, useTheme } from '@/theme';
 
 /**
@@ -33,6 +35,7 @@ export default function ActiveWorkoutScreen() {
   const [saving, setSaving] = useState(false);
   const titleFont = useFontStyle('semibold');
   const regular = useFontStyle('regular');
+  const units = useSettings((s) => s.units);
 
   if (!workout) {
     return (
@@ -49,8 +52,11 @@ export default function ActiveWorkoutScreen() {
     router.push({ pathname: '/exercises', params: { pick: '1' } });
   };
 
+  const editing = !!workout.editing;
+
   const finish = async () => {
     const done = workout.exercises.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0);
+    if (editing && done === 0) return toast.error('Keep at least one completed set, or delete the workout from its page');
     const pending = workout.exercises.reduce((n, e) => n + e.sets.filter((s) => !s.done).length, 0);
     if (done === 0) {
       if (await confirm('No completed sets', 'Discard this workout?', 'Discard')) {
@@ -63,11 +69,14 @@ export default function ActiveWorkoutScreen() {
     if (pending > 0 && !(await confirm('Finish workout?', `${pending} unfinished set${pending > 1 ? 's' : ''} will be dropped.`, 'Finish'))) return;
     setSaving(true);
     try {
-      const summary = await finishWorkout(workout);
+      const summary = await finishWorkout(workout, units);
       store.discard();
       void cancelRestDone();
       haptic.success();
-      router.replace({ pathname: '/workout/summary', params: { data: JSON.stringify(summary) } });
+      if (editing) {
+        toast.success('Workout updated');
+        router.back();
+      } else router.replace({ pathname: '/workout/summary', params: { data: JSON.stringify(summary) } });
     } catch (e) {
       toast.error(`Couldn't save workout: ${e instanceof Error ? e.message : String(e)}`);
       setSaving(false);
@@ -75,7 +84,7 @@ export default function ActiveWorkoutScreen() {
   };
 
   const discard = async () => {
-    if (await confirm('Discard workout?', 'All sets in this workout will be lost.', 'Discard')) {
+    if (editing ? await confirm('Discard changes?', 'The saved workout stays as it was.', 'Discard') : await confirm('Discard workout?', 'All sets in this workout will be lost.', 'Discard')) {
       store.discard();
       void cancelRestDone();
       router.back();
@@ -85,12 +94,13 @@ export default function ActiveWorkoutScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Stack.Screen options={{ headerShown: false, animation: 'slide_from_bottom' }} />
-      <WorkoutHeader workout={workout} onMinimize={() => router.back()} onFinish={() => void finish()} saving={saving} />
+      <WorkoutHeader workout={workout} onMinimize={() => router.back()} onFinish={() => void finish()} saving={saving} finishLabel={editing ? 'Save' : 'Finish'} />
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: insets.bottom + spacing.xxl + (resting ? REST_DOCK_SPACE : 0) }}>
+          {workout.durationOverride ? <PastWorkoutTiming /> : null}
           <View style={{ gap: spacing.xs, paddingBottom: spacing.sm }}>
             <TextInput
               value={workout.name}
@@ -113,14 +123,26 @@ export default function ActiveWorkoutScreen() {
           {workout.exercises.length === 0 ? (
             <EmptyState icon="plus-circle" title="No exercises yet" message="Add one to start logging sets." />
           ) : (
-            workout.exercises.map((ex, i) => <ExerciseCard key={ex.id} ex={ex} workoutId={workout.id} index={i} count={workout.exercises.length} />)
+            workout.exercises.map((ex, i) => (
+              <ExerciseCard
+                key={ex.id}
+                ex={ex}
+                workoutId={workout.id}
+                index={i}
+                count={workout.exercises.length}
+                superset={supersetInfo(workout.exercises, ex.id)}
+                canLinkNext={i < workout.exercises.length - 1}
+              />
+            ))
           )}
           <Button title="Add exercise" icon="plus" large variant={workout.exercises.length ? 'secondary' : 'primary'} onPress={addExercise} />
-          <Button title="Discard workout" variant="ghost" onPress={() => void discard()} />
+          <Button title={editing ? 'Discard changes' : 'Discard workout'} variant="ghost" onPress={() => void discard()} />
           <Text size="xs" color="textMuted" align="center">
-            {workout.durationOverride
-              ? `Logging a past workout (${Math.round(workout.durationOverride / 60)} min). Tick the sets you did, then Finish.`
-              : 'Saved on your phone as you go.'}
+            {editing
+              ? 'Editing a saved workout. Change anything, then Save. Unticked sets are removed.'
+              : workout.durationOverride
+                ? `Logging a past workout (${Math.round(workout.durationOverride / 60)} min). Tick the sets you did, then Finish.`
+                : 'Saved on your phone as you go.'}
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>

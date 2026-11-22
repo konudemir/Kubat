@@ -31,6 +31,10 @@ export function weightFromDisplay(value: number, unit: WeightUnit): number {
 export function distanceToDisplay(meters: number, unit: DistanceUnit): number {
   return unit === 'km' ? meters / 1000 : meters / M_PER_MI;
 }
+/** Stored meters from a distance the user typed in their unit. */
+export function distanceFromDisplay(value: number, unit: DistanceUnit): number {
+  return value * metersPerUnit(unit);
+}
 /** Meters in one display unit (1000 for km, 1609.344 for mi). */
 export function metersPerUnit(unit: DistanceUnit): number {
   return unit === 'km' ? 1000 : M_PER_MI;

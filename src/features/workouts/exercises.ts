@@ -3,10 +3,12 @@ import { useMemo } from 'react';
 import { fetchAll, useRows } from '@/lib/db';
 import type { ExerciseRow } from '@/lib/db-types';
 import { supabase } from '@/lib/supabase';
-import { BUILTIN_EXERCISES } from './data/exercises';
-import type { Exercise } from './types';
+import { ALL_BUILTIN_EXERCISES } from './data';
+import { asTracking } from './logic/tracking';
+import type { Exercise, Tracking } from './types';
+import { queryClient } from '@/lib/query';
 
-const BUILTIN: Exercise[] = BUILTIN_EXERCISES.map((e) => ({
+const BUILTIN: Exercise[] = ALL_BUILTIN_EXERCISES.map((e) => ({
   id: e.id,
   name: e.name,
   equipment: e.equipment,
@@ -15,7 +17,27 @@ const BUILTIN: Exercise[] = BUILTIN_EXERCISES.map((e) => ({
   secondaryMuscles: e.secondaryMuscles,
   instructions: e.instructions,
   custom: false,
+  tracking: e.tracking ?? 'weight_reps',
+  tips: e.tips ?? [],
+  mistakes: e.mistakes ?? [],
+  level: e.level,
 }));
+
+const BUILTIN_BY_ID = new Map(BUILTIN.map((e) => [e.id, e]));
+
+/** Bundled exercise by id (no hooks). */
+export const builtinExercise = (id: string): Exercise | undefined => BUILTIN_BY_ID.get(id);
+
+/**
+ * How sets of an exercise are logged, outside React: bundled data, else the
+ * cached custom exercises, else weight × reps.
+ */
+export function trackingFor(id: string): Tracking {
+  const b = BUILTIN_BY_ID.get(id);
+  if (b) return b.tracking;
+  const custom = queryClient.getQueryData<ExerciseRow[]>(['exercises', 'all'])?.find((r) => r.id === id);
+  return asTracking(custom?.tracking);
+}
 
 export function customToExercise(r: ExerciseRow): Exercise {
   return {
@@ -27,6 +49,9 @@ export function customToExercise(r: ExerciseRow): Exercise {
     secondaryMuscles: r.secondary_muscles,
     instructions: r.instructions,
     custom: true,
+    tracking: asTracking(r.tracking),
+    tips: [],
+    mistakes: [],
   };
 }
 
@@ -49,27 +74,7 @@ export function useExerciseLibrary(): { list: Exercise[]; byId: Map<string, Exer
   }, [custom.data, custom.isLoading]);
 }
 
-export const MUSCLES = [
-  'chest',
-  'shoulders',
-  'triceps',
-  'biceps',
-  'forearms',
-  'lats',
-  'middle back',
-  'lower back',
-  'traps',
-  'abdominals',
-  'quadriceps',
-  'hamstrings',
-  'glutes',
-  'calves',
-  'adductors',
-  'abductors',
-  'neck',
-];
-
-export const EQUIPMENT = ['barbell', 'dumbbell', 'cable', 'machine', 'body only', 'kettlebells', 'bands', 'e-z curl bar', 'other'];
+export { EQUIPMENT, MUSCLES } from './data/taxonomy';
 
 /** Pure filter used by the library screen. */
 export function filterExercises(list: readonly Exercise[], q: string, muscle: string | null, equipment: string | null): Exercise[] {

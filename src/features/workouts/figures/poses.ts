@@ -4,13 +4,16 @@
  * A test renders every frame and checks it stays inside the picture.
  */
 import type { Frame, Pose, Prop } from './skeleton';
+import { CARDIO_FIGURES } from './extra/cardio';
+import { LOWER_FIGURES } from './extra/lower';
+import { UPPER_FIGURES } from './extra/upper';
 
 const stand = (p: Partial<Pose> = {}): Pose => ({ x: 100, torso: 0, arm: [180, 180], leg: [180, 180], ...p });
 const bb: Prop = { kind: 'barbell' };
 const db: Prop = { kind: 'dumbbell' };
 
-/** [start, end] per exercise id. */
-export const EXERCISE_FIGURES: Record<string, [Frame, Frame]> = {
+/** [start, end] per exercise id (core set). */
+const CORE_FIGURES: Record<string, [Frame, Frame]> = {
   'Barbell_Bench_Press_-_Medium_Grip': [
     { pose: { x: 118, y: 104, torso: -90, arm: [0, 0], leg: [100, 180] }, props: [{ kind: 'bench', from: [58, 112], to: [126, 112] }, bb] },
     { pose: { x: 118, y: 104, torso: -90, arm: [212, 25], leg: [100, 180] }, props: [{ kind: 'bench', from: [58, 112], to: [126, 112] }, bb] },
@@ -128,3 +131,6 @@ export const EXERCISE_FIGURES: Record<string, [Frame, Frame]> = {
     { pose: stand({ torso: 15, arm: [150, 150] }), props: [{ kind: 'cable', to: [24, 16] }] },
   ],
 };
+
+/** Every bundled exercise's figure: core set + the extended library (extra/*.ts). */
+export const EXERCISE_FIGURES: Record<string, [Frame, Frame]> = { ...CORE_FIGURES, ...UPPER_FIGURES, ...LOWER_FIGURES, ...CARDIO_FIGURES };

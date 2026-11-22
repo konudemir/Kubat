@@ -189,6 +189,7 @@ export type Database = {
           secondary_muscles: string[]
           updated_at: string
           user_id: string
+          tracking: string
         }
         Insert: {
           category?: string
@@ -202,6 +203,7 @@ export type Database = {
           secondary_muscles?: string[]
           updated_at?: string
           user_id?: string
+          tracking?: string
         }
         Update: {
           category?: string
@@ -215,6 +217,7 @@ export type Database = {
           secondary_muscles?: string[]
           updated_at?: string
           user_id?: string
+          tracking?: string
         }
         Relationships: []
       }
@@ -328,6 +331,7 @@ export type Database = {
           sugar_g: number | null
           updated_at: string
           user_id: string
+          micros: Json | null
         }
         Insert: {
           amount?: string
@@ -345,6 +349,7 @@ export type Database = {
           sugar_g?: number | null
           updated_at?: string
           user_id?: string
+          micros?: Json | null
         }
         Update: {
           amount?: string
@@ -362,6 +367,7 @@ export type Database = {
           sugar_g?: number | null
           updated_at?: string
           user_id?: string
+          micros?: Json | null
         }
         Relationships: [
           {
@@ -560,6 +566,7 @@ export type Database = {
           sugar_g: number | null
           updated_at: string
           user_id: string
+          micros: Json | null
         }
         Insert: {
           amount?: string
@@ -576,6 +583,7 @@ export type Database = {
           sugar_g?: number | null
           updated_at?: string
           user_id?: string
+          micros?: Json | null
         }
         Update: {
           amount?: string
@@ -592,6 +600,7 @@ export type Database = {
           sugar_g?: number | null
           updated_at?: string
           user_id?: string
+          micros?: Json | null
         }
         Relationships: [
           {
@@ -652,6 +661,8 @@ export type Database = {
           weight_kg: number
           workout_exercise_id: string
           workout_id: string
+          duration_seconds: number | null
+          distance_m: number | null
         }
         Insert: {
           created_at?: string
@@ -668,6 +679,8 @@ export type Database = {
           weight_kg?: number
           workout_exercise_id: string
           workout_id: string
+          duration_seconds?: number | null
+          distance_m?: number | null
         }
         Update: {
           created_at?: string
@@ -684,6 +697,8 @@ export type Database = {
           weight_kg?: number
           workout_exercise_id?: string
           workout_id?: string
+          duration_seconds?: number | null
+          distance_m?: number | null
         }
         Relationships: [
           {
@@ -715,6 +730,7 @@ export type Database = {
           template_id: string
           updated_at: string
           user_id: string
+          superset_group: string | null
         }
         Insert: {
           created_at?: string
@@ -728,6 +744,7 @@ export type Database = {
           template_id: string
           updated_at?: string
           user_id?: string
+          superset_group?: string | null
         }
         Update: {
           created_at?: string
@@ -741,6 +758,7 @@ export type Database = {
           template_id?: string
           updated_at?: string
           user_id?: string
+          superset_group?: string | null
         }
         Relationships: [
           {
@@ -824,6 +842,7 @@ export type Database = {
           updated_at: string
           user_id: string
           workout_id: string
+          superset_group: string | null
         }
         Insert: {
           created_at?: string
@@ -836,6 +855,7 @@ export type Database = {
           updated_at?: string
           user_id?: string
           workout_id: string
+          superset_group?: string | null
         }
         Update: {
           created_at?: string
@@ -848,6 +868,7 @@ export type Database = {
           updated_at?: string
           user_id?: string
           workout_id?: string
+          superset_group?: string | null
         }
         Relationships: [
           {

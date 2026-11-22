@@ -1,22 +1,25 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
 
-import { Button, Card, IconButton, Input, NumberCell, Row, Screen, Text } from '@/components';
+import { Button, Input, Screen, Text } from '@/components';
 import { saveTemplate, templateRowToDraft, type TemplateDraftExercise } from '@/features/workouts/api/mutations';
 import { useTemplateExercises, useTemplates } from '@/features/workouts/api/queries';
 import { useExercisePicker } from '@/features/workouts/state/picker';
+import { TemplateExerciseEditor } from '@/features/workouts/components/TemplateExerciseEditor';
+import { useExerciseLibrary } from '@/features/workouts/exercises';
+import { linkedWithNext, linkWithNextAt, supersetAt, unlinkAt } from '@/features/workouts/logic/superset';
+import { defaultTemplateSets } from '@/features/workouts/logic/tracking';
 import { newId } from '@/lib/id';
 import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
-import { parseDecimal, trimNumber, weightFromDisplay, weightToDisplay } from '@/lib/units';
-import { spacing } from '@/theme';
 
 /** Create / edit a workout template. */
 export default function TemplateEditor() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const isNew = id === 'new';
-  const unit = useSettings((s) => s.units.weight);
+  const units = useSettings((s) => s.units);
+  const { byId } = useExerciseLibrary();
+  const trackingOf = (id: string) => byId.get(id)?.tracking ?? 'weight_reps';
   const templates = useTemplates();
   const rows = useTemplateExercises();
   const tpl = templates.data?.find((t) => t.id === id);
@@ -33,7 +36,7 @@ export default function TemplateEditor() {
 
   const add = () => {
     useExercisePicker.getState().setPicker((e) =>
-      setExercises((list) => [...list, { key: newId(), exerciseId: e.id, name: e.name, restSeconds: null, notes: '', sets: [{ reps: 8, weight_kg: null }, { reps: 8, weight_kg: null }, { reps: 8, weight_kg: null }] }]),
+      setExercises((list) => [...list, { key: newId(), exerciseId: e.id, name: e.name, restSeconds: null, notes: '', supersetId: null, sets: defaultTemplateSets(e.tracking) }]),
     );
     router.push({ pathname: '/exercises', params: { pick: '1' } });
   };
@@ -65,46 +68,20 @@ export default function TemplateEditor() {
         ) : (
           <>
             <Input label="Template name" value={name} onChangeText={setName} placeholder="e.g. Push day" />
-            {exercises.map((e) => (
-              <Card key={e.key} style={{ gap: spacing.sm }}>
-                <Row>
-                  <Text weight="bold" style={{ flex: 1 }}>
-                    {e.name}
-                  </Text>
-                  <IconButton icon="arrow-up" size={18} onPress={() => move(e.key, -1)} />
-                  <IconButton icon="arrow-down" size={18} onPress={() => move(e.key, 1)} />
-                  <IconButton icon="trash" color="danger" size={18} onPress={() => setExercises((l) => l.filter((x) => x.key !== e.key))} />
-                </Row>
-                {e.sets.map((s, i) => (
-                  <Row key={i}>
-                    <Text style={{ width: 28 }} color="textSecondary">
-                      {i + 1}
-                    </Text>
-                    <NumberCell
-                      value={s.weight_kg === null ? '' : trimNumber(weightToDisplay(s.weight_kg, unit), 2)}
-                      placeholder={unit}
-                      width={80}
-                      onChangeText={(t) => {
-                        const n = parseDecimal(t);
-                        update(e.key, (x) => ({ ...x, sets: x.sets.map((y, j) => (j === i ? { ...y, weight_kg: n === null ? null : weightFromDisplay(n, unit) } : y)) }));
-                      }}
-                    />
-                    <Text color="textSecondary">×</Text>
-                    <NumberCell
-                      value={s.reps === null ? '' : String(s.reps)}
-                      placeholder="reps"
-                      decimal={false}
-                      onChangeText={(t) => {
-                        const n = parseInt(t, 10);
-                        update(e.key, (x) => ({ ...x, sets: x.sets.map((y, j) => (j === i ? { ...y, reps: Number.isFinite(n) ? n : null } : y)) }));
-                      }}
-                    />
-                    <View style={{ flex: 1 }} />
-                    <IconButton icon="minus-circle" size={20} color="textSecondary" onPress={() => update(e.key, (x) => ({ ...x, sets: x.sets.filter((_, j) => j !== i) }))} />
-                  </Row>
-                ))}
-                <Button title="Add set" icon="plus" variant="secondary" small onPress={() => update(e.key, (x) => ({ ...x, sets: [...x.sets, { ...(x.sets[x.sets.length - 1] ?? { reps: 8, weight_kg: null }) }] }))} />
-              </Card>
+            {exercises.map((e, i) => (
+              <TemplateExerciseEditor
+                key={e.key}
+                ex={e}
+                tracking={trackingOf(e.exerciseId)}
+                units={units}
+                superset={supersetAt(exercises, i)}
+                canLinkNext={i < exercises.length - 1}
+                linkedWithNext={linkedWithNext(exercises, i)}
+                onChange={(fn) => update(e.key, fn)}
+                onMove={(dir) => move(e.key, dir)}
+                onRemove={() => setExercises((l) => unlinkAt(l, l.findIndex((x) => x.key === e.key)).filter((x) => x.key !== e.key))}
+                onToggleLink={() => setExercises((l) => (linkedWithNext(l, i) ? unlinkAt(l, i + 1) : linkWithNextAt(l, i)))}
+              />
             ))}
             <Button title="Add exercise" icon="plus" variant="secondary" large onPress={add} />
             <Button title="Save template" icon="check" large onPress={submit} />

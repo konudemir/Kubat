@@ -8,10 +8,10 @@ import { formatDuration } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
-import { trimNumber, weightToDisplay } from '@/lib/units';
 import { font, icon, motion, radius, spacing, useTheme } from '@/theme';
 import { useExerciseSets } from '../api/queries';
-import { estimate1RM, historicBest, previousForSets, previousSets, prIndex } from '../logic/strength';
+import { previousForSets, previousSets } from '../logic/strength';
+import { bestScore, prIndexFor, setLabel, setScore } from '../logic/tracking';
 import { scheduleRestDone } from '../logic/restNotifications';
 import { useActiveWorkout } from '../state/active';
 import { useRestPrefs } from '../state/restPrefs';
@@ -20,22 +20,46 @@ import { SetHeader, SetRow } from './SetRow';
 
 const REST_OPTIONS = [0, 30, 60, 90, 120, 150, 180, 240, 300];
 
-export function ExerciseCard({ ex, workoutId, index, count }: { ex: ActiveExercise; workoutId: string; index: number; count: number }) {
+export function ExerciseCard({
+  ex,
+  workoutId,
+  index,
+  count,
+  superset,
+  canLinkNext,
+}: {
+  ex: ActiveExercise;
+  workoutId: string;
+  index: number;
+  count: number;
+  /** Superset label + whether rest starts after this exercise. */
+  superset: { label: string; restAfter: boolean } | null;
+  /** There is a next exercise to superset with. */
+  canLinkNext: boolean;
+}) {
   const { c } = useTheme();
   const notesFont = useFontStyle('regular');
-  const unit = useSettings((s) => s.units.weight);
+  const units = useSettings((s) => s.units);
+  const tracking = ex.tracking ?? 'weight_reps';
   const defaultRest = useSettings((s) => s.defaultRestSeconds);
   const restPref = useRestPrefs((s) => s.byExercise[ex.exerciseId]);
   const setRestPref = useRestPrefs((s) => s.setRest);
   const store = useActiveWorkout();
   const history = useExerciseSets(ex.exerciseId);
-  const past = useMemo(() => (history.data ?? []).filter((s) => s.workout_id !== workoutId).map((s) => ({ ...s, weight_kg: Number(s.weight_kg) })), [history.data, workoutId]);
+  const past = useMemo(
+    () =>
+      (history.data ?? [])
+        .filter((s) => s.workout_id !== workoutId)
+        .map((s) => ({ ...s, weight_kg: Number(s.weight_kg), distance_m: s.distance_m === null || s.distance_m === undefined ? null : Number(s.distance_m) })),
+    [history.data, workoutId],
+  );
   const prevSession = useMemo(() => previousSets(past), [past]);
   const prevFor = previousForSets(prevSession, ex.sets);
-  const best = useMemo(() => historicBest(past), [past]);
+  const best = useMemo(() => bestScore(tracking, past), [past, tracking]);
   // Live PR marker: the best completed working set that beats every earlier session.
-  const doneSets = ex.sets.map((s) => (s.done && s.weightKg && s.reps ? { weight_kg: s.weightKg, reps: s.reps, set_type: s.type } : { weight_kg: 0, reps: 0, set_type: s.type }));
-  const prAt = prIndex(doneSets, best);
+  const values = (x: (typeof ex.sets)[number]) => ({ weight_kg: x.weightKg, reps: x.reps, duration_seconds: x.durationSec ?? null, distance_m: x.distanceM ?? null, set_type: x.type });
+  const doneSets = ex.sets.map((x) => (x.done ? values(x) : { weight_kg: 0, reps: 0, set_type: x.type }));
+  const prAt = prIndexFor(tracking, doneSets, best);
 
   const [menu, setMenu] = useState(false);
   const [setMenuFor, setSetMenuFor] = useState<string | null>(null);
@@ -49,9 +73,11 @@ export function ExerciseCard({ ex, workoutId, index, count }: { ex: ActiveExerci
     if (!done) return;
     haptic.success();
     const s = useActiveWorkout.getState().workout?.exercises.find((e) => e.id === ex.id)?.sets.find((x) => x.id === setId);
-    if (s && s.type !== 'warmup' && best !== null && s.weightKg && s.reps && estimate1RM(s.weightKg, s.reps) > best + 1e-9) {
-      toast.success(`New PR · ${ex.name} ${trimNumber(weightToDisplay(s.weightKg, unit), 1)} ${unit} × ${s.reps}`);
+    if (s && best !== null && setScore(tracking, values(s)) > best + 1e-9) {
+      toast.success(`New PR · ${ex.name} ${setLabel(tracking, values(s), units.weight, units.distance)}`);
     }
+    // Supersets: no rest between the exercises of a round, only after the last one.
+    if (superset && !superset.restAfter) return;
     if (rest > 0) {
       store.startRest(rest, ex.name);
       void scheduleRestDone(rest, ex.name);
@@ -66,6 +92,16 @@ export function ExerciseCard({ ex, workoutId, index, count }: { ex: ActiveExerci
   let working = 0;
   return (
     <Card padded={false} style={{ paddingVertical: spacing.md, paddingHorizontal: spacing.sm, gap: spacing.xs }}>
+      {superset ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, backgroundColor: c.workouts }} /> : null}
+      {superset ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingLeft: spacing.sm }}>
+          <Icon name="link" size={icon.sm} tone="workouts" />
+          <Text size="xs" weight="semibold" color="workouts">
+            Superset {superset.label}
+            {superset.restAfter ? ' · rest after this one' : ' · no rest, go to the next exercise'}
+          </Text>
+        </View>
+      ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.sm, gap: spacing.xs }}>
         <Pressable
           style={({ pressed }) => ({ flex: 1, paddingVertical: spacing.xs, opacity: pressed ? motion.pressedOpacity : 1 })}
@@ -106,7 +142,7 @@ export function ExerciseCard({ ex, workoutId, index, count }: { ex: ActiveExerci
           style={[{ color: c.textSecondary, fontSize: font.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs }, notesFont]}
         />
       ) : null}
-      <SetHeader unit={unit} />
+      <SetHeader tracking={tracking} units={units} />
       {ex.sets.map((s, i) => {
         const p = prevFor[i];
         const n = s.type === 'warmup' ? 0 : working++;
@@ -116,20 +152,35 @@ export function ExerciseCard({ ex, workoutId, index, count }: { ex: ActiveExerci
             index={n}
             set={s}
             pr={i === prAt}
-            prev={p ? { weight_kg: Number(p.weight_kg), reps: p.reps } : undefined}
-            unit={unit}
+            prev={p ? { weight_kg: Number(p.weight_kg), reps: p.reps, duration_seconds: p.duration_seconds ?? null, distance_m: p.distance_m ?? null, set_type: p.set_type } : undefined}
+            units={units}
+            tracking={tracking}
             onChange={(patch) => store.updateSet(ex.id, s.id, patch)}
             onToggle={() => onToggle(s.id)}
             onMenu={() => setSetMenuFor(s.id)}
           />
         );
       })}
-      <View style={{ paddingHorizontal: spacing.sm, paddingTop: spacing.xs }}>
+      <View style={{ paddingHorizontal: spacing.sm, paddingTop: spacing.xs, gap: spacing.xs }}>
         <Button title="Add set" icon="plus" variant="secondary" small onPress={() => store.addSet(ex.id)} />
+        <Text size="xs" color="textMuted" align="center">
+          Tap a set number for warm-up, drop set or failure
+        </Text>
       </View>
 
       <Sheet visible={menu} onClose={() => setMenu(false)} title={ex.name} subtitle={`Exercise ${index + 1} of ${count}`}>
         <ListItem icon="file-text" title={showNotes ? 'Hide notes' : 'Add notes'} onPress={() => (setShowNotes(!showNotes), setMenu(false))} chevron={false} />
+        <ListItem icon="flame" title="Add warm-up set" subtitle="About half your working weight" onPress={() => (store.addWarmupSet(ex.id), setMenu(false))} chevron={false} />
+        {canLinkNext ? (
+          <ListItem
+            icon="link"
+            title={superset ? 'Add next exercise to this superset' : 'Superset with next exercise'}
+            subtitle="Do them back to back; rest after the round"
+            onPress={() => (store.linkWithNext(ex.id), setMenu(false))}
+            chevron={false}
+          />
+        ) : null}
+        {superset ? <ListItem icon="unlink" title="Remove from superset" onPress={() => (store.unlinkSuperset(ex.id), setMenu(false))} chevron={false} /> : null}
         <ListItem icon="arrow-up" title="Move up" onPress={() => (store.moveExercise(ex.id, -1), setMenu(false))} chevron={false} />
         <ListItem icon="arrow-down" title="Move down" onPress={() => (store.moveExercise(ex.id, 1), setMenu(false))} chevron={false} />
         <ListItem icon="info" title="Exercise info & history" onPress={() => (setMenu(false), router.push({ pathname: '/exercises/[id]', params: { id: ex.exerciseId } }))} />
@@ -146,11 +197,11 @@ export function ExerciseCard({ ex, workoutId, index, count }: { ex: ActiveExerci
         />
       </Sheet>
 
-      <Sheet visible={!!setMenuFor} onClose={() => setSetMenuFor(null)} title="Set type">
-        <ListItem title="Normal" onPress={() => setType('normal')} chevron={false} />
-        <ListItem title="Warm-up" value="W" onPress={() => setType('warmup')} chevron={false} />
-        <ListItem title="Drop set" value="D" onPress={() => setType('drop')} chevron={false} />
-        <ListItem title="To failure" value="F" onPress={() => setType('failure')} chevron={false} />
+      <Sheet visible={!!setMenuFor} onClose={() => setSetMenuFor(null)} title="Set type" subtitle="Warm-ups don't count toward volume or records">
+        <ListItem title="Normal" subtitle="A regular working set" onPress={() => setType('normal')} chevron={false} />
+        <ListItem title="Warm-up" subtitle="Lighter prep set" value="W" onPress={() => setType('warmup')} chevron={false} />
+        <ListItem title="Drop set" subtitle="Straight after the previous set, lighter weight" value="D" onPress={() => setType('drop')} chevron={false} />
+        <ListItem title="To failure" subtitle="Last rep you could do with good form" value="F" onPress={() => setType('failure')} chevron={false} />
         <Divider />
         <ListItem
           icon="trash"

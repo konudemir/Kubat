@@ -1,4 +1,4 @@
-import { BUILTIN_EXERCISES } from '../../data/exercises';
+import { ALL_BUILTIN_EXERCISES as BUILTIN_EXERCISES } from '../../data';
 import { missingStarters, stableUuid, starterSets, STARTER_TEMPLATES } from '../starterTemplates';
 
 describe('starter templates', () => {
