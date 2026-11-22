@@ -60,39 +60,4 @@ create policy diet_day_flags_update_own on public.diet_day_flags
 create policy diet_day_flags_delete_own on public.diet_day_flags
   for delete to authenticated using (user_id = (select auth.uid()));
 
--- delete_my_data(): also wipe the new tables ---------------------------------------
-create or replace function public.delete_my_data()
-returns void
-language plpgsql
-security invoker
-set search_path = ''
-as $$
-declare
-  uid uuid := auth.uid();
-begin
-  if uid is null then
-    raise exception 'not authenticated';
-  end if;
-  delete from public.sets where user_id = uid;
-  delete from public.workout_exercises where user_id = uid;
-  delete from public.workouts where user_id = uid;
-  delete from public.template_exercises where user_id = uid;
-  delete from public.workout_templates where user_id = uid;
-  delete from public.exercises where user_id = uid;
-  delete from public.meal_entry_items where user_id = uid;
-  delete from public.meal_entries where user_id = uid;
-  delete from public.saved_meal_items where user_id = uid;
-  delete from public.saved_meals where user_id = uid;
-  delete from public.foods where user_id = uid;
-  delete from public.water_logs where user_id = uid;
-  delete from public.weigh_ins where user_id = uid;
-  delete from public.body_measurements where user_id = uid;
-  delete from public.creatine_logs where user_id = uid;
-  delete from public.diet_day_flags where user_id = uid;
-  delete from public.runs where user_id = uid;
-  delete from public.profiles where user_id = uid;
-end;
-$$;
-
-revoke all on function public.delete_my_data() from public, anon;
-grant execute on function public.delete_my_data() to authenticated;
+-- delete_my_data() needs no change: since 20261121150000 it clears every table with a user_id column.

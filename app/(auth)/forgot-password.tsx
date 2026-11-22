@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Button, Input, Text } from '@/components';
 import { authMessage, isValidEmail, resetPasswordWithCode, sendPasswordReset } from '@/features/auth/api';
 import { AuthShell } from '@/features/auth/AuthShell';
+import { passwordError, passwordHint } from '@/features/auth/password';
 import { spacing } from '@/theme';
 
 /**
@@ -36,7 +37,8 @@ export default function ForgotPassword() {
 
   const reset = async () => {
     if (code.trim().length < 6) return setError('Enter the code from the email.');
-    if (password.length < 6) return setError('Password must be at least 6 characters.');
+    const pwError = passwordError(password);
+    if (pwError) return setError(pwError);
     setBusy(true);
     setError(null);
     try {
@@ -54,7 +56,10 @@ export default function ForgotPassword() {
       {sent ? (
         <>
           <Input label="Code from email" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={10} />
-          <Input label="New password" value={password} onChangeText={setPassword} secureTextEntry />
+          <Input label="New password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" />
+          <Text size="sm" color="textSecondary">
+            {passwordHint(password)}
+          </Text>
         </>
       ) : null}
       {error ? <Text color="danger">{error}</Text> : null}

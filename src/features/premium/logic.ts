@@ -1,5 +1,5 @@
 /** Error codes returned by the ai-meal Edge Function. */
-export type AiErrorCode = 'unauthorized' | 'not_premium' | 'bad_request' | 'ai_not_configured' | 'refused' | 'ai_error' | 'offline';
+export type AiErrorCode = 'unauthorized' | 'not_premium' | 'bad_request' | 'rate_limited' | 'ai_not_configured' | 'refused' | 'ai_error' | 'offline';
 
 /** Friendly, specific copy for each failure (never a stack trace). */
 export function aiErrorMessage(code: string | null | undefined, serverMessage?: string | null): string {
@@ -14,6 +14,8 @@ export function aiErrorMessage(code: string | null | undefined, serverMessage?: 
       return 'The AI couldn’t estimate this meal. Try describing it differently.';
     case 'offline':
       return 'No connection. Try again when you’re online, or use Copy AI prompt.';
+    case 'rate_limited':
+      return serverMessage || 'You reached today’s Log with AI limit. Copy AI prompt still works.';
     case 'bad_request':
       return serverMessage || 'Describe your meal first.';
     default:

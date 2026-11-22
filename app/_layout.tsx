@@ -14,6 +14,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Text, ToastHost, UpdateBanner } from '@/components';
+import { useConsents } from '@/features/legal/api';
+import { needsConsentScreen } from '@/features/legal/logic';
+import { useLocalDataGuard } from '@/features/profile/account';
 import { WhatsNewHost } from '@/features/whatsnew/WhatsNew';
 import { setupNotifications } from '@/features/workouts/logic/restNotifications';
 import { isSupabaseConfigured } from '@/lib/env';
@@ -49,19 +52,37 @@ function RootNavigator() {
   const { session, loading: sessionLoading } = useSession();
   const fontsDone = useInter();
   const fontsReady = useFontsReady((s) => s.ready);
-  const loading = sessionLoading || !fontsDone;
   useUpdateChecks();
   const segments = useSegments();
   const userId = session?.user.id ?? null;
+  // Another account's local data (cache, queue, drafts) is wiped before anything renders.
+  const dataReady = useLocalDataGuard(userId);
+  const loading = sessionLoading || !fontsDone || !dataReady;
   const hydratedFor = useSettings((s) => s.hydratedForUser);
   const onboardingDone = useSettings((s) => s.onboardingDone);
   // Onboarding: shown to any signed-in user whose profile says it isn't done
   // (existing accounts included). Waits until the profile row was pulled.
   const needsOnboarding = !!userId && hydratedFor === userId && !onboardingDone;
   const onOnboarding = segments[0] === 'onboarding';
+  // Consent gate (before onboarding): required consents for the current document
+  // versions, an updated Privacy Notice, or a withdrawn health-data consent.
+  // Offline with nothing cached → not blocked (the check runs again when online).
+  const consents = useConsents();
+  const privacySeen = useSettings((s) => s.privacyNoticeSeen);
+  const needsConsent = !!userId && !!consents.status && (needsConsentScreen(consents.status, privacySeen) || consents.status.healthWithdrawn);
+  const onConsentFlow = ['consent', 'legal', 'delete-account', 'licenses'].includes(segments[0] ?? '');
   useEffect(() => {
-    if (!loading && needsOnboarding && !onOnboarding) router.replace('/onboarding');
-  }, [loading, needsOnboarding, onOnboarding]);
+    if (!loading && needsConsent && !onConsentFlow) router.replace('/consent');
+  }, [loading, needsConsent, onConsentFlow]);
+  useEffect(() => {
+    if (!loading && !needsConsent && !onConsentFlow && needsOnboarding && !onOnboarding) router.replace('/onboarding');
+  }, [loading, needsConsent, onConsentFlow, needsOnboarding, onOnboarding]);
+  // Year of birth given at sign-up (age check) → profile, unless already set.
+  const metaBirthYear = Number(session?.user.user_metadata?.birth_year) || null;
+  useEffect(() => {
+    const s = useSettings.getState();
+    if (userId && hydratedFor === userId && metaBirthYear && !s.body.birthYear) s.set({ body: { ...s.body, birthYear: metaBirthYear } });
+  }, [userId, hydratedFor, metaBirthYear]);
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(c.bg).catch(() => {});
@@ -120,12 +141,15 @@ function RootNavigator() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="profile" options={{ title: 'Profile' }} />
           <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
+          <Stack.Screen name="consent" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
         </Stack.Protected>
+        {/* Legal texts are readable signed in and out (linked from sign-up). */}
+        <Stack.Screen name="legal/[id]" options={{ title: '' }} />
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>
-      {signedIn ? <WhatsNewHost blocked={needsOnboarding || onOnboarding} /> : null}
+      {signedIn ? <WhatsNewHost blocked={needsConsent || onConsentFlow || needsOnboarding || onOnboarding} /> : null}
       <UpdateBanner />
       <ToastHost />
     </ThemeProvider>

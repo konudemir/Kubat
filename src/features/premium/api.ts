@@ -27,9 +27,12 @@ export function usePremium(): boolean {
 
 export type AiMealResult = { ok: true; text: string } | { ok: false; code: AiErrorCode | string; message?: string };
 
-/** Ask the ai-meal Edge Function for the meal's macros (JSON text, same shape as the copy/paste flow). */
-export async function requestAiMeal(description: string, slot: string): Promise<AiMealResult> {
-  const { data, error } = await supabase.functions.invoke<{ text: string }>('ai-meal', { body: { description, slot } });
+/**
+ * Ask the ai-meal Edge Function for the meal's macros (JSON text, same shape as the copy/paste flow).
+ * Only the meal text is sent (the function forwards exactly that to Anthropic, nothing else).
+ */
+export async function requestAiMeal(description: string): Promise<AiMealResult> {
+  const { data, error } = await supabase.functions.invoke<{ text: string }>('ai-meal', { body: { description } });
   if (!error && data?.text) return { ok: true, text: data.text };
   if (error instanceof FunctionsHttpError) {
     const res = error.context as Response;

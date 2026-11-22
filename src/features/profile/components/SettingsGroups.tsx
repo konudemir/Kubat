@@ -20,6 +20,7 @@ import type { DistanceUnit, WaterUnit, WeightUnit } from '@/lib/units';
 import { applyUpdate, checkAndFetchUpdate, getUpdateInfo, useUpdateState } from '@/lib/updates';
 import { control, icon, motion, spacing, useTheme } from '@/theme';
 import { WorkoutSection } from './SettingsSections';
+import { HealthDisclaimer } from '@/features/legal/components/HealthDisclaimer';
 
 /** Settings group: small label above a card of rows (no icon tiles, no tints). */
 function Section({ title, children, sheets }: { title: string; children: React.ReactNode; enterIndex?: number; sheets?: React.ReactNode }) {
@@ -228,22 +229,42 @@ export function AppSection({ enterIndex }: { enterIndex?: number }) {
   );
 }
 
-/** Export (one JSON file with all data). */
+/** Export, privacy (consents, documents, withdraw, deletion). */
 export function DataSection({ enterIndex }: { enterIndex?: number }) {
   const [open, setOpen] = useState(false);
   return (
     <Section title="Your data" enterIndex={enterIndex} sheets={<ExportSheet visible={open} onClose={() => setOpen(false)} />}>
       <ListItem icon="download" title="Export my data" subtitle="One JSON file · share or save" onPress={() => setOpen(true)} />
+      <ListItem icon="shield" title="Privacy" subtitle="Consents, documents, withdraw, delete" onPress={() => router.push('/privacy')} />
     </Section>
   );
 }
 
-/** Sign out / delete data (danger zone). */
-export function DangerSection({ onSignOut, onDelete, busy, enterIndex }: { onSignOut: () => void; onDelete: () => void; busy: boolean; enterIndex?: number }) {
+/** About: health disclaimer, legal documents, open-source licences. */
+export function AboutSection({ enterIndex }: { enterIndex?: number }) {
+  const open = (id: string) => router.push({ pathname: '/legal/[id]', params: { id } });
+  return (
+    <View style={{ gap: spacing.sm }}>
+      <Label style={{ paddingHorizontal: spacing.lg }}>About</Label>
+      <HealthDisclaimer />
+      <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
+        <Rows inset>
+          <ListItem icon="file-text" title="Terms of Use" onPress={() => open('terms')} />
+          <ListItem icon="shield" title="Privacy Notice" onPress={() => open('privacy')} />
+          <ListItem icon="check-circle" title="Health data consent" onPress={() => open('health_consent')} />
+          <ListItem icon="book-open" title="Open-source licences" onPress={() => router.push('/licenses')} />
+        </Rows>
+      </Card>
+    </View>
+  );
+}
+
+/** Sign out / delete account (danger zone). "Delete all data, keep the account" lives in Privacy. */
+export function DangerSection({ onSignOut, enterIndex }: { onSignOut: () => void; enterIndex?: number }) {
   return (
     <Section title="Danger zone" enterIndex={enterIndex}>
       <ListItem icon="log-out" title="Sign out" danger onPress={onSignOut} chevron={false} />
-      <ListItem icon="trash" title={busy ? 'Deleting…' : 'Delete all my data'} danger onPress={onDelete} chevron={false} />
+      <ListItem icon="trash" title="Delete account" subtitle="Export first, then delete everything for good" danger onPress={() => router.push('/delete-account')} />
     </Section>
   );
 }

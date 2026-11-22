@@ -4,8 +4,9 @@ import { persist } from 'zustand/middleware';
 import { zustandStorage } from '@/lib/storage';
 import type { Activity, Goal, Pace, Sex } from './logic/plan';
 
-export type StepId = 'welcome' | 'name' | 'goal' | 'body' | 'target' | 'activity' | 'plan';
-const ALL_STEPS: StepId[] = ['welcome', 'name', 'goal', 'body', 'target', 'activity', 'plan'];
+export type StepId = 'welcome' | 'name' | 'goal' | 'body' | 'target' | 'activity' | 'disclaimer' | 'plan';
+/** 'disclaimer' = health disclaimer (not medical advice), always right before the plan reveal. */
+const ALL_STEPS: StepId[] = ['welcome', 'name', 'goal', 'body', 'target', 'activity', 'disclaimer', 'plan'];
 
 /** Steps for the current answers (goal weight + pace is skipped when maintaining). */
 export function stepsFor(goal: Goal | null): StepId[] {

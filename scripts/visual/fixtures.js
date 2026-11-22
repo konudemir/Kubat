@@ -36,4 +36,10 @@ if (process.env.PARTIAL) {
   T.meal_entries = T.meal_entries.filter((e) => !drop.has(e.id));
   T.meal_entry_items = T.meal_entry_items.filter((x) => !drop.has(x.meal_entry_id));
 }
+// Consents at the current document versions (NO_CONSENT=1 → empty: the consent gate shows).
+const docs = require('fs').readFileSync(__dirname + '/../../src/features/legal/data/documents.generated.ts', 'utf8');
+const ver = (id) => new RegExp(`"${id}": \\{\\s*"version": "([^"]+)"`).exec(docs)[1];
+T.consents = process.env.NO_CONSENT ? [] : [['terms', 'accepted'], ['privacy', 'acknowledged'], ['health_consent', 'accepted']].map(([type, action]) =>
+  base({ type, action, document_version: ver(type), locale: 'en', app_version: 'visual', created_at: iso(-30) }));
+T.ai_usage = [];
 module.exports = T;

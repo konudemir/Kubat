@@ -49,6 +49,7 @@ export const MEAL_SCHEMA = {
   },
 };
 
-export function userMessage(description: string, slot: string | null): string {
-  return `Meal${slot ? ` (${slot})` : ''}: ${description}`;
+/** The ONLY user content sent to Anthropic: the meal text itself (no slot, name, id or body data). */
+export function userMessage(description: string): string {
+  return `Meal: ${description}`;
 }

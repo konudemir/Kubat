@@ -17,6 +17,8 @@ import { ActivityStep, GoalStep, NameStep, WelcomeStep } from '@/features/onboar
 import { BodyStep, fmtKg, TargetStep } from '@/features/onboarding/steps/BodySteps';
 import { PlanStep } from '@/features/onboarding/steps/PlanStep';
 import { EASE } from '@/features/onboarding/components/Bits';
+import { HealthDisclaimer } from '@/features/legal/components/HealthDisclaimer';
+import { legalLang, lt } from '@/features/legal/lang';
 import { TargetsSection } from '@/features/profile/components/SettingsSections';
 import { useWhatsNew } from '@/features/whatsnew/store';
 import { today } from '@/lib/dates';
@@ -127,7 +129,7 @@ export default function Onboarding() {
       if (e.translationX > 70) scheduleOnRN(back);
     });
 
-  const canContinue = step === 'welcome' || step === 'name' || (step === 'goal' && !!d.goal) || (step === 'body' && !!d.sex) || step === 'target' || (step === 'activity' && !!d.activity);
+  const canContinue = step === 'welcome' || step === 'name' || (step === 'goal' && !!d.goal) || (step === 'body' && !!d.sex) || step === 'target' || (step === 'activity' && !!d.activity) || step === 'disclaimer';
   const fmtW = (kg: number) => `${fmtKg(kg, units.weight)} ${units.weight}`;
 
   let content: React.ReactNode = null;
@@ -158,10 +160,19 @@ export default function Onboarding() {
           d.set({ activity });
           setTimeout(() => {
             setDir(1);
-            useOnboarding.getState().set({ step: 'plan' });
+            useOnboarding.getState().set({ step: 'disclaimer' });
           }, 450);
         }}
       />
+    );
+  else if (step === 'disclaimer')
+    content = (
+      <View style={{ flex: 1, justifyContent: 'center', gap: spacing.lg }}>
+        <Text size="xl" weight="bold">
+          {lt(legalLang(), 'disclaimerTitle')}
+        </Text>
+        <HealthDisclaimer bare />
+      </View>
     );
   else if (step === 'plan') content = <PlanStep name={d.name.trim().split(' ')[0]} plan={plan} explanation={explainPlan(plan, d.goal ?? 'maintain', fmtW)} waterUnit={units.water} />;
 
@@ -203,7 +214,7 @@ export default function Onboarding() {
           ) : step === 'goal' || step === 'activity' ? (
             canContinue ? <Button title="Continue" large onPress={next} /> : <View style={{ height: 56 }} />
           ) : (
-            <Button title={step === 'welcome' ? 'Start' : 'Continue'} large disabled={!canContinue} onPress={next} />
+            <Button title={step === 'welcome' ? 'Start' : step === 'disclaimer' ? lt(legalLang(), 'disclaimerOk') : 'Continue'} large disabled={!canContinue} onPress={next} />
           )}
         </View>
         <Sheet visible={adjust} onClose={() => setAdjust(false)} title="Adjust your targets" subtitle="Change anything — your recommended values stay shown">

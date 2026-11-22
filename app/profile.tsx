@@ -5,10 +5,10 @@ import { Button, Input, Screen, Sheet, Text } from '@/components';
 import { BodyCard } from '@/features/body/components/BodyCard';
 import { useWeighIns } from '@/features/diet/api/queries';
 import { dailyWeights, weightChange } from '@/features/diet/logic/weight';
-import { deleteAllMyData, signOutEverywhere } from '@/features/profile/account';
+import { signOutEverywhere } from '@/features/profile/account';
 import { GoalsCard } from '@/features/profile/components/GoalsCard';
 import { ProfileHero } from '@/features/profile/components/ProfileHero';
-import { AccountSection, AppSection, DangerSection, DataSection, PreferencesSection } from '@/features/profile/components/SettingsGroups';
+import { AboutSection, AccountSection, AppSection, DangerSection, DataSection, PreferencesSection } from '@/features/profile/components/SettingsGroups';
 import { StatsRow, type ProfileStat } from '@/features/profile/components/StatsRow';
 import { computeStreak, displayName, initials } from '@/features/today/logic/today';
 import { usePremium } from '@/features/premium/api';
@@ -20,7 +20,6 @@ import { haptic } from '@/lib/haptics';
 import { useQueue } from '@/lib/queue/store';
 import { useSession } from '@/lib/session';
 import { useSettings } from '@/lib/settings';
-import { toast } from '@/lib/toast';
 import { groupNumber, trimNumber, weightToDisplay } from '@/lib/units';
 import { BUILD_LABEL } from '@/lib/version';
 
@@ -32,7 +31,6 @@ export default function Profile() {
   const name = useSettings((s) => s.name);
   const unit = useSettings((s) => s.units.weight);
   const pending = useQueue((s) => s.ops.length);
-  const [busy, setBusy] = useState(false);
   const premium = usePremium();
   const [editName, setEditName] = useState<string | null>(null);
 
@@ -64,20 +62,6 @@ export default function Profile() {
     await signOutEverywhere();
   };
 
-  const deleteData = async () => {
-    if (!(await confirm('Delete ALL your data?', 'Workouts, meals, weigh-ins, measurements and all other logs will be permanently deleted from the server. This cannot be undone.', 'Delete'))) return;
-    if (!(await confirm('Are you absolutely sure?', 'Last chance.', 'Delete everything'))) return;
-    setBusy(true);
-    try {
-      await deleteAllMyData();
-      toast.success('All your data was deleted');
-    } catch (e) {
-      toast.error(`Delete failed: ${e instanceof Error ? e.message : String(e)}`);
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const saveName = () => {
     useSettings.getState().set({ name: (editName ?? '').trim() });
     haptic.success();
@@ -96,7 +80,8 @@ export default function Profile() {
         <AccountSection name={name} email={email} onEditName={() => setEditName(name)} />
         <AppSection />
         <DataSection />
-        <DangerSection onSignOut={() => void signOut()} onDelete={() => void deleteData()} busy={busy} />
+        <AboutSection />
+        <DangerSection onSignOut={() => void signOut()} />
         <Text size="xs" color="textMuted" align="center">
           Kubat · {BUILD_LABEL}
         </Text>

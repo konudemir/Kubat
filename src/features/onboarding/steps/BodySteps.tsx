@@ -10,6 +10,7 @@ import { WeighInTip } from '@/features/body/components/WeighInTip';
 import { font, radius, spacing, useTheme } from '@/theme';
 import { EASE, enterUp, GlideToggle, PaceSlider } from '../components/Bits';
 import { Ruler } from '../components/Ruler';
+import { MIN_AGE } from '@/features/legal/logic';
 import { ageFromBirthYear, bmi, bmiCategory, PACE_KG_PER_WEEK, projectedDate, type BmiCategory, type Goal, type Pace, type Sex } from '../logic/plan';
 import { StepTitle } from './Basics';
 
@@ -159,7 +160,7 @@ export function BodyStep({ name, sex, birthYear, heightCm, weightKg, unit, onCha
         />
       </Animated.View>
       <MeasureCard index={0} label="Born in" value={String(birthYear)}>
-        {(onActive) => <Ruler width={w} fadeColor="surface" onActiveChange={onActive} min={1930} max={thisYear - 13} step={1} labelEvery={10} value={birthYear} onChange={(v) => onChange({ birthYear: v })} />}
+        {(onActive) => <Ruler width={w} fadeColor="surface" onActiveChange={onActive} min={1930} max={thisYear - MIN_AGE} step={1} labelEvery={10} value={birthYear} onChange={(v) => onChange({ birthYear: v })} />}
       </MeasureCard>
       <MeasureCard index={1} label="Height" value={unit === 'lb' ? ftIn(heightCm / CM_PER_IN) : String(Math.round(heightCm))} unit={unit === 'lb' ? undefined : 'cm'}>
         {(onActive) =>

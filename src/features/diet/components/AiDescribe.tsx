@@ -14,6 +14,9 @@ import { useMealDraft } from '../state/draft';
 import { ClipboardWatcher } from './ClipboardWatcher';
 import { requestAiMeal, usePremium } from '@/features/premium/api';
 import { aiErrorMessage } from '@/features/premium/logic';
+import { useConsents } from '@/features/legal/api';
+import { AiNoticeSheet } from '@/features/legal/components/AiNoticeSheet';
+import { legalLang, lt } from '@/features/legal/lang';
 
 /** Current time (outside render, for the copy handler). */
 const nowMs = () => Date.now();
@@ -37,14 +40,18 @@ export function AiDescribe() {
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [picker, setPicker] = useState(false);
+  const consents = useConsents();
+  const [notice, setNotice] = useState(false);
 
   /** Premium: built-in AI returns the JSON directly, then the same parse -> review path. */
-  const logWithAi = async () => {
+  const logWithAi = async (acknowledged = false) => {
     if (!draft.description.trim()) return toast.error('Describe your meal first');
+    // First use: one-time notice that the meal text goes to Anthropic (stored in consents).
+    if (!acknowledged && !consents.status?.aiNotice) return setNotice(true);
     setAiBusy(true);
     setAiError(null);
     try {
-      const r = await requestAiMeal(draft.description.trim(), draft.slot);
+      const r = await requestAiMeal(draft.description.trim());
       if (!r.ok) return setAiError(aiErrorMessage(r.code, r.message));
       draft.set({ pasted: r.text });
       parse(r.text);
@@ -109,6 +116,7 @@ export function AiDescribe() {
 
   return (
     <View style={{ gap: spacing.lg }}>
+      <AiNoticeSheet visible={notice} onClose={() => setNotice(false)} onAccepted={() => void logWithAi(true)} />
       <ClipboardWatcher
         onAnswer={(text) => {
           toast.info('Found the AI answer on your clipboard');
@@ -145,6 +153,9 @@ export function AiDescribe() {
           <Button title={copied ? 'Copy again' : 'Copy AI prompt'} icon="copy" variant={premium ? 'secondary' : 'primary'} onPress={() => void copyPrompt()} style={{ flex: 1 }} />
           <Button title="Open in AI" icon="arrow-right-circle" variant="secondary" onPress={() => setPicker(true)} style={{ flex: 1 }} />
         </View>
+        <Text size="xs" color="textMuted">
+          {lt(legalLang(), 'aiPasteNote')}
+        </Text>
       </Card>
       <Sheet visible={picker} onClose={() => setPicker(false)} title="Open in AI" subtitle="The prompt is copied too, in case you need to paste it.">
         <Rows>

@@ -73,6 +73,8 @@ export type SettingsState = {
   weighReminder: WeighReminder;
   keepAwakeOnRun: boolean;
   clipboardAccess: ClipboardAccess;
+  /** Privacy Notice version last shown on this device (an updated notice is shown once). Device-only. */
+  privacyNoticeSeen: string | null;
   /** TEMPORARY palette preview (theme/palettes.ts); null = the real theme. Device-only, not synced. */
   paletteId: string | null;
   /** Set once the profile row was pulled from Supabase for this user. */
@@ -110,6 +112,7 @@ const defaults = () => ({
   keepAwakeOnRun: true,
   clipboardAccess: 'ask' as ClipboardAccess,
   paletteId: null as string | null,
+  privacyNoticeSeen: null as string | null,
   hydratedForUser: null as string | null,
 });
 

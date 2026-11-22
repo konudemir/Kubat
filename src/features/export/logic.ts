@@ -22,6 +22,8 @@ export const EXPORT_TABLES = [
   'creatine_logs',
   'diet_day_flags',
   'runs',
+  'consents',
+  'ai_usage',
 ] as const satisfies readonly TableName[];
 
 export type ExportTable = (typeof EXPORT_TABLES)[number];

@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -12,6 +12,7 @@ export default function SignIn() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState(false);
 
   const submit = async () => {
     if (!isValidEmail(email)) return setError('Enter a valid email.');
@@ -21,6 +22,7 @@ export default function SignIn() {
     try {
       await signIn(email, password);
     } catch (e) {
+      setUnconfirmed(/email not confirmed/i.test(e instanceof Error ? e.message : String(e)));
       setError(authMessage(e));
     } finally {
       setBusy(false);
@@ -32,6 +34,7 @@ export default function SignIn() {
       <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" />
       <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" onSubmitEditing={submit} />
       {error ? <Text color="danger">{error}</Text> : null}
+      {unconfirmed ? <Button title="Enter confirmation code" variant="secondary" onPress={() => router.push({ pathname: '/confirm-email', params: { email: email.trim() } })} /> : null}
       <Button title="Sign in" onPress={submit} loading={busy} large />
       <View style={{ alignItems: 'center', gap: spacing.md, marginTop: spacing.sm }}>
         <Link href="/forgot-password">
