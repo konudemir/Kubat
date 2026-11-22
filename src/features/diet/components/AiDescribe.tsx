@@ -149,10 +149,8 @@ export function AiDescribe() {
         <Text size="sm" color="textSecondary">
           Describe your meal in the chat. The AI estimates it, asks which meals to save as regular meals, then gives you a final answer to copy back here.
         </Text>
-        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <Button title={copied ? 'Copy again' : 'Copy AI prompt'} icon="copy" variant={premium ? 'secondary' : 'primary'} onPress={() => void copyPrompt()} style={{ flex: 1 }} />
-          <Button title="Open in AI" icon="arrow-right-circle" variant="secondary" onPress={() => setPicker(true)} style={{ flex: 1 }} />
-        </View>
+        <Button title={copied ? 'Copy prompt again' : 'Copy AI prompt'} icon="copy" variant={premium ? 'secondary' : 'primary'} onPress={() => void copyPrompt()} large={!premium} />
+        <Button title="Open in AI" icon="arrow-right-circle" variant="secondary" onPress={() => setPicker(true)} />
         <Text size="xs" color="textMuted">
           {lt(legalLang(), 'aiPasteNote')}
         </Text>

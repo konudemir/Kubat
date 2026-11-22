@@ -9,6 +9,15 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-22.2',
+    title: 'Tidier AI logging buttons',
+    notes: [
+      'Copy AI prompt now sits on top with Open in AI right below it, each across the full width',
+      'Open in AI lists ChatGPT, Claude and Gemini by name and copies the prompt for you either way',
+      'In the AI chat, describe your meal after the prompt; when it asks, say which meals to keep as regular meals',
+    ],
+  },
+  {
     label: '2026-11-22.1',
     title: 'Smarter AI logging, your workouts, and a measured maintenance',
     notes: [
