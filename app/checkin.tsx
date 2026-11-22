@@ -1,0 +1,159 @@
+import { Stack } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
+
+import { Card, Icon, IconButton, Label, MetricTile, Screen, SkeletonList, Text } from '@/components';
+import { buildCheckin, defaultCheckinWeek } from '@/features/checkin/logic';
+import { useCreatineLogs } from '@/features/creatine/api';
+import { useDayFlags } from '@/features/diet/api/dayFlags';
+import { useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
+import { totalsByDay } from '@/features/diet/logic/totals';
+import { dailyWeights } from '@/features/diet/logic/weight';
+import { useGoals } from '@/features/goals/useGoals';
+import { PACE_KG_PER_WEEK } from '@/features/onboarding/logic/plan';
+import { MaintenanceCard } from '@/features/tdee/MaintenanceCard';
+import { useWorkouts } from '@/features/workouts/api/queries';
+import { addDays, formatShortDate, fromDay, startOfWeek } from '@/lib/dates';
+import { useSettings } from '@/lib/settings';
+import { useToday } from '@/lib/useToday';
+import { formatWater, groupNumber, trimNumber, weightToDisplay } from '@/lib/units';
+import { icon, spacing } from '@/theme';
+
+/** Weekly check-in: weight trend, nutrition, training and habits for one Monday–Sunday week, with takeaways. */
+export default function CheckinScreen() {
+  const t = useToday();
+  const [weekStart, setWeekStart] = useState(() => defaultCheckinWeek(t));
+  const weekEnd = addDays(weekStart, 6);
+  const units = useSettings((s) => s.units);
+  const body = useSettings((s) => s.body);
+  const goals = useGoals();
+  const items = useEntryItems(weekStart, weekEnd);
+  const water = useWater(weekStart, weekEnd);
+  const weigh = useWeighIns();
+  const workouts = useWorkouts();
+  const creatine = useCreatineLogs();
+  const { partial } = useDayFlags();
+  const isCurrent = weekStart === startOfWeek(t);
+
+  const c = useMemo(() => {
+    const intake = new Map<string, { calories: number; protein_g: number }>();
+    for (const [d, m] of totalsByDay(items.data ?? [])) intake.set(d, { calories: m.calories, protein_g: m.protein_g });
+    const waterByDay = new Map<string, number>();
+    for (const w of water.data ?? []) waterByDay.set(w.date, (waterByDay.get(w.date) ?? 0) + Number(w.amount_ml));
+    const kind = body.goal;
+    const kgPerWeek = kind === 'lose' ? -PACE_KG_PER_WEEK.lose[body.pace ?? 'steady'] : kind === 'gain' ? PACE_KG_PER_WEEK.gain[body.pace ?? 'steady'] : 0;
+    return buildCheckin({
+      weekStart,
+      today: t,
+      intake,
+      partialDays: partial,
+      weights: dailyWeights((weigh.data ?? []).map((w) => ({ ...w, weight_kg: Number(w.weight_kg) }))),
+      workouts: workouts.data ?? [],
+      waterByDay,
+      creatineDays: new Set((creatine.data ?? []).map((l) => l.date)),
+      goals: { calories: goals.calories, protein_g: goals.protein_g, waterMl: goals.waterMl, workoutsPerWeek: goals.workoutsPerWeek, onTarget: goals.onTarget },
+      goal: { kind, kgPerWeek },
+    });
+  }, [items.data, water.data, weigh.data, workouts.data, creatine.data, partial, weekStart, t, goals, body]);
+
+  const w = (kg: number) => trimNumber(weightToDisplay(kg, units.weight), 1);
+  const loading = items.isLoading || workouts.isLoading || weigh.isLoading;
+
+  return (
+    <>
+      <Stack.Screen options={{ title: 'Weekly check-in' }} />
+      <Screen>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <IconButton icon="chevron-left" label="Previous week" onPress={() => setWeekStart(addDays(weekStart, -7))} />
+          <View style={{ flex: 1, alignItems: 'center' }}>
+            <Text weight="bold" size="lg">
+              {formatShortDate(fromDay(weekStart))} – {formatShortDate(fromDay(weekEnd))}
+            </Text>
+            <Text size="xs" color="textSecondary">
+              {isCurrent ? `This week so far · ${c.daysElapsed} of 7 days` : 'Monday to Sunday'}
+            </Text>
+          </View>
+          <IconButton icon="chevron-right" label="Next week" disabled={isCurrent} onPress={() => setWeekStart(addDays(weekStart, 7))} />
+        </View>
+
+        {loading ? (
+          <SkeletonList rows={3} />
+        ) : (
+          <>
+            <Card style={{ gap: spacing.sm }}>
+              <Label>Takeaways</Label>
+              {c.insights.map((s, i) => (
+                <View key={i} style={{ flexDirection: 'row', gap: spacing.sm }}>
+                  <Icon name="arrow-right" size={icon.sm} tone="textSecondary" />
+                  <Text style={{ flex: 1 }}>{s}</Text>
+                </View>
+              ))}
+            </Card>
+
+            <View style={{ flexDirection: 'row', gap: spacing.md }}>
+              <MetricTile
+                label="Weight trend"
+                value={c.weight.change === null ? '—' : `${c.weight.change > 0 ? '+' : ''}${w(c.weight.change)}`}
+                unit={c.weight.change === null ? undefined : units.weight}
+              />
+              <MetricTile label="Avg kcal" value={c.nutrition.avgCalories === null ? '—' : groupNumber(c.nutrition.avgCalories)} />
+              <MetricTile label="Workouts" value={String(c.training.workouts)} unit={`/ ${c.training.goal}`} />
+            </View>
+
+            <Section title="Weight">
+              <Row label="Trend" value={c.weight.end === null ? 'No weigh-ins yet' : `${c.weight.start === null ? '—' : w(c.weight.start)} → ${w(c.weight.end)} ${units.weight}`} />
+              <Row label="Weigh-ins" value={`${c.weight.weighIns} of ${c.daysElapsed} days`} />
+            </Section>
+
+            <Section title="Nutrition">
+              <Row label="Full days logged" value={`${c.nutrition.loggedDays} of ${c.daysElapsed}`} />
+              <Row
+                label="Average calories"
+                value={c.nutrition.avgCalories === null ? '—' : `${groupNumber(c.nutrition.avgCalories)} kcal (${(c.nutrition.calorieDiff ?? 0) > 0 ? '+' : ''}${groupNumber(c.nutrition.calorieDiff ?? 0)} vs goal)`}
+              />
+              <Row label="Days on target" value={`${c.nutrition.daysOnTarget} of ${c.nutrition.loggedDays}`} />
+              <Row label="Average protein" value={c.nutrition.avgProtein === null ? '—' : `${c.nutrition.avgProtein} g of ${goals.protein_g} g`} />
+            </Section>
+
+            <Section title="Training">
+              <Row label="Workouts" value={`${c.training.workouts} of ${c.training.goal}`} />
+              <Row label="Time" value={`${c.training.minutes} min`} />
+              <Row label="Volume" value={`${groupNumber(weightToDisplay(c.training.volumeKg, units.weight))} ${units.weight}`} />
+              <Row label="New records" value={String(c.training.prs)} />
+            </Section>
+
+            <Section title="Habits">
+              <Row label="Water (avg on logged days)" value={c.habits.waterAvgMl === null ? '—' : formatWater(c.habits.waterAvgMl, units.water)} />
+              <Row label="Water goal reached" value={`${c.habits.waterGoalDays} of ${c.daysElapsed} days`} />
+              {(creatine.data ?? []).length ? <Row label="Creatine" value={`${c.habits.creatineDays} of ${c.daysElapsed} days`} /> : null}
+            </Section>
+
+            <MaintenanceCard />
+          </>
+        )}
+      </Screen>
+    </>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <Card style={{ gap: spacing.sm }}>
+      <Label>{title}</Label>
+      {children}
+    </Card>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: spacing.md }}>
+      <Text color="textSecondary" style={{ flex: 1 }}>
+        {label}
+      </Text>
+      <Text weight="medium" align="right" style={{ flexShrink: 1 }}>
+        {value}
+      </Text>
+    </View>
+  );
+}

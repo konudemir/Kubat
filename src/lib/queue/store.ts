@@ -10,11 +10,16 @@ type QueueState = {
   /** Ops that failed permanently (server rejected them). Kept for inspection. */
   failed: QueueOp[];
   lastSyncAt: number | null;
+  /** How many failed ops the user has already seen in the warning (it reappears when more fail). */
+  failedSeen: number;
   push: (op: NewQueueOp, userId: string) => QueueOp;
   removeHead: (id: string) => void;
   markAttempt: (id: string, error: string) => void;
   moveToFailed: (id: string) => void;
   clearFailed: () => void;
+  /** Put rejected ops back in the queue for another try. */
+  retryFailed: () => void;
+  ackFailed: () => void;
   clearAll: () => void;
   setLastSync: (t: number) => void;
 };
@@ -26,6 +31,7 @@ export const useQueue = create<QueueState>()(
       ops: [],
       failed: [],
       lastSyncAt: null,
+      failedSeen: 0,
       push: (op, userId) => {
         const full = { ...op, id: newId(), userId, createdAt: Date.now(), attempts: 0 } as QueueOp;
         set((s) => ({ ops: [...s.ops, full] }));
@@ -44,8 +50,10 @@ export const useQueue = create<QueueState>()(
             failed: op ? [...s.failed, op].slice(-50) : s.failed,
           };
         }),
-      clearFailed: () => set({ failed: [] }),
-      clearAll: () => set({ ops: [], failed: [] }),
+      clearFailed: () => set({ failed: [], failedSeen: 0 }),
+      retryFailed: () => set((s) => ({ ops: [...s.failed.map((o) => ({ ...o, attempts: 0, lastError: undefined })), ...s.ops], failed: [], failedSeen: 0 })),
+      ackFailed: () => set((s) => ({ failedSeen: s.failed.length })),
+      clearAll: () => set({ ops: [], failed: [], failedSeen: 0 }),
       setLastSync: (t) => set({ lastSyncAt: t }),
     }),
     { name: 'kubat-queue', storage: zustandStorage, version: 1 },

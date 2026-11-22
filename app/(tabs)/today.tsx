@@ -119,6 +119,11 @@ export default function Today() {
         <LogMealCard day={day} entries={dayEntries.data ?? []} items={items.data ?? []} />
         <WaterTodayCard enterIndex={2} day={day} logs={water.data ?? []} goalMl={settings.waterGoalMl} unit={settings.units.water} />
         <WeightTodayCard enterIndex={3} latest={latest} change7={change7} spark={spark} unit={settings.units.weight} />
+        <Enter index={4}>
+          <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
+            <ListItem icon="clipboard-check" title="Weekly check-in" subtitle="Weight trend, food, training and habits for the week" onPress={() => router.push('/checkin')} />
+          </Card>
+        </Enter>
         {FEATURES.runs ? (
           <Enter index={4}>
             <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>

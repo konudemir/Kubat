@@ -135,7 +135,7 @@ export function WeighReminderOffer({ visible, onClose }: { visible: boolean; onC
       title="Daily weigh-in reminder?"
       subtitle={WEIGH_IN_TIP}>
       <Text size="sm" color="textSecondary">
-        Pick a time shortly after you usually get up. It is skipped on days you've already weighed in.
+        Pick a time shortly after you usually get up. It is skipped on days you have already weighed in.
       </Text>
       <TimeChips value={time} from={5} to={11} onPick={(hour, minute) => setTime({ hour, minute })} />
       <View style={{ gap: spacing.sm }}>

@@ -13,14 +13,14 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { ConfirmHost, Text, ToastHost, UpdateBanner } from '@/components';
+import { ConfirmHost, SyncIssueBanner, Text, ToastHost, UpdateBanner } from '@/components';
 import { useConsents } from '@/features/legal/api';
 import { needsConsentScreen } from '@/features/legal/logic';
 import { useLocalDataGuard } from '@/features/profile/account';
 import { WhatsNewHost } from '@/features/whatsnew/WhatsNew';
 import { setupNotifications } from '@/features/workouts/logic/restNotifications';
 import { isSupabaseConfigured } from '@/lib/env';
-import { QUERY_CACHE_BUSTER, queryClient, queryPersister } from '@/lib/query';
+import { persistDehydrateOptions, QUERY_CACHE_BUSTER, queryClient, queryPersister } from '@/lib/query';
 import { startSyncLoop } from '@/lib/queue/sync';
 import { startSessionListener, useSession } from '@/lib/session';
 import { useSettings } from '@/lib/settings';
@@ -151,6 +151,7 @@ function RootNavigator() {
       </Stack>
       {signedIn ? <WhatsNewHost blocked={needsConsent || onConsentFlow || needsOnboarding || onOnboarding} /> : null}
       <UpdateBanner />
+      {signedIn ? <SyncIssueBanner /> : null}
       <ToastHost />
       <ConfirmHost />
     </ThemeProvider>
@@ -161,7 +162,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <PersistQueryClientProvider client={queryClient} persistOptions={{ persister: queryPersister, buster: QUERY_CACHE_BUSTER, maxAge: 1000 * 60 * 60 * 24 * 7 }}>
+        <PersistQueryClientProvider client={queryClient} persistOptions={{ persister: queryPersister, buster: QUERY_CACHE_BUSTER, maxAge: 1000 * 60 * 60 * 24 * 7, dehydrateOptions: persistDehydrateOptions }}>
           <AppThemeProvider>
             <RootNavigator />
           </AppThemeProvider>

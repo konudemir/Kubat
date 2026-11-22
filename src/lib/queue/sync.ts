@@ -4,7 +4,6 @@ import { AppState } from 'react-native';
 import { isSupabaseConfigured } from '../env';
 import { queryClient } from '../query';
 import { supabase } from '../supabase';
-import { toast } from '../toast';
 import type { TableName } from '../db-types';
 import { isNetworkErrorLike, SyncError } from './errors';
 import { useQueue } from './store';
@@ -59,8 +58,8 @@ async function doFlush() {
       if (err.network) break; // offline: try again later
       useQueue.getState().markAttempt(op.id, err.message);
       if (op.attempts + 1 >= MAX_ATTEMPTS) {
+        // SyncIssueBanner shows it until the user retries or dismisses it.
         useQueue.getState().moveToFailed(op.id);
-        toast.error(`Couldn't save to ${op.table}: ${err.message}`);
         continue;
       }
       break;

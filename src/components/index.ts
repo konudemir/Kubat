@@ -25,3 +25,4 @@ export * from './TrendArrow';
 export * from './Icon';
 export * from './ConfirmHost';
 export * from './ProfileAvatar';
+export * from './SyncIssueBanner';
