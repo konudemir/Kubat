@@ -4,6 +4,7 @@ import { FloatingTabBar, TAB_ITEMS } from '@/features/navigation/TabBar';
 import { useProfileSync } from '@/features/profile/sync';
 import { useStarterTemplates } from '@/features/workouts/useStarterTemplates';
 import { useAutoTargets } from '@/features/tdee/useAutoTargets';
+import { useReminderSync } from '@/features/reminders/useReminderSync';
 import { PartialDaysHost } from '@/features/diet/components/PartialDaysSheet';
 import { useTheme } from '@/theme';
 
@@ -15,6 +16,7 @@ export default function TabLayout() {
   useProfileSync();
   useStarterTemplates();
   useAutoTargets();
+  useReminderSync();
   return (
     <>
     <Tabs

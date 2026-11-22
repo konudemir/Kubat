@@ -39,8 +39,13 @@ export type CreatineSetup = {
 };
 export const EMPTY_CREATINE: CreatineSetup = { setupDone: false, usedBefore: null, frequency: null, doseG: null, since: null };
 
-/** Daily weigh-in reminder (local notification, device-only). */
+/** Daily reminder at a time (local notification, device-only). */
 export type WeighReminder = { enabled: boolean; hour: number; minute: number };
+export type DailyReminder = WeighReminder;
+/** Water reminders every `everyHours` from `startHour` to `endHour` (until the goal is reached). */
+export type WaterReminder = { enabled: boolean; startHour: number; endHour: number; everyHours: number };
+/** Whether the app may offer the weigh-in reminder: ask, asked "not now" (asks again after a week), never ask again, or done. */
+export type ReminderAsk = 'ask' | 'later' | 'never' | 'done';
 
 export const EMPTY_BODY: BodyProfile = { sex: null, birthYear: null, heightCm: null, goal: null, goalWeightKg: null, pace: null, activity: null };
 
@@ -71,6 +76,11 @@ export type SettingsState = {
   /** Day the automatic targets were last applied ('YYYY-MM-DD'). */
   autoTargetsDay: string | null;
   weighReminder: WeighReminder;
+  weighReminderAsk: ReminderAsk;
+  /** Day the weigh-in reminder was last offered ('YYYY-MM-DD'). */
+  weighReminderAskedOn: string | null;
+  creatineReminder: DailyReminder;
+  waterReminder: WaterReminder;
   keepAwakeOnRun: boolean;
   clipboardAccess: ClipboardAccess;
   /** Privacy Notice version last shown on this device (an updated notice is shown once). Device-only. */
@@ -107,6 +117,10 @@ const defaults = () => ({
   autoTargets: true,
   autoTargetsDay: null as string | null,
   weighReminder: { enabled: false, hour: 7, minute: 30 } as WeighReminder,
+  weighReminderAsk: 'ask' as ReminderAsk,
+  weighReminderAskedOn: null as string | null,
+  creatineReminder: { enabled: false, hour: 9, minute: 0 } as DailyReminder,
+  waterReminder: { enabled: false, startHour: 9, endHour: 21, everyHours: 2 } as WaterReminder,
   keepAwakeOnRun: true,
   clipboardAccess: 'ask' as ClipboardAccess,
   privacyNoticeSeen: null as string | null,

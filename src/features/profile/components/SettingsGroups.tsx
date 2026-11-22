@@ -9,7 +9,7 @@ import { router } from 'expo-router';
 import { seedOnboarding } from '@/features/onboarding/seed';
 import { formatDayLabel, formatDuration } from '@/lib/dates';
 import { CreatineSetupSheet } from '@/features/creatine/CreatineSetupSheet';
-import { WeighReminderRow } from '@/features/body/components/WeighReminder';
+import { DailyReminderRow, WaterReminderRow } from '@/features/reminders/components';
 import { useQueue } from '@/lib/queue/store';
 import { flushQueue } from '@/lib/queue/sync';
 import { RELEASE_NOTES } from '@/lib/releaseNotes';
@@ -103,7 +103,9 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
         subtitle={creatine.setupDone ? `${creatine.doseG ?? 5} g · since ${creatine.since ? formatDayLabel(creatine.since) : '—'}` : 'Not set up'}
         onPress={() => setCreatineOpen(true)}
       />
-      <WeighReminderRow />
+      <DailyReminderRow kind="weighReminder" icon="bell" title="Weigh-in reminder" />
+      <DailyReminderRow kind="creatineReminder" icon="pill" title="Creatine reminder" />
+      <WaterReminderRow />
       <ListItem
         icon="clipboard"
         title="Read AI answers from clipboard"

@@ -6,7 +6,8 @@ import { Button, CalendarSheet, Card, EmptyState, IconButton, Input, Label, Lege
 import { haptic } from '@/lib/haptics';
 import { useCreatineMarker } from '@/features/creatine/useCreatineMarker';
 import { WeighInTip } from '@/features/body/components/WeighInTip';
-import { WeighReminderRow } from '@/features/body/components/WeighReminder';
+import { DailyReminderRow, WeighReminderOffer } from '@/features/reminders/components';
+import { shouldOfferWeighReminder } from '@/features/reminders/logic';
 import { deleteWeight, logWeight } from '@/features/diet/api/mutations';
 import { useWeighIns } from '@/features/diet/api/queries';
 import { dailyWeights, movingAverage, weightChange } from '@/features/diet/logic/weight';
@@ -27,6 +28,7 @@ export default function WeightScreen() {
   const [date, setDate] = useState(params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : today());
   const [value, setValue] = useState('');
   const [pick, setPick] = useState(false);
+  const [offer, setOffer] = useState(false);
   const [range, setRange] = useState<RangeKey>('90');
 
   const daily = useMemo(() => dailyWeights(q.data ?? []), [q.data]);
@@ -45,6 +47,9 @@ export default function WeightScreen() {
     logWeight(date, weightFromDisplay(n, unit), q.data ?? []);
     haptic.success();
     setValue('');
+    // First weigh-in(s): offer the daily reminder once (respects "Not now" / "Don't ask again").
+    const st = useSettings.getState();
+    if (shouldOfferWeighReminder(st.weighReminderAsk, st.weighReminderAskedOn, st.weighReminder.enabled, today())) setTimeout(() => setOffer(true), 900);
     toast.success(`Logged ${trimNumber(n, 1)} ${unit} for ${formatDayLabel(date)}`);
   };
 
@@ -81,7 +86,7 @@ export default function WeightScreen() {
           <WeighInTip compact />
         </Card>
         <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
-          <WeighReminderRow />
+          <DailyReminderRow kind="weighReminder" icon="bell" title="Daily weigh-in reminder" />
         </Card>
         <Row gap={spacing.md}>
           <Card style={{ flex: 1 }}>
@@ -145,6 +150,7 @@ export default function WeightScreen() {
         )}
       </Screen>
       <CalendarSheet visible={pick} value={date} onSelect={setDate} onClose={() => setPick(false)} marked={new Set(daily.map((d) => d.date))} />
+      <WeighReminderOffer visible={offer} onClose={() => setOffer(false)} />
     </>
   );
 }

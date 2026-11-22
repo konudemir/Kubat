@@ -1,0 +1,174 @@
+import { useState } from 'react';
+import { Switch, View } from 'react-native';
+
+import { Button, Chip, ListItem, Sheet, Text, type IconName } from '@/components';
+import { useSettings, type DailyReminder, type WaterReminder } from '@/lib/settings';
+import { toast } from '@/lib/toast';
+import { today } from '@/lib/dates';
+import { spacing, useTheme } from '@/theme';
+import { WEIGH_IN_TIP } from './copy';
+import { formatTime, reminderTimes } from './logic';
+import { allowReminders } from './sync';
+
+function TimeChips({ value, onPick, from, to }: { value: { hour: number; minute: number }; onPick: (h: number, m: number) => void; from?: number; to?: number }) {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+      {reminderTimes(from, to).map((t) => (
+        <Chip key={formatTime(t.hour, t.minute)} label={formatTime(t.hour, t.minute)} selected={t.hour === value.hour && t.minute === value.minute} onPress={() => onPick(t.hour, t.minute)} />
+      ))}
+    </View>
+  );
+}
+
+/** Turn a reminder on only when notifications are allowed. */
+async function enableWithPermission(apply: () => void): Promise<boolean> {
+  if (!(await allowReminders())) {
+    toast.error('Allow notifications for Kubat in your phone settings to get reminders');
+    return false;
+  }
+  apply();
+  return true;
+}
+
+/** Switch + time for a daily reminder (weigh-in, creatine). */
+export function DailyReminderRow({ kind, icon, title }: { kind: 'weighReminder' | 'creatineReminder'; icon: IconName; title: string }) {
+  const { c } = useTheme();
+  const r = useSettings((s) => s[kind]) as DailyReminder;
+  const set = useSettings((s) => s.set);
+  const [pick, setPick] = useState(false);
+  const update = (next: DailyReminder) => set({ [kind]: next } as Partial<ReturnType<typeof useSettings.getState>>);
+  return (
+    <>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+        <View style={{ flex: 1 }}>
+          <ListItem icon={icon} title={title} subtitle={r.enabled ? `Every day at ${formatTime(r.hour, r.minute)} · tap to change` : 'Off'} chevron={false} onPress={r.enabled ? () => setPick(true) : undefined} />
+        </View>
+        <Switch
+          value={r.enabled}
+          accessibilityLabel={title}
+          onValueChange={(on) => void (on ? enableWithPermission(() => update({ ...r, enabled: true })) : update({ ...r, enabled: false }))}
+          trackColor={{ true: c.accent, false: c.border }}
+          thumbColor={c.white}
+        />
+      </View>
+      <Sheet visible={pick} onClose={() => setPick(false)} title={`${title} time`} subtitle="Skipped automatically on days you've already logged it">
+        <TimeChips
+          value={r}
+          onPick={(hour, minute) => {
+            update({ ...r, hour, minute });
+            setPick(false);
+          }}
+        />
+      </Sheet>
+    </>
+  );
+}
+
+/** Switch + window for water reminders. */
+export function WaterReminderRow() {
+  const { c } = useTheme();
+  const r = useSettings((s) => s.waterReminder);
+  const set = useSettings((s) => s.set);
+  const [pick, setPick] = useState(false);
+  const update = (next: WaterReminder) => set({ waterReminder: next });
+  return (
+    <>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+        <View style={{ flex: 1 }}>
+          <ListItem
+            icon="droplet"
+            title="Water reminders"
+            subtitle={r.enabled ? `Every ${r.everyHours} h, ${formatTime(r.startHour, 0)}–${formatTime(r.endHour, 0)} · tap to change` : 'Off'}
+            chevron={false}
+            onPress={r.enabled ? () => setPick(true) : undefined}
+          />
+        </View>
+        <Switch
+          value={r.enabled}
+          accessibilityLabel="Water reminders"
+          onValueChange={(on) => void (on ? enableWithPermission(() => update({ ...r, enabled: true })) : update({ ...r, enabled: false }))}
+          trackColor={{ true: c.accent, false: c.border }}
+          thumbColor={c.white}
+        />
+      </View>
+      <Sheet visible={pick} onClose={() => setPick(false)} title="Water reminders" subtitle="They stop for the day once you reach your water goal">
+        <Text weight="semibold">Every</Text>
+        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+          {[1, 2, 3, 4].map((h) => (
+            <Chip key={h} label={`${h} h`} selected={r.everyHours === h} onPress={() => update({ ...r, everyHours: h })} />
+          ))}
+        </View>
+        <Text weight="semibold">From</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+          {[6, 7, 8, 9, 10, 11, 12].map((h) => (
+            <Chip key={h} label={formatTime(h, 0)} selected={r.startHour === h} onPress={() => update({ ...r, startHour: h })} />
+          ))}
+        </View>
+        <Text weight="semibold">Until</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+          {[17, 18, 19, 20, 21, 22, 23].map((h) => (
+            <Chip key={h} label={formatTime(h, 0)} selected={r.endHour === h} onPress={() => update({ ...r, endHour: h })} />
+          ))}
+        </View>
+        <Button title="Done" onPress={() => setPick(false)} />
+      </Sheet>
+    </>
+  );
+}
+
+/**
+ * Offered once (after a weigh-in is logged): "Remind me every day?" with a
+ * time. "Not now" asks again in a week; "Don't ask again" never asks again.
+ */
+export function WeighReminderOffer({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const r = useSettings((s) => s.weighReminder);
+  const set = useSettings((s) => s.set);
+  const [time, setTime] = useState({ hour: r.hour, minute: r.minute });
+  const answer = (ask: 'done' | 'later' | 'never') => set({ weighReminderAsk: ask, weighReminderAskedOn: today() });
+  return (
+    <Sheet
+      visible={visible}
+      onClose={() => {
+        answer('later');
+        onClose();
+      }}
+      title="Daily weigh-in reminder?"
+      subtitle={WEIGH_IN_TIP}>
+      <Text size="sm" color="textSecondary">
+        Pick a time shortly after you usually get up. It is skipped on days you've already weighed in.
+      </Text>
+      <TimeChips value={time} from={5} to={11} onPick={(hour, minute) => setTime({ hour, minute })} />
+      <View style={{ gap: spacing.sm }}>
+        <Button
+          title={`Remind me at ${formatTime(time.hour, time.minute)}`}
+          icon="bell"
+          large
+          onPress={async () => {
+            const ok = await enableWithPermission(() => set({ weighReminder: { enabled: true, ...time } }));
+            if (ok) {
+              answer('done');
+              toast.success(`Weigh-in reminder set for ${formatTime(time.hour, time.minute)}`);
+            }
+            onClose();
+          }}
+        />
+        <Button
+          title="Not now"
+          variant="secondary"
+          onPress={() => {
+            answer('later');
+            onClose();
+          }}
+        />
+        <Button
+          title="Don't ask again"
+          variant="ghost"
+          onPress={() => {
+            answer('never');
+            onClose();
+          }}
+        />
+      </View>
+    </Sheet>
+  );
+}

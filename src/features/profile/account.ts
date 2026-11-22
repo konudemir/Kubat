@@ -13,7 +13,7 @@ import { queryClient, queryPersister } from '@/lib/query';
 import { useQueue } from '@/lib/queue/store';
 import { flushQueue } from '@/lib/queue/sync';
 import { useSettings } from '@/lib/settings';
-import { cancelWeighReminder } from '@/features/body/reminder';
+import { cancelAllReminders } from '@/features/reminders/sync';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -37,7 +37,7 @@ export async function clearLocal() {
   useSettings.getState().reset();
   useSettings.getState().set({ theme, units, clipboardAccess, keepAwakeOnRun });
   useLocalOwner.setState({ owner: null });
-  await cancelWeighReminder();
+  await cancelAllReminders();
 }
 
 export async function signOutEverywhere() {

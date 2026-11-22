@@ -3,7 +3,9 @@ import { View } from 'react-native';
 import { Icon, Text } from '@/components';
 import { icon, radius, spacing, useTheme } from '@/theme';
 
-export const WEIGH_IN_TIP = 'Weigh yourself every day at the same time, ideally in the morning after the bathroom, before eating or drinking.';
+import { WEIGH_IN_TIP } from '@/features/reminders/copy';
+
+export { WEIGH_IN_TIP };
 
 /** Weigh-in guidance (weight logging screen + onboarding). */
 export function WeighInTip({ compact }: { compact?: boolean }) {

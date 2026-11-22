@@ -63,3 +63,13 @@ describe('ai-meal meals shape', () => {
     expect(r.ok && r.meals.map((m) => m.name)).toEqual(['A', 'B']);
   });
 });
+
+describe('ai-meal micros', () => {
+  it('keeps plausible micros and drops junk', () => {
+    const meal = validateMeal(JSON.stringify({ meals: [{ name: 'A', saveAsMeal: false, items: [item({ micros: { sodium_mg: 400, iron_mg: 5000, bogus: 1, vitamin_c_mg: -2 } })] }] }));
+    expect(meal?.meals[0].items[0].micros).toEqual({ sodium_mg: 400 });
+  });
+  it('items without micros still validate', () => {
+    expect(validateMeal(JSON.stringify({ meals: [{ name: 'A', saveAsMeal: false, items: [item()] }] }))?.items[0].micros).toBeUndefined();
+  });
+});
