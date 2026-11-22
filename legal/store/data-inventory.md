@@ -35,14 +35,14 @@ Health = treated as special-category (health) data. All server tables: `id`, `us
 |---|---|---|
 | weigh_ins | date, weight_kg, note | yes; **note has no UI (always null)** |
 | body_measurements | date, waist/chest/hips/arms/thighs/neck_cm, body_fat_pct, note | yes; **note has no UI (always null)** |
-| meal_entries / meal_entry_items | date, slot, title, note, source, is_favorite, logged_at; item name, amount, kcal, macros, fiber, sugar | yes |
-| foods, saved_meals, saved_meal_items | name, serving/amount, kcal, macros, fiber, sugar, favorite, last used | yes |
+| meal_entries / meal_entry_items | date, slot, title, note, source, is_favorite, logged_at; item name, amount, kcal, macros, fiber, sugar, estimated vitamins & minerals (micros) | yes |
+| foods, saved_meals, saved_meal_items | name, serving/amount, kcal, macros, fiber, sugar, micros (saved meal items), favorite, last used | yes |
 | water_logs | date, amount_ml, logged_at | yes |
 | creatine_logs | date, dose_g (one row per day creatine was taken) | yes (health); start date marks weight charts and adjusts the maintenance estimate |
 | diet_day_flags | date, status full / partial / skipped (answer to "Was this a full day of eating?") | yes; excludes partial days from averages and the maintenance estimate |
-| exercises (custom only) | name, equipment, category, muscles, instructions, notes | yes |
-| workout_templates, template_exercises | name, notes, position, archived_at, sets, rest | yes |
-| workouts, workout_exercises, sets | times, totals, PR flags, weights, reps, set type, notes | yes |
+| exercises (custom only) | name, equipment, category, muscles, instructions, notes, tracking type | yes |
+| workout_templates, template_exercises | name, notes, position, archived_at, sets, rest, superset group | yes |
+| workouts, workout_exercises, sets | times, totals, PR flags, weights, reps, duration, distance, set type, superset group, notes | yes |
 | runs | route polyline, GPS points, splits, pace, elevation | **feature off** (`FEATURES.runs = false`): no new rows are created; old rows stay until deletion |
 
 ## Legal / abuse prevention

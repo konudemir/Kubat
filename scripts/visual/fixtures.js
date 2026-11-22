@@ -15,11 +15,11 @@ for (let i = 13; i >= 0; i--) meals.forEach(([slot, title, kc, p, c, f], j) => {
   const e = base({ date: day(-i), slot, title, note: null, source: 'ai', is_favorite: j === 0, logged_at: iso(-i, 8 + j * 4) });
   T.meal_entries.push(e);
   const v = 1 + ((i * 7 + j) % 5 - 2) * 0.08;
-  T.meal_entry_items.push(base({ meal_entry_id: e.id, date: e.date, name: title, amount: '1 bowl', calories: Math.round(kc * v), protein_g: Math.round(p * v), carbs_g: Math.round(c * v), fat_g: Math.round(f * v), fiber_g: null, sugar_g: null, position: 0 }));
+  T.meal_entry_items.push(base({ meal_entry_id: e.id, date: e.date, name: title, amount: '1 bowl', calories: Math.round(kc * v), protein_g: Math.round(p * v), carbs_g: Math.round(c * v), fat_g: Math.round(f * v), fiber_g: null, sugar_g: null, micros: { sodium_mg: 700, potassium_mg: 600, calcium_mg: 220, iron_mg: 3.5, magnesium_mg: 90, zinc_mg: 2.5, vitamin_a_ug: 150, vitamin_c_mg: 25, vitamin_d_ug: 0.8, vitamin_b12_ug: 0.9, folate_ug: 60 }, position: 0 }));
 });
 T.workout_templates = [base({ name: 'Push day', notes: null, position: 0, last_used_at: iso(-3) }), base({ name: 'Pull day', notes: null, position: 1, last_used_at: iso(-5) }), base({ name: 'Legs', notes: null, position: 2, last_used_at: iso(-1) })];
 T.template_exercises = [];
-const exs = [['barbell-bench-press', 'Barbell Bench Press'], ['barbell-squat', 'Barbell Squat'], ['pullups', 'Pullups']];
+const exs = [['barbell-bench-press', 'Barbell Bench Press'], ['barbell-squat', 'Barbell Squat'], ['Pullups', 'Pullups'], ['Plank', 'Plank']];
 T.workout_templates.forEach((t, i) => exs.forEach(([eid, en], j) => T.template_exercises.push(base({ template_id: t.id, exercise_id: eid, exercise_name: en, position: j, sets: [{ reps: 8, weight_kg: 60 }, { reps: 8, weight_kg: 60 }], rest_seconds: null, notes: null }))));
 T.workouts = []; T.sets = [];
 for (let i = 58; i >= 1; i -= 2 + (i % 3 === 0 ? 1 : 0)) {

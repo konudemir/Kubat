@@ -66,7 +66,12 @@ src/
   features/
     auth/                 api.ts, AuthShell
     diet/                 api/{queries,mutations}, components/, logic/{prompt,parse,totals,weight}, state/{draft,day}
-    workouts/             api/, components/, logic/{strength,restNotifications}, state/{active,restPrefs,picker}, data/exercises.generated.ts
+    workouts/             api/, components/, logic/{strength,restNotifications,tracking,superset}, state/{active,restPrefs,picker},
+                          data/ (exercises.ts core 29 + coaching.ts tips/mistakes, extendedUpper/extendedLower.ts, make.ts x() helper,
+                          taxonomy.ts MUSCLES/EQUIPMENT, index.ts ALL_BUILTIN_EXERCISES = 92; library test)
+    reminders/            logic.ts (planReminders/diffSchedule/shouldOfferWeighReminder, tested), copy.ts, sync.ts, useReminderSync.ts,
+                          components.tsx (DailyReminderRow, WaterReminderRow, WeighReminderOffer)
+    checkin/              logic.ts (buildCheckin, defaultCheckinWeek, tested) → app/checkin.tsx (Weekly check-in)
     runs/                 api.ts, components/, logic/geo.ts, state/run.ts, tracking.ts, task.ts, config.ts
     profile/              sync.ts (settings <-> profiles row), account.ts, components/ (ProfileHero, StatsRow, GoalsCard, SettingsGroups, SettingsSections)
     body/                 body measurements: api.ts, logic/measurements.ts (series/summary/merge), components/ (BodyCard, MeasurementsChart), types.ts
@@ -86,8 +91,8 @@ src/
                           withdraw, deleteAccount), lang.ts + strings.ts (EN/TR legal UI), markdown.ts, data/*.generated.ts
                           (documents from /legal, licences), components/ (ConsentCheck, LegalMarkdown, HealthDisclaimer, AiNoticeSheet)
     auth/password.ts      8-char minimum + strength hint (tested)
-  workouts/figures/       exercise pictures drawn in code: skeleton.ts (pure geometry), poses.ts (start/end per exercise), ExerciseFigure.tsx
-  workouts/data/exercises.ts  bundled exercises (own instructions)
+  features/workouts/figures/  exercise pictures drawn in code: skeleton.ts (pure geometry + ik()), build.ts (body() IK pose builder),
+                          poses.ts (core figures + merges extra/{upper,lower,cardio}.ts), extra/kit.ts helpers, ExerciseFigure.tsx
 app/consent.tsx, privacy.tsx, delete-account.tsx, licenses.tsx, legal/[id].tsx, (auth)/confirm-email.tsx
 legal/                    DRAFT legal texts (en/, tr/: privacy, health-consent, terms) + store/ (Play checklist, data inventory)
 web/                      static site: delete-account/ (Play deletion page), legal/ (generated HTML), config.js
@@ -226,9 +231,21 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   (grouped by title, `logic/search.ts`, tested), starred meals, my foods and saved meals. Empty query → Recent / Frequent / Favorites.
   Recent meals re-log in one tap; foods & saved meals open `PortionSheet` (servings presets + custom, live macros).
   Diet day = `CalorieHero` (same card as Today) + one card per meal with plain rows (kcal right-aligned).
+- **Tracking types** (`logic/tracking.ts`, tested): `weight_reps` / `bodyweight` (added kg, "BW +10 kg") / `duration` (mm:ss) / `cardio`
+  (duration + distance, stored as `sets.duration_seconds` + `sets.distance_m`). `exercises.tracking` for custom ones, `trackingFor(id)`
+  for built-ins. `SetRow`/`SetHeader` pick columns by tracking (`columnsFor`); PRs use `setScore`/`bestScore`/`prIndexFor` (e1RM,
+  reps+load, longest hold, longest distance). Set types normal/warmup/drop/failure (tap the set number; templates too).
+- **Supersets** (`logic/superset.ts`, tested): consecutive exercises share `supersetId` (`superset_group` in workout/template
+  exercises). Exercise menu: Superset with next / Remove from superset. Rest starts only after the last exercise of the group.
+- **Edit a finished workout**: `/workout/[id]` → Edit → `workoutToEditable()` loads it into the active store with `editing`
+  (same ids, so saving upserts the same rows and removes deleted sets/exercises; PastWorkoutTiming edits date/start/duration).
 - **Workouts**: Epley e1RM; PR = best working set beating historic best e1RM (not on first-ever session). Rest timer: in-app countdown + scheduled local notification (works backgrounded). Per-exercise default rest stored in `useRestPrefs` → `profiles.exercise_rest`.
-- **Exercise library**: 29 bundled exercises in `workouts/data/exercises.ts` (ids kept from the old dataset because they are stored in
-  workouts). Pictures are **drawn in code** (`workouts/figures`: side-view stick figure posed by absolute angles, 0 = up, 90 = forward;
+- **Exercise library**: 92 bundled exercises (`ALL_BUILTIN_EXERCISES` in `features/workouts/data/index.ts`): the core 29 in `exercises.ts`
+  (ids kept from the old dataset because they are stored in workouts; tips/mistakes in `coaching.ts`) + `extendedUpper.ts` /
+  `extendedLower.ts` built with `x()` (`make.ts`). Every exercise: 3+ steps, 2+ tips, 1+ mistake, `tracking`, `level`, valid
+  muscles/equipment (`taxonomy.ts`), a figure (library test). Extended figures in `figures/extra/*.ts` use `body()` (`build.ts`):
+  give hip/shoulder positions + hand/foot targets and it solves elbows/knees by IK. Not drawn (side view can't show them):
+  shrugs, hip abduction/adduction, wrist curl, farmer's carry. Pictures are **drawn in code** (`workouts/figures`: side-view stick figure posed by absolute angles, 0 = up, 90 = forward;
   props barbell/dumbbell/bench/bar/cable/pad/platform); `ExerciseAnimation` crossfades start ↔ end. Add an exercise = an entry in
   `exercises.ts` (own words for instructions) + start/end poses in `poses.ts` (tests: every exercise has a figure, every point inside
   the 200×150 view). **Never add third-party exercise images or copied instruction text** (the free-exercise-db photos/text had
@@ -255,7 +272,6 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   Plan math: Mifflin-St Jeor × activity (1.2/1.375/1.55/1.725); lose 0.25/0.5/0.75 kg/wk, gain 0.15/0.25/0.4 kg/wk;
   deficit ≤ min(25 % TDEE, 1000), surplus ≤ min(15 % TDEE, 500); floor 1200 (f) / 1500 (m); protein 2.2/1.8/2.0 g/kg
   (lose/maintain/gain, ≤ 40 % kcal), fat 25 %, rest carbs; water 35 ml/kg (2–4 l).
-  Known limitation: `onboarding_completed` is only pulled on first sign-in per device (like all profile settings).
   **Motion rule for onboarding: no springs/bounces** (the owner found them shaky) — use `EASE`/`enterUp()` from
   `components/Bits.tsx` (eased timing, no overshoot). Rulers: ticks swell near the center (RN Animated, native driver),
   edge fades, majors on round values (`logic/ruler.ts`), haptic only every 5 steps (throttled) + once when settled.
@@ -307,11 +323,25 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `partial`, closing = `skipped`. `partial` days are excluded from weeklySummary, nutritionSummary, calendar monthSummary /
   markers ('partial' = grey dot) and TDEE; low days count for TDEE only when `full`. `dailyCalories` returns `kcal: null` for
   empty days → `BarChart` draws a muted dash (no 0 bars); partial days are dashed outlines.
+- **Vitamins & minerals** (`diet/logic/micros.ts`, tested): the AI prompt and the ai-meal schema ask for `micros` per item (EU NRV
+  references, sodium as a limit); stored in `meal_entry_items.micros` / `saved_meal_items.micros` (jsonb). Diet `MicrosCard` shows
+  the day's % of reference. Rough AI estimates; no food DB.
+- **Weekly check-in** (`app/checkin.tsx`, Today row): week's avg weight + change, avg kcal/protein vs goals, days logged,
+  workouts vs goal, maintenance (`buildCheckin`). Any past week via arrows.
+- **Sync & cache**: rejected writes show `SyncIssueBanner` (root layout: Retry → `retryFailed`, Details → Profile, Dismiss →
+  `ackFailed`; reappears when more fail). Persisted query cache: `persistLimit.ts` (tested) skips range queries > 62 days and
+  caps the stored JSON at 1.5 M chars (largest queries dropped first) — Android AsyncStorage reads fail above ~2 MB per value.
+  Profile settings are pulled on every launch and on foreground (≥ 5 min apart) unless a local profile write is pending
+  (`useProfileSync`, `profileToSettingsPatch`).
 - **Creatine**: Diet `CreatineCard` (tap = taken that day, again = undo; first tap → `CreatineSetupSheet`, long-press/Profile →
   Preferences → Creatine edits). `settings.creatine` ↔ profiles. Start = `since` or first log → `LineChart markers` on weight charts.
-- **Weigh-ins**: `WeighInTip` (weight screen + onboarding body step). Daily reminder = expo-notifications DAILY trigger
-  (`features/body/reminder.ts`, channel `reminders`, id `kubat-weigh-in-reminder`), device-only `settings.weighReminder`,
-  cancelled on sign-out. OTA-safe (same module/permission as the rest timer).
+- **Weigh-ins**: `WeighInTip` (weight screen + onboarding body step).
+- **Reminders** (`features/reminders`, device-only settings, OTA-safe: same expo-notifications module/permission as the rest timer):
+  weigh-in, creatine (daily time) and water (every N hours in a window, only while under the goal). `useReminderSync` (tab layout)
+  keeps a rolling 3-day plan of one-shot DATE notifications (ids `kubat-rem-…`) and skips days already logged (`planReminders` +
+  `diffSchedule`, tested), re-planned on data change/foreground. Weigh-in is OFFERED once after logging a weight
+  (`WeighReminderOffer`: Not now = ask again after 7 days, Don't ask again = never; `settings.weighReminderAsk`). Creatine/water
+  are never offered, only set in Profile → Preferences. Sign-out → `cancelAllReminders` (also the legacy DAILY id).
 - **Workouts tab**: "Your Workouts" first — `TemplateCard` (workouts-colored edge, bold name, `templateSummary` "6 exercises ·
   ~50 min · last done 3 days ago" (tested), small muted Edit/Archive/Delete), collapsible Archived (Restore/Delete). Tap →
   `/workout/routine/[id]`. Header: History, Calendar (`/workout/calendar`: MonthGrid with workouts dots, tap day → sessions).
@@ -396,8 +426,6 @@ Native-only items parked until a new APK is acceptable. **Before publishing on G
 
 - Legal: everything in `docs/security-legal-report.md` part 4 (controller details, lawyer review, VERBİS, DPAs, transfers, SMTP).
 - Drop the unused `weigh_ins.note` / `body_measurements.note` columns once no installed build sends them (stop sending first).
-- `onboarding_completed` (like every profile setting) is only pulled from the server on the first sign-in per device; a second
-  device would show onboarding again until finished there. Fix idea: pull `onboarding_completed`/`display_name` on every launch.
 - Sheets whose parent unmounts them (e.g. `EntryActionsSheet` returns null when closed) skip the exit animation (cosmetic).
 - Verify on the phone whether ChatGPT / Claude apps keep the `?q=` prefill when opened via an https link (else the user pastes).
 - Keyboard handling on Android relies on `KeyboardAvoidingView behavior="padding"` (edge-to-edge doesn't resize the window);

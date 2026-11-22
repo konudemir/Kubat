@@ -9,6 +9,18 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-22.6',
+    title: 'Smarter workouts, vitamins, reminders and a weekly check-in',
+    notes: [
+      'Finished workouts can be edited: open one from History and tap Edit to change sets, exercises, date or duration',
+      'Timed and cardio sets (plank, rowing, running…), warm-up, drop and failure sets, and supersets: link an exercise with the next from its menu',
+      'The exercise library grew to 92 exercises, each with steps, form cues and common mistakes',
+      'Log with AI now also estimates vitamins and minerals, shown in a new card on Diet',
+      'Optional reminders: weigh-in (Kubat asks once), creatine and water in Preferences. Plus a Weekly check-in on Today',
+      'If a save is rejected you now see a warning with Retry, and Kubat starts faster with a smaller offline cache',
+    ],
+  },
+  {
     label: '2026-11-22.5',
     title: 'New colors: Desert Clay and Ember Night',
     notes: [

@@ -126,7 +126,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <Card style={{ flex: 1 }}>
       <Label>{label}</Label>
-      <Text weight="bold" size="lg">
+      <Text weight="bold" size="lg" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
         {value}
       </Text>
     </Card>
