@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-22.3',
+    title: 'AI first, creatine in quick add, Kubat-style confirmations',
+    notes: [
+      'Logging a meal now opens on Describe with AI, also from the + button. Search food is one tap away',
+      'Quick add (+) has a Creatine tile above water: tap when you take it, tap again to undo',
+      'In Diet, the Creatine card now sits above water',
+      'Questions like "Discard workout?" now appear as Kubat sheets instead of plain phone pop-ups',
+    ],
+  },
+  {
     label: '2026-11-22.2',
     title: 'Tidier AI logging buttons',
     notes: [

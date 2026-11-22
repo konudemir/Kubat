@@ -75,7 +75,7 @@ src/
     navigation/           TabBar.tsx (floating bar + center +), WorkoutMiniBar.tsx (minimized workout above the tabs)
     export/               logic.ts (buildExport, tested), api.ts (fetch/share/save), ExportSheet.tsx
     premium/              api.ts (usePremium, requestAiMeal), logic.ts (aiErrorMessage)
-    quickadd/             QuickAddSheet.tsx (+ button: start workout, log meal, weigh-in, water +250 ml, repeat last meal, templates)
+    quickadd/             QuickAddSheet.tsx (+ button: start workout, log meal, weigh-in, creatine (above water), water, repeat last meal, templates)
     calendar/             logic/calendar.ts (markers, month summary, local-day placement, tested), useCalendarData.ts,
                           components/ (DayPickerSheet = shared date picker with markers, DaySections)
     onboarding/           logic/plan.ts (BMR/TDEE/targets, tested), state.ts (persisted draft), seed.ts, components/ (Ruler, Bits, Confetti), steps/
@@ -185,6 +185,8 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 
 ## Feature notes
 
+- **Confirmations**: `confirm(title, message, confirmText)` (`lib/confirm.ts`) shows Kubat's own sheet (`ConfirmHost` in the root
+  layout; red button for delete/discard/remove/withdraw/sign out). **Never use `Alert` or other native dialogs.**
 - **Clipboard auto-read (AI flow)**: copying the prompt sets `draft.promptCopiedAt`; `ClipboardWatcher` (AppState → active, or screen
   focus, within 30 min) asks once (`settings.clipboardAccess` ask/allow/never, device-only, toggle in Preferences), reads after
   400 ms (Android focus), and only uses text that passes `logic/clipboard.ts` `clipboardMealAnswer` (tested: rejects our prompt,
@@ -216,7 +218,8 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   blanks from PREVIOUS, success haptic, starts the rest timer; a set beating the historic best e1RM gets a trophy + "New PR" toast.
   `RestDock` = bottom bar (−15/+15/Skip), content reserves `REST_DOCK_SPACE`. Minimize = `router.back()`; `WorkoutMiniBar` shows
   above the tab bar while a workout exists (`useTabBarSpace` and toasts add its height). Summary: time, volume, sets, PRs.
-- **Food logging (MacroFactor-style)**: `app/diet/add.tsx` = slot chips, three entry points (Describe with AI → `AiDescribe`,
+- **Food logging (MacroFactor-style)**: `app/diet/add.tsx` opens on **Describe with AI** by default (every entry point, + included;
+  `?mode=search` = food search, used by Today's "Search food") = slot chips, three entry points (Describe with AI → `AiDescribe`,
   Quick add → `QuickMacrosSheet` logs kcal/macros directly, Manual → Review), then `FoodSearch`: one search over recent meals
   (grouped by title, `logic/search.ts`, tested), starred meals, my foods and saved meals. Empty query → Recent / Frequent / Favorites.
   Recent meals re-log in one tap; foods & saved meals open `PortionSheet` (servings presets + custom, live macros).

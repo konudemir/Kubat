@@ -101,8 +101,8 @@ export default function DietToday() {
                 ) : null}
               </Animated.View>
             )}
-            <WaterTodayCard day={day} logs={waterQ.data ?? []} goalMl={settings.waterGoalMl} unit={settings.units.water} />
             <CreatineCard day={day} />
+            <WaterTodayCard day={day} logs={waterQ.data ?? []} goalMl={settings.waterGoalMl} unit={settings.units.water} />
             <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
               <Rows inset>
                 <ListItem

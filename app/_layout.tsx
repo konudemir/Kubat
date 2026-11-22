@@ -13,7 +13,7 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { Text, ToastHost, UpdateBanner } from '@/components';
+import { ConfirmHost, Text, ToastHost, UpdateBanner } from '@/components';
 import { useConsents } from '@/features/legal/api';
 import { needsConsentScreen } from '@/features/legal/logic';
 import { useLocalDataGuard } from '@/features/profile/account';
@@ -152,6 +152,7 @@ function RootNavigator() {
       {signedIn ? <WhatsNewHost blocked={needsConsent || onConsentFlow || needsOnboarding || onOnboarding} /> : null}
       <UpdateBanner />
       <ToastHost />
+      <ConfirmHost />
     </ThemeProvider>
   );
 }

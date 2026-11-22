@@ -22,8 +22,8 @@ export default function AddMeal() {
   useEffect(() => {
     if (!useMealDraft.getState().date) useMealDraft.getState().set({ date: today() });
   }, []);
-  // Coming back from the AI chat with a copied prompt → reopen the AI flow.
-  const [mode, setMode] = useState<'search' | 'ai'>(() => (params.mode === 'ai' || useMealDraft.getState().promptCopiedAt ? 'ai' : 'search'));
+  // "Describe with AI" is the default way in (from every entry point, + button included); ?mode=search opens food search.
+  const [mode, setMode] = useState<'search' | 'ai'>(() => (params.mode === 'search' ? 'search' : 'ai'));
   const [quick, setQuick] = useState(false);
   const day = draft.date || today();
 

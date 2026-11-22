@@ -6,6 +6,8 @@ import { EmptyState, Icon, ListItem, PressableScale, Rows, Sheet, Text, type Ico
 import { addWater, copyMeal } from '@/features/diet/api/mutations';
 import { recentRange, useEntries, useEntryItems, useWater } from '@/features/diet/api/queries';
 import { useMealDraft } from '@/features/diet/state/draft';
+import { setCreatineTaken, useCreatineLogs } from '@/features/creatine/api';
+import { CreatineSetupSheet } from '@/features/creatine/CreatineSetupSheet';
 import { slotForTime, SLOT_LABEL } from '@/features/diet/types';
 import { useTemplateExercises, useTemplates } from '@/features/workouts/api/queries';
 import { resumeOrStartWorkout, startWorkout } from '@/features/workouts/start';
@@ -44,7 +46,7 @@ function Tile({ icon: name, title, subtitle, onPress }: { icon: IconName; title:
   );
 }
 
-/** "+" quick-add: start workout, log meal, weigh-in, instant water. */
+/** "+" quick-add: start workout, log meal, weigh-in, creatine (tap = taken today), instant water. */
 export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const [mode, setMode] = useState<'main' | 'templates'>('main');
   const units = useSettings((s) => s.units);
@@ -58,6 +60,10 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
   const recentItems = useEntryItems(from, to);
   const templates = useTemplates();
   const tplRows = useTemplateExercises();
+  const creatine = useSettings((s) => s.creatine);
+  const creatineLogs = useCreatineLogs();
+  const creatineTaken = (creatineLogs.data ?? []).some((l) => l.date === t);
+  const [creatineSetup, setCreatineSetup] = useState(false);
 
   const lastMeal = useMemo(() => {
     const list = recent.data ?? [];
@@ -88,6 +94,18 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
       router.push('/diet/add');
     });
 
+  const toggleCreatine = () => {
+    if (!creatine.setupDone) {
+      close();
+      setTimeout(() => setCreatineSetup(true), 250);
+      return;
+    }
+    setCreatineTaken(t, !creatineTaken, creatine.doseG);
+    if (creatineTaken) toast.info('Creatine undone for today');
+    else toast.success(`Creatine taken${creatine.doseG ? ` · ${creatine.doseG} g` : ''}`);
+    close();
+  };
+
   const repeatLast = () => {
     if (!lastMeal) return;
     const slot = slotForTime();
@@ -99,6 +117,15 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
   };
 
   return (
+    <>
+    <CreatineSetupSheet
+      visible={creatineSetup}
+      onClose={() => setCreatineSetup(false)}
+      onSaved={(st) => {
+        setCreatineTaken(t, true, st.doseG);
+        toast.success('Creatine taken today');
+      }}
+    />
     <Sheet visible={visible} onClose={close} title={mode === 'main' ? 'Quick add' : 'Start from template'}>
       {mode === 'main' ? (
         <>
@@ -108,6 +135,9 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
           </View>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             <Tile icon="weight" title="Weigh-in" subtitle="Log today's weight" onPress={() => go(() => router.push('/diet/weight'))} />
+            <Tile icon="pill" title="Creatine" subtitle={!creatine.setupDone ? 'Tap to set up' : creatineTaken ? 'Taken today · tap to undo' : 'Tap when taken'} onPress={toggleCreatine} />
+          </View>
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             <Tile icon="droplet" title={`Water +${formatWater(waterMl, units.water)}`} subtitle="Logs instantly" onPress={addGlass} />
           </View>
           <Rows inset>
@@ -138,5 +168,6 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
         </>
       )}
     </Sheet>
+    </>
   );
 }

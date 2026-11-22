@@ -34,9 +34,9 @@ export function LogMealCard({ day, entries, items }: { day: string; entries: Mea
   const repeatItems = repeat ? (recentItems.data ?? []).filter((i) => i.meal_entry_id === repeat.id) : [];
   const repeatKcal = sumMacros(repeatItems.map((i) => ({ ...i, calories: Number(i.calories) }))).calories;
 
-  const open = (mode?: 'ai') => {
+  const open = (mode: 'ai' | 'search') => {
     useMealDraft.getState().reset(day, slot);
-    router.push({ pathname: '/diet/add', params: mode ? { mode } : {} });
+    router.push({ pathname: '/diet/add', params: { mode } });
   };
 
   const repeatLast = () => {
@@ -88,7 +88,7 @@ export function LogMealCard({ day, entries, items }: { day: string; entries: Mea
         </View>
       ) : null}
 
-      <Button title="Search food" icon="search" large onPress={() => open()} />
+      <Button title="Search food" icon="search" large onPress={() => open('search')} />
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <Button title="AI prompt" icon="copy" variant="secondary" small onPress={() => open('ai')} style={{ flex: 1 }} />
         {premium ? <Button title="Log with AI" icon="sparkles" variant="secondary" small onPress={() => open('ai')} style={{ flex: 1 }} /> : null}
