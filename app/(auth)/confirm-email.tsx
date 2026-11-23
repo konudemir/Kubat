@@ -40,7 +40,7 @@ export default function ConfirmEmail() {
     setError(null);
     try {
       await resendSignupCode(email);
-      setInfo('We sent a new code. Check your inbox and spam folder.');
+      setInfo(t('We sent a new code. Check your inbox and spam folder.'));
     } catch (e) {
       setError(authMessage(e));
     }

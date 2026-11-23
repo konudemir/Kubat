@@ -7,6 +7,7 @@ import { toast } from '@/lib/toast';
 import { groupNumber } from '@/lib/units';
 import { useToday } from '@/lib/useToday';
 import { useMaintenance } from './useMaintenance';
+import { t } from '@/lib/i18n';
 
 /** Smaller differences are left alone (no daily churn). */
 export const AUTO_TARGET_MIN_CHANGE = 25;
@@ -37,6 +38,6 @@ export function useAutoTargets() {
       return;
     }
     s.set({ targets: { calories: rec.calories, protein_g: rec.protein_g, carbs_g: rec.carbs_g, fat_g: rec.fat_g }, autoTargetsDay: tv });
-    toast.info(`Daily goal updated to ${groupNumber(rec.calories)} kcal from your measured maintenance`);
+    toast.info(t('Daily goal updated to {kcal} kcal from your measured maintenance', { kcal: groupNumber(rec.calories) }));
   }, [uid, hydrated, onboarded, auto, adaptive, rec, tv]);
 }

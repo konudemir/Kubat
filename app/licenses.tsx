@@ -33,7 +33,7 @@ export default function LicensesScreen() {
         </Card>
       </View>
       <View style={{ gap: spacing.sm }}>
-        <Label style={{ paddingHorizontal: spacing.lg }}>{`Software packages (${LICENSE_PACKAGES.length})`}</Label>
+        <Label style={{ paddingHorizontal: spacing.lg }}>{t('Software packages ({n})', { n: LICENSE_PACKAGES.length })}</Label>
         <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
           <Rows inset>
             {LICENSE_PACKAGES.map((e) => (

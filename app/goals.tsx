@@ -83,7 +83,7 @@ export default function GoalsScreen() {
                 label={t('Goal weight')}
                 value={body.goalWeightKg ? Math.round(weightToDisplay(body.goalWeightKg, wUnit) * 10) / 10 : 0}
                 suffix={wUnit}
-                note={current ? `Now ${trimNumber(weightToDisplay(current, wUnit), 1)} ${wUnit}` : undefined}
+                note={current ? t('Now {weight}', { weight: `${trimNumber(weightToDisplay(current, wUnit), 1)} ${wUnit}` }) : undefined}
                 onCommit={(n) => setBody({ goalWeightKg: n > 0 ? weightFromDisplay(n, wUnit) : null })}
               />
               <Label>{t('Pace')}</Label>
@@ -92,7 +92,7 @@ export default function GoalsScreen() {
                 onChange={(p) => setBody({ pace: p })}
                 options={(['slow', 'steady', 'fast'] as Pace[]).map((p) => ({
                   value: p,
-                  label: `${trimNumber(weightToDisplay(PACE_KG_PER_WEEK[goal][p], wUnit), 2)} ${wUnit}/wk`,
+                  label: t('{amount}/wk', { amount: `${trimNumber(weightToDisplay(PACE_KG_PER_WEEK[goal][p], wUnit), 2)} ${wUnit}` }),
                 }))}
               />
             </>
@@ -100,11 +100,11 @@ export default function GoalsScreen() {
           {rec ? (
             <Text size="sm" color="textSecondary">
               {goal === 'maintain'
-                ? `Recommended ${groupNumber(rec.calories)} kcal a day to hold your weight.`
-                : `Recommended ${groupNumber(rec.calories)} kcal a day · about ${trimNumber(Math.abs(weightToDisplay(rec.kgPerWeek, wUnit)), 2)} ${wUnit} a week${
-                    rec.weeksToGoal ? ` · goal in ~${rec.weeksToGoal} weeks` : ''
-                  }${rec.capped ? ' (pace limited for safety)' : ''}.`}
-              {rec.calories !== goals.calories ? ' Use “Reset to recommended” above to apply it.' : ''}
+                ? t('Recommended {kcal} kcal a day to hold your weight.', { kcal: groupNumber(rec.calories) })
+                : `${t('Recommended {kcal} kcal a day · about {amount} a week', { kcal: groupNumber(rec.calories), amount: `${trimNumber(Math.abs(weightToDisplay(rec.kgPerWeek, wUnit)), 2)} ${wUnit}` })}${
+                    rec.weeksToGoal ? ` · ${t('goal in ~{n} weeks', { n: rec.weeksToGoal })}` : ''
+                  }${rec.capped ? ` ${t('(pace limited for safety)')}` : ''}.`}
+              {rec.calories !== goals.calories ? ` ${t('Use “Reset to recommended” above to apply it.')}` : ''}
             </Text>
           ) : (
             <Text size="sm" color="textSecondary">

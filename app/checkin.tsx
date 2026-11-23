@@ -110,7 +110,7 @@ export default function CheckinScreen() {
               <Row label={t('Full days logged')} value={`${c.nutrition.loggedDays} of ${c.daysElapsed}`} />
               <Row
                 label={t('Average calories')}
-                value={c.nutrition.avgCalories === null ? '—' : `${groupNumber(c.nutrition.avgCalories)} kcal (${(c.nutrition.calorieDiff ?? 0) > 0 ? '+' : ''}${groupNumber(c.nutrition.calorieDiff ?? 0)} vs goal)`}
+                value={c.nutrition.avgCalories === null ? '—' : t('{kcal} kcal ({diff} vs goal)', { kcal: groupNumber(c.nutrition.avgCalories), diff: `${(c.nutrition.calorieDiff ?? 0) > 0 ? '+' : ''}${groupNumber(c.nutrition.calorieDiff ?? 0)}` })}
               />
               <Row label={t('Days on target')} value={`${c.nutrition.daysOnTarget} of ${c.nutrition.loggedDays}`} />
               <Row label={t('Average protein')} value={c.nutrition.avgProtein === null ? '—' : `${c.nutrition.avgProtein} g of ${goals.protein_g} g`} />

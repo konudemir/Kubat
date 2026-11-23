@@ -39,8 +39,16 @@ export function useRun(id: string) {
 
 function defaultTitle(activity: ActivityType, startedAt: number): string {
   const h = new Date(startedAt).getHours();
-  const part = h < 11 ? t('Morning') : h < 15 ? t('Lunch') : h < 19 ? t('Afternoon') : h < 22 ? t('Evening') : t('Night');
-  return `${part} ${activity === 'walk' ? 'walk' : 'run'}`;
+  const part = h < 11 ? 'morning' : h < 15 ? 'midday' : h < 19 ? 'afternoon' : h < 22 ? 'evening' : 'night';
+  const walk = activity === 'walk';
+  const titles = {
+    morning: walk ? t('Morning walk') : t('Morning run'),
+    midday: walk ? t('Lunch walk') : t('Lunch run'),
+    afternoon: walk ? t('Afternoon walk') : t('Afternoon run'),
+    evening: walk ? t('Evening walk') : t('Evening run'),
+    night: walk ? t('Night walk') : t('Night run'),
+  };
+  return titles[part];
 }
 
 /** Build + save the run row from recorded points. Returns its id. */

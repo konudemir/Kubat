@@ -3,6 +3,7 @@
  * "6 exercises · ~50 min · last done 3 days ago".
  */
 import { daysBetween, toDay } from '@/lib/dates';
+import { t, tp } from '@/lib/i18n';
 
 /** Seconds of work per set (setup + reps). */
 export const WORK_SECONDS_PER_SET = 45;
@@ -33,13 +34,12 @@ export function estimateMinutes(rows: readonly TemplateExerciseLite[], defaultRe
 /** "today" / "yesterday" / "3 days ago" / "2 weeks ago" / "3 months ago". */
 export function relativeDays(iso: string, now: Date = new Date()): string {
   const d = daysBetween(toDay(new Date(iso)), toDay(now));
-  if (d <= 0) return 'today';
-  if (d === 1) return 'yesterday';
-  if (d < 14) return `${d} days ago`;
-  if (d < 60) return `${Math.floor(d / 7)} weeks ago`;
-  if (d < 365) return `${Math.floor(d / 30)} months ago`;
-  const y = Math.floor(d / 365);
-  return y === 1 ? '1 year ago' : `${y} years ago`;
+  if (d <= 0) return t('today');
+  if (d === 1) return t('yesterday');
+  if (d < 14) return t('{n} days ago', { n: d });
+  if (d < 60) return t('{n} weeks ago', { n: Math.floor(d / 7) });
+  if (d < 365) return t('{n} months ago', { n: Math.floor(d / 30) });
+  return tp(Math.floor(d / 365), '{n} year ago', '{n} years ago');
 }
 
 /** Latest of several ISO timestamps (null when none). */
@@ -49,9 +49,9 @@ export function latestIso(...list: (string | null | undefined)[]): string | null
 
 /** One-line summary for a template card. */
 export function templateSummary(rows: readonly TemplateExerciseLite[], defaultRestSeconds: number, lastDone: string | null, now: Date = new Date()): string {
-  const parts = [`${rows.length} exercise${rows.length === 1 ? '' : 's'}`];
+  const parts = [tp(rows.length, '{n} exercise', '{n} exercises')];
   const min = estimateMinutes(rows, defaultRestSeconds);
-  if (min) parts.push(`~${min} min`);
-  parts.push(lastDone ? `last done ${relativeDays(lastDone, now)}` : 'not done yet');
+  if (min) parts.push(t('~{n} min', { n: min }));
+  parts.push(lastDone ? t('last done {when}', { when: relativeDays(lastDone, now) }) : t('not done yet'));
   return parts.join(' · ');
 }

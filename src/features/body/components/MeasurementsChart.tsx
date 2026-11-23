@@ -10,7 +10,7 @@ import { spacing } from '@/theme';
 import { useMeasurements } from '../api';
 import { seriesFor } from '../logic/measurements';
 import { MEASURES, type MeasureKey } from '../types';
-import { t } from '@/lib/i18n';
+import { localeTag, t } from '@/lib/i18n';
 
 /** Progress → Body: measurement trend with a chip per measurement. */
 export function MeasurementsChart({ start, end }: { start: string; end: string }) {
@@ -43,7 +43,7 @@ export function MeasurementsChart({ start, end }: { start: string; end: string }
         formatY={(v) => trimNumber(v, 1)}
         formatX={(x) => formatShortDate(new Date(x))}
         formatTooltip={(p) => `${trimNumber(p.y, 1)} ${suffix} · ${formatShortDate(new Date(p.x))}`}
-        emptyText={`Log ${cur.label.toLowerCase()} twice in this range to see a trend`}
+        emptyText={t('Log {what} twice in this range to see a trend', { what: cur.label.toLocaleLowerCase(localeTag()) })}
       />
     </Card>
   );

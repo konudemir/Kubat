@@ -13,7 +13,7 @@ import { t } from '@/lib/i18n';
  */
 export async function startWorkout(tpl?: TemplateRow, rows: TemplateExerciseRow[] = []): Promise<void> {
   const active = useActiveWorkout.getState().workout;
-  if (active && !(await confirm('Replace current workout?', `"${active.name}" is still in progress.`, 'Replace'))) return;
+  if (active && !(await confirm(t('Replace current workout?'), t('“{name}” is still in progress.', { name: active.name }), t('Replace')))) return;
   void ensureNotificationPermission();
   useActiveWorkout
     .getState()
@@ -27,7 +27,7 @@ export async function startWorkout(tpl?: TemplateRow, rows: TemplateExerciseRow[
  */
 export async function logPastWorkout(startedAt: Date, durationMinutes: number, tpl?: TemplateRow, rows: TemplateExerciseRow[] = []): Promise<void> {
   const active = useActiveWorkout.getState().workout;
-  if (active && !(await confirm('Replace current workout?', `"${active.name}" is still in progress.`, 'Replace'))) return;
+  if (active && !(await confirm(t('Replace current workout?'), t('“{name}” is still in progress.', { name: active.name }), t('Replace')))) return;
   useActiveWorkout.getState().start({
     name: tpl?.name ?? t('Workout'),
     templateId: tpl?.id ?? null,

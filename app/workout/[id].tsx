@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Button, Card, EmptyState, IconButton, Label, Row, Screen, SkeletonList, Text } from '@/components';
 import { deleteWorkout, saveTemplate, workoutToActive, workoutToEditable, workoutToTemplate } from '@/features/workouts/api/mutations';
 import { useExerciseLibrary } from '@/features/workouts/exercises';
-import { setLabel } from '@/features/workouts/logic/tracking';
+import { setLabel, setTypeTag } from '@/features/workouts/logic/tracking';
 import { useTemplates, useWorkoutExercises, useWorkouts, useWorkoutSets } from '@/features/workouts/api/queries';
 import { estimate1RM } from '@/features/workouts/logic/strength';
 import { useActiveWorkout } from '@/features/workouts/state/active';
@@ -34,7 +34,7 @@ export default function WorkoutDetail() {
   if (!w) return <Screen><EmptyState icon="alert" title={t('Workout not found')} /></Screen>;
 
   const remove = async () => {
-    if (await confirm('Delete workout?', w.name)) {
+    if (await confirm(t('Delete workout?'), w.name, t('Delete'))) {
       deleteWorkout(w.id, exRows, setRows);
       router.back();
     }
@@ -49,7 +49,7 @@ export default function WorkoutDetail() {
 
   const repeat = async () => {
     const st = useActiveWorkout.getState();
-    if (st.workout && !(await confirm('Replace current workout?', `"${st.workout.name}" is in progress.`, 'Replace'))) return;
+    if (st.workout && !(await confirm(t('Replace current workout?'), t('“{name}” is in progress.', { name: st.workout.name }), t('Replace')))) return;
     st.start({ name: w.name, exercises: workoutToActive(exRows, setRows) });
     router.push('/workout/active');
   };
@@ -69,7 +69,7 @@ export default function WorkoutDetail() {
           <Card key={e.id} style={{ gap: spacing.xs }}>
             {e.superset_group ? (
               <Text size="xs" weight="semibold" color="workouts">
-                Superset {supersetLetter(exRows, e.superset_group)}
+                {t('Superset {letter}', { letter: supersetLetter(exRows, e.superset_group) })}
               </Text>
             ) : null}
             <Text weight="semibold" onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: e.exercise_id } })}>
@@ -88,17 +88,17 @@ export default function WorkoutDetail() {
                 .sort((a, b) => a.position - b.position)
                 .map((s) => {
                   if (s.set_type !== 'warmup') n++;
-                  const tag = s.set_type === 'warmup' ? 'W' : s.set_type === 'drop' ? 'D' : s.set_type === 'failure' ? 'F' : String(n);
+                  const tag = setTypeTag(s.set_type) || String(n);
                   const vals = { weight_kg: Number(s.weight_kg), reps: s.reps, duration_seconds: s.duration_seconds, distance_m: s.distance_m === null ? null : Number(s.distance_m), set_type: s.set_type };
                   return (
                     <View key={s.id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md }}>
                       <Text tabular color={s.set_type === 'warmup' ? 'textSecondary' : 'text'}>
                         {tag}. {setLabel(tracking, vals, units.weight, units.distance)}
-                        {s.is_pr ? ' · PR' : ''}
+                        {s.is_pr ? ` · ${t('PR')}` : ''}
                       </Text>
                       {tracking === 'weight_reps' && s.set_type !== 'warmup' ? (
                         <Text size="sm" color="textMuted" tabular>
-                          1RM ≈ {trimNumber(weightToDisplay(estimate1RM(Number(s.weight_kg), s.reps), unit), 1)}
+                          {t('1RM')} ≈ {trimNumber(weightToDisplay(estimate1RM(Number(s.weight_kg), s.reps), unit), 1)}
                         </Text>
                       ) : null}
                     </View>

@@ -17,7 +17,7 @@ export function WorkoutHeader({
   onMinimize,
   onFinish,
   saving,
-  finishLabel = 'Finish',
+  finishLabel,
 }: {
   workout: ActiveWorkout;
   onMinimize: () => void;
@@ -40,7 +40,7 @@ export function WorkoutHeader({
         <Text weight="semibold" style={{ flex: 1 }} align="center" numberOfLines={1}>
           {workout.editing ? t('Editing workout') : past ? `Past · ${formatDateTime(new Date(workout.startedAt).toISOString())}` : t('Workout')}
         </Text>
-        <Button title={finishLabel} small onPress={onFinish} loading={saving} style={{ minWidth: spacing.xxl * 3 }} />
+        <Button title={finishLabel ?? t('Finish')} small onPress={onFinish} loading={saving} style={{ minWidth: spacing.xxl * 3 }} />
       </View>
       <View style={{ flexDirection: 'row', paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md, gap: spacing.lg }}>
         <View style={{ flex: 1 }}>

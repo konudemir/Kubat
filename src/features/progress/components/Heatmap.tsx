@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { IconButton, Text } from '@/components';
-import { monthGrid, monthNameLong, today } from '@/lib/dates';
+import { monthGrid, monthNameLong, today, weekdayInitials } from '@/lib/dates';
 import { radius, spacing, useTheme } from '@/theme';
 import { heatLevel } from '../logic/aggregate';
 import { t } from '@/lib/i18n';
 
-const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const ALPHA = [0, 0.25, 0.5, 0.75, 1];
 
 /** Month calendar heatmap: accent intensity by training volume per day. */
@@ -42,7 +41,7 @@ export function WorkoutHeatmap({ volume }: { volume: ReadonlyMap<string, number>
         <IconButton icon="chevron-right" size={18} onPress={() => shift(1)} disabled={isCurrent} label={t('Next month')} />
       </View>
       <View style={{ flexDirection: 'row', gap: spacing.xs }}>
-        {DOW.map((d, i) => (
+        {weekdayInitials().map((d, i) => (
           <Text key={i} size="xs" color="textMuted" align="center" style={{ flex: 1 }}>
             {d}
           </Text>

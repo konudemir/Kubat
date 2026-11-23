@@ -18,7 +18,7 @@ import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/lib/settings';
 import { useGoals } from '@/features/goals/useGoals';
 import { toast } from '@/lib/toast';
-import { formatWater } from '@/lib/units';
+import { formatWater, trimNumber } from '@/lib/units';
 import { control, icon, radius, spacing, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
@@ -85,7 +85,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
     addWater(tv, waterMl);
     haptic.success();
     const total = (water.data ?? []).reduce((s, w) => s + Number(w.amount_ml), 0) + waterMl;
-    toast.success(`+${formatWater(waterMl, units.water)} water · ${formatWater(total, units.water)} / ${formatWater(waterGoal, units.water)}`);
+    toast.success(t('+{amount} water · {total} / {goal}', { amount: formatWater(waterMl, units.water), total: formatWater(total, units.water), goal: formatWater(waterGoal, units.water) }));
     close();
   };
 
@@ -103,7 +103,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
     }
     setCreatineTaken(tv, !creatineTaken, creatine.doseG);
     if (creatineTaken) toast.info(t('Creatine undone for today'));
-    else toast.success(`Creatine taken${creatine.doseG ? ` · ${creatine.doseG} g` : ''}`);
+    else toast.success(`${t('Creatine taken')}${creatine.doseG ? ` · ${trimNumber(creatine.doseG, 1)} g` : ''}`);
     close();
   };
 
@@ -113,7 +113,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
     const mine = (recentItems.data ?? []).filter((i) => i.meal_entry_id === lastMeal.id);
     copyMeal(lastMeal, recentItems.data ?? [], tv, slot);
     haptic.success();
-    toast.success(`Logged ${lastMeal.title || 'meal'} · ${Math.round(mine.reduce((s, i) => s + Number(i.calories), 0))} kcal to ${slotLabel(slot).toLowerCase()}`);
+    toast.success(t('Logged {meal} · {kcal} kcal to {slot}', { meal: lastMeal.title || t('meal'), kcal: Math.round(mine.reduce((s, i) => s + Number(i.calories), 0)), slot: slotLabel(slot) }));
     close();
   };
 

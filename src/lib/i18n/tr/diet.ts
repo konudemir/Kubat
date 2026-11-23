@@ -174,4 +174,12 @@ export const DIET: Record<string, string> = {
   "Nothing logged": "Kayıt yok",
   "Use the buttons above to add anything to this day.": "Bu güne bir şey eklemek için yukarıdaki düğmeleri kullan.",
   "not logged": "kaydedilmedi",
+  "+{amount} water · {total} / {goal}": "+{amount} su · {total} / {goal}",
+  "Creatine taken": "Kreatin alındı",
+  "Logged {meal} · {kcal} kcal to {slot}": "{meal} kaydedildi · {kcal} kcal, {slot}",
+  "Log with AI isn’t set up yet. Use Copy AI prompt for now.": "Yapay zekâ ile kaydet henüz ayarlanmadı. Şimdilik yapay zekâ istemini kopyala.",
+  "Log with AI is part of Premium. Copy AI prompt works for everyone.": "Yapay zekâ ile kaydet Premium'a dahildir. Yapay zekâ istemini kopyalamak herkes için çalışır.",
+  "Your session expired. Sign out and back in, then try again.": "Oturumunun süresi doldu. Çıkış yapıp tekrar giriş yap, sonra yeniden dene.",
+  "The AI couldn’t estimate this meal. Try describing it differently.": "Yapay zekâ bu öğünü tahmin edemedi. Farklı şekilde anlatmayı dene.",
+  "No connection. Try again when you’re online, or use Copy AI prompt.": "Bağlantı yok. Çevrimiçi olduğunda tekrar dene ya da yapay zekâ istemini kopyala.",
 };

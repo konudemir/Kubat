@@ -72,7 +72,7 @@ export function RestDock() {
         <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct * 100}%`, backgroundColor: c.accentSoft }} />
         <View style={{ flex: 1 }}>
           <Text size="xs" color="textSecondary" numberOfLines={1}>
-            Rest · {rest.exerciseName}
+            {`${t('Rest')} · ${rest.exerciseName}`}
           </Text>
           <Text size="lg" weight="semibold">
             {formatDuration(remaining)}

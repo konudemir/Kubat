@@ -47,7 +47,7 @@ export default function ActiveRun() {
       haptic.success();
       useRunStore.getState().begin(useRunStore.getState().activity);
       startTracking().catch((e) => {
-        toast.error(`Couldn't start GPS: ${e instanceof Error ? e.message : String(e)}`);
+        toast.error(t('Couldn’t start GPS: {error}', { error: e instanceof Error ? e.message : String(e) }));
         useRunStore.getState().reset();
         router.back();
       });
@@ -105,7 +105,7 @@ export default function ActiveRun() {
       <View style={{ flex: 1, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', gap: spacing.xl }}>
         <Stack.Screen options={{ headerShown: false }} />
         <Text color="textSecondary" size="lg">
-          {run.activity === 'walk' ? t('Walk') : t('Run')} starts in
+          {run.activity === 'walk' ? t('Walk starts in') : t('Run starts in')}
         </Text>
         <Text weight="bold" color="workouts" maxFontSizeMultiplier={1} style={{ fontSize: font.display * 3, lineHeight: font.display * 3.4 }}>
           {countdown}
@@ -156,7 +156,7 @@ export default function ActiveRun() {
           {run.points.length} GPS points · {run.rejected} filtered
         </Text>
       </View>
-      <Sheet visible={stopSheet} onClose={() => setStopSheet(false)} title={`Finish ${run.activity}?`}>
+      <Sheet visible={stopSheet} onClose={() => setStopSheet(false)} title={run.activity === 'walk' ? t('Finish walk?') : t('Finish run?')}>
         <ListItem icon="check-circle" title={t('Finish & save')} onPress={() => void finish(true)} />
         <ListItem
           icon="trash"

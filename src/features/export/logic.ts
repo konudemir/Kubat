@@ -1,7 +1,8 @@
 import type { TableName } from '@/lib/db-types';
 import { applyOps } from '@/lib/queue/overlay';
 import type { NewQueueOp } from '@/lib/queue/types';
-import { t } from '@/lib/i18n';
+import { t, tk, tp } from '@/lib/i18n';
+import { groupNumber } from '@/lib/units';
 
 /** Every table that holds the user's data, parents before children. */
 export const EXPORT_TABLES = [
@@ -92,18 +93,18 @@ export function serializeExport(doc: KubatExport): string {
 /** Short human summary: "12 workouts · 340 sets · 85 meals · 30 weigh-ins". */
 export function exportSummary(counts: Record<ExportTable, number>): string {
   const parts: [number, string, string][] = [
-    [counts.workouts, 'workout', 'workouts'],
-    [counts.sets, 'set', 'sets'],
-    [counts.workout_templates, 'template', 'templates'],
-    [counts.meal_entries, 'meal', 'meals'],
-    [counts.foods, 'food', 'foods'],
-    [counts.saved_meals, 'saved meal', 'saved meals'],
-    [counts.water_logs, 'water log', 'water logs'],
-    [counts.weigh_ins, 'weigh-in', 'weigh-ins'],
-    [counts.body_measurements, 'measurement', 'measurements'],
-    [counts.runs, 'run', 'runs'],
+    [counts.workouts, tk('{n} workout'), tk('{n} workouts')],
+    [counts.sets, tk('{n} set'), tk('{n} sets')],
+    [counts.workout_templates, tk('{n} template'), tk('{n} templates')],
+    [counts.meal_entries, tk('{n} meal'), tk('{n} meals')],
+    [counts.foods, tk('{n} food'), tk('{n} foods')],
+    [counts.saved_meals, tk('{n} saved meal'), tk('{n} saved meals')],
+    [counts.water_logs, tk('{n} water log'), tk('{n} water logs')],
+    [counts.weigh_ins, tk('{n} weigh-in'), tk('{n} weigh-ins')],
+    [counts.body_measurements, tk('{n} measurement'), tk('{n} measurements')],
+    [counts.runs, tk('{n} run'), tk('{n} runs')],
   ];
-  const shown = parts.filter(([n]) => n > 0).map(([n, one, many]) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`);
+  const shown = parts.filter(([n]) => n > 0).map(([n, one, many]) => tp(n, one, many, { n: groupNumber(n) }));
   return shown.length ? shown.join(' · ') : t('No logs yet — only your profile and settings');
 }
 

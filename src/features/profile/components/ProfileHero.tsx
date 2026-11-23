@@ -29,7 +29,7 @@ export function ProfileHero({ name, email, memberSince, initials, onEditName, pr
         {premium ? <PremiumBadge /> : null}
         {memberSince ? (
           <Text size="xs" color="textMuted">
-            Member since {memberSince}
+            {t('Member since {date}', { date: memberSince })}
           </Text>
         ) : null}
       </View>

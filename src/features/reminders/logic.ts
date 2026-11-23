@@ -48,7 +48,7 @@ export function planReminders(i: ReminderInput): PlannedReminder[] {
   for (let d = 0; d < days; d++) {
     if (i.weigh.enabled && !(d === 0 && i.weighedToday)) {
       const tv = at(i.now, d, i.weigh.hour, i.weigh.minute);
-      out.push({ id: `${ID_PREFIX}weigh-${dayKey(tv)}`, at: tv, kind: 'weigh', title: t('Time to weigh in'), body: WEIGH_IN_TIP_SHORT });
+      out.push({ id: `${ID_PREFIX}weigh-${dayKey(tv)}`, at: tv, kind: 'weigh', title: t('Time to weigh in'), body: t(WEIGH_IN_TIP_SHORT) });
     }
     if (i.creatine.enabled && !(d === 0 && i.creatineTakenToday)) {
       const tv = at(i.now, d, i.creatine.hour, i.creatine.minute);

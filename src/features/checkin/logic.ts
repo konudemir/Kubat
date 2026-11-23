@@ -5,7 +5,8 @@
  */
 import { emaTrend } from '@/features/tdee/logic';
 import { addDays, dayRange, startOfWeek, toDay } from '@/lib/dates';
-import { t } from '@/lib/i18n';
+import { t, tp } from '@/lib/i18n';
+import { trimNumber } from '@/lib/units';
 
 export type CheckinInput = {
   weekStart: string;
@@ -95,35 +96,38 @@ export function buildCheckin(i: CheckinInput): Checkin {
   return out;
 }
 
+const num = (v: number) => trimNumber(v, 1);
+const signed = (v: number) => `${v > 0 ? '+' : ''}${num(v)}`;
+
 function insights(c: Checkin, i: CheckinInput): string[] {
   const out: string[] = [];
   const n = c.daysElapsed;
   // logging consistency
-  if (c.nutrition.loggedDays === 0) out.push('No full days of food logged — log every meal to get a real picture.');
-  else if (c.nutrition.loggedDays < n) out.push(`You logged ${c.nutrition.loggedDays} of ${n} days fully. Complete days make your maintenance estimate more accurate.`);
-  else out.push(`Every day logged (${n}/${n}). Great consistency.`);
+  if (c.nutrition.loggedDays === 0) out.push(t('No full days of food logged — log every meal to get a real picture.'));
+  else if (c.nutrition.loggedDays < n) out.push(t('You logged {n} of {total} days fully. Complete days make your maintenance estimate more accurate.', { n: c.nutrition.loggedDays, total: n }));
+  else out.push(t('Every day logged ({n}/{n}). Great consistency.', { n }));
   // weight vs goal pace
   if (c.weight.change !== null && i.goal.kind) {
     const weekly = (c.weight.change * 7) / Math.max(1, n);
     const target = i.goal.kgPerWeek;
     if (i.goal.kind === 'maintain') {
-      out.push(Math.abs(weekly) <= 0.25 ? t('Weight trend is steady, right where you want it.') : `Trend moved ${weekly > 0 ? 'up' : 'down'} ${Math.abs(r1(weekly))} kg this week; adjust calories a little if that continues.`);
+      out.push(Math.abs(weekly) <= 0.25 ? t('Weight trend is steady, right where you want it.') : weekly > 0 ? t('Trend moved up {kg} kg this week; adjust calories a little if that continues.', { kg: num(Math.abs(r1(weekly))) }) : t('Trend moved down {kg} kg this week; adjust calories a little if that continues.', { kg: num(Math.abs(r1(weekly))) }));
     } else if (target !== 0) {
       const ratio = weekly / target;
-      if (ratio >= 0.75 && ratio <= 1.5) out.push(`Weight trend is on pace (${r1(weekly) > 0 ? '+' : ''}${r1(weekly)} kg/week, goal ${target > 0 ? '+' : ''}${target}).`);
-      else if (ratio < 0.75) out.push(`Weight trend is slower than your goal (${r1(weekly) > 0 ? '+' : ''}${r1(weekly)} kg vs ${target > 0 ? '+' : ''}${target} kg a week). Give it another week before changing anything.`);
-      else out.push(`Weight trend is faster than planned (${r1(weekly)} kg/week). Consider eating a bit ${target < 0 ? 'more' : 'less'}.`);
+      if (ratio >= 0.75 && ratio <= 1.5) out.push(t('Weight trend is on pace ({weekly} kg/week, goal {goal}).', { weekly: signed(r1(weekly)), goal: signed(target) }));
+      else if (ratio < 0.75) out.push(t('Weight trend is slower than your goal ({weekly} kg vs {goal} kg a week). Give it another week before changing anything.', { weekly: signed(r1(weekly)), goal: signed(target) }));
+      else out.push(target < 0 ? t('Weight trend is faster than planned ({weekly} kg/week). Consider eating a bit more.', { weekly: num(r1(weekly)) }) : t('Weight trend is faster than planned ({weekly} kg/week). Consider eating a bit less.', { weekly: num(r1(weekly)) }));
     }
   } else if (c.weight.weighIns < 3) {
-    out.push('Weigh in more often (ideally daily) so the trend is reliable.');
+    out.push(t('Weigh in more often (ideally daily) so the trend is reliable.'));
   }
   // protein
   if (c.nutrition.avgProtein !== null && i.goals.protein_g > 0) {
     const p = c.nutrition.avgProtein / i.goals.protein_g;
-    if (p < 0.85) out.push(`Protein averaged ${c.nutrition.avgProtein} g, below your ${i.goals.protein_g} g goal.`);
+    if (p < 0.85) out.push(t('Protein averaged {avg} g, below your {goal} g goal.', { avg: c.nutrition.avgProtein, goal: i.goals.protein_g }));
   }
   // training
-  if (c.training.workouts >= c.training.goal) out.push(`${c.training.workouts} workouts — weekly goal reached${c.training.prs ? ` with ${c.training.prs} new PR${c.training.prs > 1 ? 's' : ''}` : ''}.`);
-  else if (n >= 7) out.push(`${c.training.workouts} of ${c.training.goal} workouts this week.`);
+  if (c.training.workouts >= c.training.goal) out.push(c.training.prs ? tp(c.training.prs, '{w} workouts — weekly goal reached with {n} new PR.', '{w} workouts — weekly goal reached with {n} new PRs.', { w: c.training.workouts }) : t('{w} workouts — weekly goal reached.', { w: c.training.workouts }));
+  else if (n >= 7) out.push(t('{n} of {goal} workouts this week.', { n: c.training.workouts, goal: c.training.goal }));
   return out.slice(0, 4);
 }

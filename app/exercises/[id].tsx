@@ -81,7 +81,7 @@ export default function ExerciseDetail() {
                   <Text key={s.id} color="textSecondary" tabular>
                     {s.set_type === 'warmup' ? 'W · ' : s.set_type === 'drop' ? 'D · ' : s.set_type === 'failure' ? 'F · ' : ''}
                     {setLabel(tracking, s, units.weight, units.distance)}
-                    {s.is_pr ? ' · PR' : ''}
+                    {s.is_pr ? ` · ${t('PR')}` : ''}
                   </Text>
                 ))}
               </Card>

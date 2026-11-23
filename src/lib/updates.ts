@@ -12,6 +12,7 @@ import { create } from 'zustand';
 
 import { env } from './env';
 import { BUILD_LABEL } from './version';
+import { t } from '@/lib/i18n';
 
 type UpdateState = {
   status: 'idle' | 'checking' | 'downloading' | 'ready' | 'up-to-date' | 'error' | 'disabled';
@@ -93,7 +94,7 @@ export function getUpdateInfo(): UpdateInfo {
     buildLabel: BUILD_LABEL,
     appVersion: Constants.expoConfig?.version ?? '?',
     updateId: Updates.updateId ? Updates.updateId.slice(0, 8) : 'embedded',
-    updateMessage: env.updateMessage || (Updates.isEmbeddedLaunch ? '(built into APK)' : '—'),
+    updateMessage: env.updateMessage || (Updates.isEmbeddedLaunch ? t('(built into APK)') : '—'),
     createdAt: created ? created.toLocaleString() : '—',
     channel: Updates.channel ?? '—',
     runtimeVersion: Updates.runtimeVersion ? Updates.runtimeVersion.slice(0, 12) : '—',

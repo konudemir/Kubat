@@ -32,4 +32,9 @@ export const ONBOARDING: Record<string, string> = {
   "What are you building up to?": "Neye doğru ilerliyorsun?",
   "Pick a goal weight to see your date": "Tarihini görmek için bir hedef kilo seç",
   "Finish setup (Profile → Redo setup) for an initial estimate. After 14 days of full logging plus regular weigh-ins it is measured from your own data.": "İlk tahmin için kurulumu tamamla (Profil → Kurulumu yeniden yap). 14 gün eksiksiz kayıt ve düzenli tartımdan sonra kendi verilerinden ölçülür.",
+  "That’s about what your body burns in a day ({maint} kcal), so your weight stays steady.": "Bu, vücudunun bir günde yaktığı kadar ({maint} kcal); böylece kilon sabit kalır.",
+  "{diff} kcal under your daily burn of {maint} — about {rate} lighter each week": "Günlük {maint} kcal yakımının {diff} kcal altında — her hafta yaklaşık {rate} daha hafif",
+  "(kept at a safe pace)": "(güvenli bir hızda tutuldu)",
+  "{diff} kcal over your daily burn of {maint} — about {rate} gained each week, mostly muscle if you train": "Günlük {maint} kcal yakımının {diff} kcal üstünde — her hafta yaklaşık {rate} artış, antrenman yaparsan çoğu kas",
+  "(kept at a lean pace)": "(yağsız bir hızda tutuldu)",
 };

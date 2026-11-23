@@ -158,6 +158,8 @@ export const useActiveWorkout = create<State>()(
 
 export function defaultWorkoutName(d = new Date()): string {
   const h = d.getHours();
-  const part = h < 11 ? t('Morning') : h < 15 ? t('Midday') : h < 19 ? t('Afternoon') : t('Evening');
-  return `${part} workout`;
+  if (h < 11) return t('Morning workout');
+  if (h < 15) return t('Midday workout');
+  if (h < 19) return t('Afternoon workout');
+  return t('Evening workout');
 }

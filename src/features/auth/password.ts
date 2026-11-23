@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 /**
  * Password rules (pure, tested). The server enforces the same minimum: set
  * Supabase → Authentication → Policies → "Minimum password length" to 8 (see SETUP.md).
@@ -24,19 +25,19 @@ export function passwordStrength(pw: string): PasswordStrength {
 export function passwordHint(pw: string): string {
   switch (passwordStrength(pw)) {
     case 'too-short':
-      return `At least ${MIN_PASSWORD_LENGTH} characters${pw ? ` (${MIN_PASSWORD_LENGTH - pw.length} more)` : ''}.`;
+      return pw ? t('At least {n} characters ({left} more).', { n: MIN_PASSWORD_LENGTH, left: MIN_PASSWORD_LENGTH - pw.length }) : t('At least {n} characters.', { n: MIN_PASSWORD_LENGTH });
     case 'weak':
-      return 'Weak: avoid common words and repeats. Mix letters, numbers and symbols.';
+      return t('Weak: avoid common words and repeats. Mix letters, numbers and symbols.');
     case 'fair':
-      return 'OK. Longer (10+) with numbers or symbols is stronger.';
+      return t('OK. Longer (10+) with numbers or symbols is stronger.');
     case 'strong':
-      return 'Strong password.';
+      return t('Strong password.');
   }
 }
 
 /** Error to show on submit, or null when the password can be used. */
 export function passwordError(pw: string): string | null {
-  if (pw.length < MIN_PASSWORD_LENGTH) return `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
-  if (passwordStrength(pw) === 'weak') return 'That password is too easy to guess. Try a longer one with numbers or symbols.';
+  if (pw.length < MIN_PASSWORD_LENGTH) return t('Password must be at least {n} characters.', { n: MIN_PASSWORD_LENGTH });
+  if (passwordStrength(pw) === 'weak') return t('That password is too easy to guess. Try a longer one with numbers or symbols.');
   return null;
 }

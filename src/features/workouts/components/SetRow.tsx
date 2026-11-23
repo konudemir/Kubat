@@ -5,11 +5,10 @@ import Animated, { Easing, interpolateColor, useAnimatedStyle, useReducedMotion,
 import { Caps, Icon, NumberCell, Text } from '@/components';
 import { parseDecimal, trimNumber, weightFromDisplay, weightToDisplay, type DistanceUnit, type WeightUnit } from '@/lib/units';
 import { icon, motion, radius, spacing, touch, useTheme } from '@/theme';
-import { columnsFor, distanceFromText, distanceText, durationEditText, formatClock, parseDuration, timeInputUnit, type SetValues } from '../logic/tracking';
+import { columnsFor, distanceFromText, distanceText, durationEditText, formatClock, parseDuration, setTypeTag, timeInputUnit, type SetValues } from '../logic/tracking';
 import type { ActiveSet, Tracking } from '../types';
 import { t } from '@/lib/i18n';
 
-const TYPE_LABEL = { normal: '', warmup: 'W', drop: 'D', failure: 'F' } as const;
 
 /** Column widths shared by the header and every row (dp). */
 export const SET_COLS = { set: 36, weight: 76, reps: 60, check: touch.min } as const;
@@ -106,7 +105,7 @@ export function SetRow({
     backgroundColor: interpolateColor(fill.value, [0, 1], [c.surfaceRaised, c.success]),
   }));
 
-  const label = TYPE_LABEL[set.type] || String(index + 1);
+  const label = setTypeTag(set.type) || String(index + 1);
   const prevText = prev ? prevLabel(tracking, prev, units) : '—';
 
   const toggle = () => {
@@ -137,7 +136,7 @@ export function SetRow({
         width={SET_COLS.weight}
         value={distanceText(set.distanceM, units.distance)}
         done={set.done}
-        accessibilityLabel={`Distance in ${units.distance}`}
+        accessibilityLabel={t('Distance in {unit}', { unit: units.distance })}
         placeholder={prev?.distance_m ? distanceText(prev.distance_m, units.distance) : units.distance}
         onChangeText={(tv) => {
           const n = parseDecimal(tv);
@@ -192,7 +191,7 @@ export function SetRow({
         onPress={onMenu}
         onLongPress={onMenu}
         accessibilityRole="button"
-        accessibilityLabel={`Set ${label} options`}
+        accessibilityLabel={t('Set {n} options', { n: label })}
         style={({ pressed }) => ({ width: SET_COLS.set, height: touch.min, alignItems: 'center', justifyContent: 'center', opacity: pressed ? motion.pressedOpacity : 1 })}>
         {pr ? (
           <Icon name="trophy" size={icon.sm} tone="warning" />

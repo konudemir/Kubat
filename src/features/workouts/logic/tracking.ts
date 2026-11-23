@@ -2,10 +2,18 @@
  * Set tracking types (pure, tested): which columns a set has, how timed and
  * cardio values are typed and shown, and how sets are scored for PRs.
  */
-import { distanceFromDisplay, distanceToDisplay, trimNumber, weightToDisplay, type DistanceUnit, type WeightUnit } from '@/lib/units';
+import { distanceFromDisplay, distanceToDisplay, formatDistance, trimNumber, weightToDisplay, type DistanceUnit, type WeightUnit } from '@/lib/units';
 import type { SetType, TemplateSet, Tracking } from '../types';
 import { estimate1RM } from './strength';
-import { t } from '@/lib/i18n';
+import { t, tk } from '@/lib/i18n';
+
+/** One-letter set-type tag ('' for normal sets): W/D/F, Turkish I/D/T. */
+export function setTypeTag(type: SetType | string | null | undefined): string {
+  return type === 'warmup' ? t('W') : type === 'drop' ? t('D') : type === 'failure' ? t('F') : '';
+}
+
+/** Names of the set types (translate with t()). */
+export const SET_TYPE_NAME: Record<SetType, string> = { normal: tk('Normal'), warmup: tk('Warm-up'), drop: tk('Drop set'), failure: tk('To failure') };
 
 export const TRACKINGS: { value: Tracking; label: string; hint: string }[] = [
   { value: 'weight_reps', get label() { return t('Weight × reps'); }, get hint() { return t('Barbell, dumbbell, machine, cable'); } },
@@ -72,12 +80,12 @@ export function setLabel(tv: Tracking, s: SetValues, w: WeightUnit, d: DistanceU
   const kg = (v: number) => `${trimNumber(weightToDisplay(v, w), 1)} ${w}`;
   switch (tv) {
     case 'bodyweight':
-      return `BW${s.weight_kg ? ` +${kg(s.weight_kg)}` : ''} × ${s.reps ?? 0}`;
+      return `${t('BW')}${s.weight_kg ? ` +${kg(s.weight_kg)}` : ''} × ${s.reps ?? 0}`;
     case 'duration':
       return formatClock(s.duration_seconds ?? 0) || '0:00';
     case 'cardio': {
       const parts: string[] = [];
-      if (s.distance_m) parts.push(`${distanceToDisplay(s.distance_m, d).toFixed(2)} ${d}`);
+      if (s.distance_m) parts.push(formatDistance(s.distance_m, d));
       if (s.duration_seconds) parts.push(formatClock(s.duration_seconds));
       return parts.join(' · ') || '—';
     }

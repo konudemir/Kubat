@@ -19,7 +19,7 @@ export function WorkoutMiniBar() {
     <Animated.View entering={FadeIn.duration(motion.base)} exiting={FadeOut.duration(motion.fast)}>
       <PressableScale
         accessibilityRole="button"
-        accessibilityLabel={`Resume ${workout.name}`}
+        accessibilityLabel={t('Resume {name}', { name: workout.name })}
         onPress={() => {
           haptic.tap();
           router.push('/workout/active');

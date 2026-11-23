@@ -142,7 +142,7 @@ export default function ActiveWorkoutScreen() {
             {editing
               ? t('Editing a saved workout. Change anything, then Save. Unticked sets are removed.')
               : workout.durationOverride
-                ? `Logging a past workout (${Math.round(workout.durationOverride / 60)} min). Tick the sets you did, then Finish.`
+                ? t('Logging a past workout ({min} min). Tick the sets you did, then Finish.', { min: Math.round(workout.durationOverride / 60) })
                 : t('Saved on your phone as you go.')}
           </Text>
         </ScrollView>

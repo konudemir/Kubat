@@ -107,7 +107,7 @@ export default function WorkoutsHome() {
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.xs, opacity: pressed ? motion.pressedOpacity : 1 })}>
             <Icon name={showArchived ? 'chevron-down' : 'chevron-right'} size={icon.sm} tone="textSecondary" />
             <Text size="sm" weight="semibold" color="textSecondary">
-              Archived ({archived.length})
+              {t('Archived ({n})', { n: archived.length })}
             </Text>
           </Pressable>
           {showArchived ? archived.map(card) : null}
@@ -118,7 +118,7 @@ export default function WorkoutsHome() {
 
       <Card tone="workouts" style={{ gap: spacing.sm }} onPress={() => router.push('/goals')}>
         <Label>{t('This week')}</Label>
-        <Num value={String(week.count)} unit={`of ${week.goal} workouts`} size="xl" color={week.done ? 'success' : 'text'} />
+        <Num value={String(week.count)} unit={t('of {n} workouts', { n: week.goal })} size="xl" color={week.done ? 'success' : 'text'} />
         <ProgressBar value={week.count} max={week.goal} color="workouts" track="surface" height={spacing.sm} />
       </Card>
 

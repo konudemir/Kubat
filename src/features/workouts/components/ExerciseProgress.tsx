@@ -74,7 +74,7 @@ export function ExerciseProgress({ tracking, history, units }: { tracking: Track
           label={t('Total')}
           value={
             tracking === 'bodyweight'
-              ? `${totalReps} reps`
+              ? `${totalReps} ${t('reps')}`
               : tracking === 'cardio' && totalM
                 ? `${trimNumber(distanceToDisplay(totalM, units.distance), 1)} ${units.distance}`
                 : formatClock(totalSec) || '—'

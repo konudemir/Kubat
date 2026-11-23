@@ -61,10 +61,10 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
       {offer ? (
         <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: c.accentSoft }}>
           <Text size="sm" weight="semibold">
-            Rescale macros to {groupNumber(offer.calories)} kcal?
+            {t('Rescale macros to {kcal} kcal?', { kcal: groupNumber(offer.calories) })}
           </Text>
           <Text size="sm" color="textSecondary">
-            Protein {offer.protein_g} g · Carbs {offer.carbs_g} g · Fat {offer.fat_g} g (same split)
+            {t('Protein {p} g · Carbs {c} g · Fat {f} g (same split)', { p: offer.protein_g, c: offer.carbs_g, f: offer.fat_g })}
           </Text>
           <Row>
             <Button title={t('Rescale')} small onPress={() => (set({ targets: offer }), setOffer(null))} />
@@ -73,17 +73,17 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
         </View>
       ) : null}
       <Row style={{ alignItems: 'flex-start' }}>
-        <NumField label={t('Protein')} value={targets.protein_g} suffix="g" decimals={0} note={`${pct.protein}% of kcal`} recommended={rec?.protein_g} onCommit={setMacro('protein_g')} />
-        <NumField label={t('Carbs')} value={targets.carbs_g} suffix="g" decimals={0} note={`${pct.carbs}% of kcal`} recommended={rec?.carbs_g} onCommit={setMacro('carbs_g')} />
-        <NumField label={t('Fat')} value={targets.fat_g} suffix="g" decimals={0} note={`${pct.fat}% of kcal`} recommended={rec?.fat_g} onCommit={setMacro('fat_g')} />
+        <NumField label={t('Protein')} value={targets.protein_g} suffix="g" decimals={0} note={t('{pct}% of kcal', { pct: pct.protein })} recommended={rec?.protein_g} onCommit={setMacro('protein_g')} />
+        <NumField label={t('Carbs')} value={targets.carbs_g} suffix="g" decimals={0} note={t('{pct}% of kcal', { pct: pct.carbs })} recommended={rec?.carbs_g} onCommit={setMacro('carbs_g')} />
+        <NumField label={t('Fat')} value={targets.fat_g} suffix="g" decimals={0} note={t('{pct}% of kcal', { pct: pct.fat })} recommended={rec?.fat_g} onCommit={setMacro('fat_g')} />
       </Row>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
         <Text size="xs" color={macrosOutOfSync(targets, 0.1) ? 'warning' : 'textSecondary'} style={{ flex: 1 }}>
-          Macros add up to {groupNumber(sum)} kcal (4/4/9).
+          {t('Macros add up to {kcal} kcal (4/4/9).', { kcal: groupNumber(sum) })}
         </Text>
         {macrosOutOfSync(targets) && !offer ? (
           <Text size="xs" weight="semibold" color="accent" onPress={() => set({ targets: rescaleMacros(targets, targets.calories) })} suppressHighlighting>
-            Fit to {groupNumber(targets.calories)} kcal
+            {t('Fit to {kcal} kcal', { kcal: groupNumber(targets.calories) })}
           </Text>
         ) : null}
       </View>

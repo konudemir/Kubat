@@ -4,12 +4,11 @@ import { Button, Card, Icon, IconButton, NumberCell, Text } from '@/components';
 import { parseDecimal, trimNumber, weightFromDisplay, weightToDisplay, type DistanceUnit, type WeightUnit } from '@/lib/units';
 import { icon, motion, spacing, useTheme } from '@/theme';
 import type { TemplateDraftExercise } from '../api/mutations';
-import { columnsFor, distanceFromText, distanceText, durationEditText, formatClock, parseDuration, timeInputUnit } from '../logic/tracking';
+import { columnsFor, distanceFromText, distanceText, durationEditText, formatClock, parseDuration, SET_TYPE_NAME, setTypeTag, timeInputUnit } from '../logic/tracking';
 import type { SetType, TemplateSet, Tracking } from '../types';
 import { t } from '@/lib/i18n';
 
 const NEXT_TYPE: Record<SetType, SetType> = { normal: 'warmup', warmup: 'drop', drop: 'failure', failure: 'normal' };
-const TAG: Record<SetType, string> = { normal: '', warmup: 'W', drop: 'D', failure: 'F' };
 
 /**
  * One exercise in the template editor: target sets with the columns of its
@@ -67,10 +66,10 @@ export function TemplateExerciseEditor({
             <Pressable
               onPress={() => setAt(i, { type: NEXT_TYPE[type] })}
               accessibilityRole="button"
-              accessibilityLabel={`Set ${i + 1} type ${type}. Tap to change`}
+              accessibilityLabel={t('Set {n}: {type}. Tap to change', { n: i + 1, type: t(SET_TYPE_NAME[type]) })}
               style={({ pressed }) => ({ width: spacing.xxl, alignItems: 'center', opacity: pressed ? motion.pressedOpacity : 1 })}>
               <Text weight="semibold" color={type === 'normal' ? 'textSecondary' : type === 'warmup' ? 'warning' : 'danger'}>
-                {TAG[type] || working}
+                {setTypeTag(type) || working}
               </Text>
             </Pressable>
             {cols.left === 'distance' ? (

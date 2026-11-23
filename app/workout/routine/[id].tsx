@@ -8,7 +8,7 @@ import { ExerciseAnimation } from '@/features/workouts/components/ExerciseAnimat
 import { latestIso, templateSummary } from '@/features/workouts/logic/templateSummary';
 import { useExerciseLibrary } from '@/features/workouts/exercises';
 import { supersetAt } from '@/features/workouts/logic/superset';
-import { setLabel } from '@/features/workouts/logic/tracking';
+import { setLabel, setTypeTag } from '@/features/workouts/logic/tracking';
 import { startWorkout } from '@/features/workouts/start';
 import { confirm } from '@/lib/confirm';
 import { formatDuration } from '@/lib/dates';
@@ -91,7 +91,7 @@ export default function RoutinePage() {
                 {supersetAt(rowsGroups, idx) ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, backgroundColor: c.workouts }} /> : null}
                 {supersetAt(rowsGroups, idx) ? (
                   <Text size="xs" weight="semibold" color="workouts">
-                    Superset {supersetAt(rowsGroups, idx)?.label}
+                    {t('Superset {letter}', { letter: supersetAt(rowsGroups, idx)?.label ?? '' })}
                   </Text>
                 ) : null}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
@@ -113,10 +113,10 @@ export default function RoutinePage() {
                     return d.sets.map((s, i) => {
                       const type = s.type ?? 'normal';
                       if (type !== 'warmup') n++;
-                      const tag = type === 'warmup' ? 'W' : type === 'drop' ? 'D' : type === 'failure' ? 'F' : String(n);
+                      const tag = setTypeTag(type) || String(n);
                       const label =
                         tracking === 'weight_reps' && s.weight_kg === null
-                          ? `${s.reps ?? '—'} reps`
+                          ? `${s.reps ?? '—'} ${t('reps')}`
                           : setLabel(tracking, { weight_kg: s.weight_kg, reps: s.reps, duration_seconds: s.duration_seconds ?? null, distance_m: s.distance_m ?? null }, unit, units.distance);
                       return (
                         <View key={i} style={{ flexDirection: 'row' }}>

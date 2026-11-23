@@ -46,7 +46,7 @@ export function MaintenanceCard({ compact }: { compact?: boolean }) {
           <ProgressBar value={Math.min(m.validDays, MIN_VALID_DAYS)} max={MIN_VALID_DAYS} color="calories" track="surfaceRaised" height={spacing.xs} />
           {compact ? null : (
             <Text size="xs" color="textMuted">
-              From your setup answers. {m.validDays}/{MIN_VALID_DAYS} full days logged — with regular weigh-ins it switches to your measured burn.
+              {t('From your setup answers. {n}/{min} full days logged — with regular weigh-ins it switches to your measured burn.', { n: m.validDays, min: MIN_VALID_DAYS })}
             </Text>
           )}
         </>

@@ -4,6 +4,7 @@ import { Card, IconButton, Text } from '@/components';
 import type { TemplateExerciseRow, TemplateRow } from '@/lib/db-types';
 import { control, icon, spacing, useTheme } from '@/theme';
 import { templateSummary } from '../logic/templateSummary';
+import { t } from '@/lib/i18n';
 
 /**
  * A routine in "Your Workouts": thin workout-colored edge, bold name,
@@ -47,14 +48,14 @@ export function TemplateCard({
         </Text>
         <View style={{ flexDirection: 'row', marginRight: -spacing.sm, marginVertical: -spacing.xs }}>
           {archived ? (
-            <IconButton icon="archive-restore" size={icon.sm} color="textMuted" label={`Restore ${template.name}`} onPress={onRestore} style={small} />
+            <IconButton icon="archive-restore" size={icon.sm} color="textMuted" label={t('Restore {name}', { name: template.name })} onPress={onRestore} style={small} />
           ) : (
             <>
-              <IconButton icon="pencil" size={icon.sm} color="textMuted" label={`Edit ${template.name}`} onPress={onEdit} style={small} />
-              <IconButton icon="archive" size={icon.sm} color="textMuted" label={`Archive ${template.name}`} onPress={onArchive} style={small} />
+              <IconButton icon="pencil" size={icon.sm} color="textMuted" label={t('Edit {name}', { name: template.name })} onPress={onEdit} style={small} />
+              <IconButton icon="archive" size={icon.sm} color="textMuted" label={t('Archive {name}', { name: template.name })} onPress={onArchive} style={small} />
             </>
           )}
-          <IconButton icon="trash" size={icon.sm} color="textMuted" label={`Delete ${template.name}`} onPress={onDelete} style={small} />
+          <IconButton icon="trash" size={icon.sm} color="textMuted" label={t('Delete {name}', { name: template.name })} onPress={onDelete} style={small} />
         </View>
       </View>
       <View style={{ gap: 2 }}>

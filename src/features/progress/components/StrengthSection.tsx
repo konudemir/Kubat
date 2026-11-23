@@ -57,7 +57,7 @@ export function StrengthSection({ start, end }: { start: string; end: string }) 
         <Text weight="semibold">{t('Workouts per week')}</Text>
         <BarChart height={140} color="workouts" target={goals.workoutsPerWeek} bars={weeks.map((w) => ({ label: formatShortDate(fromDay(w.week)), value: w.count, highlight: w.count >= goals.workoutsPerWeek }))} />
         <Text size="xs" color="textSecondary">
-          Highlighted weeks reached your goal of {goals.workoutsPerWeek} workouts (line).
+          {t('Highlighted weeks reached your goal of {n} workouts (line).', { n: goals.workoutsPerWeek })}
         </Text>
       </Card>
       <Card style={{ gap: spacing.md }}>
@@ -67,7 +67,7 @@ export function StrengthSection({ start, end }: { start: string; end: string }) 
           series={[{ points: weeks.map((w) => ({ x: fromDay(w.week).getTime(), y: weightToDisplay(w.volume, unit) })), color: 'workouts', fill: true }]}
           formatY={compact}
           formatX={(x) => formatShortDate(new Date(x))}
-          formatTooltip={(p) => `${compact(p.y)} ${unit} · wk of ${formatShortDate(new Date(p.x))}`}
+          formatTooltip={(p) => `${compact(p.y)} ${unit} · ${t('wk of {date}', { date: formatShortDate(new Date(p.x)) })}`}
           emptyText={t('Train for two weeks to see a trend')}
         />
       </Card>
@@ -82,7 +82,7 @@ export function StrengthSection({ start, end }: { start: string; end: string }) 
             <ListItem
               key={s.id}
               title={byId.get(s.exercise_id)?.name ?? t('Exercise')}
-              subtitle={`${trimNumber(weightToDisplay(Number(s.weight_kg), unit), 1)} ${unit} × ${s.reps} · e1RM ${trimNumber(weightToDisplay(estimate1RM(Number(s.weight_kg), s.reps), unit), 0)} ${unit}`}
+              subtitle={`${trimNumber(weightToDisplay(Number(s.weight_kg), unit), 1)} ${unit} × ${s.reps} · ${t('e1RM')} ${trimNumber(weightToDisplay(estimate1RM(Number(s.weight_kg), s.reps), unit), 0)} ${unit}`}
               value={formatShortDate(s.performed_at)}
               onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: s.exercise_id, tab: 'progress' } })}
             />

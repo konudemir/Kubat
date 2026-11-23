@@ -48,7 +48,7 @@ export default function RunsHome() {
         <Card tone="workouts" onPress={() => router.push('/run/active')} style={{ gap: spacing.xs }}>
           <Row>
             <Text weight="semibold" color="workouts">
-              {run.status === 'paused' ? t('Paused') : t('Recording')} {run.activity}
+              {run.status === 'paused' ? t('Paused') : t('Recording')} · {run.activity === 'walk' ? t('Walk') : t('Run')}
             </Text>
             <Spacer />
             <Text weight="bold" tabular>
@@ -72,7 +72,7 @@ export default function RunsHome() {
               { value: 'walk', label: t('Walk') },
             ]}
           />
-          <Button title={`Start ${run.activity}`} icon="play" large onPress={start} />
+          <Button title={run.activity === 'walk' ? t('Start walk') : t('Start run')} icon="play" large onPress={start} />
         </Card>
       )}
 

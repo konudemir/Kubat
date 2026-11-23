@@ -13,7 +13,7 @@ import { icon, spacing } from '@/theme';
 import { t } from '@/lib/i18n';
 
 type Form = { id?: string; name: string; serving: string; calories: string; protein_g: string; carbs_g: string; fat_g: string; fiber_g: string; sugar_g: string; is_favorite: boolean; row?: FoodRow };
-const empty: Form = { name: '', serving: '1 serving', calories: '', protein_g: '', carbs_g: '', fat_g: '', fiber_g: '', sugar_g: '', is_favorite: false };
+const empty: Form = { name: '', serving: '', calories: '', protein_g: '', carbs_g: '', fat_g: '', fiber_g: '', sugar_g: '', is_favorite: false };
 
 export default function Foods() {
   const foods = useFoods();

@@ -47,16 +47,16 @@ export function NutritionSection({ start, end }: { start: string; end: string })
           <Label>{t('Average per logged day')}</Label>
           <Num value={groupNumber(s.avgCalories)} unit="kcal" size="xl" />
           <Text size="xs" color={isOnTarget(s.avgCalories, targets.calories, targets.onTarget) ? 'success' : 'warning'}>
-            {`${diff > 0 ? '+' : ''}${groupNumber(diff)} kcal vs goal`}
+            {t('{diff} kcal vs goal', { diff: `${diff > 0 ? '+' : ''}${groupNumber(diff)}` })}
           </Text>
         </View>
         <View style={{ flexDirection: 'row', gap: spacing.lg }}>
-          <MetricTile label={`On target (±${pct}%)`} value={`${s.daysOnTarget}`} unit={`/ ${s.loggedDays} days`} />
+          <MetricTile label={t('On target (±{pct}%)', { pct })} value={`${s.daysOnTarget}`} unit={t('/ {n} days', { n: s.loggedDays })} />
           <MetricTile label={t('Days logged')} value={String(s.loggedDays)} />
         </View>
       </Card>
       <Card style={{ gap: spacing.md }}>
-        <Text weight="semibold">Calories{days.length >= 31 ? ' · last 31 days' : ''}</Text>
+        <Text weight="semibold">{t('Calories')}{days.length >= 31 ? ` · ${t('last 31 days')}` : ''}</Text>
         <BarChart
           color="calories"
           height={150}

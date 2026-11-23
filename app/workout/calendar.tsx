@@ -9,7 +9,7 @@ import { formatDayLabel, formatDurationShort, monthNameLong, today } from '@/lib
 import { useSettings } from '@/lib/settings';
 import { formatWeight } from '@/lib/units';
 import { icon, spacing } from '@/theme';
-import { t } from '@/lib/i18n';
+import { t, tp } from '@/lib/i18n';
 
 /** Workouts → Calendar: a month of workout days; tap a day for its sessions. */
 export default function WorkoutCalendar() {
@@ -80,7 +80,7 @@ export default function WorkoutCalendar() {
                 <Text weight="semibold">{w.name}</Text>
                 <Text size="sm" color="textSecondary">
                   {new Date(w.started_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {formatDurationShort(w.duration_seconds)} · {w.total_sets} sets · {formatWeight(Number(w.total_volume_kg), unit, 0)}
-                  {w.pr_count ? ` · ${w.pr_count} PR` : ''}
+                  {w.pr_count ? ` · ${tp(w.pr_count, '{n} PR', '{n} PRs')}` : ''}
                 </Text>
               </View>
               <Icon name="chevron-right" size={icon.sm} tone="textMuted" />

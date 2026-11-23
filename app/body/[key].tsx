@@ -11,7 +11,7 @@ import { formatDayLabel, formatShortDate, fromDay } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { lengthToDisplay, lengthUnitFor, trimNumber } from '@/lib/units';
 import { spacing } from '@/theme';
-import { t } from '@/lib/i18n';
+import { localeTag, t } from '@/lib/i18n';
 
 /** One measurement: latest, change, chart, history (delete clears just this value). */
 export default function MeasurementDetail() {
@@ -28,7 +28,7 @@ export default function MeasurementDetail() {
   const first = sum?.series[0];
 
   const removeValue = async (date: string) => {
-    if (!(await confirm(`Delete ${info.label.toLowerCase()} for ${formatDayLabel(date)}?`))) return;
+    if (!(await confirm(t('Delete {what} for {day}?', { what: info.label.toLocaleLowerCase(localeTag()), day: formatDayLabel(date) }), '', t('Delete')))) return;
     const row = rows.find((r) => r.date === date);
     if (!row) return;
     const others = (['waist_cm', 'chest_cm', 'hips_cm', 'arms_cm', 'thighs_cm', 'neck_cm', 'body_fat_pct'] as MeasureKey[]).filter((x) => x !== k && row[x] !== null);

@@ -56,7 +56,7 @@ export default function RunDetail() {
               icon="trash"
               color="danger"
               onPress={async () => {
-                if (await confirm('Delete activity?', run.title)) {
+                if (await confirm(t('Delete activity?'), run.title, t('Delete'))) {
                   deleteRun(run.id);
                   router.back();
                 }
@@ -76,11 +76,11 @@ export default function RunDetail() {
           </Row>
           <Row>
             <StatTile label={t('Avg pace')} value={formatPace(pace(run.duration_seconds, dist, unitM))} unit={`/${unit}`} />
-            <StatTile label={t('Elevation')} value={run.elevation_gain_m === null ? '—' : String(Math.round(Number(run.elevation_gain_m)))} unit="m gain" />
+            <StatTile label={t('Elevation')} value={run.elevation_gain_m === null ? '—' : String(Math.round(Number(run.elevation_gain_m)))} unit={t('m gain')} />
           </Row>
           {run.elapsed_seconds > run.duration_seconds + 30 ? (
             <Text size="xs" color="textMuted" align="center">
-              Elapsed {formatDuration(run.elapsed_seconds)} incl. pauses
+              {t('Elapsed {time} incl. pauses', { time: formatDuration(run.elapsed_seconds) })}
             </Text>
           ) : null}
         </Card>

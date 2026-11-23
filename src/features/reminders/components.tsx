@@ -134,21 +134,21 @@ export function WeighReminderOffer({ visible, onClose }: { visible: boolean; onC
         onClose();
       }}
       title={t('Daily weigh-in reminder?')}
-      subtitle={WEIGH_IN_TIP}>
+      subtitle={t(WEIGH_IN_TIP)}>
       <Text size="sm" color="textSecondary">
         {t('Pick a time shortly after you usually get up. It is skipped on days you have already weighed in.')}
       </Text>
       <TimeChips value={time} from={5} to={11} onPick={(hour, minute) => setTime({ hour, minute })} />
       <View style={{ gap: spacing.sm }}>
         <Button
-          title={`Remind me at ${formatTime(time.hour, time.minute)}`}
+          title={t('Remind me at {time}', { time: formatTime(time.hour, time.minute) })}
           icon="bell"
           large
           onPress={async () => {
             const ok = await enableWithPermission(() => set({ weighReminder: { enabled: true, ...time } }));
             if (ok) {
               answer('done');
-              toast.success(`Weigh-in reminder set for ${formatTime(time.hour, time.minute)}`);
+              toast.success(t('Weigh-in reminder set for {time}', { time: formatTime(time.hour, time.minute) }));
             }
             onClose();
           }}

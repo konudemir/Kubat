@@ -20,6 +20,7 @@ import { KCAL_PER_KG } from '@/features/onboarding/logic/plan';
 import { isValidIntakeDay, type DayFlagStatus } from '@/features/diet/logic/dayFlags';
 import { addDays, daysBetween } from '@/lib/dates';
 import { groupNumber } from '@/lib/units';
+import { t } from '@/lib/i18n';
 
 export const TDEE_WINDOW_DAYS = 21;
 export const MIN_VALID_DAYS = 14;
@@ -179,6 +180,6 @@ export function maintenanceFrom(est: AdaptiveTdee | TdeeShortfall, initialTdee: 
 
 /** "2,450 kcal ± 120 · based on 18 days" / "2,300 kcal · Initial estimate". */
 export function formatMaintenance(m: Maintenance): string {
-  if (m.kind === 'adaptive') return `${groupNumber(m.kcal)} kcal ± ${m.plusMinus} · based on ${m.days} days`;
-  return `${groupNumber(m.kcal)} kcal · Initial estimate`;
+  if (m.kind === 'adaptive') return t('{kcal} kcal ± {pm} · based on {n} days', { kcal: groupNumber(m.kcal), pm: m.plusMinus, n: m.days });
+  return `${groupNumber(m.kcal)} kcal · ${t('Initial estimate')}`;
 }

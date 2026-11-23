@@ -1,3 +1,5 @@
+import { t } from '@/lib/i18n';
+import { groupNumber } from '@/lib/units';
 /**
  * Onboarding plan math (pure, tested). All inputs metric.
  * BMR (Mifflin-St Jeor) -> TDEE (activity multiplier) -> calorie target from
@@ -116,13 +118,12 @@ export function projectedDate(weeks: number | null, from: Date = new Date()): Da
 
 /** Short plain-language explanation of the plan. */
 export function explainPlan(p: Plan, goal: Goal, fmtWeight: (kg: number) => string): string {
-  const maint = p.tdee.toLocaleString('en-US');
-  if (goal === 'maintain') return `That's about what your body burns in a day (${maint} kcal), so your weight stays steady.`;
-  const diff = Math.abs(p.delta).toLocaleString('en-US');
+  const maint = groupNumber(p.tdee);
+  if (goal === 'maintain') return t('That’s about what your body burns in a day ({maint} kcal), so your weight stays steady.', { maint });
+  const diff = groupNumber(Math.abs(p.delta));
   const rate = fmtWeight(Math.abs(p.kgPerWeek));
-  return goal === 'lose'
-    ? `${diff} kcal under your daily burn of ${maint} — about ${rate} lighter each week${p.capped ? ' (kept at a safe pace)' : ''}.`
-    : `${diff} kcal over your daily burn of ${maint} — about ${rate} gained each week, mostly muscle if you train${p.capped ? ' (kept at a lean pace)' : ''}.`;
+  if (goal === 'lose') return `${t('{diff} kcal under your daily burn of {maint} — about {rate} lighter each week', { diff, maint, rate })}${p.capped ? ` ${t('(kept at a safe pace)')}` : ''}.`;
+  return `${t('{diff} kcal over your daily burn of {maint} — about {rate} gained each week, mostly muscle if you train', { diff, maint, rate })}${p.capped ? ` ${t('(kept at a lean pace)')}` : ''}.`;
 }
 
 export type BmiCategory = 'under' | 'healthy' | 'over' | 'obese';

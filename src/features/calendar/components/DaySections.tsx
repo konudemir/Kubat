@@ -17,7 +17,7 @@ import { useSettings } from '@/lib/settings';
 import { formatWeight, lengthUnitFor } from '@/lib/units';
 import { icon, radius, spacing, useTheme } from '@/theme';
 import { atTime, workoutsOnDay } from '../logic/calendar';
-import { t } from '@/lib/i18n';
+import { t, tp } from '@/lib/i18n';
 
 const TIMES = ['07:00', '12:00', '17:00', '18:00', '19:00', '20:00'];
 const DURATIONS = [30, 45, 60, 75, 90];
@@ -71,7 +71,7 @@ export function DayWorkouts({ date }: { date: string }) {
                 </Text>
                 <Text size="sm" color="textSecondary" numberOfLines={1}>
                   {timeOf(w.started_at)} · {formatDurationShort(w.duration_seconds)} · {formatWeight(Number(w.total_volume_kg), unit, 0)} · {w.total_sets} sets
-                  {w.pr_count ? ` · ${w.pr_count} PR` : ''}
+                  {w.pr_count ? ` · ${tp(w.pr_count, '{n} PR', '{n} PRs')}` : ''}
                 </Text>
               </View>
               <Icon name="chevron-right" size={18} color={c.textMuted} />

@@ -10,7 +10,7 @@ import { formatDateTime, formatDurationShort, today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { formatWeight } from '@/lib/units';
 import { spacing, useTheme } from '@/theme';
-import { t } from '@/lib/i18n';
+import { t, tp } from '@/lib/i18n';
 
 export default function WorkoutHistory() {
   const { c } = useTheme();
@@ -41,7 +41,7 @@ export default function WorkoutHistory() {
               </Text>
               <Text size="sm" color="textSecondary">
                 {formatDurationShort(w.duration_seconds)} · {w.total_sets} sets · {formatWeight(Number(w.total_volume_kg), unit, 0)}
-                {w.pr_count ? ` · ${w.pr_count} PR` : ''}
+                {w.pr_count ? ` · ${tp(w.pr_count, '{n} PR', '{n} PRs')}` : ''}
               </Text>
             </Card>
           )}

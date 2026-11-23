@@ -9,7 +9,7 @@ import { Linking } from 'react-native';
 import { formatDuration } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { darkColors } from '@/theme/tokens';
-import { distanceToDisplay } from '@/lib/units';
+import { formatDistance } from '@/lib/units';
 import { GPS_DISTANCE_INTERVAL_M, GPS_TIME_INTERVAL_MS, NOTIFICATION_REFRESH_MS, RUN_TASK } from './config';
 import { activeSeconds, useRunStore } from './state/run';
 import { t } from '@/lib/i18n';
@@ -41,10 +41,10 @@ function notificationText(): { title: string; body: string } {
   const s = useRunStore.getState();
   const unit = useSettings.getState().units.distance;
   const label = s.activity === 'walk' ? t('Walk') : t('Run');
-  const dist = `${distanceToDisplay(s.distance, unit).toFixed(2)} ${unit}`;
+  const dist = formatDistance(s.distance, unit);
   const time = formatDuration(activeSeconds(s));
   return {
-    title: s.status === 'paused' ? `${label} paused` : `Kubat · ${label} in progress`,
+    title: s.status === 'paused' ? t('{activity} paused', { activity: label }) : `Kubat · ${t('{activity} in progress', { activity: label })}`,
     body: `${time} · ${dist}`,
   };
 }

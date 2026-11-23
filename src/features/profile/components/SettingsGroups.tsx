@@ -7,7 +7,7 @@ import { ExportSheet } from '@/features/export/ExportSheet';
 import { WhatsNewSheet } from '@/features/whatsnew/WhatsNew';
 import { router } from 'expo-router';
 import { seedOnboarding } from '@/features/onboarding/seed';
-import { formatDayLabel, formatDuration } from '@/lib/dates';
+import { formatDayLabel, formatDuration, formatTime } from '@/lib/dates';
 import { CreatineSetupSheet } from '@/features/creatine/CreatineSetupSheet';
 import { DailyReminderRow, WaterReminderRow } from '@/features/reminders/components';
 import { useQueue } from '@/lib/queue/store';
@@ -20,7 +20,7 @@ import { applyUpdate, checkAndFetchUpdate, getUpdateInfo, useUpdateState } from 
 import { control, icon, motion, spacing, useTheme } from '@/theme';
 import { WorkoutSection } from './SettingsSections';
 import { HealthDisclaimer } from '@/features/legal/components/HealthDisclaimer';
-import { t } from '@/lib/i18n';
+import { t, tp } from '@/lib/i18n';
 
 /** Settings group: small label above a card of rows (no icon tiles, no tints). */
 function Section({ title, children, sheets }: { title: string; children: React.ReactNode; enterIndex?: number; sheets?: React.ReactNode }) {
@@ -164,18 +164,18 @@ export function AppSection({ enterIndex }: { enterIndex?: number }) {
   const [notes, setNotes] = useState(false);
   const [tech, setTech] = useState(false);
   const rows: [string, string][] = [
-    ['Build label', info.buildLabel],
-    ['App version', info.appVersion],
-    ['Update ID', info.updateId],
-    ['Update message', info.updateMessage],
-    ['Created at', info.createdAt],
-    ['Channel', info.channel],
-    ['Runtime version', info.runtimeVersion],
-    ['Commit', info.commit],
-    ['Last update check', lastCheckedAt ? new Date(lastCheckedAt).toLocaleTimeString() : '—'],
-    ['Sync queue', pending ? `${pending} pending` : 'empty'],
-    ['Last sync', lastSync ? new Date(lastSync).toLocaleTimeString() : '—'],
-    ['Rejected changes', String(failed.length)],
+    [t('Build label'), info.buildLabel],
+    [t('App version'), info.appVersion],
+    [t('Update ID'), info.updateId],
+    [t('Update message'), info.updateMessage],
+    [t('Created at'), info.createdAt],
+    [t('Channel'), info.channel],
+    [t('Runtime version'), info.runtimeVersion],
+    [t('Commit'), info.commit],
+    [t('Last update check'), lastCheckedAt ? formatTime(lastCheckedAt) : '—'],
+    [t('Sync queue'), pending ? t('{n} pending', { n: pending }) : t('empty')],
+    [t('Last sync'), lastSync ? formatTime(lastSync) : '—'],
+    [t('Rejected changes'), String(failed.length)],
   ];
   return (
     <Section title={t('App')} enterIndex={enterIndex} sheets={<WhatsNewSheet visible={notes} onClose={() => setNotes(false)} notes={RELEASE_NOTES} history />}>
@@ -183,15 +183,15 @@ export function AppSection({ enterIndex }: { enterIndex?: number }) {
       <ListItem
         icon={status === 'ready' ? 'refresh' : 'cloud-download'}
         title={status === 'ready' ? t('Restart to apply update') : t('Check for updates')}
-        subtitle={`Build ${info.buildLabel}${error ? ` · ${error}` : ''}`}
+        subtitle={`${t('Build {label}', { label: info.buildLabel })}${error ? ` · ${error}` : ''}`}
         value={STATUS_TEXT[status]}
         onPress={() => (status === 'ready' ? void applyUpdate() : void checkAndFetchUpdate())}
       />
       <ListItem
         icon="refresh"
         title={t('Sync now')}
-        subtitle={failed.length ? `${failed.length} change(s) rejected by the server` : undefined}
-        value={pending ? `${pending} pending` : t('All synced')}
+        subtitle={failed.length ? tp(failed.length, '{n} change rejected by the server', '{n} changes rejected by the server') : undefined}
+        value={pending ? t('{n} pending', { n: pending }) : t('All synced')}
         onPress={() => void flushQueue().then(() => toast.info(t('Sync finished')))}
       />
       <View>
@@ -203,7 +203,7 @@ export function AppSection({ enterIndex }: { enterIndex?: number }) {
                 <Text size="sm" color="textSecondary">
                   {k}
                 </Text>
-                <Text size="sm" weight={k === 'Build label' ? 'semibold' : 'regular'} style={{ flexShrink: 1, textAlign: 'right' }} selectable>
+                <Text size="sm" weight={k === t('Build label') ? 'semibold' : 'regular'} style={{ flexShrink: 1, textAlign: 'right' }} selectable>
                   {v}
                 </Text>
               </View>
@@ -211,7 +211,7 @@ export function AppSection({ enterIndex }: { enterIndex?: number }) {
             {failed.length ? (
               <>
                 <Text size="sm" color="danger">
-                  Last rejection: {failed[failed.length - 1].lastError ?? 'unknown'}
+                  {t('Last rejection: {error}', { error: failed[failed.length - 1].lastError ?? t('unknown') })}
                 </Text>
                 <Button title={t('Clear rejected changes')} variant="ghost" small onPress={() => useQueue.getState().clearFailed()} />
               </>

@@ -1,17 +1,19 @@
 import { supabase } from '@/lib/supabase';
 import { MIN_PASSWORD_LENGTH } from './password';
+import { currentLang, t } from '@/lib/i18n';
 
 /** Turn Supabase auth errors into friendly messages. */
 export function authMessage(e: unknown): string {
   const msg = e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e);
-  if (/invalid login credentials/i.test(msg)) return 'Wrong email or password.';
-  if (/email not confirmed/i.test(msg)) return 'Please confirm your email first (check your inbox).';
-  if (/network|fetch/i.test(msg)) return 'No connection. Check your internet and try again.';
-  if (/password should be at least|weak password|password.*(short|weak)/i.test(msg)) return `Password must be at least ${MIN_PASSWORD_LENGTH} characters and not too easy to guess.`;
-  if (/rate limit|too many requests|for security purposes/i.test(msg)) return 'Too many attempts. Wait a minute and try again.';
-  if (/token has expired|otp.*(expired|invalid)|invalid.*(otp|token)/i.test(msg)) return 'That code is wrong or expired. Request a new one.';
-  if (/already registered/i.test(msg)) return 'That email already has an account — sign in instead.';
-  return msg;
+  if (/invalid login credentials/i.test(msg)) return t('Wrong email or password.');
+  if (/email not confirmed/i.test(msg)) return t('Please confirm your email first (check your inbox).');
+  if (/network|fetch/i.test(msg)) return t('No connection. Check your internet and try again.');
+  if (/password should be at least|weak password|password.*(short|weak)/i.test(msg)) return t('Password must be at least {n} characters and not too easy to guess.', { n: MIN_PASSWORD_LENGTH });
+  if (/rate limit|too many requests|for security purposes/i.test(msg)) return t('Too many attempts. Wait a minute and try again.');
+  if (/token has expired|otp.*(expired|invalid)|invalid.*(otp|token)/i.test(msg)) return t('That code is wrong or expired. Request a new one.');
+  if (/already registered/i.test(msg)) return t('That email already has an account — sign in instead.');
+  // Unknown server text is English: show it only in English.
+  return currentLang() === 'tr' ? t('Something went wrong. Try again.') : msg;
 }
 
 export async function signIn(email: string, password: string) {

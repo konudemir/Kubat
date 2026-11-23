@@ -12,7 +12,7 @@ import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
 import { lengthFromDisplay, lengthToDisplay, lengthUnitFor, parseDecimal, trimNumber } from '@/lib/units';
 import { spacing } from '@/theme';
-import { t } from '@/lib/i18n';
+import { localeTag, t } from '@/lib/i18n';
 
 /** Log body measurements for a date (all optional). Pre-fills that date's existing values. */
 export default function LogMeasurements() {
@@ -44,14 +44,14 @@ export default function LogMeasurements() {
         continue;
       }
       const n = parseDecimal(raw);
-      if (n === null || n <= 0 || (m.kind === 'percent' && n > 100)) return toast.error(`Check ${m.label.toLowerCase()}`);
+      if (n === null || n <= 0 || (m.kind === 'percent' && n > 100)) return toast.error(t('Check {what}', { what: m.label.toLocaleLowerCase(localeTag()) }));
       values[m.key] = m.kind === 'length' ? lengthFromDisplay(n, unit) : n;
     }
     if (!hasAnyValue(values) && !existing) return toast.error(t('Enter at least one measurement'));
     saving.current = true;
     saveMeasurements(date, values, q.data ?? []);
     haptic.success();
-    toast.success(`Measurements saved for ${formatDayLabel(date)}`);
+    toast.success(t('Measurements saved for {day}', { day: formatDayLabel(date) }));
     router.back();
   };
 

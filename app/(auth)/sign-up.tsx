@@ -38,7 +38,7 @@ export default function SignUp() {
     if (!isValidEmail(email)) return setError(t('Enter a valid email.'));
     const pwError = passwordError(password);
     if (pwError) return setError(pwError);
-    if (password !== password2) return setError("Passwords don't match.");
+    if (password !== password2) return setError(t('Passwords don’t match.'));
     if (!year.ok) return setError(lt(lang, year.reason === 'under18' ? 'under18' : 'birthYearInvalid'));
     if (!requiredGiven) return setError(lt(lang, 'needRequired'));
     setBusy(true);

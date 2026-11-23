@@ -49,14 +49,14 @@ export function NumField({
       ) : null}
       {recommended !== undefined ? (
         <Text size="xs" color={differs ? 'textSecondary' : 'success'} numberOfLines={2}>
-          {differs ? t('Recommended ') : t('Recommended')}
+          {differs ? `${t('Recommended')} ` : t('Recommended')}
           {differs ? (
             <>
               <Text size="xs" weight="semibold" color="textSecondary">
                 {groupNumber(recommended, decimals)}
               </Text>
               <Text size="xs" weight="semibold" color="accent" onPress={() => onCommit(recommended)} suppressHighlighting>
-                {'  Use'}
+                {`  ${t('Use')}`}
               </Text>
             </>
           ) : null}

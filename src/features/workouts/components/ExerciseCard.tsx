@@ -75,7 +75,7 @@ export function ExerciseCard({
     haptic.success();
     const s = useActiveWorkout.getState().workout?.exercises.find((e) => e.id === ex.id)?.sets.find((x) => x.id === setId);
     if (s && best !== null && setScore(tracking, values(s)) > best + 1e-9) {
-      toast.success(`New PR · ${ex.name} ${setLabel(tracking, values(s), units.weight, units.distance)}`);
+      toast.success(`${t('New PR')} · ${ex.name} ${setLabel(tracking, values(s), units.weight, units.distance)}`);
     }
     // Supersets: no rest between the exercises of a round, only after the last one.
     if (superset && !superset.restAfter) return;
@@ -98,8 +98,8 @@ export function ExerciseCard({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingLeft: spacing.sm }}>
           <Icon name="link" size={icon.sm} tone="workouts" />
           <Text size="xs" weight="semibold" color="workouts">
-            Superset {superset.label}
-            {superset.restAfter ? ' · rest after this one' : ' · no rest, go to the next exercise'}
+            {t('Superset {letter}', { letter: superset.label })}
+            {superset.restAfter ? ` · ${t('rest after this one')}` : ` · ${t('no rest, go to the next exercise')}`}
           </Text>
         </View>
       ) : null}
@@ -115,7 +115,7 @@ export function ExerciseCard({
         <Pressable
           onPress={() => setRestPicker(true)}
           accessibilityRole="button"
-          accessibilityLabel={`Rest timer ${rest ? formatDuration(rest) : 'off'}`}
+          accessibilityLabel={`${t('Rest timer')} ${rest ? formatDuration(rest) : t('off')}`}
           style={({ pressed }) => ({
             flexDirection: 'row',
             alignItems: 'center',
@@ -169,7 +169,7 @@ export function ExerciseCard({
         </Text>
       </View>
 
-      <Sheet visible={menu} onClose={() => setMenu(false)} title={ex.name} subtitle={`Exercise ${index + 1} of ${count}`}>
+      <Sheet visible={menu} onClose={() => setMenu(false)} title={ex.name} subtitle={t('Exercise {n} of {total}', { n: index + 1, total: count })}>
         <ListItem icon="file-text" title={showNotes ? t('Hide notes') : t('Add notes')} onPress={() => (setShowNotes(!showNotes), setMenu(false))} chevron={false} />
         <ListItem icon="flame" title={t('Add warm-up set')} subtitle={t('About half your working weight')} onPress={() => (store.addWarmupSet(ex.id), setMenu(false))} chevron={false} />
         {canLinkNext ? (

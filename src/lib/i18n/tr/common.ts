@@ -126,4 +126,5 @@ export const COMMON: Record<string, string> = {
   "Maintenance": "Koruma",
   "Maintenance (TDEE)": "Koruma (TDEE)",
   "Initial estimate": "İlk tahmin",
+  "Custom": "Özel",
 };

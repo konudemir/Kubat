@@ -72,8 +72,8 @@ export default function ExerciseLibrary() {
               <Text weight="semibold">{e.name}</Text>
               <Text size="sm" color="textSecondary">
                 {titleCase(e.primaryMuscles.join(', ') || '—')} · {titleCase(e.equipment)}
-                {e.tracking === 'cardio' ? ' · Cardio' : e.tracking === 'duration' ? ' · Timed' : e.tracking === 'bodyweight' ? ' · Bodyweight' : ''}
-                {e.custom ? ' · Custom' : ''}
+                {e.tracking === 'cardio' ? ` · ${t('Cardio')}` : e.tracking === 'duration' ? ` · ${t('Timed')}` : e.tracking === 'bodyweight' ? ` · ${t('Bodyweight')}` : ''}
+                {e.custom ? ` · ${t('Custom')}` : ''}
               </Text>
             </View>
             {picking ? <Text color="accent" weight="bold" size="lg">+</Text> : null}

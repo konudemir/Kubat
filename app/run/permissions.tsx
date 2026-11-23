@@ -50,17 +50,16 @@ export default function RunPermissions() {
           </Text>
         </View>
         <Card style={{ gap: spacing.sm }}>
-          <Text weight="bold">1 · While using the app {state?.foreground ? '· done' : ''}</Text>
+          <Text weight="bold">{`1 · ${t('While using the app')}${state?.foreground ? ` · ${t('done')}` : ''}`}</Text>
           <Text color="textSecondary" size="sm">
             {t('Lets Kubat read GPS while the app is open.')}
           </Text>
           {!state?.foreground ? <Button title={t('Allow location')} onPress={step1} /> : null}
         </Card>
         <Card style={{ gap: spacing.sm, opacity: state?.foreground ? 1 : 0.5 }}>
-          <Text weight="bold">2 · Allow all the time {state?.background ? '· done' : ''}</Text>
+          <Text weight="bold">{`2 · ${t('Allow all the time')}${state?.background ? ` · ${t('done')}` : ''}`}</Text>
           <Text color="textSecondary" size="sm">
-            Keeps recording with the screen off or when you switch apps. Android will open a settings page — choose “Allow all the time”. A notification shows
-            while a run is recording.
+            {t('Keeps recording with the screen off or when you switch apps. Android will open a settings page — choose “Allow all the time”. A notification shows while a run is recording.')}
           </Text>
           {state?.foreground && !state.background ? <Button title={t('Allow in background')} onPress={step2} /> : null}
         </Card>

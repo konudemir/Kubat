@@ -31,7 +31,7 @@ export function ExportSheet({ visible, onClose }: { visible: boolean; onClose: (
     try {
       await shareExport(p);
     } catch (e) {
-      toast.error(`Couldn't share: ${e instanceof Error ? e.message : String(e)}. Try Save as file.`);
+      toast.error(t('Couldn’t share. Try Save as file.'));
     }
   };
 
@@ -39,11 +39,11 @@ export function ExportSheet({ visible, onClose }: { visible: boolean; onClose: (
     try {
       if (await saveExportToFolder(p)) {
         haptic.success();
-        toast.success(`Saved ${p.fileName}`);
+        toast.success(t('Saved {name}', { name: p.fileName }));
         onClose();
       }
     } catch (e) {
-      toast.error(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
+      toast.error(t('Couldn’t save the file. Try again.'));
     }
   };
 

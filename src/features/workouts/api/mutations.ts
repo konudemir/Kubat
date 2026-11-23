@@ -240,7 +240,7 @@ export function setTemplateArchived(tv: TemplateRow, archived: boolean) {
 
 export function duplicateTemplate(tv: TemplateRow, rows: TemplateExerciseRow[], position: number) {
   return saveTemplate(
-    { name: `${tv.name} (copy)`, notes: tv.notes, position },
+    { name: t('{name} (copy)', { name: tv.name }), notes: tv.notes, position },
     rows.filter((r) => r.template_id === tv.id).map(templateRowToDraft),
     [],
   );
