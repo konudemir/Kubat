@@ -57,7 +57,7 @@ export function MealSlotSection({
             onDelete={() => {
               const mine = items.filter((i) => i.meal_entry_id === e.id);
               deleteMeal(e, items);
-              toast.info(`Deleted ${e.title || 'meal'}`, { label: t('Undo'), onPress: () => restoreMeal(e, mine) });
+              toast.info(t('Deleted {name}', { name: e.title || t('meal') }), { label: t('Undo'), onPress: () => restoreMeal(e, mine) });
             }}>
             <EntryRow entry={e} items={items.filter((i) => i.meal_entry_id === e.id)} onPress={() => onOpenEntry(e)} onLongPress={() => onEntryActions(e)} />
           </SwipeToDelete>

@@ -96,7 +96,7 @@ export function DayWorkouts({ date }: { date: string }) {
         <Label>{t('Duration')}</Label>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {DURATIONS.map((m) => (
-            <Chip key={m} label={`${m} min`} selected={mins === m} onPress={() => setMins(m)} />
+            <Chip key={m} label={t('{n} min', { n: m })} selected={mins === m} onPress={() => setMins(m)} />
           ))}
         </View>
         <Button title={t('Continue')} icon="arrow-right" onPress={start} style={{ marginTop: spacing.sm }} />

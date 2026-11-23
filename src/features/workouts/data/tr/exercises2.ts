@@ -9,7 +9,7 @@ export const EXERCISES_TR_2: Record<string, ExerciseTr> = {
     mistakes: ["Barın üzerine çıkmak için bacakları savurmak", "Yukarıdan hızla düşmek"],
   },
   "Wide-Grip_Lat_Pulldown": {
-    name: "Önden Lat Çekiş",
+    name: "Önden Kanat Çekiş",
     steps: ["Uylukların pedlerin altında kalacak şekilde alete otur.", "Barı geniş, avuç içleri karşıya bakacak şekilde tut ve hafifçe geriye yaslan.", "Dirseklerini aşağı sürerek barı üst göğsüne çek.", "Kolların düzleşene kadar yavaşça yükselmesine izin ver ve tekrarla."],
     tips: ["Uyluklarını pedin altına sabitle", "Hafifçe geriye yaslanarak barı üst göğsüne çek", "Barı yukarı dönerken de kontrol et"],
     mistakes: ["Barı ensenin arkasına çekmek", "Çok geriye yaslanıp hareketi çekişe çevirmek"],
@@ -87,7 +87,7 @@ export const EXERCISES_TR_2: Record<string, ExerciseTr> = {
     mistakes: ["Kalçayı açmak yerine beli bükmek", "Ayakları çok uzağa koyup işi arka bacağa bırakmak"],
   },
   "Plank": {
-    name: "Plank (Ön Köprü)",
+    name: "Ön Köprü",
     steps: ["Dirsekler omuzlarının altında, ön kolların ve ayak parmaklarının üzerinde dur.", "Vücudunu baştan topuklara düz bir çizgide tut.", "Karın ve kalça kaslarını sık; kalçanın düşmesine veya yükselmesine izin verme.", "Düzenli nefes alarak planlanan süre boyunca tut."],
     tips: ["Dirsekler omuzların altında, vücut tek düz çizgide", "Kalça kaslarını sık ve karnını kas", "Tüm süre boyunca düzenli nefes al"],
     mistakes: ["Kalçanın yere doğru düşmesi", "Kalçayı yukarı kaldırmak"],
@@ -135,7 +135,7 @@ export const EXERCISES_TR_2: Record<string, ExerciseTr> = {
     mistakes: ["Koltuğu çok alçak ayarlayıp yukarı doğru itmek", "Tekrarlar arasında ağırlık yığınının çarpmasına izin vermek"],
   },
   "Pec_Deck_Fly": {
-    name: "Pec Deck Açış",
+    name: "Kelebek Makinesinde Açış",
     steps: ["Koltuğu kolların tutacaklarda veya pedlerde omuz hizasında olacak şekilde ayarla.", "Sırtın pede dayalı dik otur.", "Geniş bir yay çizerek tutacakları göğsünün önünde birleştir.", "Sık, sonra gerilme hissedene kadar yavaşça açılmalarına izin ver."],
     tips: ["Hareketi ellerinle değil dirseklerinle başlat", "Tutacakların birleştiği yerde kısa bir an bekle"],
     mistakes: ["Omuzların öne yuvarlanmasına izin vermek", "Omuzları zorlayacak kadar geniş açmak"],

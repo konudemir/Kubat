@@ -4,11 +4,12 @@ import { View } from 'react-native';
 
 import { Button, Label, Sheet, Text } from '@/components';
 import { RELEASE_NOTES, type ReleaseNote } from '@/lib/releaseNotes';
+import { RELEASE_NOTES_TR } from '@/lib/releaseNotesTr';
 import { BUILD_LABEL } from '@/lib/version';
 import { radius, spacing, useTheme } from '@/theme';
 import { notesToShow } from './logic';
 import { useWhatsNew } from './store';
-import { t } from '@/lib/i18n';
+import { currentLang, t } from '@/lib/i18n';
 
 function NoteBlock({ note, showLabel }: { note: ReleaseNote; showLabel: boolean }) {
   const { c } = useTheme();
@@ -17,12 +18,12 @@ function NoteBlock({ note, showLabel }: { note: ReleaseNote; showLabel: boolean 
       {showLabel ? (
         <View>
           <Text weight="bold" size="lg">
-            {note.title}
+            {localNote(note).title}
           </Text>
-          <Label>Build {note.label}</Label>
+          <Label>{t('Build {label}', { label: note.label })}</Label>
         </View>
       ) : null}
-      {note.notes.map((line, i) => (
+      {localNote(note).notes.map((line, i) => (
         <View key={i} style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' }}>
           <View style={{ width: 24, height: 24, borderRadius: radius.pill, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
             <Icon name="sparkles" size={13} color={c.accent} />
@@ -34,10 +35,15 @@ function NoteBlock({ note, showLabel }: { note: ReleaseNote; showLabel: boolean 
   );
 }
 
+/** The note in the app language (Turkish text from releaseNotesTr.ts). */
+function localNote(note: ReleaseNote): Pick<ReleaseNote, 'title' | 'notes'> {
+  return (currentLang() === 'tr' && RELEASE_NOTES_TR[note.label]) || note;
+}
+
 /** Sheet listing release notes. `history` = all entries (Profile → About). */
 export function WhatsNewSheet({ visible, onClose, notes, history }: { visible: boolean; onClose: () => void; notes: readonly ReleaseNote[]; history?: boolean }) {
   return (
-    <Sheet visible={visible} onClose={onClose} title={history ? t('Release notes') : "What's new in Kubat"} subtitle={history ? undefined : notes.length === 1 ? notes[0].title : `${notes.length} updates since you last looked`} hideClose={!history}>
+    <Sheet visible={visible} onClose={onClose} title={history ? t('Release notes') : t('What’s new in Kubat')} subtitle={history ? undefined : notes.length === 1 ? localNote(notes[0]).title : t('{n} updates since you last looked', { n: notes.length })} hideClose={!history}>
       {notes.map((n, i) => (
         <View key={n.label} style={{ gap: spacing.md, marginTop: i ? spacing.md : 0 }}>
           <NoteBlock note={n} showLabel={history || notes.length > 1} />

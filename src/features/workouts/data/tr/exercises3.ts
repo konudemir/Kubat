@@ -10,7 +10,7 @@ export const EXERCISES_TR_3: Record<string, ExerciseTr> = {
   },
   "T-Bar_Row": {
     name: "T-Bar Çekiş",
-    steps: ["Barın (landmine veya T-bar makinesi) iki yanına bas ve tutacağı kavra.", "Sırtın düz, dizler hafif bükülü olarak öne eğil.", "Kürek kemiklerini sıkarak tutacağı göğsüne doğru çek.", "Kolların düzleşene kadar indir."],
+    steps: ["Barın (köşe bar düzeneği veya T-bar makinesi) iki yanına bas ve tutacağı kavra.", "Sırtın düz, dizler hafif bükülü olarak öne eğil.", "Kürek kemiklerini sıkarak tutacağı göğsüne doğru çek.", "Kolların düzleşene kadar indir."],
     tips: ["Gövde açını koru; yalnızca kollar hareket etsin", "Dirseklerinle çek"],
     mistakes: ["Çekerken doğrulmak", "Beli yuvarlamak"],
   },
@@ -45,7 +45,7 @@ export const EXERCISES_TR_3: Record<string, ExerciseTr> = {
     mistakes: ["Sırtı yuvarlamak", "İnerken dizleri giderek daha çok bükmek"],
   },
   "Close-Grip_Lat_Pulldown": {
-    name: "Dar Tutuş Lat Çekiş",
+    name: "Dar Tutuş Kanat Çekiş",
     steps: ["V tutacak tak ve uylukların pedin altında olacak şekilde otur.", "Kolların başının üzerinde düz, hafifçe geriye yaslan.", "Dirsekler aşağı ve geriye giderken tutacağı üst göğsüne çek.", "Yukarı dönerken kollarının tamamen düzleşmesine izin ver."],
     tips: ["Hareketi dirseklerinle başlat", "Göğsünü tutacağa doğru kaldır"],
     mistakes: ["Gövdeyi çok geriye savurmak", "Tam esnemeden önce durmak"],
@@ -114,7 +114,7 @@ export const EXERCISES_TR_3: Record<string, ExerciseTr> = {
     name: "Alına Açış (EZ Bar)",
     steps: ["Düz sehpada EZ barı kolların düz olarak göğsünün üzerinde tutarak uzan.", "Kollarını hafifçe başına doğru geriye eğ.", "Dirseklerini bükerek barı alnına veya hemen arkasına doğru indir.", "Kollarını yeniden uzat."],
     tips: ["Yalnızca ön kollar hareket etsin", "Başın arkasına indirmek daha fazla esneme sağlar"],
-    mistakes: ["Dirsekleri dışa açmak", "Üst kolları oynatıp hareketi pullover'a çevirmek"],
+    mistakes: ["Dirsekleri dışa açmak", "Üst kolları oynatıp hareketi baş arkasına çekişe çevirmek"],
   },
   "Cable_Overhead_Triceps_Extension": {
     name: "Kabloda Baş Üstü Arka Kol Açma",
@@ -136,7 +136,7 @@ export const EXERCISES_TR_3: Record<string, ExerciseTr> = {
   },
   "Goblet_Squat": {
     name: "Kadeh Çömelme",
-    steps: ["Bir kettlebell'i veya dambılı iki elinle göğsüne dayalı tut.", "Ayakların omuz genişliğinden biraz geniş, ayak uçları hafif dışa dönük dur.", "Göğsünü dik tutarak dizlerinin arasına otur.", "Tüm ayağınla iterek yeniden kalk."],
+    steps: ["Bir giryayı veya dambılı iki elinle göğsüne dayalı tut.", "Ayakların omuz genişliğinden biraz geniş, ayak uçları hafif dışa dönük dur.", "Göğsünü dik tutarak dizlerinin arasına otur.", "Tüm ayağınla iterek yeniden kalk."],
     tips: ["Altta dirseklerin dizlerinin iç kısmına değsin", "Çömelme derinliğini öğrenmek için çok iyi"],
     mistakes: ["Topukların kalkması", "Ağırlığın göğsünü öne çekmesine izin vermek"],
   },

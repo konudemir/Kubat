@@ -52,7 +52,7 @@ export function DailyReminderRow({ kind, icon, title }: { kind: 'weighReminder' 
           thumbColor={c.white}
         />
       </View>
-      <Sheet visible={pick} onClose={() => setPick(false)} title={`${title} time`} subtitle={t('Skipped automatically on days you\'ve already logged it')}>
+      <Sheet visible={pick} onClose={() => setPick(false)} title={t('{name}: time', { name: title })} subtitle={t('Skipped automatically on days you\'ve already logged it')}>
         <TimeChips
           value={r}
           onPick={(hour, minute) => {

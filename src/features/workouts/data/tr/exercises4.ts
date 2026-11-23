@@ -45,8 +45,8 @@ export const EXERCISES_TR_4: Record<string, ExerciseTr> = {
     mistakes: ["Zıplamak", "Kısa hareket açıklığı"],
   },
   "Kettlebell_Swing": {
-    name: "Kettlebell Savurma",
-    steps: ["Ayakların omuz genişliğinden biraz geniş, kettlebell iki elinde dur.", "Kalçadan eğil ve kettlebell'i bacaklarının arasından geriye savur.", "Kalçanı hızla öne sürerek onu göğüs hizasına savur.", "Bir sonraki eğilmeye geri düşmesine izin ver."],
+    name: "Girya Savurma",
+    steps: ["Ayakların omuz genişliğinden biraz geniş, girya iki elinde dur.", "Kalçadan eğil ve giryayı bacaklarının arasından geriye savur.", "Kalçanı hızla öne sürerek onu göğüs hizasına savur.", "Bir sonraki eğilmeye geri düşmesine izin ver."],
     tips: ["Kaldırmayı kalça yapar; kollar yalnızca tutar", "Üstte dik dur ve kalça kaslarını sık"],
     mistakes: ["Kalçadan eğilmek yerine çömelmek", "Kollarla veya belle kaldırmak"],
   },
@@ -81,7 +81,7 @@ export const EXERCISES_TR_4: Record<string, ExerciseTr> = {
     mistakes: ["Topukların üzerine geri oturmak", "Kollarla çekmek"],
   },
   "Side_Plank": {
-    name: "Yan Plank",
+    name: "Yan Köprü",
     steps: ["Dirseğin omzunun altında, yan yat.", "Ayaklarını üst üste koy ve kalçanı kaldır.", "Vücudunu düz bir çizgide tut.", "Taraf değiştir."],
     tips: ["Ön kolunla yeri it", "Kolaylaştırmak için alttaki dizini bük"],
     mistakes: ["Kalçanın düşmesi", "Öne veya arkaya devrilmek"],
@@ -106,7 +106,7 @@ export const EXERCISES_TR_4: Record<string, ExerciseTr> = {
   },
   "Mountain_Climbers": {
     name: "Dağcı",
-    steps: ["Eller omuzların altında, yüksek plank pozisyonunda başla.", "Bir dizini göğsüne doğru sür.", "Yerinde koşar gibi bacakları hızla değiştir.", "Belirlenen süre boyunca devam et."],
+    steps: ["Eller omuzların altında, yüksek şınav pozisyonunda başla.", "Bir dizini göğsüne doğru sür.", "Yerinde koşar gibi bacakları hızla değiştir.", "Belirlenen süre boyunca devam et."],
     tips: ["Kalça alçak ve düz kalsın", "Karın odağı için yavaş, kardiyo için hızlı yap"],
     mistakes: ["Kalçanın yukarı zıplaması", "Ellerin öne kayması"],
   },
@@ -138,7 +138,7 @@ export const EXERCISES_TR_4: Record<string, ExerciseTr> = {
     name: "Burpi",
     steps: ["Ayakta başla, sonra çömel ve ellerini yere koy.", "Ayaklarını zıplayarak veya adımlayarak şınav pozisyonuna geri at.", "İstersen bir şınav yap, sonra ayaklarını zıplayarak ellerine getir.", "Kolların başının üzerinde yukarı zıpla."],
     tips: ["Kolaylaştırmak için zıplamak yerine adım at", "Yumuşak in"],
-    mistakes: ["Plank sırasında kalçanın düşmesi", "Yorulunca formu bozmak"],
+    mistakes: ["Şınav pozisyonunda kalçanın düşmesi", "Yorulunca formu bozmak"],
   },
   "Treadmill_Run": {
     name: "Koşu Bandında Koşu",

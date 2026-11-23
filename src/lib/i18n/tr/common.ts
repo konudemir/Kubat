@@ -127,4 +127,11 @@ export const COMMON: Record<string, string> = {
   "Maintenance (TDEE)": "Koruma (TDEE)",
   "Initial estimate": "İlk tahmin",
   "Custom": "Özel",
+  "No {what} yet": "Henüz {what} kaydı yok",
+  "{n} min": "{n} dk",
+  "No matches for “{q}”": "“{q}” için sonuç yok",
+  "Water +{amount}": "Su +{amount}",
+  "{n} exercise": "{n} egzersiz",
+  "{name}: time": "{name}: saat",
+  "saved as this exercise’s default": "bu egzersizin varsayılanı olarak kaydedilir",
 };

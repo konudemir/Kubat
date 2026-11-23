@@ -20,7 +20,7 @@ import { useGoals } from '@/features/goals/useGoals';
 import { toast } from '@/lib/toast';
 import { formatWater, trimNumber } from '@/lib/units';
 import { control, icon, radius, spacing, useTheme } from '@/theme';
-import { t } from '@/lib/i18n';
+import { t, tp } from '@/lib/i18n';
 
 /** Large tile: neutral surface, icon in text color, title + one line. */
 function Tile({ icon: name, title, subtitle, onPress }: { icon: IconName; title: string; subtitle?: string; onPress: () => void }) {
@@ -139,7 +139,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
             <Tile icon="pill" title={t('Creatine')} subtitle={!creatine.setupDone ? t('Tap to set up') : creatineTaken ? t('Taken today · tap to undo') : t('Tap when taken')} onPress={toggleCreatine} />
           </View>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-            <Tile icon="droplet" title={`Water +${formatWater(waterMl, units.water)}`} subtitle={t('Logs instantly')} onPress={addGlass} />
+            <Tile icon="droplet" title={t('Water +{amount}', { amount: formatWater(waterMl, units.water) })} subtitle={t('Logs instantly')} onPress={addGlass} />
           </View>
           <Rows inset>
             {lastMeal ? <ListItem icon="repeat" title={t('Repeat last meal')} subtitle={lastMeal.title || t('Meal')} onPress={repeatLast} chevron={false} /> : null}
@@ -159,7 +159,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
                   key={tpl.id}
                   icon="play"
                   title={tpl.name}
-                  subtitle={`${n} exercise${n === 1 ? '' : 's'}`}
+                  subtitle={tp(n, '{n} exercise', '{n} exercises')}
                   onPress={() => go(() => void startWorkout(tpl, tplRows.data ?? []))}
                 />
               );

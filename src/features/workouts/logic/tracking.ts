@@ -5,11 +5,12 @@
 import { distanceFromDisplay, distanceToDisplay, formatDistance, trimNumber, weightToDisplay, type DistanceUnit, type WeightUnit } from '@/lib/units';
 import type { SetType, TemplateSet, Tracking } from '../types';
 import { estimate1RM } from './strength';
-import { t, tk } from '@/lib/i18n';
+import { currentLang, t, tk } from '@/lib/i18n';
 
 /** One-letter set-type tag ('' for normal sets): W/D/F, Turkish I/D/T. */
 export function setTypeTag(type: SetType | string | null | undefined): string {
-  return type === 'warmup' ? t('W') : type === 'drop' ? t('D') : type === 'failure' ? t('F') : '';
+  const tags = currentLang() === 'tr' ? { warmup: 'I', drop: 'A', failure: 'T' } : { warmup: 'W', drop: 'D', failure: 'F' };
+  return type === 'warmup' || type === 'drop' || type === 'failure' ? tags[type] : '';
 }
 
 /** Names of the set types (translate with t()). */

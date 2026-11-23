@@ -109,7 +109,7 @@ export function FoodSearch({ day, slot }: { day: string; slot: MealSlot }) {
         results.length ? (
           <ResultList list={results} onPick={pick} />
         ) : (
-          <EmptyState compact icon="search" title={`No matches for “${q.trim()}”`} message={t('Describe it with AI, or quick add the calories.')} />
+          <EmptyState compact icon="search" title={t('No matches for “{q}”', { q: q.trim() })} message={t('Describe it with AI, or quick add the calories.')} />
         )
       ) : candidates.length === 0 ? (
         <EmptyState compact icon="utensils" title={t('Nothing logged yet')} message={t('Describe your first meal with AI or quick add calories. It will show up here next time.')} />

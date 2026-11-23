@@ -216,7 +216,7 @@ export function ExerciseCard({
         />
       </Sheet>
 
-      <Sheet visible={restPicker} onClose={() => setRestPicker(false)} title={t('Rest timer')} subtitle={`${ex.name} · saved as this exercise's default`}>
+      <Sheet visible={restPicker} onClose={() => setRestPicker(false)} title={t('Rest timer')} subtitle={`${ex.name} · ${t('saved as this exercise’s default')}`}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {REST_OPTIONS.map((s) => (
             <Button

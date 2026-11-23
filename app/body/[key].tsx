@@ -42,7 +42,7 @@ export default function MeasurementDetail() {
       <Screen onRefresh={() => q.refetch()} refreshing={q.isRefetching}>
         {!sum ? (
           <Card>
-            <EmptyState icon={info.icon} title={`No ${info.label.toLowerCase()} yet`} message={t('Log it to start tracking the trend.')} action={t('Log measurements')} onAction={() => router.push('/body/log')} />
+            <EmptyState icon={info.icon} title={t('No {what} yet', { what: info.label.toLocaleLowerCase(localeTag()) })} message={t('Log it to start tracking the trend.')} action={t('Log measurements')} onAction={() => router.push('/body/log')} />
           </Card>
         ) : (
           <>

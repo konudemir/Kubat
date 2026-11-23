@@ -1,0 +1,261 @@
+/**
+ * Turkish release notes, keyed by BUILD_LABEL (same entries and bullet counts as
+ * releaseNotes.ts; a test checks). Add one with every new English entry.
+ */
+import type { ReleaseNote } from './releaseNotes';
+
+export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-23.1': {
+    title: "Daha temiz İngilizce ve Türkçe metinler",
+    notes: [
+      "Hukuki ekranlar ve metinler artık tamamen tek dilde: İngilizcede Türkçe, Türkçede İngilizce kelime yok",
+      "Türkçe telefonda hesabını silerken DELETE yerine SİL yazman istenir",
+      "Tüm verilerini silerken soru ve onay artık telefonunun dilinde",
+      "Metin sürümleri İngilizcede “draft”, Türkçede “taslak” olarak görünür",
+      "Hesap silme web sayfası bir seferde tek dil gösterir ve dil değiştirme bağlantısı vardır",
+    ],
+  },
+  '2026-11-22.6': {
+    title: "Daha akıllı antrenmanlar, vitaminler, hatırlatıcılar ve haftalık değerlendirme",
+    notes: [
+      "Tamamlanan antrenmanlar düzenlenebilir: Geçmiş'ten birini aç ve setleri, egzersizleri, tarihi veya süreyi değiştirmek için Düzenle'ye dokun",
+      "Süreli ve kardiyo setleri (ön köprü, kürek, koşu…), ısınma, azaltmalı ve tükeniş setleri ve süper setler: bir egzersizi menüsünden sonrakine bağla",
+      "Egzersiz kütüphanesi 92 egzersize çıktı; her birinde adımlar, form ipuçları ve sık yapılan hatalar var",
+      "Yapay zekâ ile kaydet artık vitamin ve mineralleri de tahmin ediyor; Beslenme'de yeni bir kartta görünür",
+      "İsteğe bağlı hatırlatıcılar: tartım (Kubat bir kez sorar), kreatin ve su Tercihler'de. Ayrıca Bugün'de Haftalık değerlendirme",
+      "Bir kayıt reddedilirse artık Tekrar dene düğmeli bir uyarı görürsün; Kubat daha küçük çevrimdışı önbellekle daha hızlı açılır",
+    ],
+  },
+  '2026-11-22.5': {
+    title: "Yeni renkler: Çöl Kili ve Kor Gecesi",
+    notes: [
+      "Açık tema artık Çöl Kili: kiremit vurgulu sıcak kil tonları",
+      "Koyu tema artık Kor Gecesi: parlayan kehribar vurgulu sıcak kömür rengi",
+      "Tema artık yalnızca Açık veya Koyu (varsayılan Açık). Sistem'i kullanıyorsan artık Açık'tasın",
+      "Palet önizlemesi Tercihler'den kaldırıldı",
+    ],
+  },
+  '2026-11-22.4': {
+    title: "Profilin her yerde, dürüst seriler",
+    notes: [
+      "Profil resmin artık Bugün, Antrenmanlar, Beslenme ve İlerleme'nin sağ üstünde. Profilini açmak için dokun",
+      "Seriler ve kayıtlı günler yalnızca besin kaydettiğin günleri sayar. Tek başına su, tartım veya antrenman artık sayılmaz",
+      "Bugün'deki hafta şeridindeki noktalar da aynı kuralı izler",
+      "Profil → Kayıtlı günler ve Gün serisi de bunu kullanır",
+    ],
+  },
+  '2026-11-22.3': {
+    title: "Önce yapay zekâ, hızlı eklemede kreatin, Kubat tarzı onaylar",
+    notes: [
+      "Öğün kaydetmek artık + düğmesinden de Yapay zekâya anlat ile açılır. Besin arama bir dokunuş uzakta",
+      "Hızlı ekle (+) suyun üstünde bir Kreatin kutucuğu içerir: aldığında dokun, geri almak için tekrar dokun",
+      "Beslenme'de Kreatin kartı artık suyun üstünde",
+      "“Antrenmandan vazgeçilsin mi?” gibi sorular artık sade telefon pencereleri yerine Kubat sayfaları olarak görünür",
+    ],
+  },
+  '2026-11-22.2': {
+    title: "Daha düzenli yapay zekâ kayıt düğmeleri",
+    notes: [
+      "Yapay zekâ istemini kopyala artık en üstte, hemen altında Yapay zekâda aç; ikisi de tam genişlikte",
+      "Yapay zekâda aç; ChatGPT, Claude ve Gemini'yi adıyla listeler ve her durumda istemi senin için kopyalar",
+      "Yapay zekâ sohbetinde istemden sonra öğününü anlat; sorduğunda hangi öğünlerin düzenli öğün olarak kalacağını söyle",
+    ],
+  },
+  '2026-11-22.1': {
+    title: "Daha akıllı yapay zekâ kaydı, antrenmanların ve ölçülen koruma kalorisi",
+    notes: [
+      "Yapay zekâ ile öğün kaydı: istemi kopyala veya ChatGPT, Claude ya da Gemini için “Yapay zekâda aç”a dokun, sonra öğününü sohbette anlat. Yapay zekâ hangi öğünlerin düzenli kalacağını sorar ve bunlar Kayıtlı öğünler'e eklenir",
+      "Antrenmanlar: en üstte düzenle, arşivle ve sil düğmeleriyle “Antrenmanların”. Her egzersizi, seti ve ağırlığı görmek için birine dokun, sonra Antrenmanı başlat. Geçmiş ve yeni antrenman takvimi sağ üstte",
+      "Koruma kalorisi (TDEE) artık 14 tam günün olduğunda yediklerinden ve kilo eğiliminden ölçülür; kalori hedefin onu takip eder (Hedefler → Kaloriyi otomatik ayarla)",
+      "Çok az yiyecek kaydedilen günler için tek bir hızlı soru: tam bir gün müydü? Hayır dediğin günler ortalamalarına dahil edilmez",
+      "Beslenme'de yeni Kreatin kartı: aldığında dokun. Başlangıcı kilo grafiğinde görünür",
+      "Tartım ipucu ve isteğe bağlı günlük tartım hatırlatıcısı (Beslenme → Kilo veya Profil → Tercihler)",
+    ],
+  },
+  '2026-11-21.13': {
+    title: "Gizlilik, onay ve hesap silme",
+    notes: [
+      "Yeni Profil → Gizlilik: neyi ne zaman onayladığını gör, her metni İngilizce veya Türkçe oku ve sağlık verisi açık rızanı geri al",
+      "Hesabı sil artık girişini ve tüm verilerini kalıcı olarak kaldırır (onaylamak için yaz, istersen önce dışa aktar). “Tüm verileri sil” hesabı korur",
+      "Kubat, Kullanım Koşulları'nı kabul etmeni ve sağlık verilerin için açık rıza vermeni bir kez ister. Kayıt sırasında doğum yılın sorulur (yalnızca 18+)",
+      "İlk Yapay zekâ ile kaydet'ten önce tam olarak neyin gönderildiğini görürsün: yalnızca öğün metni",
+      "Egzersiz resimleri artık Kubat'ın kendi çizimleri; yeni adım adım talimatlarla",
+      "Profil → Hakkında sağlık uyarısını ve açık kaynak lisanslarını gösterir. Kaloriyi güvenli alt sınırın altına ayarlarsan bir uyarı çıkar",
+    ],
+  },
+  '2026-11-21.12': {
+    title: "Daha güvenli hesap ve veriler",
+    notes: [
+      "Yeni hesaplar e-postalarını 6 haneli bir kodla doğrular ve şifreler artık en az 8 karakter olmalı (güç ipucuyla)",
+      "Çıkış yapmak artık Kubat'ın telefonda sakladığı her şeyi temizler; aynı telefonda başka bir hesap giriş yaparsa verilerini asla göremez",
+      "Yapay zekâ ile kaydet yalnızca öğün metnini gönderir, cevabı kullanmadan önce kontrol eder ve günlük bir sınırı vardır",
+      "Arka planda: verilerinin yalnızca senin tarafından okunabilmesi için daha sıkı veritabanı kuralları",
+    ],
+  },
+  '2026-11-21.11': {
+    title: "Mürekkep ve Nane, Gece Yarısı Limonu",
+    notes: [
+      "Seçtiklerin artık Kubat'ın renkleri: açık temada Mürekkep ve Nane, koyu temada Gece Yarısı Limonu",
+      "Açık: temiz, beyaza yakın zemin, siyah düğmeler ve kaloriler için nane yeşili",
+      "Koyu: antrenman sırasında kolayca görülen elektrik limon yeşiliyle siyaha yakın zemin",
+      "Açık ve koyu arasında Profil → Tercihler → Tema'dan geçiş yap",
+      "Tekrar karşılaştırmak istersen palet önizlemesi şimdilik Tercihler'de duruyor",
+    ],
+  },
+  '2026-11-21.10': {
+    title: "10 yeni renk paletini dene",
+    notes: [
+      "Geçici: Profil → Tercihler → Paletler (önizleme) 10 yeni görünüm içerir: 7 açık ve 3 koyu",
+      "Her palet kendi renkleriyle gösterilir. Birine dokun, tüm uygulama anında değişir",
+      "Açık: Mercan Resifi, İskandinav Ayazı, Matcha, Şeftali ve Erik, Narenciye, Mürekkep ve Nane, Çöl Kili",
+      "Koyu: Gece Yarısı Limonu, Derin Okyanus, Kor Gecesi",
+      "En sevdiğin açık ve koyu paleti seç ve Claude'a söyle. Diğerleri kaldırılacak",
+    ],
+  },
+  '2026-11-21.9': {
+    title: "Taze yeni görünüm: Yulaf ve Menekşe",
+    notes: [
+      "Kubat artık varsayılan olarak açık; sıcak yulaf rengi arka planlar ve ana düğmeler için cesur bir menekşe. Koyu tema da aynı dokunuşu aldı (Profil → Tercihler'den değiştir)",
+      "Her kategorinin her yerde kendi rengi var: kalori menekşe, protein ahududu, karbonhidrat bal, yağ camgöbeği, su mavi, antrenman turuncu",
+      "Önemli kartlar hafifçe renklendirildi: kalori, su ve haftalık antrenmanların",
+      "Bir bakışta okunması kolay, daha büyük ve kalın sayılar",
+      "Kurulum ve koşu ekranları yeni stile uyuyor",
+    ],
+  },
+  '2026-11-21.8': {
+    title: "Hedeflerin, senin yolun",
+    notes: [
+      "Yeni Hedefler ekranı (Profil → Hedefler): kalori, protein, karbonhidrat, yağ (kalori yüzdesiyle), su, hedef kilo ve hız, haftalık antrenman",
+      "Önerilen değerler her hedefin yanında Kullan ve Önerilene sıfırla ile kalır",
+      "Kalorini değiştirince Kubat makrolarını aynı dağılımla yeniden ölçeklemeyi önerir",
+      "Neyin hedefte sayılacağını ve iki su düğmenin boyutunu ayarla",
+      "Halkalar, çubuklar, takvim noktaları ve Antrenmanlar sekmesi hedeflerini izler",
+    ],
+  },
+  '2026-11-21.7': {
+    title: "Öğünleri doğrudan Bugün'den kaydet",
+    notes: [
+      "Bugün'de önerilen antrenman yerine artık bir Öğün kaydet kartı var",
+      "Günün bu saatine uygun öğünü ve şimdiye kadar ona kaydettiklerini gösterir",
+      "Tek dokunuşla besin ara, yapay zekâ istemini kopyala veya (Premium) Yapay zekâ ile kaydet",
+      "Son öğününü tek dokunuşla tekrarla; düzenlemek için kayıtlı bir öğüne dokun",
+      "Devam eden bir antrenman, sekmelerin üstündeki çubukta hâlâ bir dokunuş uzakta",
+    ],
+  },
+  '2026-11-21.6': {
+    title: "Daha sakin, daha hızlı bir Kubat",
+    notes: [
+      "Yeni görünüm: daha sakin renkler, tek vurgu rengi, küçük birimli büyük ve net sayılar ve her yerde tek simge seti",
+      "Antrenmanlar: her set geçen sefer kaldırdığını gösterir. Bir seti işaretle, dinlenme zamanlayıcısı kendiliğinden başlar; altta −15 / +15 / Atla",
+      "Antrenman başlığı her zaman süre, hacim ve setleri gösterir. Küçültmek için oka dokun: uygulamayı kullanırken sekmelerin üstündeki çubukta kalır",
+      "Süre, hacim, set ve kişisel rekorlarla yeni antrenman özeti",
+      "Besin kaydı aramayla başlar: üstte son ve sık öğünler, yalnızca kalori ve makrolar için Hızlı ekle, yapay zekâ seçenekleri bir dokunuş uzakta",
+      "Sayılar hizalanır ve artık zıplamaz; büyük sayılar büyük sistem yazısında da okunaklı kalır",
+    ],
+  },
+  '2026-11-21.5': {
+    title: "Premium: Yapay zekâ ile kaydet",
+    notes: [
+      "Premium üyeler yeni bir Yapay zekâ ile kaydet düğmesi alır: öğünü anlat, makrolar hemen gelsin",
+      "Bir şey kaydedilmeden önce her şeyi gözden geçirme ekranında yine sen kontrol edersin",
+      "Yapay zekâ istemini kopyalamak herkes için ücretsiz kalır",
+      "Premium etkinken profilinde küçük bir Premium rozeti görünür",
+    ],
+  },
+  '2026-11-21.4': {
+    title: "Verilerini dışa aktar",
+    notes: [
+      "Profil'de yeni: Verilerin → Verilerimi dışa aktar",
+      "Kaydettiğin her şeyi içeren tek bir dosya oluşturur: antrenmanlar, setler, şablonlar, öğünler, besinler, su, tartımlar ve ölçüler",
+      "Drive'a, e-postaya veya sohbete paylaş ya da dosyayı doğrudan telefonundaki bir klasöre kaydet",
+      "Henüz senkronize edilmemiş değişiklikler de dahil",
+    ],
+  },
+  '2026-11-21.3': {
+    title: "Daha hızlı yapay zekâ öğün kaydı",
+    notes: [
+      "Yapay zekâ istemini mi kopyaladın? Döndüğünde Kubat cevabı panondan okuyup gözden geçirme ekranını senin için açabilir",
+      "Kubat panoyu okumadan önce bir kez sorar — İzin ver, Şimdi değil veya Asla'yı seç",
+      "Yalnızca geçerli bir öğün cevabı kullanılır; panodaki diğer her şeye dokunulmaz",
+      "İstediğin zaman Profil → Tercihler'den aç veya kapat",
+    ],
+  },
+  '2026-11-21.2': {
+    title: "Daha kolay su, kendi hedeflerin, hazır antrenmanlar",
+    notes: [
+      "Suyu Küçük bardak ve Büyük bardak düğmeleriyle kaydet — veya istediğin miktarı yazmak için Özel'e dokun",
+      "Kendi kalori, protein, karbonhidrat, yağ ve su hedeflerini belirle — önerilen değerler yanlarında görünmeye devam eder",
+      "Fikrini mi değiştirdin? “Kullan”a veya “Tümünü önerilene sıfırla”ya dokun",
+      "Antrenmanlar'da yeni İtme, Çekme ve Bacak antrenman şablonları seni bekliyor",
+    ],
+  },
+  '2026-11-21.1': {
+    title: "Daha akıcı kurulum",
+    notes: [
+      "Hedefini ve aktiviteni seçmek artık zıplamak yerine akıcı şekilde kayıyor",
+      "Daha sakin cetveller: sürekli titreşim yerine birkaç adımda bir hafif tık",
+      "Cetveller canlandı: çizgiler merkezden geçerken büyür ve kaydırırken sayı parlar",
+      "Boy ve kilo ayarlarken yaşını ve BMI aralığını gösteren yeni canlı özet",
+      "Erkek / kadın için akıcı kayar anahtar",
+    ],
+  },
+  '2026-11-20.10': {
+    title: "Cilalar ve düzeltmeler",
+    notes: [
+      "Klavye artık sayfalardaki, formlardaki ve girişteki metin kutularını kapatmıyor",
+      "Bugün ve Beslenme gece yarısından sonra kendiliğinden yeni güne geçiyor",
+      "Takvimden öğün düzenleme çalışıyor; silmek için kaydırmak artık günü değiştirmiyor",
+      "Küçük ekranlara daha iyi uyum: uzun adlar ve istatistikler artık kesilmiyor",
+      "“Yenilikler” artık son güncellemenden beri kaçırdığın her şeyi gösteriyor",
+    ],
+  },
+  '2026-11-20.9': {
+    title: "Besin kaydı artık harika hissettiriyor",
+    notes: [
+      "Yapay zekâ cevabını yapıştırınca kısa bir “öğünün okunuyor…” anı, sonra öğelerin tek tek beliriyor",
+      "Öğün kaydederken kart öğün yerine uçuyor ve düğme onay işaretine dönüşüyor",
+      "“Kalan kcal” bir kilometre sayacı gibi dönüyor ve hedefe ulaşınca halka parlıyor",
+      "Her +250 ml'de bir su bardağı doluyor — ve hedefe ulaşınca su sıçratıyor",
+      "Bir öğünü silmek için sola kaydır (Geri al ile); yeniden kaydedilen öğünler halkana doğru “+520 kcal” olarak süzülüyor",
+    ],
+  },
+  '2026-11-20.8': {
+    title: "Takvim",
+    notes: [
+      "Yeni takvim: her günün antrenman, beslenme ve tartımlarını bir bakışta gör",
+      "Yeşil nokta = kalori hedefte, kehribar = fazla veya eksik, mor = tartım veya ölçü",
+      "Kaydettiğin her şeyi görmek için herhangi bir güne dokun — ve o güne öğün, su, kilo veya geçmiş bir antrenman ekle",
+      "Bugün ekranındaki tarihten aç veya hafta şeridinde bir güne basılı tut",
+      "Aylık özet: antrenmanlar, hedefteki günler ve kilo değişimi",
+    ],
+  },
+  '2026-11-20.7': {
+    title: "Kişisel planın",
+    notes: [
+      "Yeni hızlı kurulum: birkaç eğlenceli soruyu cevapla, Kubat kalori, makro ve su hedeflerini oluştursun",
+      "Boy ve kilo için cetvelleri kaydır — yazmana gerek yok",
+      "Hızını seçerken hedef kilona ne zaman ulaşacağını gör",
+      "Sonra bir şeyi değiştirmek mi istiyorsun? Profil → Kurulumu yeniden yap",
+    ],
+  },
+  '2026-11-20.6': {
+    title: "Yepyeni bir Profil",
+    notes: [
+      "Profilin yenilendi: büyük profil resmi, bir bakışta istatistiklerin ve daha temiz bir ayar düzeni",
+      "Adını değiştirmek için ona dokun — Bugün'deki selamlamada görünür",
+      "Yeni: vücut ölçülerini kaydet (bel, göğüs, kalça, kol, uyluk, boyun, vücut yağı) ve eğilimlerini izle",
+      "Ölçü grafikleri İlerleme → Vücut'ta da görünür",
+      "Günlük hedefler artık mini halkalar olarak gösteriliyor — değiştirmek için Düzenle'ye dokun",
+    ],
+  },
+  '2026-11-20.5': {
+    title: "Taze yeni görünüm",
+    notes: [
+      "Yeni Bugün ekranı: kalorin, antrenmanın, suyun, kilon ve serin bir bakışta",
+      "Hızlı kayıt için + düğmeli yeni yüzen gezinme çubuğu (antrenman, öğün, tartım, su)",
+      "Vücut, güç ve beslenme grafikleriyle yeni İlerleme sekmesi — değerleri görmek için bir grafiğe dokun veya sürükle",
+      "Profil artık Bugün ekranındaki profil resminden açılıyor",
+      "Daha akıcı animasyonlar, yeni yazı tipi ve her yerde daha temiz kart tasarımı",
+    ],
+  },
+};

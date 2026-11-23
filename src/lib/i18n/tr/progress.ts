@@ -72,4 +72,8 @@ export const PROGRESS: Record<string, string> = {
   "On target (±{pct}%)": "Hedefte (±%{pct})",
   "/ {n} days": "/ {n} gün",
   "last 31 days": "son 31 gün",
+  "1W": "1H",
+  "1M": "1A",
+  "3M": "3A",
+  "1Y": "1Y",
 };

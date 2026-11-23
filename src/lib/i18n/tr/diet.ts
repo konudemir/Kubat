@@ -182,4 +182,5 @@ export const DIET: Record<string, string> = {
   "Your session expired. Sign out and back in, then try again.": "Oturumunun süresi doldu. Çıkış yapıp tekrar giriş yap, sonra yeniden dene.",
   "The AI couldn’t estimate this meal. Try describing it differently.": "Yapay zekâ bu öğünü tahmin edemedi. Farklı şekilde anlatmayı dene.",
   "No connection. Try again when you’re online, or use Copy AI prompt.": "Bağlantı yok. Çevrimiçi olduğunda tekrar dene ya da yapay zekâ istemini kopyala.",
+  "Deleted {name}": "{name} silindi",
 };
