@@ -148,7 +148,7 @@ export function SetRow({
         width={SET_COLS.weight}
         value={w}
         done={set.done}
-        accessibilityLabel={cols.left === 'added' ? `Added weight in ${unit}` : `Weight in ${unit}`}
+        accessibilityLabel={cols.left === 'added' ? t('Added weight in {unit}', { unit }) : t('Weight in {unit}', { unit })}
         placeholder={prev?.weight_kg ? trimNumber(weightToDisplay(prev.weight_kg, unit), 1) : cols.left === 'added' ? '+0' : '0'}
         onChangeText={(tv) => {
           setW(tv);

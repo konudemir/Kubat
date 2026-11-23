@@ -37,4 +37,7 @@ export const ONBOARDING: Record<string, string> = {
   "(kept at a safe pace)": "(güvenli bir hızda tutuldu)",
   "{diff} kcal over your daily burn of {maint} — about {rate} gained each week, mostly muscle if you train": "Günlük {maint} kcal yakımının {diff} kcal üstünde — her hafta yaklaşık {rate} artış, antrenman yaparsan çoğu kas",
   "(kept at a lean pace)": "(yağsız bir hızda tutuldu)",
+  "How active is a normal day, {name}?": "Normal bir günün ne kadar hareketli, {name}?",
+  "What’s your goal, {name}?": "Hedefin ne, {name}?",
+  "Your plan, {name}": "Planın, {name}",
 };

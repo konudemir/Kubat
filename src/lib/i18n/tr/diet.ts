@@ -183,4 +183,8 @@ export const DIET: Record<string, string> = {
   "The AI couldn’t estimate this meal. Try describing it differently.": "Yapay zekâ bu öğünü tahmin edemedi. Farklı şekilde anlatmayı dene.",
   "No connection. Try again when you’re online, or use Copy AI prompt.": "Bağlantı yok. Çevrimiçi olduğunda tekrar dene ya da yapay zekâ istemini kopyala.",
   "Deleted {name}": "{name} silindi",
+  "Taken {when}": "Alındı · {when}",
+  "Tap when taken {when}": "Aldığında dokun · {when}",
+  "Per serving: {serving}": "Porsiyon başına: {serving}",
+  "Show all {n}": "Tümünü göster ({n})",
 };

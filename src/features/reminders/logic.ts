@@ -7,6 +7,7 @@
 import type { DailyReminder, ReminderAsk, WaterReminder } from '@/lib/settings';
 import { WEIGH_IN_TIP_SHORT } from './copy';
 import { t } from '@/lib/i18n';
+import { trimNumber } from '@/lib/units';
 
 export const PLAN_DAYS = 3;
 export const ID_PREFIX = 'kubat-rem-';
@@ -52,7 +53,7 @@ export function planReminders(i: ReminderInput): PlannedReminder[] {
     }
     if (i.creatine.enabled && !(d === 0 && i.creatineTakenToday)) {
       const tv = at(i.now, d, i.creatine.hour, i.creatine.minute);
-      out.push({ id: `${ID_PREFIX}creatine-${dayKey(tv)}`, at: tv, kind: 'creatine', title: t('Creatine'), body: i.creatineDoseG ? `Take your ${i.creatineDoseG} g and tap it off in Kubat.` : t('Take your creatine and tap it off in Kubat.') });
+      out.push({ id: `${ID_PREFIX}creatine-${dayKey(tv)}`, at: tv, kind: 'creatine', title: t('Creatine'), body: i.creatineDoseG ? t('Take your {dose} g and tap it off in Kubat.', { dose: trimNumber(i.creatineDoseG, 1) }) : t('Take your creatine and tap it off in Kubat.') });
     }
     if (i.water.enabled && !(d === 0 && i.waterMlToday >= i.waterGoalMl)) {
       for (const h of waterHours(i.water)) {

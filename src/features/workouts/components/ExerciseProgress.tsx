@@ -64,7 +64,7 @@ export function ExerciseProgress({ tracking, history, units }: { tracking: Track
   const y = (s: HistoryRow) =>
     tracking === 'duration' ? (s.duration_seconds ?? 0) / 60 : tracking === 'cardio' ? (s.distance_m ? distanceToDisplay(s.distance_m, units.distance) : (s.duration_seconds ?? 0) / 60) : (s.reps ?? 0);
   const chartTitle =
-    tracking === 'duration' ? t('Longest hold per workout (min)') : tracking === 'cardio' ? `Longest distance per workout (${units.distance})` : t('Most reps in a set per workout');
+    tracking === 'duration' ? t('Longest hold per workout (min)') : tracking === 'cardio' ? t('Longest distance per workout ({unit})', { unit: units.distance }) : t('Most reps in a set per workout');
   return (
     <>
       <Row gap={spacing.md}>

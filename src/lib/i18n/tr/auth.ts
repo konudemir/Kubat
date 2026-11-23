@@ -39,4 +39,6 @@ export const AUTH: Record<string, string> = {
   "Strong password.": "Güçlü şifre.",
   "Password must be at least {n} characters.": "Şifre en az {n} karakter olmalı.",
   "That password is too easy to guess. Try a longer one with numbers or symbols.": "Bu şifre çok kolay tahmin edilir. Rakam veya sembollerle daha uzun bir tane dene.",
+  "We sent a code to {email}.": "{email} adresine bir kod gönderdik.",
+  "We’ll email you a reset code.": "Sana e-postayla bir sıfırlama kodu göndereceğiz.",
 };

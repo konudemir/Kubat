@@ -124,7 +124,7 @@ export function FoodSearch({ day, slot }: { day: string; slot: MealSlot }) {
       <PortionSheet
         key={portion?.key ?? 'none'}
         title={portion?.name ?? ''}
-        subtitle={portion && 'food' in portion.ref ? `Per serving: ${portion.ref.food.serving}` : t('Saved meal')}
+        subtitle={portion && 'food' in portion.ref ? t('Per serving: {serving}', { serving: portion.ref.food.serving }) : t('Saved meal')}
         base={base}
         onClose={() => setPortion(null)}
         onLog={(mult) => {

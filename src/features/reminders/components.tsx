@@ -42,7 +42,7 @@ export function DailyReminderRow({ kind, icon, title }: { kind: 'weighReminder' 
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
         <View style={{ flex: 1 }}>
-          <ListItem icon={icon} title={title} subtitle={r.enabled ? `Every day at ${formatTime(r.hour, r.minute)} · tap to change` : t('Off')} chevron={false} onPress={r.enabled ? () => setPick(true) : undefined} />
+          <ListItem icon={icon} title={title} subtitle={r.enabled ? t('Every day at {time} · tap to change', { time: formatTime(r.hour, r.minute) }) : t('Off')} chevron={false} onPress={r.enabled ? () => setPick(true) : undefined} />
         </View>
         <Switch
           value={r.enabled}

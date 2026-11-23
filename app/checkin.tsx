@@ -71,7 +71,7 @@ export default function CheckinScreen() {
               {formatShortDate(fromDay(weekStart))} – {formatShortDate(fromDay(weekEnd))}
             </Text>
             <Text size="xs" color="textSecondary">
-              {isCurrent ? `This week so far · ${c.daysElapsed} of 7 days` : t('Monday to Sunday')}
+              {isCurrent ? t('This week so far · {n} of 7 days', { n: c.daysElapsed }) : t('Monday to Sunday')}
             </Text>
           </View>
           <IconButton icon="chevron-right" label={t('Next week')} disabled={isCurrent} onPress={() => setWeekStart(addDays(weekStart, 7))} />

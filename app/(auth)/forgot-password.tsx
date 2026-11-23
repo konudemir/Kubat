@@ -52,7 +52,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <AuthShell title={t('Reset password')} subtitle={sent ? `We sent a code to ${email}.` : "We'll email you a reset code."}>
+    <AuthShell title={t('Reset password')} subtitle={sent ? t('We sent a code to {email}.', { email }) : t('We’ll email you a reset code.')}>
       <Input label={t('Email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" editable={!sent} />
       {sent ? (
         <>

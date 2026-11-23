@@ -76,4 +76,5 @@ export const PROGRESS: Record<string, string> = {
   "1M": "1A",
   "3M": "3A",
   "1Y": "1Y",
+  "This week so far · {n} of 7 days": "Bu hafta şimdiye kadar · 7 günün {n} tanesi",
 };

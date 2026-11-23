@@ -196,4 +196,6 @@ export const PROFILE: Record<string, string> = {
   "{n} weigh-in": "{n} tartım",
   "{n} measurement": "{n} ölçü",
   "{n} run": "{n} koşu",
+  "Every day at {time} · tap to change": "Her gün {time} · değiştirmek için dokun",
+  "Take your {dose} g and tap it off in Kubat.": "{dose} g kreatinini al ve Kubat'ta işaretle.",
 };

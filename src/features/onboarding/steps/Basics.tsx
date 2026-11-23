@@ -67,7 +67,7 @@ const GOALS: { value: Goal; title: string; sub: string; icon: 'flame' | 'swap' |
 export function GoalStep({ name, value, onPick }: { name: string; value: Goal | null; onPick: (g: Goal) => void }) {
   return (
     <View style={{ gap: spacing.xl }}>
-      <StepTitle title={name ? `What’s your goal, ${name}?` : t('What’s your goal?')} />
+      <StepTitle title={name ? t('What’s your goal, {name}?', { name }) : t('What’s your goal?')} />
       <View style={{ gap: spacing.md }}>
         {GOALS.map((g, i) => (
           <ChoiceCard key={g.value} index={i} icon={g.icon} title={g.title} subtitle={g.sub} selected={value === g.value} onPress={() => onPick(g.value)} tint={g.value === 'lose' ? 'warning' : g.value === 'gain' ? 'accent' : 'success'} />
@@ -87,7 +87,7 @@ const ACTIVITIES: { value: Activity; title: string; sub: string; icon: 'monitor'
 export function ActivityStep({ name, value, onPick }: { name: string; value: Activity | null; onPick: (a: Activity) => void }) {
   return (
     <View style={{ gap: spacing.xl }}>
-      <StepTitle title={name ? `How active is a normal day, ${name}?` : t('How active is a normal day?')} />
+      <StepTitle title={name ? t('How active is a normal day, {name}?', { name }) : t('How active is a normal day?')} />
       <View style={{ gap: spacing.md }}>
         {ACTIVITIES.map((a, i) => (
           <ChoiceCard key={a.value} index={i} icon={a.icon} title={a.title} subtitle={a.sub} selected={value === a.value} onPress={() => onPick(a.value)} />

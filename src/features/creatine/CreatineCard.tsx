@@ -9,7 +9,7 @@ import { trimNumber } from '@/lib/units';
 import { icon, radius, spacing, useTheme } from '@/theme';
 import { setCreatineTaken, useCreatineLogs } from './api';
 import { CreatineSetupSheet } from './CreatineSetupSheet';
-import { t } from '@/lib/i18n';
+import { localeTag, t } from '@/lib/i18n';
 
 /**
  * Small Diet-tab card: tap = taken on this day, tap again = undo.
@@ -29,7 +29,7 @@ export function CreatineCard({ day = today() }: { day?: string }) {
     else haptic.success();
   };
 
-  const label = day === today() ? 'today' : formatDayLabel(day);
+  const label = day === today() ? t('today') : formatDayLabel(day).toLocaleLowerCase(localeTag());
   return (
     <>
       <Card
@@ -40,7 +40,7 @@ export function CreatineCard({ day = today() }: { day?: string }) {
         <View style={{ flex: 1 }}>
           <Text weight="semibold">{t('Creatine')}</Text>
           <Text size="xs" color="textSecondary" numberOfLines={1}>
-            {!setup.setupDone ? t('Tap to set up') : taken ? `Taken ${label}${dose ? ` · ${dose}` : ''}` : `Tap when taken ${label}${dose ? ` · ${dose}` : ''}`}
+            {!setup.setupDone ? t('Tap to set up') : taken ? `${t('Taken {when}', { when: label })}${dose ? ` · ${dose}` : ''}` : `${t('Tap when taken {when}', { when: label })}${dose ? ` · ${dose}` : ''}`}
           </Text>
         </View>
         <View

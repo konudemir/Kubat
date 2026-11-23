@@ -55,7 +55,7 @@ export function PlanStep({ name, plan, explanation, waterUnit }: { name: string;
     <View style={{ gap: spacing.lg }}>
       <Animated.View entering={enterUp()} style={{ gap: spacing.xs }}>
         <Text size="xl" weight="bold">
-          {name ? `Your plan, ${name}` : t('Your plan')}
+          {name ? t('Your plan, {name}', { name }) : t('Your plan')}
         </Text>
         <Text color="textSecondary">{explanation}</Text>
       </Animated.View>

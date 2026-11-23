@@ -254,4 +254,8 @@ export const WORKOUTS: Record<string, string> = {
   "Finish workout?": "Antrenman bitirilsin mi?",
   "{n} unfinished sets will be dropped.": "{n} bitmemiş set çıkarılacak.",
   "Couldn’t save the workout. Try again.": "Antrenman kaydedilemedi. Tekrar dene.",
+  "Longest distance per workout ({unit})": "Antrenman başına en uzun mesafe ({unit})",
+  "Added weight in {unit}": "Ek ağırlık ({unit})",
+  "Weight in {unit}": "Ağırlık ({unit})",
+  "Time for your next set of {name}.": "{name} için sıradaki setin zamanı.",
 };

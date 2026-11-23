@@ -54,7 +54,7 @@ export function MicrosCard({ items }: { items: readonly Pick<MealEntryItemRow, '
           accessibilityRole="button"
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center', opacity: pressed ? motion.pressedOpacity : 1 })}>
           <Text size="sm" weight="medium" color="textSecondary">
-            {open ? t('Show less') : `Show all ${rows.length}`}
+            {open ? t('Show less') : t('Show all {n}', { n: rows.length })}
           </Text>
           <Icon name={open ? 'chevron-up' : 'chevron-down'} size={icon.sm} tone="textSecondary" />
         </Pressable>
