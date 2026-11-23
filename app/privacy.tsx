@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { Card, Label, ListItem, Rows, Screen, Text } from '@/components';
 import { useConsents, withdrawHealthConsent } from '@/features/legal/api';
+import { versionLabel } from '@/features/legal/display';
 import { legalLang, lt } from '@/features/legal/lang';
 import { CURRENT_VERSIONS, type ConsentRecord, type ConsentType } from '@/features/legal/logic';
 import { deleteAllMyData } from '@/features/profile/account';
@@ -40,7 +41,7 @@ export default function PrivacyScreen() {
     const r: ConsentRecord | undefined = status?.latest[t];
     if (!r) return lt(lang, 'notYet');
     if (r.action === 'withdrawn') return lt(lang, 'withdrawnOn', { date: when(r.created_at, lang) });
-    const base = lt(lang, r.action === 'accepted' ? 'acceptedOn' : 'acknowledgedOn', { date: when(r.created_at, lang), version: r.document_version });
+    const base = lt(lang, r.action === 'accepted' ? 'acceptedOn' : 'acknowledgedOn', { date: when(r.created_at, lang), version: versionLabel(r.document_version, lang) });
     return r.document_version === CURRENT_VERSIONS[t] ? base : `${base} · ${lt(lang, 'outdated')}`;
   };
 
@@ -55,14 +56,14 @@ export default function PrivacyScreen() {
   };
 
   const deleteData = async () => {
-    if (!(await confirm(lt(lang, 'deleteAllData'), lt(lang, 'deleteAllDataSub'), 'Delete'))) return;
-    if (!(await confirm('Are you absolutely sure?', 'Last chance.', 'Delete everything'))) return;
+    if (!(await confirm(lt(lang, 'deleteAllData'), lt(lang, 'deleteAllDataSub'), lt(lang, 'deleteConfirm')))) return;
+    if (!(await confirm(lt(lang, 'deleteAllSureTitle'), lt(lang, 'deleteAllSureBody'), lt(lang, 'deleteAllSureConfirm')))) return;
     setBusy(true);
     try {
       await deleteAllMyData();
-      toast.success('All your data was deleted');
-    } catch (e) {
-      toast.error(`Delete failed: ${e instanceof Error ? e.message : String(e)}`);
+      toast.success(lt(lang, 'deleteAllDone'));
+    } catch {
+      toast.error(lt(lang, 'deleteAllFailed'));
     } finally {
       setBusy(false);
     }

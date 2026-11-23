@@ -10,7 +10,7 @@ title: KVKK Aydınlatma Metni ve Gizlilik Bildirimi
 
 Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi ve Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ kapsamında hazırlanmıştır. AB'de bulunan kullanıcılar için Avrupa Birliği Genel Veri Koruma Tüzüğü (GDPR) kapsamındaki bilgileri de içerir.
 
-Son güncelleme: [TARİH]. Sürüm: 2026-11-21-draft.
+Son güncelleme: [TARİH]. Sürüm: 2026-11-21 (taslak).
 
 ## 1. Veri sorumlusu
 
@@ -28,7 +28,7 @@ Hesap verileri
 
 Profilinize girdiğiniz veriler
 - Görünen ad (isteğe bağlı).
-- Doğum yılı (yalnızca yıl, tam doğum tarihi asla alınmaz), cinsiyet, boy, hedef, hedef kilo, hedef hızı ve aktivite düzeyi.
+- Doğum yılı (yalnızca yıl, tam doğum tarihi asla alınmaz), cinsiyet, boy, hedef, hedef kilo, haftalık kilo değişim hızı ve aktivite düzeyi.
 - Ayarlar: birimler, tema, günlük kalori, makro ve su hedefleri, dinlenme süresi, haftalık antrenman hedefi.
 - Onay kayıtlarınız: hangi metin sürümünü ne zaman ve hangi uygulama sürümünden onayladığınız.
 

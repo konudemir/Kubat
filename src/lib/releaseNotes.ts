@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-23.1',
+    title: 'Cleaner English and Turkish texts',
+    notes: [
+      'Legal screens and documents are now fully in one language: no Turkish words in English and no English in Turkish',
+      'On a Turkish phone, deleting your account asks you to type SİL instead of DELETE',
+      'Deleting all your data now asks and confirms in your phone’s language',
+      'Document versions read “draft” in English and “taslak” in Turkish',
+      'The account deletion web page shows one language at a time, with a switch',
+    ],
+  },
+  {
     label: '2026-11-22.6',
     title: 'Smarter workouts, vitamins, reminders and a weekly check-in',
     notes: [

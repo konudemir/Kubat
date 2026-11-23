@@ -8,9 +8,9 @@ title: Privacy Notice
 
 # Privacy Notice
 
-This notice explains what personal data Kubat processes, why, on which legal basis, who helps us process it, where it is stored, how long we keep it and what your rights are. It is written to meet the EU General Data Protection Regulation (GDPR) and the Turkish Personal Data Protection Law No. 6698 (KVKK). The Turkish version is the KVKK Aydınlatma Metni.
+This notice explains what personal data Kubat processes, why, on which legal basis, who helps us process it, where it is stored, how long we keep it and what your rights are. It is written to meet the EU General Data Protection Regulation (GDPR) and the Turkish Personal Data Protection Law No. 6698 (KVKK). The Turkish version of this notice is also the information notice required by Article 10 of KVKK.
 
-Last updated: [DATE]. Version: 2026-11-21-draft.
+Last updated: [DATE]. Version: 2026-11-21 (draft).
 
 ## 1. Who is responsible (data controller)
 
@@ -18,7 +18,7 @@ Last updated: [DATE]. Version: 2026-11-21-draft.
 - Address: [POSTAL ADDRESS]
 - Email for privacy requests: [PRIVACY CONTACT EMAIL]
 - EU representative (GDPR Art. 27), if required: [NAME AND ADDRESS, OR "not appointed" WITH REASON]
-- KVKK data controller registry (VERBİS) number, if registered: [NUMBER OR "not registered" WITH REASON]
+- Turkish Data Controllers' Registry (VERBIS) number, if registered: [NUMBER OR "not registered" WITH REASON]
 
 ## 2. What data we process
 
@@ -99,7 +99,7 @@ In the app you can do most of this yourself:
 
 For anything else write to [PRIVACY CONTACT EMAIL]. We answer within 30 days (KVKK) / one month (GDPR).
 
-Complaints: under KVKK you must first apply to us; if we reject your request, do not answer within 30 days or you are not satisfied, you can complain to the Personal Data Protection Authority (Kişisel Verileri Koruma Kurumu, www.kvkk.gov.tr). If you are in the EU/EEA you can complain to the data protection authority of your country of residence or work.
+Complaints: under KVKK you must first apply to us; if we reject your request, do not answer within 30 days or you are not satisfied, you can complain to the Turkish Personal Data Protection Board (www.kvkk.gov.tr) within 30 days of learning the answer, and in any case within 60 days of your application. If you are in the EU/EEA you can complain to the data protection authority of your country of residence or work.
 
 ## 8. Security
 

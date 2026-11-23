@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Screen, Segmented, Text } from '@/components';
 import { LegalMarkdown } from '@/features/legal/components/LegalMarkdown';
 import { LEGAL_DOCS, LEGAL_DOC_IDS } from '@/features/legal/data/documents.generated';
+import { versionLabel } from '@/features/legal/display';
 import { legalLang, lt } from '@/features/legal/lang';
 import type { LegalLang } from '@/features/legal/types';
 
@@ -16,7 +17,7 @@ export default function LegalDocument() {
     return (
       <Screen>
         <Stack.Screen options={{ title: '' }} />
-        <Text>Not found</Text>
+        <Text>{lt(lang, 'notFound')}</Text>
       </Screen>
     );
   }
@@ -32,7 +33,7 @@ export default function LegalDocument() {
         ]}
       />
       <Text size="xs" color="textMuted">
-        {lt(lang, 'language')}: {lang === 'en' ? 'English' : 'Türkçe'} · v{doc.version}
+        {lt(lang, 'language')}: {lang === 'en' ? 'English' : 'Türkçe'} · {lt(lang, 'version', { version: versionLabel(doc.version, lang) })}
       </Text>
       <LegalMarkdown body={doc[lang].body} />
     </Screen>

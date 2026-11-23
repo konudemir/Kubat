@@ -8,7 +8,7 @@ title: Terms of Use
 
 # Terms of Use
 
-These terms apply to the Kubat app and its related services ("Kubat"), provided by [CONTROLLER NAME], [ADDRESS] ("we"). By creating an account you accept them. Last updated: [DATE]. Version: 2026-11-21-draft.
+These terms apply to the Kubat app and its related services ("Kubat"), provided by [CONTROLLER NAME], [ADDRESS] ("we"). By creating an account you accept them. Last updated: [DATE]. Version: 2026-11-21 (draft).
 
 ## 1. Who can use Kubat
 
@@ -48,7 +48,7 @@ You can delete your account at any time in Profile → Privacy → Delete accoun
 
 ## 10. Governing law and disputes
 
-[GOVERNING LAW PLACEHOLDER, e.g. the laws of the Republic of Turkey; competent courts and consumer arbitration committees (Tüketici Hakem Heyetleri) / courts of the consumer's residence.] If you are a consumer in the EU, you also keep the protection of the mandatory laws of your country of residence.
+[GOVERNING LAW PLACEHOLDER, e.g. the laws of the Republic of Turkey; for consumer disputes, the consumer arbitration committees within the statutory monetary limits and the courts of the consumer's place of residence.] If you are a consumer in the EU, you also keep the protection of the mandatory laws of your country of residence.
 
 ## 11. Contact
 

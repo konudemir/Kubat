@@ -8,7 +8,7 @@ title: Kullanım Koşulları
 
 # Kullanım Koşulları
 
-Bu koşullar, [VERİ SORUMLUSUNUN ADI], [ADRES] ("biz") tarafından sunulan Kubat uygulaması ve ilgili hizmetler ("Kubat") için geçerlidir. Hesap oluşturarak bu koşulları kabul etmiş olursunuz. Son güncelleme: [TARİH]. Sürüm: 2026-11-21-draft.
+Bu koşullar, [VERİ SORUMLUSUNUN ADI], [ADRES] ("biz") tarafından sunulan Kubat uygulaması ve ilgili hizmetler ("Kubat") için geçerlidir. Hesap oluşturarak bu koşulları kabul etmiş olursunuz. Son güncelleme: [TARİH]. Sürüm: 2026-11-21 (taslak).
 
 ## 1. Kimler kullanabilir
 

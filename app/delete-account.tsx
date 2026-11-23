@@ -4,13 +4,14 @@ import { useState } from 'react';
 import { Button, Card, Input, Screen, Text } from '@/components';
 import { ExportSheet } from '@/features/export/ExportSheet';
 import { deleteAccount } from '@/features/legal/api';
+import { deleteWordMatches } from '@/features/legal/display';
 import { legalLang, lt } from '@/features/legal/lang';
 import { useQueue } from '@/lib/queue/store';
 import { toast } from '@/lib/toast';
 import { spacing } from '@/theme';
 
 /**
- * Permanent account deletion: export first (offered), type DELETE, then the
+ * Permanent account deletion: export first (offered), type DELETE (Turkish: SİL), then the
  * delete-account Edge Function removes every row and the auth user; this
  * device is cleared and signed out.
  */
@@ -21,7 +22,8 @@ export default function DeleteAccountScreen() {
   const [error, setError] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const pending = useQueue((s) => s.ops.length);
-  const ready = typed.trim() === 'DELETE';
+  const word = lt(lang, 'deleteWord');
+  const ready = deleteWordMatches(typed, lang);
 
   const run = async () => {
     if (!ready || busy) return;
@@ -43,7 +45,7 @@ export default function DeleteAccountScreen() {
       <Text>{lt(lang, 'deleteIntro')}</Text>
       <Button title={lt(lang, 'deleteExportFirst')} icon="download" variant="secondary" onPress={() => setExportOpen(true)} />
       <Card style={{ gap: spacing.md }}>
-        <Input label={lt(lang, 'deleteTypeLabel')} value={typed} onChangeText={setTyped} autoCapitalize="characters" autoCorrect={false} placeholder="DELETE" />
+        <Input label={lt(lang, 'deleteTypeLabel', { word })} value={typed} onChangeText={setTyped} autoCapitalize="characters" autoCorrect={false} placeholder={word} />
         {pending ? (
           <Text size="sm" color="textSecondary">
             {lt(lang, 'deleteNotSynced', { count: pending })}
