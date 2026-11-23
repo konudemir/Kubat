@@ -11,7 +11,7 @@ export const TODAY: Record<string, string> = {
   "GPS tracking, routes and splits": "GPS takibi, rotalar ve bölümler",
   "Good night": "İyi geceler",
   "Good morning": "Günaydın",
-  "Good afternoon": "Tünaydın",
+  "Good afternoon": "İyi günler",
   "Good evening": "İyi akşamlar",
   "Water": "Su",
   "Undo last water": "Son su kaydını geri al",

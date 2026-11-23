@@ -5,7 +5,7 @@ import { IconButton, Text } from '@/components';
 import { monthGrid, monthNameLong, today, weekdayInitials } from '@/lib/dates';
 import { radius, spacing, useTheme } from '@/theme';
 import { heatLevel } from '../logic/aggregate';
-import { t } from '@/lib/i18n';
+import { t, tp } from '@/lib/i18n';
 
 const ALPHA = [0, 0.25, 0.5, 0.75, 1];
 
@@ -35,7 +35,7 @@ export function WorkoutHeatmap({ volume }: { volume: ReadonlyMap<string, number>
             {monthNameLong(ym.m)} {ym.y}
           </Text>
           <Text size="xs" color="textSecondary">
-            {count} workout day{count === 1 ? '' : 's'}
+            {tp(count, '{n} workout day', '{n} workout days')}
           </Text>
         </View>
         <IconButton icon="chevron-right" size={18} onPress={() => shift(1)} disabled={isCurrent} label={t('Next month')} />
@@ -71,7 +71,7 @@ export function WorkoutHeatmap({ volume }: { volume: ReadonlyMap<string, number>
       ))}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs }}>
         <Text size="xs" color="textMuted">
-          Less
+          {t('Less')}
         </Text>
         {ALPHA.map((a, i) => (
           <View key={i} style={{ width: spacing.md, height: spacing.md, borderRadius: radius.sm / 2, backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
@@ -79,7 +79,7 @@ export function WorkoutHeatmap({ volume }: { volume: ReadonlyMap<string, number>
           </View>
         ))}
         <Text size="xs" color="textMuted">
-          More
+          {t('More')}
         </Text>
       </View>
     </View>

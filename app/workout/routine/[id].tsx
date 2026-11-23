@@ -16,7 +16,7 @@ import { useSettings } from '@/lib/settings';
 import { exerciseDisplayName } from '@/features/workouts/exercises';
 import { toast } from '@/lib/toast';
 import { icon, spacing, useTheme } from '@/theme';
-import { t } from '@/lib/i18n';
+import { t, tp } from '@/lib/i18n';
 
 /**
  * A saved workout (template): name, summary, every exercise with its sets,
@@ -74,7 +74,7 @@ export default function RoutinePage() {
           </Text>
           {tpl.archived_at ? (
             <Text size="sm" color="warning">
-              Archived
+              {t('Archived')}
             </Text>
           ) : null}
           {tpl.notes ? <Text color="textSecondary">{tpl.notes}</Text> : null}
@@ -102,7 +102,7 @@ export default function RoutinePage() {
                       {exerciseDisplayName(r.exercise_id, r.exercise_name)}
                     </Text>
                     <Text size="xs" color="textSecondary">
-                      {d.sets.length} set{d.sets.length === 1 ? '' : 's'} · rest {formatDuration(r.rest_seconds ?? defaultRest)}
+                      {tp(d.sets.length, '{n} set', '{n} sets')} · {t('rest {time}', { time: formatDuration(r.rest_seconds ?? defaultRest) })}
                     </Text>
                   </View>
                   <Icon name="chevron-right" size={icon.sm} tone="textMuted" />

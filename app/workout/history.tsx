@@ -40,7 +40,7 @@ export default function WorkoutHistory() {
                 {formatDateTime(w.started_at)}
               </Text>
               <Text size="sm" color="textSecondary">
-                {formatDurationShort(w.duration_seconds)} · {w.total_sets} sets · {formatWeight(Number(w.total_volume_kg), unit, 0)}
+                {formatDurationShort(w.duration_seconds)} · {tp(w.total_sets, '{n} set', '{n} sets')} · {formatWeight(Number(w.total_volume_kg), unit, 0)}
                 {w.pr_count ? ` · ${tp(w.pr_count, '{n} PR', '{n} PRs')}` : ''}
               </Text>
             </Card>

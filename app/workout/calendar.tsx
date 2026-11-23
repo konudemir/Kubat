@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { Button, Card, EmptyState, Icon, IconButton, MonthGrid, Screen, Text } from '@/components';
 import { localDayOf, monthBounds, shiftMonth, workoutsOnDay } from '@/features/calendar/logic/calendar';
 import { useWorkouts } from '@/features/workouts/api/queries';
-import { formatDayLabel, formatDurationShort, monthNameLong, today } from '@/lib/dates';
+import { formatDayLabel, formatDurationShort, formatTime, monthNameLong, today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { formatWeight } from '@/lib/units';
 import { icon, spacing } from '@/theme';
@@ -57,7 +57,7 @@ export default function WorkoutCalendar() {
                 {monthNameLong(ym.m)} {ym.y}
               </Text>
               <Text size="xs" color="textSecondary">
-                {inMonth} workout{inMonth === 1 ? '' : 's'}
+                {tp(inMonth, '{n} workout', '{n} workouts')}
               </Text>
             </View>
             <IconButton icon="chevron-right" onPress={() => shift(1)} label={t('Next month')} />
@@ -79,7 +79,7 @@ export default function WorkoutCalendar() {
               <View style={{ flex: 1, gap: 2 }}>
                 <Text weight="semibold">{w.name}</Text>
                 <Text size="sm" color="textSecondary">
-                  {new Date(w.started_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {formatDurationShort(w.duration_seconds)} · {w.total_sets} sets · {formatWeight(Number(w.total_volume_kg), unit, 0)}
+                  {formatTime(w.started_at)} · {formatDurationShort(w.duration_seconds)} · {tp(w.total_sets, '{n} set', '{n} sets')} · {formatWeight(Number(w.total_volume_kg), unit, 0)}
                   {w.pr_count ? ` · ${tp(w.pr_count, '{n} PR', '{n} PRs')}` : ''}
                 </Text>
               </View>

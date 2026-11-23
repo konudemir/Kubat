@@ -258,4 +258,7 @@ export const WORKOUTS: Record<string, string> = {
   "Added weight in {unit}": "Ek ağırlık ({unit})",
   "Weight in {unit}": "Ağırlık ({unit})",
   "Time for your next set of {name}.": "{name} için sıradaki setin zamanı.",
+  "{n} GPS points · {m} filtered": "{n} GPS noktası · {m} filtrelendi",
+  "rest {time}": "dinlenme {time}",
+  "{n} workout days": "{n} antrenman günü",
 };

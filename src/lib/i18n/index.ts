@@ -18,7 +18,16 @@ function fill(s: string, vars?: Vars): string {
  * A test checks every literal t()/tk()/tp() key has a Turkish entry.
  */
 export function t(en: string, vars?: Vars, lang: Lang = currentLang()): string {
-  return fill(lang === 'tr' ? (TR[en] ?? en) : en, vars);
+  return fill(lang === 'tr' ? (TR[en] ?? englishOf(en)) : englishOf(en), vars);
+}
+
+/**
+ * Keys may carry a context after "|" when one English word needs different
+ * Turkish in different places ("Workouts|tab" shows "Workouts" in English).
+ */
+function englishOf(key: string): string {
+  const i = key.indexOf('|');
+  return i < 0 ? key : key.slice(0, i);
 }
 
 /** Mark a string for translation without translating it yet (constants; call t() on it at render). */

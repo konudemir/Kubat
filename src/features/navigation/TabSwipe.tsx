@@ -1,0 +1,69 @@
+import { router, usePathname } from 'expo-router';
+import { createContext, useContext, useMemo } from 'react';
+import { Gesture, GestureDetector, type GestureType } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+
+import { haptic } from '@/lib/haptics';
+import { motion } from '@/theme';
+import { swipeTarget, tabIndexOf, TAB_ORDER } from './tabs';
+
+/**
+ * The tab-swipe gesture of the current tab screen. Horizontal gestures inside
+ * it (swipe-to-delete rows, chart scrubbing, chip rows, the Diet date bar)
+ * block it so they keep working.
+ */
+export const TabSwipeContext = createContext<GestureType | null>(null);
+
+/** Gestures that should win over the tab swipe (null outside a tab screen). */
+export function useTabSwipeGesture(): GestureType | null {
+  return useContext(TabSwipeContext);
+}
+
+/**
+ * Swipe left/right anywhere on a tab screen to move to the next/previous tab.
+ * The content follows the finger a little; the tab change itself slides
+ * (tab layout's scene interpolator). Vertical scrolling is untouched.
+ */
+export function TabSwipe({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const index = tabIndexOf(pathname);
+  const x = useSharedValue(0);
+  const last = TAB_ORDER.length - 1;
+
+  const go = (to: number) => {
+    haptic.select();
+    router.navigate(`/${TAB_ORDER[to]}`);
+  };
+
+  const pan = useMemo(
+    () =>
+      Gesture.Pan()
+        .enabled(index >= 0)
+        .activeOffsetX([-24, 24])
+        .failOffsetY([-14, 14])
+        .onUpdate((e) => {
+          const atEdge = (index === 0 && e.translationX > 0) || (index === last && e.translationX < 0);
+          x.set(e.translationX * (atEdge ? 0.08 : 0.22));
+        })
+        .onEnd((e) => {
+          const to = swipeTarget(index, e.translationX, e.velocityX);
+          if (to !== null) scheduleOnRN(go, to);
+          x.set(withTiming(0, { duration: motion.base }));
+        })
+        .onFinalize(() => {
+          if (x.value !== 0) x.set(withTiming(0, { duration: motion.base }));
+        }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [index],
+  );
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+
+  return (
+    <TabSwipeContext.Provider value={pan}>
+      <GestureDetector gesture={pan}>
+        <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>
+      </GestureDetector>
+    </TabSwipeContext.Provider>
+  );
+}

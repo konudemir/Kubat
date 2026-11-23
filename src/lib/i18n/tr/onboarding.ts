@@ -40,4 +40,8 @@ export const ONBOARDING: Record<string, string> = {
   "How active is a normal day, {name}?": "Normal bir günün ne kadar hareketli, {name}?",
   "What’s your goal, {name}?": "Hedefin ne, {name}?",
   "Your plan, {name}": "Planın, {name}",
+  "You’ll hit {weight} around {date}": "{date} civarında {weight} olursun",
+  "About {n} weeks at a {pace} pace": "{pace} tempoda yaklaşık {n} hafta",
+  "{age} yrs": "{age} yaş",
+  "BMI": "VKİ",
 };

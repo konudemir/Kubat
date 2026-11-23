@@ -14,7 +14,7 @@ SCHEME=dark NODE_PATH=$(npm root -g) node scripts/visual/flow.js /tmp/shots \
   '[["goto","/today"],["shot","today"],["clickLabel","Quick add"],["shot","quick"]]'
 ```
 
-Steps: `goto <path>`, `click <exact text>` (last match), `clickFirst <exact text>`, `clickLabel <accessibility label>` (last match), `clickLabelFirst <label>`, `scroll <dy>`, `fill [placeholder, value]`,
+Env `LOCALE=tr-TR` = Turkish phone. Steps: `goto <path>`, `click <exact text>` (last match), `clickFirst <exact text>`, `clickLabel <accessibility label>` (last match), `clickLabelFirst <label>`, `scroll <dy>`, `fill [placeholder, value]`,
 `type <text>`, `wait <ms>`, `shot <name>`. Env: `SCHEME=light|dark`, `SEEN=<build label>` (last seen release notes; default far
 future = no "What's new" sheet), `SETTINGS='{"name":"Demir"}'` (merged into persisted settings).
 Writes (POST/PATCH/DELETE) are kept in memory for the run, so re-fetches after a sync still show them. `EMPTY_TPL=1` = account without templates. `PARTIAL=1` = a low-intake day two days ago (partial-day sheet). Web is only a smoke test — native-only modules (maps, notifications) don't run there.

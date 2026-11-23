@@ -4,6 +4,7 @@
  * full control of colors (see CLAUDE.md "Decisions").
  * Smooth monotone curves, hairline grid, tap/drag tooltip. No gradients.
  */
+import { useTabSwipeGesture } from '@/features/navigation/TabSwipe';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -89,7 +90,9 @@ export function LineChart({
   const tap = Gesture.Tap()
     .runOnJS(true)
     .onEnd((e) => pick(e.x));
-  const gesture = Gesture.Race(pan, tap);
+  const tabSwipe = useTabSwipeGesture();
+  // Scrubbing a chart wins over swiping to the next tab.
+  const gesture = Gesture.Race(tabSwipe ? pan.blocksExternalGesture(tabSwipe) : pan, tap);
 
   if (all.length < 2) {
     return (

@@ -191,7 +191,7 @@ export default function Onboarding() {
             {skippable ? (
               <Pressable onPress={next} hitSlop={10}>
                 <Text size="sm" weight="semibold" color="textSecondary">
-                  Skip
+                  {t('Skip')}
                 </Text>
               </Pressable>
             ) : null}

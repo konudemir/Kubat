@@ -25,7 +25,6 @@ export const DIET: Record<string, string> = {
   "Weekly summary": "Haftalık özet",
   "Saved meals": "Kayıtlı öğünler",
   "My foods": "Besinlerim",
-  "Swipe left or right to change the day": "Günü değiştirmek için sağa veya sola kaydır",
   "Describe with AI": "Yapay zekâya anlat",
   "Manual": "Elle",
   "Logged {kcal} kcal · {day}": "{kcal} kcal kaydedildi · {day}",
@@ -187,4 +186,5 @@ export const DIET: Record<string, string> = {
   "Tap when taken {when}": "Aldığında dokun · {when}",
   "Per serving: {serving}": "Porsiyon başına: {serving}",
   "Show all {n}": "Tümünü göster ({n})",
+  "Swipe the date to change the day, or the page to change tabs": "Günü değiştirmek için tarihi, sekmeyi değiştirmek için sayfayı kaydır",
 };

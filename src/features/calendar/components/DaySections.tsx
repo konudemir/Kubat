@@ -70,7 +70,7 @@ export function DayWorkouts({ date }: { date: string }) {
                   {w.name}
                 </Text>
                 <Text size="sm" color="textSecondary" numberOfLines={1}>
-                  {timeOf(w.started_at)} · {formatDurationShort(w.duration_seconds)} · {formatWeight(Number(w.total_volume_kg), unit, 0)} · {w.total_sets} sets
+                  {timeOf(w.started_at)} · {formatDurationShort(w.duration_seconds)} · {formatWeight(Number(w.total_volume_kg), unit, 0)} · {tp(w.total_sets, '{n} set', '{n} sets')}
                   {w.pr_count ? ` · ${tp(w.pr_count, '{n} PR', '{n} PRs')}` : ''}
                 </Text>
               </View>

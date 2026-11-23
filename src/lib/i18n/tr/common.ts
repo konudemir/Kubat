@@ -134,4 +134,12 @@ export const COMMON: Record<string, string> = {
   "{n} exercise": "{n} egzersiz",
   "{name}: time": "{name}: saat",
   "saved as this exercise’s default": "bu egzersizin varsayılanı olarak kaydedilir",
+  "Workouts|tab": "Antrenman",
+  "per week": "haftada",
+  "Not tracked yet: {list}": "Henüz takip edilmiyor: {list}",
+  "Skip": "Atla",
+  "Archived": "Arşivlendi",
+  "Less": "Az",
+  "More": "Çok",
+  "servings": "porsiyon",
 };

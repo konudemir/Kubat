@@ -7,7 +7,9 @@ import { useAutoTargets } from '@/features/tdee/useAutoTargets';
 import { useReminderSync } from '@/features/reminders/useReminderSync';
 import { PartialDaysHost } from '@/features/diet/components/PartialDaysSheet';
 import { t as tr } from '@/lib/i18n';
-import { useTheme } from '@/theme';
+import { Dimensions, Easing } from 'react-native';
+
+import { motion, useTheme } from '@/theme';
 
 export const unstable_settings = { initialRouteName: 'today' };
 
@@ -25,7 +27,13 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: c.bg },
-        animation: 'fade',
+        // Tabs slide sideways like pages (matches swiping between them).
+        sceneStyleInterpolator: ({ current }) => ({
+          sceneStyle: {
+            transform: [{ translateX: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [-Dimensions.get('window').width, 0, Dimensions.get('window').width] }) }],
+          },
+        }),
+        transitionSpec: { animation: 'timing', config: { duration: motion.base + 60, easing: Easing.out(Easing.cubic) } },
       }}>
       {TAB_ITEMS.map((tv) => (
         <Tabs.Screen key={tv.name} name={tv.name} options={{ title: tr(tv.title) }} />

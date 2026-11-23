@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { SlideInLeft, SlideInRight } from 'react-native-reanimated';
 
-import { Button, Card, ListItem, ParentGesturesContext, Rows, Skeleton, SkeletonRows, TabScreen, Text } from '@/components';
+import { Button, Card, ListItem, Rows, Skeleton, SkeletonRows, TabScreen, Text } from '@/components';
+import { useTabSwipeGesture } from '@/features/navigation/TabSwipe';
 import { useEntries, useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
 import { copyDay } from '@/features/diet/api/mutations';
 import { DateNav } from '@/features/diet/components/DateNav';
@@ -49,9 +49,6 @@ export default function DietToday() {
     return d[d.length - 1];
   }, [weighQ.data, day]);
 
-  const flingLeft = Gesture.Fling().direction(Directions.LEFT).runOnJS(true).onEnd(() => setDay(addDays(day, 1)));
-  const flingRight = Gesture.Fling().direction(Directions.RIGHT).runOnJS(true).onEnd(() => setDay(addDays(day, -1)));
-  const swipe = Gesture.Exclusive(flingLeft, flingRight);
 
   const add = (slot: MealSlot) => {
     useMealDraft.getState().reset(day, slot);
@@ -72,11 +69,10 @@ export default function DietToday() {
 
   return (
     <>
-      <GestureDetector gesture={swipe}>
-        <View style={{ flex: 1 }}>
-          <ParentGesturesContext.Provider value={[flingLeft, flingRight]}>
-          <TabScreen title={t('Diet')} onRefresh={refresh} refreshing={entriesQ.isRefetching}>
-            <DateNav day={day} onChange={setDay} />
+      <TabScreen title={t('Diet')} onRefresh={refresh} refreshing={entriesQ.isRefetching}>
+            <DayFling day={day} onChange={setDay}>
+              <DateNav day={day} onChange={setDay} />
+            </DayFling>
             {entriesQ.isLoading || itemsQ.isLoading ? (
               <DaySkeleton />
             ) : (
@@ -121,15 +117,24 @@ export default function DietToday() {
               </Rows>
             </Card>
             <Text size="xs" color="textMuted" align="center">
-              {t('Swipe left or right to change the day')}
+              {t('Swipe the date to change the day, or the page to change tabs')}
             </Text>
-          </TabScreen>
-          </ParentGesturesContext.Provider>
-        </View>
-      </GestureDetector>
+      </TabScreen>
       <EntryActionsSheet entry={actionsFor} items={items} onClose={() => setActionsFor(null)} />
     </>
   );
+}
+
+/** Swiping the date bar changes the day (the rest of the page swipes between tabs). */
+function DayFling({ day, onChange, children }: { day: string; onChange: (d: string) => void; children: React.ReactNode }) {
+  const tabSwipe = useTabSwipeGesture();
+  let left = Gesture.Fling().direction(Directions.LEFT).runOnJS(true).onEnd(() => onChange(addDays(day, 1)));
+  let right = Gesture.Fling().direction(Directions.RIGHT).runOnJS(true).onEnd(() => onChange(addDays(day, -1)));
+  if (tabSwipe) {
+    left = left.blocksExternalGesture(tabSwipe);
+    right = right.blocksExternalGesture(tabSwipe);
+  }
+  return <GestureDetector gesture={Gesture.Exclusive(left, right)}>{children}</GestureDetector>;
 }
 
 /** Matches the loaded layout: calorie card, then meal cards. */

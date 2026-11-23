@@ -29,7 +29,7 @@ export function MeasurementsChart({ start, end }: { start: string; end: string }
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Label style={{ flex: 1 }}>{t('Measurements')}</Label>
         <Text size="xs" weight="semibold" color="accent" onPress={() => router.push({ pathname: '/body/[key]', params: { key: cur.key } })}>
-          Details
+          {t('Details')}
         </Text>
       </View>
       <ChipRow>

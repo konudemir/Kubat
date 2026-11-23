@@ -10,7 +10,7 @@ import { radius, spacing, useTheme } from '@/theme';
 import { formatMeasure, useMeasurements } from '../api';
 import { summarize } from '../logic/measurements';
 import { MEASURES } from '../types';
-import { t } from '@/lib/i18n';
+import { localeTag, t } from '@/lib/i18n';
 
 /** Profile → Body: latest value, change since last entry and a sparkline per measurement. */
 export function BodyCard({ enterIndex }: { enterIndex?: number }) {
@@ -68,7 +68,7 @@ export function BodyCard({ enterIndex }: { enterIndex?: number }) {
       )}
       {any && sums.some((x) => !x.s) ? (
         <Text size="xs" color="textMuted">
-          Not tracked yet: {sums.filter((x) => !x.s).map((x) => x.m.label.toLowerCase()).join(', ')}
+          {t('Not tracked yet: {list}', { list: sums.filter((x) => !x.s).map((x) => x.m.label.toLocaleLowerCase(localeTag())).join(', ') })}
         </Text>
       ) : null}
     </Card>

@@ -64,7 +64,7 @@ export function BodySection({ start, end }: { start: string; end: string }) {
           formatTooltip={(p) => `${trimNumber(p.y, 1)} ${unit} · ${formatShortDate(new Date(p.x))}`}
           emptyText={t('Log at least two weigh-ins in this range')}
         />
-        <Legend items={[{ label: t('Weigh-ins'), color: 'textMuted' }, { label: '7-day average', color: 'text' }]} />
+        <Legend items={[{ label: t('Weigh-ins'), color: 'textMuted' }, { label: t('7-day average'), color: 'text' }]} />
         <Button title={t('Log weight')} icon="plus" variant="secondary" small onPress={() => router.push('/diet/weight')} />
       </Card>
       <MeasurementsChart start={start} end={end} />

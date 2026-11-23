@@ -27,7 +27,7 @@ export function MultiplierPicker({ value, onChange }: { value: number; onChange:
           const n = parseDecimal(tv);
           if (n && n > 0) onChange(n);
         }}
-        suffix="servings"
+        suffix={t('servings')}
       />
     </View>
   );

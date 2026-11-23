@@ -106,7 +106,7 @@ function DayBlock({ day, today, items, showLabel, value, onAnswer }: { day: stri
         ))}
         <View style={{ flexDirection: 'row', gap: spacing.md, marginTop: spacing.xs }}>
           <Text size="sm" weight="semibold" style={{ flex: 1 }}>
-            Total
+            {t('Total')}
           </Text>
           <Text size="sm" weight="semibold">
             {groupNumber(total)} kcal

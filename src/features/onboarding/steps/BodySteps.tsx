@@ -5,7 +5,7 @@ import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { Label, Segmented, Text, useFontStyle } from '@/components';
 import { formatShortDate } from '@/lib/dates';
-import { kgToLb, lbToKg, trimNumber, type WeightUnit } from '@/lib/units';
+import { fixedNumber, kgToLb, lbToKg, trimNumber, type WeightUnit } from '@/lib/units';
 import { WeighInTip } from '@/features/body/components/WeighInTip';
 import { font, radius, spacing, useTheme } from '@/theme';
 import { EASE, enterUp, GlideToggle, PaceSlider } from '../components/Bits';
@@ -13,7 +13,7 @@ import { Ruler } from '../components/Ruler';
 import { MIN_AGE } from '@/features/legal/logic';
 import { ageFromBirthYear, bmi, bmiCategory, PACE_KG_PER_WEEK, projectedDate, type BmiCategory, type Goal, type Pace, type Sex } from '../logic/plan';
 import { StepTitle } from './Basics';
-import { t } from '@/lib/i18n';
+import { localeTag, t, tp } from '@/lib/i18n';
 
 const CM_PER_IN = 2.54;
 export const ftIn = (inches: number) => `${Math.floor(Math.round(inches) / 12)}′${Math.round(inches) % 12}″`;
@@ -82,7 +82,7 @@ function LiveSummary({ age, kg, cm }: { age: number; kg: number; cm: number }) {
     <Animated.View entering={enterUp(380)} style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
       <Animated.View style={[{ width: spacing.sm, height: spacing.sm, borderRadius: radius.pill }, dot]} />
       <Text size="sm" weight="semibold" tabular>
-        {age} yrs · BMI {value.toFixed(1)}
+        {t('{age} yrs', { age })} · {t('BMI')} {fixedNumber(value, 1)}
       </Text>
       <Text size="sm" color="textSecondary">
         · {meta[cat].label}
@@ -271,11 +271,11 @@ export function TargetStep({
       <View style={{ gap: spacing.sm, alignItems: 'center' }}>
         <Projection fromKg={weightKg} toKg={goalWeightKg} weeks={weeks} />
         <Text weight="bold" align="center" size="lg">
-          {date ? `You’ll hit ${fmtKg(goalWeightKg, unit)} ${unit} around ${formatShortDate(date)}${date.getFullYear() !== new Date().getFullYear() ? ` ${date.getFullYear()}` : ''}` : t('Pick a goal weight to see your date')}
+          {date ? t('You’ll hit {weight} around {date}', { weight: `${fmtKg(goalWeightKg, unit)} ${unit}`, date: `${formatShortDate(date)}${date.getFullYear() !== new Date().getFullYear() ? ` ${date.getFullYear()}` : ''}` }) : t('Pick a goal weight to see your date')}
         </Text>
         {weeks ? (
           <Text size="sm" color="textSecondary" align="center">
-            About {weeks} week{weeks === 1 ? '' : 's'} at a {PACE_LABEL[pace].toLowerCase()} pace
+            {tp(weeks, 'About {n} week at a {pace} pace', 'About {n} weeks at a {pace} pace', { pace: PACE_LABEL[pace].toLocaleLowerCase(localeTag()) })}
           </Text>
         ) : null}
       </View>

@@ -7,12 +7,13 @@ import { QuickAddSheet } from '@/features/quickadd/QuickAddSheet';
 import { haptic } from '@/lib/haptics';
 import { icon, radius, spacing, tabBar, useTheme } from '@/theme';
 import { WorkoutMiniBar } from './WorkoutMiniBar';
+import type { TabName } from './tabs';
 import { t as tr, tk } from '@/lib/i18n';
 
 /** Tab routes in bar order. The + button sits in the middle (not a route). */
-export const TAB_ITEMS: { name: string; title: string; icon: IconName }[] = [
+export const TAB_ITEMS: { name: TabName; title: string; icon: IconName }[] = [
   { name: 'today', title: tk('Today'), icon: 'home' },
-  { name: 'workouts', title: tk('Workouts'), icon: 'dumbbell' },
+  { name: 'workouts', title: tk('Workouts|tab'), icon: 'dumbbell' },
   { name: 'diet', title: tk('Diet'), icon: 'utensils' },
   { name: 'progress', title: tk('Progress'), icon: 'chart' },
 ];

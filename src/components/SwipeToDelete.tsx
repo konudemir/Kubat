@@ -1,5 +1,6 @@
 import { Icon } from './Icon';
 import { createContext, useContext, useState } from 'react';
+import { useTabSwipeGesture } from '@/features/navigation/TabSwipe';
 import { View } from 'react-native';
 import { Gesture, GestureDetector, type GestureType } from 'react-native-gesture-handler';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -17,7 +18,8 @@ export const ParentGesturesContext = createContext<GestureType[]>([]);
  */
 export function SwipeToDelete({ children, onDelete, enabled = true }: { children: React.ReactNode; onDelete: () => void; enabled?: boolean }) {
   const { c } = useTheme();
-  const parents = useContext(ParentGesturesContext);
+  const tabSwipe = useTabSwipeGesture();
+  const parents = [...useContext(ParentGesturesContext), ...(tabSwipe ? [tabSwipe] : [])];
   const [w, setW] = useState(360);
   const x = useSharedValue(0);
   const armed = useSharedValue(0);

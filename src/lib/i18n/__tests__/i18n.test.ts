@@ -73,6 +73,7 @@ describe('Turkish UI strings', () => {
 
   it('English keys contain no Turkish letters', () => {
     expect(Object.keys(TR).filter((k) => TURKISH_LETTERS.test(k))).toEqual([]);
+    expect(t('Workouts|tab', undefined, 'en')).toBe('Workouts');
   });
 
   it('t / tp switch language and fill placeholders', () => {
@@ -86,14 +87,14 @@ describe('Turkish UI strings', () => {
 });
 
 describe('no hard-coded English in screens', () => {
-  const ATTR = /\b(title|label|placeholder|message|subtitle|hint|accessibilityLabel|accessibilityHint|confirmText|emptyText|a11y|action|note|sub|caption|suffixText)="([^"{}]*[A-Za-z]{2}[^"{}]*)"/g;
+  const ATTR = /\b(title|label|placeholder|message|subtitle|hint|accessibilityLabel|accessibilityHint|confirmText|emptyText|a11y|action|note|sub|caption|suffixText|unit|suffix)="([^"{}]*[A-Za-z]{2}[^"{}]*)"/g;
   const CALL = new RegExp(String.raw`\b(toast\.(?:success|error|info)|confirm|setError|setInfo)\(\s*(?:${LIT}|\x60((?:[^\x60$]|\$\{(?:[^{}]|\{[^{}]*\})*\})*)\x60)`, 'g');
   /** Letters outside ${...} in a template literal = untranslated text. */
   const rawText = (tpl: string) => /[A-Za-z]{2}/.test(tpl.replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, '').replace(/\bkcal\b/g, ''));
   const ATTR_TPL = /\b(title|label|placeholder|message|subtitle|hint|accessibilityLabel|accessibilityHint|emptyText|a11y|note|sub|unit)=\{\x60((?:[^\x60$]|\$\{(?:[^{}]|\{[^{}]*\})*\})*)\x60\}/g;
   const JSX_TEXT = /<(Text|Label|Caps)\b[^<>]*>([^<>{}\n]*[A-Za-z]{2}[^<>{}\n]*)<\//g;
   // Text that is not language: product/brand names, units, code.
-  const ALLOWED = /^(Kubat|English|Türkçe|kg|lb|cm|in|ml|km|mi|fl oz|kcal|g|m|%|DELETE)$/;
+  const ALLOWED = /^(Kubat|English|Türkçe|kg|lb|cm|in|ml|km|mi|fl oz|kcal|g|m|%|DELETE|ChatGPT|Claude|Gemini|Premium)$/;
 
   it('every visible string goes through t()', () => {
     const found: string[] = [];
@@ -102,11 +103,15 @@ describe('no hard-coded English in screens', () => {
       for (const m of f.text.matchAll(ATTR_TPL)) if (rawText(m[2])) found.push(`${f.path}: ${m[0]}`);
       for (const m of f.text.matchAll(JSX_TEXT)) if (!ALLOWED.test(m[2].trim())) found.push(`${f.path}: ${m[0]}`);
       for (const m of f.text.matchAll(CALL)) if (m[2] !== undefined || rawText(m[3] ?? '')) found.push(`${f.path}: ${m[0]}`);
+      // labels in object literals: { label: 'Text' }
+      for (const m of f.text.matchAll(/\b(label|title|subtitle|sub|hint|message): '([^']*[A-Za-z]{2}[^']*)'/g)) if (!ALLOWED.test(m[2].trim())) found.push(`${f.path}: ${m[0]}`);
       // a line of plain words between JSX tags
       const lines = f.text.split('\n');
       lines.forEach((l, i) => {
         const s = l.trim();
-        if (/^[A-Za-z][^<>{}=;()]*$/.test(s) && s.includes(' ') && lines[i - 1]?.trimEnd().endsWith('>') && lines[i + 1]?.trim().startsWith('</')) found.push(`${f.path}:${i + 1}: ${s}`);
+        const jsxLine = lines[i - 1]?.trimEnd().endsWith('>') && (lines[i + 1]?.trim().startsWith('</') || lines[i + 1]?.trim().startsWith('{'));
+        const plain = s.replace(/\{[^}]*\}/g, '').replace(/[·\s]+/g, ' ').trim();
+        if (jsxLine && /^[A-Za-z][^<>=;()]*$/.test(plain) && /[A-Za-z]{2}/.test(plain) && !ALLOWED.test(plain)) found.push(`${f.path}:${i + 1}: ${s}`);
       });
     }
     expect(found).toEqual([]);

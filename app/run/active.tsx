@@ -126,7 +126,7 @@ export default function ActiveRun() {
           </Text>
           {run.status === 'paused' ? (
             <Text color="warning" weight="semibold">
-              Paused
+              {t('Paused')}
             </Text>
           ) : null}
         </View>
@@ -153,7 +153,7 @@ export default function ActiveRun() {
           <Switch value={keepAwake} onValueChange={(v) => setSettings({ keepAwakeOnRun: v })} trackColor={{ true: c.accent, false: c.surfaceRaised }} thumbColor={c.white} />
         </Row>
         <Text size="xs" color="textSecondary" align="center">
-          {run.points.length} GPS points · {run.rejected} filtered
+          {t('{n} GPS points · {m} filtered', { n: run.points.length, m: run.rejected })}
         </Text>
       </View>
       <Sheet visible={stopSheet} onClose={() => setStopSheet(false)} title={run.activity === 'walk' ? t('Finish walk?') : t('Finish run?')}>

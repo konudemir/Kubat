@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { useTabSwipeGesture } from '@/features/navigation/TabSwipe';
 import { Pressable, ScrollView, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, Easing } from 'react-native-reanimated';
 
@@ -36,13 +38,15 @@ export function Chip({ label, selected, onPress, small }: { label: string; selec
   );
 }
 
-/** Horizontal scrollable chip row. */
+/** Horizontal scrollable chip row (scrolling it never switches tabs). */
 export function ChipRow({ children }: { children: React.ReactNode }) {
-  return (
+  const tabSwipe = useTabSwipeGesture();
+  const row = (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingRight: spacing.lg }}>
       {children}
     </ScrollView>
   );
+  return tabSwipe ? <GestureDetector gesture={Gesture.Native().blocksExternalGesture(tabSwipe)}>{row}</GestureDetector> : row;
 }
 
 const PAD = 3;
