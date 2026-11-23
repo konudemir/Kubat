@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Card, IconButton, Text } from '@/components';
 import type { TemplateExerciseRow, TemplateRow } from '@/lib/db-types';
 import { control, icon, spacing, useTheme } from '@/theme';
+import { exerciseDisplayName } from '../exercises';
 import { templateSummary } from '../logic/templateSummary';
 import { t } from '@/lib/i18n';
 
@@ -64,7 +65,7 @@ export function TemplateCard({
         </Text>
         {rows.length ? (
           <Text size="xs" color="textMuted" numberOfLines={1}>
-            {rows.map((r) => r.exercise_name).join(' · ')}
+            {rows.map((r) => exerciseDisplayName(r.exercise_id, r.exercise_name)).join(' · ')}
           </Text>
         ) : null}
       </View>

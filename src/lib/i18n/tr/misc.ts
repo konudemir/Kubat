@@ -57,4 +57,5 @@ export const MISC: Record<string, string> = {
   "done": "tamam",
   "Allow all the time": "Her zaman izin ver",
   "Keeps recording with the screen off or when you switch apps. Android will open a settings page — choose “Allow all the time”. A notification shows while a run is recording.": "Ekran kapalıyken veya başka uygulamaya geçtiğinde kaydetmeye devam eder. Android bir ayarlar sayfası açar — “Her zaman izin ver”i seç. Koşu kaydedilirken bir bildirim görünür.",
+  "GPS error. Check location access.": "GPS hatası. Konum erişimini kontrol et.",
 };

@@ -184,4 +184,6 @@ export const PROFILE: Record<string, string> = {
   "{kcal} kcal ± {pm} · based on {n} days": "{kcal} kcal ± {pm} · {n} güne dayalı",
   "Daily goal updated to {kcal} kcal from your measured maintenance": "Günlük hedef, ölçülen koruma kalorine göre {kcal} kcal olarak güncellendi",
   "(built into APK)": "(APK'nın içinde)",
+  "Language": "Dil",
+  "Phone": "Telefon",
 };

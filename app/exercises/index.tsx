@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Chip, ChipRow, Input, Text } from '@/components';
 import { ExerciseAnimation } from '@/features/workouts/components/ExerciseAnimation';
-import { EQUIPMENT, filterExercises, MUSCLES, titleCase, useExerciseLibrary } from '@/features/workouts/exercises';
+import { equipmentLabel, EQUIPMENT, filterExercises, muscleLabel, musclesLabel, MUSCLES, useExerciseLibrary } from '@/features/workouts/exercises';
 import { useExercisePicker } from '@/features/workouts/state/picker';
 import type { Exercise } from '@/features/workouts/types';
 import { spacing, useTheme } from '@/theme';
@@ -43,13 +43,13 @@ export default function ExerciseLibrary() {
         <ChipRow>
           <Chip label={t('All muscles')} selected={!muscle} onPress={() => setMuscle(null)} />
           {usedMuscles.map((m) => (
-            <Chip key={m} label={titleCase(m)} selected={muscle === m} onPress={() => setMuscle(muscle === m ? null : m)} />
+            <Chip key={m} label={muscleLabel(m)} selected={muscle === m} onPress={() => setMuscle(muscle === m ? null : m)} />
           ))}
         </ChipRow>
         <ChipRow>
           <Chip label={t('All equipment')} selected={!equipment} onPress={() => setEquipment(null)} />
           {usedEquip.map((m) => (
-            <Chip key={m} label={titleCase(m)} selected={equipment === m} onPress={() => setEquipment(equipment === m ? null : m)} />
+            <Chip key={m} label={equipmentLabel(m)} selected={equipment === m} onPress={() => setEquipment(equipment === m ? null : m)} />
           ))}
         </ChipRow>
       </View>
@@ -71,7 +71,7 @@ export default function ExerciseLibrary() {
             <View style={{ flex: 1 }}>
               <Text weight="semibold">{e.name}</Text>
               <Text size="sm" color="textSecondary">
-                {titleCase(e.primaryMuscles.join(', ') || '—')} · {titleCase(e.equipment)}
+                {musclesLabel(e.primaryMuscles) || '—'} · {equipmentLabel(e.equipment)}
                 {e.tracking === 'cardio' ? ` · ${t('Cardio')}` : e.tracking === 'duration' ? ` · ${t('Timed')}` : e.tracking === 'bodyweight' ? ` · ${t('Bodyweight')}` : ''}
                 {e.custom ? ` · ${t('Custom')}` : ''}
               </Text>

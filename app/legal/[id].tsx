@@ -7,7 +7,6 @@ import { LEGAL_DOCS, LEGAL_DOC_IDS } from '@/features/legal/data/documents.gener
 import { versionLabel } from '@/features/legal/display';
 import { legalLang, lt } from '@/features/legal/lang';
 import type { LegalLang } from '@/features/legal/types';
-import { t } from '@/lib/i18n';
 
 /** Full text of a legal document (works signed out too: linked from sign-up). Language follows the phone, switchable. */
 export default function LegalDocument() {

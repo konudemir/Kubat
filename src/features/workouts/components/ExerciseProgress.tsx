@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 
 import { Card, Label, LineChart, Row, Text } from '@/components';
 import { formatShortDate } from '@/lib/dates';
-import { distanceToDisplay, trimNumber, weightToDisplay, type DistanceUnit, type WeightUnit } from '@/lib/units';
+import { distanceToDisplay, formatDistance, trimNumber, weightToDisplay, type DistanceUnit, type WeightUnit } from '@/lib/units';
 import { spacing } from '@/theme';
 import { bestSet, e1rmTimeline, estimate1RM } from '../logic/strength';
 import { formatClock, setLabel, setScore, type SetValues } from '../logic/tracking';
@@ -76,7 +76,7 @@ export function ExerciseProgress({ tracking, history, units }: { tracking: Track
             tracking === 'bodyweight'
               ? `${totalReps} ${t('reps')}`
               : tracking === 'cardio' && totalM
-                ? `${trimNumber(distanceToDisplay(totalM, units.distance), 1)} ${units.distance}`
+                ? formatDistance(totalM, units.distance, 1)
                 : formatClock(totalSec) || '—'
           }
         />

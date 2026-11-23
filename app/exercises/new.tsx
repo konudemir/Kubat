@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { Button, Chip, Icon, Input, Label, ListItem, Screen } from '@/components';
 import { saveCustomExercise } from '@/features/workouts/api/mutations';
-import { EQUIPMENT, MUSCLES, titleCase } from '@/features/workouts/exercises';
+import { equipmentLabel, EQUIPMENT, muscleLabel, MUSCLES } from '@/features/workouts/exercises';
 import { TRACKINGS } from '@/features/workouts/logic/tracking';
 import type { Tracking } from '@/features/workouts/types';
 import { toast } from '@/lib/toast';
@@ -47,13 +47,13 @@ export default function NewExercise() {
         <Label>{t('Equipment')}</Label>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {EQUIPMENT.map((e) => (
-            <Chip key={e} label={titleCase(e)} selected={equipment === e} onPress={() => setEquipment(e)} />
+            <Chip key={e} label={equipmentLabel(e)} selected={equipment === e} onPress={() => setEquipment(e)} />
           ))}
         </View>
         <Label>{t('Muscles')}</Label>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {MUSCLES.map((m) => (
-            <Chip key={m} label={titleCase(m)} selected={muscles.includes(m)} onPress={() => setMuscles((l) => (l.includes(m) ? l.filter((x) => x !== m) : [...l, m]))} />
+            <Chip key={m} label={muscleLabel(m)} selected={muscles.includes(m)} onPress={() => setMuscles((l) => (l.includes(m) ? l.filter((x) => x !== m) : [...l, m]))} />
           ))}
         </View>
         <Input label={t('Instructions (one per line)')} value={instructions} onChangeText={setInstructions} multiline style={{ minHeight: 90, textAlignVertical: 'top' }} />

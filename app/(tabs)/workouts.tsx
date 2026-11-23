@@ -65,14 +65,14 @@ export default function WorkoutsHome() {
       onEdit={() => router.push({ pathname: '/workout/template/[id]', params: { id: tv.id } })}
       onArchive={() => {
         setTemplateArchived(tv, true);
-        toast.success(`Archived ${tv.name}`);
+        toast.success(t('Archived {name}', { name: tv.name }));
       }}
       onRestore={() => {
         setTemplateArchived(tv, false);
-        toast.success(`Restored ${tv.name}`);
+        toast.success(t('Restored {name}', { name: tv.name }));
       }}
       onDelete={async () => {
-        if (await confirm('Delete workout?', `"${tv.name}" will be removed. Past sessions stay in History.`, 'Delete')) deleteTemplate(tv, rows.data ?? []);
+        if (await confirm(t('Delete workout?'), t('“{name}” will be removed. Past sessions stay in History.', { name: tv.name }), t('Delete'))) deleteTemplate(tv, rows.data ?? []);
       }}
     />
   );

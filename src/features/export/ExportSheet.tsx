@@ -30,7 +30,7 @@ export function ExportSheet({ visible, onClose }: { visible: boolean; onClose: (
   const share = async (p: PreparedExport) => {
     try {
       await shareExport(p);
-    } catch (e) {
+    } catch {
       toast.error(t('Couldn’t share. Try Save as file.'));
     }
   };
@@ -42,7 +42,7 @@ export function ExportSheet({ visible, onClose }: { visible: boolean; onClose: (
         toast.success(t('Saved {name}', { name: p.fileName }));
         onClose();
       }
-    } catch (e) {
+    } catch {
       toast.error(t('Couldn’t save the file. Try again.'));
     }
   };

@@ -47,7 +47,7 @@ export function TemplateExerciseEditor({
       {superset ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, backgroundColor: c.workouts }} /> : null}
       {superset ? (
         <Text size="xs" weight="semibold" color="workouts">
-          Superset {superset.label}
+          {t('Superset {letter}', { letter: superset.label })}
         </Text>
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>

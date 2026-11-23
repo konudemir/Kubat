@@ -6,6 +6,7 @@ import { queryClient } from '@/lib/query';
 import { currentUserId } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { missingStarters, stableUuid, starterSets } from '../logic/starterTemplates';
+import { exerciseDisplayName } from '../exercises';
 import { totalVolume } from '../logic/strength';
 import { trackingFor } from '../exercises';
 import { bestScore, prIndexFor, setLabel } from '../logic/tracking';
@@ -162,7 +163,7 @@ export function workoutToEditable(w: WorkoutRow, exRows: WorkoutExerciseRow[], s
       .map((e) => ({
         id: e.id,
         exerciseId: e.exercise_id,
-        name: e.exercise_name,
+        name: exerciseDisplayName(e.exercise_id, e.exercise_name),
         notes: e.notes ?? '',
         restSeconds: e.rest_seconds,
         tracking: trackingOf(e.exercise_id),
@@ -251,7 +252,7 @@ export function templateRowToDraft(r: TemplateExerciseRow): TemplateDraftExercis
   return {
     key: r.id,
     exerciseId: r.exercise_id,
-    name: r.exercise_name,
+    name: exerciseDisplayName(r.exercise_id, r.exercise_name),
     restSeconds: r.rest_seconds,
     sets: sets.length ? sets : [{ reps: null, weight_kg: null }],
     notes: r.notes ?? '',
@@ -296,7 +297,7 @@ export function workoutToTemplate(exRows: WorkoutExerciseRow[], setRows: SetRow[
   return exRows.map((e) => ({
     key: e.id,
     exerciseId: e.exercise_id,
-    name: e.exercise_name,
+    name: exerciseDisplayName(e.exercise_id, e.exercise_name),
     restSeconds: e.rest_seconds,
     notes: e.notes ?? '',
     supersetId: e.superset_group ?? null,
@@ -309,7 +310,7 @@ export function workoutToActive(exRows: WorkoutExerciseRow[], setRows: SetRow[])
   return exRows.map((e) => ({
     id: newId(),
     exerciseId: e.exercise_id,
-    name: e.exercise_name,
+    name: exerciseDisplayName(e.exercise_id, e.exercise_name),
     notes: '',
     restSeconds: e.rest_seconds,
     tracking: trackingFor(e.exercise_id),

@@ -11,6 +11,7 @@ import { useActiveWorkout } from '@/features/workouts/state/active';
 import { confirm } from '@/lib/confirm';
 import { formatDateTime, formatDurationShort } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
+import { exerciseDisplayName } from '@/features/workouts/exercises';
 import { toast } from '@/lib/toast';
 import { formatWeight, trimNumber, weightToDisplay } from '@/lib/units';
 import { spacing } from '@/theme';
@@ -73,7 +74,7 @@ export default function WorkoutDetail() {
               </Text>
             ) : null}
             <Text weight="semibold" onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: e.exercise_id } })}>
-              {e.exercise_name}
+              {exerciseDisplayName(e.exercise_id, e.exercise_name)}
             </Text>
             {e.notes ? (
               <Text size="sm" color="textSecondary">

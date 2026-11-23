@@ -250,4 +250,11 @@ export const WORKOUTS: Record<string, string> = {
   "Set {n} options": "Set {n} seçenekleri",
   "Resume {name}": "{name} devam et",
   "{n} PRs": "{n} rekor",
+  "Copied {name}": "{name} kopyalandı",
+  "Restored {name}": "{name} geri yüklendi",
+  "Archived {name}": "{name} arşivlendi",
+  "“{name}” will be removed. Past sessions stay in History.": "“{name}” kaldırılacak. Geçmiş seanslar Geçmiş'te kalır.",
+  "Finish workout?": "Antrenman bitirilsin mi?",
+  "{n} unfinished sets will be dropped.": "{n} bitmemiş set çıkarılacak.",
+  "Couldn’t save the workout. Try again.": "Antrenman kaydedilemedi. Tekrar dene.",
 };

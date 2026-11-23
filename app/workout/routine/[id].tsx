@@ -13,6 +13,7 @@ import { startWorkout } from '@/features/workouts/start';
 import { confirm } from '@/lib/confirm';
 import { formatDuration } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
+import { exerciseDisplayName } from '@/features/workouts/exercises';
 import { toast } from '@/lib/toast';
 import { icon, spacing, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
@@ -98,7 +99,7 @@ export default function RoutinePage() {
                   <ExerciseAnimation exerciseId={r.exercise_id} size={56} still />
                   <View style={{ flex: 1 }}>
                     <Text weight="semibold" numberOfLines={2}>
-                      {r.exercise_name}
+                      {exerciseDisplayName(r.exercise_id, r.exercise_name)}
                     </Text>
                     <Text size="xs" color="textSecondary">
                       {d.sets.length} set{d.sets.length === 1 ? '' : 's'} · rest {formatDuration(r.rest_seconds ?? defaultRest)}
@@ -149,7 +150,7 @@ export default function RoutinePage() {
             small
             onPress={() => {
               duplicateTemplate(tpl, rowsQ.data ?? [], templates.data?.length ?? 0);
-              toast.success(`Copied ${tpl.name}`);
+              toast.success(t('Copied {name}', { name: tpl.name }));
             }}
           />
           <Button
@@ -159,7 +160,7 @@ export default function RoutinePage() {
             small
             onPress={() => {
               setTemplateArchived(tpl, !tpl.archived_at);
-              toast.success(tpl.archived_at ? `Restored ${tpl.name}` : `Archived ${tpl.name}`);
+              toast.success(tpl.archived_at ? t('Restored {name}', { name: tpl.name }) : t('Archived {name}', { name: tpl.name }));
             }}
           />
           <Button
@@ -168,7 +169,7 @@ export default function RoutinePage() {
             variant="ghost"
             small
             onPress={async () => {
-              if (await confirm('Delete workout?', `"${tpl.name}" will be removed. Past sessions stay in History.`, 'Delete')) {
+              if (await confirm(t('Delete workout?'), t('“{name}” will be removed. Past sessions stay in History.', { name: tpl.name }), t('Delete'))) {
                 deleteTemplate(tpl, rowsQ.data ?? []);
                 router.back();
               }

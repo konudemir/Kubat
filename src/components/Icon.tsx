@@ -69,6 +69,7 @@ import MonitorIcon from 'lucide-react-native/icons/monitor';
 import MoonIcon from 'lucide-react-native/icons/moon';
 import NavigationIcon from 'lucide-react-native/icons/navigation';
 import PaletteIcon from 'lucide-react-native/icons/palette';
+import LanguagesIcon from 'lucide-react-native/icons/languages';
 import PauseIcon from 'lucide-react-native/icons/pause';
 import PencilIcon from 'lucide-react-native/icons/pencil';
 import PersonStandingIcon from 'lucide-react-native/icons/person-standing';
@@ -168,6 +169,7 @@ const ICONS = {
   shield: ShieldIcon,
   'book-open': BookOpenIcon,
   'palette': PaletteIcon,
+  'languages': LanguagesIcon,
   'code': CodeIcon,
   'cloud-off': CloudOffIcon,
   'check-check': CheckCheckIcon,

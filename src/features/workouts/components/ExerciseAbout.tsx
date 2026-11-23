@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { Card, Icon, Label, Row, Text } from '@/components';
 import { icon, spacing } from '@/theme';
-import { titleCase } from '../exercises';
+import { equipmentLabel, musclesLabel, titleCase } from '../exercises';
 import { TRACKINGS } from '../logic/tracking';
 import type { Exercise } from '../types';
 import { t } from '@/lib/i18n';
@@ -16,17 +16,17 @@ export function ExerciseAbout({ ex }: { ex: Exercise }) {
       <Card style={{ gap: spacing.sm }}>
         <Row style={{ flexWrap: 'wrap' }}>
           <Label>{t('Primary')}</Label>
-          <Text>{titleCase(ex.primaryMuscles.join(', ') || '—')}</Text>
+          <Text>{musclesLabel(ex.primaryMuscles) || '—'}</Text>
         </Row>
         {ex.secondaryMuscles.length ? (
           <Row style={{ flexWrap: 'wrap' }}>
             <Label>{t('Secondary')}</Label>
-            <Text color="textSecondary">{titleCase(ex.secondaryMuscles.join(', '))}</Text>
+            <Text color="textSecondary">{musclesLabel(ex.secondaryMuscles)}</Text>
           </Row>
         ) : null}
         <Row>
           <Label>{t('Equipment')}</Label>
-          <Text>{titleCase(ex.equipment)}</Text>
+          <Text>{equipmentLabel(ex.equipment)}</Text>
         </Row>
         {ex.level ? (
           <Row>

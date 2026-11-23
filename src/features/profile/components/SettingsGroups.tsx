@@ -20,7 +20,7 @@ import { applyUpdate, checkAndFetchUpdate, getUpdateInfo, useUpdateState } from 
 import { control, icon, motion, spacing, useTheme } from '@/theme';
 import { WorkoutSection } from './SettingsSections';
 import { HealthDisclaimer } from '@/features/legal/components/HealthDisclaimer';
-import { t, tp } from '@/lib/i18n';
+import { t, tp, useLangPref, type LangPref } from '@/lib/i18n';
 
 /** Settings group: small label above a card of rows (no icon tiles, no tints). */
 function Section({ title, children, sheets }: { title: string; children: React.ReactNode; enterIndex?: number; sheets?: React.ReactNode }) {
@@ -66,6 +66,8 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
   const [creatineOpen, setCreatineOpen] = useState(false);
   const creatine = useSettings((s) => s.creatine);
   const { c } = useTheme();
+  const langPref = useLangPref((s) => s.pref);
+  const setLangPref = useLangPref((s) => s.setPref);
   return (
     <Section
       title={t('Preferences')}
@@ -78,6 +80,22 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
           <CreatineSetupSheet visible={creatineOpen} onClose={() => setCreatineOpen(false)} />
         </>
       }>
+      <InlineRow icon="languages" title={t('Language')}>
+        <Segmented<LangPref>
+          value={langPref}
+          onChange={(p) => {
+            if (p === langPref) return;
+            setLangPref(p);
+            // The navigator re-mounts in the new language (root layout); come back here.
+            setTimeout(() => router.push('/profile'), 60);
+          }}
+          options={[
+            { value: 'system', label: t('Phone') },
+            { value: 'en', label: 'English' },
+            { value: 'tr', label: 'Türkçe' },
+          ]}
+        />
+      </InlineRow>
       <InlineRow icon="palette" title={t('Theme')}>
         <Segmented<ThemePref>
           value={theme}

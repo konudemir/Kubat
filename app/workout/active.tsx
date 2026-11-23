@@ -19,7 +19,7 @@ import { toast } from '@/lib/toast';
 import { useSettings } from '@/lib/settings';
 import { PastWorkoutTiming } from '@/features/workouts/components/PastWorkoutTiming';
 import { font, spacing, useTheme } from '@/theme';
-import { t } from '@/lib/i18n';
+import { t, tp } from '@/lib/i18n';
 
 /**
  * Live workout. Pinned header (minimize · time · volume · sets · Finish),
@@ -67,7 +67,7 @@ export default function ActiveWorkoutScreen() {
       }
       return;
     }
-    if (pending > 0 && !(await confirm('Finish workout?', `${pending} unfinished set${pending > 1 ? 's' : ''} will be dropped.`, 'Finish'))) return;
+    if (pending > 0 && !(await confirm(t('Finish workout?'), tp(pending, '{n} unfinished set will be dropped.', '{n} unfinished sets will be dropped.'), t('Finish')))) return;
     setSaving(true);
     try {
       const summary = await finishWorkout(workout, units);
@@ -78,8 +78,8 @@ export default function ActiveWorkoutScreen() {
         toast.success(t('Workout updated'));
         router.back();
       } else router.replace({ pathname: '/workout/summary', params: { data: JSON.stringify(summary) } });
-    } catch (e) {
-      toast.error(`Couldn't save workout: ${e instanceof Error ? e.message : String(e)}`);
+    } catch {
+      toast.error(t('Couldn’t save the workout. Try again.'));
       setSaving(false);
     }
   };

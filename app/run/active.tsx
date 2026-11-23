@@ -36,7 +36,7 @@ export default function ActiveRun() {
 
   // Resume GPS after an app restart mid-run.
   useEffect(() => {
-    if (run.status !== 'idle') void ensureTrackingIfActive().catch((e) => toast.error(`GPS: ${String(e)}`));
+    if (run.status !== 'idle') void ensureTrackingIfActive().catch((e) => toast.error(t('GPS error. Check location access.')));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 3-2-1 countdown, then start recording.
