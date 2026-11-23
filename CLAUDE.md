@@ -271,6 +271,12 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **Add meal page** (`app/diet/add.tsx`): "How do you want to log it?" with `Choice` rows — With an AI chat (default; shows
   `AiDescribe` with numbered `Step`s: 1 copy prompt, 2 open AI app + describe, 3 copy its final answer, 4 paste here), Pick from
   my foods (`FoodSearch`), Just calories (`QuickMacrosSheet`), Enter it myself (Review). Premium "describe it here" stays on top.
+- **Profile sync lives in the ROOT layout** (`useProfileSync(dataReady)` in `app/_layout.tsx`, 2026-11-23): it used to run in the
+  tabs layout, so settings changed on onboarding/consent screens (outside the tabs) were never pushed, and the next pull reset
+  `onboardingDone` → setup came back again and again. Also `profileToSettingsPatch` (now in `profile/logic.ts`, tested) never
+  turns `onboardingDone` back to false, and a pull that sees the server lagging re-pushes local settings.
+- **Default name** (`displayName`, tested): explicit name's first word, else the LAST part of the e-mail local part
+  ("konu.demir@…" → "Demir": the owner's e-mail is surname.name).
 - **Forgotten workouts** (`workouts/logic/stale.ts`, tested; `StaleWorkoutHost` in the tab layout): on open/foreground, an active
   workout started > 6 h ago (not editing, not a backdated log) is discarded if it has no completed set, else Kubat asks to save
   it (duration = until the last completed set) or discard it.

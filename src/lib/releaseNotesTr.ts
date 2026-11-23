@@ -5,6 +5,14 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-23.4': {
+    title: "Kurulum bitince bitmiş kalır",
+    notes: [
+      "Düzeltildi: kurulumu bitirdikten sonra Kubat tüm kurulum sorularını yeniden sorabiliyordu (örneğin yapay zekâ uygulamasından döndüğünde). Cevapların artık hemen hesabına kaydediliyor",
+      "Adın e-postanın son kısmından önerilir; yani soyadın değil adın",
+      "Bu güncellemeden sonra kurulum bir kez daha gelirse bir kez daha bitir, artık bitmiş kalacak",
+    ],
+  },
   '2026-11-23.3': {
     title: "Daha basit öğün kaydı, daha canlı egzersiz resimleri",
     notes: [

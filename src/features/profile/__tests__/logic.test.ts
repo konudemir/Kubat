@@ -24,3 +24,14 @@ describe('profileToBody', () => {
     });
   });
 });
+
+describe('profile pull never undoes finished setup', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { profileToSettingsPatch } = require('../logic') as typeof import('../logic');
+  const row = { display_name: '', onboarding_completed: false, weight_unit: 'kg', distance_unit: 'km', water_unit: 'ml', theme: 'light', calorie_target: 2000, protein_target_g: 150, carbs_target_g: 200, fat_target_g: 60, water_goal_ml: 2500, default_rest_seconds: 120 } as never;
+  it('keeps onboardingDone when the server row lags behind', () => {
+    expect(profileToSettingsPatch(row, { onboardingDone: true, name: 'Demir' } as never).onboardingDone).toBe(true);
+    expect(profileToSettingsPatch(row, { onboardingDone: false, name: '' } as never).onboardingDone).toBe(false);
+    expect(profileToSettingsPatch({ ...(row as object), onboarding_completed: true } as never, { onboardingDone: false, name: '' } as never).onboardingDone).toBe(true);
+  });
+});

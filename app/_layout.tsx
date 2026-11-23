@@ -17,6 +17,7 @@ import { ConfirmHost, SyncIssueBanner, Text, ToastHost, UpdateBanner } from '@/c
 import { useConsents } from '@/features/legal/api';
 import { needsConsentScreen } from '@/features/legal/logic';
 import { useLocalDataGuard } from '@/features/profile/account';
+import { useProfileSync } from '@/features/profile/sync';
 import { WhatsNewHost } from '@/features/whatsnew/WhatsNew';
 import { setupNotifications } from '@/features/workouts/logic/restNotifications';
 import { isSupabaseConfigured } from '@/lib/env';
@@ -60,6 +61,8 @@ function RootNavigator() {
   const userId = session?.user.id ?? null;
   // Another account's local data (cache, queue, drafts) is wiped before anything renders.
   const dataReady = useLocalDataGuard(userId);
+  // Settings <-> profiles row, for every signed-in screen (onboarding and consent included).
+  useProfileSync(dataReady);
   const langReady = useLangPref((s) => s.hydrated);
   // Changing the language re-mounts the navigator so every screen re-renders in it.
   const lang = useLang();

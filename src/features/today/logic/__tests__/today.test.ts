@@ -19,7 +19,7 @@ describe('displayName / initials', () => {
     expect(initials('  demir ')).toBe('D');
   });
   it('falls back to the e-mail local part', () => {
-    expect(displayName('', 'konu.demir@gmail.com')).toBe('Konu');
+    expect(displayName('', 'konu.demir@gmail.com')).toBe('Demir'); // surname.name -> name, never the surname
     expect(displayName(null, 'DEMIR_99@x.com')).toBe('Demir');
     expect(displayName(null, '123@x.com')).toBe('');
     expect(initials(null, 'demir@x.com')).toBe('D');

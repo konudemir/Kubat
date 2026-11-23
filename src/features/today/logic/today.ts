@@ -9,12 +9,17 @@ export function greeting(hour: number): string {
   return t('Good evening');
 }
 
-/** Friendly first name: explicit name, else from the e-mail ("demir.konu@x" -> "Demir"). */
+/**
+ * Friendly first name: explicit name (first word), else from the e-mail. E-mails
+ * like "konu.demir@x" are surname.name, so the LAST part is used ("Demir"),
+ * never the surname (owner's rule, 2026-11-23).
+ */
 export function displayName(name: string | null | undefined, email: string | null | undefined): string {
   const n = (name ?? '').trim();
   if (n) return n.split(/\s+/)[0];
   const local = (email ?? '').split('@')[0] ?? '';
-  const first = local.split(/[._\-+0-9]+/).find((p) => p.length > 0) ?? '';
+  const parts = local.split(/[._\-+0-9]+/).filter((p) => p.length > 0);
+  const first = parts[parts.length - 1] ?? '';
   if (!first) return '';
   return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
 }

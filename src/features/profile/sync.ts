@@ -6,7 +6,7 @@ import { useQueue } from '@/lib/queue/store';
 import type { ProfileRow } from '@/lib/db-types';
 import { supabase } from '@/lib/supabase';
 import { useSettings, type SettingsState } from '@/lib/settings';
-import { profileToBody, profileToCreatine } from './logic';
+import { profileToSettingsPatch } from './logic';
 import { useSession } from '@/lib/session';
 import { useRestPrefs } from '@/features/workouts/state/restPrefs';
 
@@ -56,24 +56,6 @@ export function settingsToProfile(userId: string, s: SettingsState, exerciseRest
   };
 }
 
-/** Local settings patch from a server `profiles` row (synced fields only). */
-export function profileToSettingsPatch(data: ProfileRow, current: SettingsState): Partial<SettingsState> {
-  return {
-    name: data.display_name || current.name,
-    onboardingDone: !!data.onboarding_completed,
-    isNewAccount: false,
-    body: profileToBody(data),
-    units: { weight: data.weight_unit as 'kg' | 'lb', distance: data.distance_unit as 'km' | 'mi', water: data.water_unit as 'ml' | 'floz' },
-    theme: data.theme === 'dark' ? 'dark' : 'light',
-    targets: { calories: data.calorie_target, protein_g: data.protein_target_g, carbs_g: data.carbs_target_g, fat_g: data.fat_target_g },
-    waterGoalMl: data.water_goal_ml,
-    workoutsPerWeek: data.workouts_per_week ?? 3,
-    onTargetPct: data.on_target_pct ?? 10,
-    waterPresetsMl: data.water_small_ml && data.water_large_ml ? { small: data.water_small_ml, large: data.water_large_ml } : null,
-    defaultRestSeconds: data.default_rest_seconds,
-    creatine: profileToCreatine(data),
-  };
-}
 
 /** Re-pull at most this often when the app comes back to the foreground. */
 const REPULL_MS = 5 * 60 * 1000;
@@ -100,14 +82,19 @@ function applyRemote(userId: string, data: ProfileRow) {
 }
 
 /**
- * Keeps local settings and the `profiles` row in sync:
+ * Keeps local settings and the `profiles` row in sync. Mounted in the ROOT layout
+ * (not the tabs), so changes made on screens outside the tabs — onboarding,
+ * consent — are pushed too (they used to be lost and setup came back).
+ *
  * - on every launch (and on foreground, at most every 5 min): pull the row and apply it,
  *   unless a local profile change is still waiting to be sent (then local wins and is pushed).
  * - first time per user with no row on the server: push local settings up.
  * - afterwards: push on every change (debounced).
  */
-export function useProfileSync() {
-  const userId = useSession((s) => s.session?.user.id ?? null);
+/** `ready` = local data belongs to this account (after useLocalDataGuard). */
+export function useProfileSync(ready = true) {
+  const sessionUser = useSession((s) => s.session?.user.id ?? null);
+  const userId = ready ? sessionUser : null;
 
   useEffect(() => {
     if (!userId) return;
@@ -124,7 +111,10 @@ export function useProfileSync() {
         const hydrated = useSettings.getState().hydratedForUser === userId;
         if (data) {
           if (hydrated && hasPendingProfileWrite(userId)) return;
+          const localDone = hydrated && useSettings.getState().onboardingDone;
           applyRemote(userId, data);
+          // The server missed the "setup finished" write (e.g. made while it wasn't sent): send local settings up again.
+          if (localDone && !data.onboarding_completed) save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise) as ProfileRow);
         } else if (!hydrated) {
           useSettings.getState().set({ hydratedForUser: userId, isNewAccount: true, onboardingDone: false });
           save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise) as ProfileRow);

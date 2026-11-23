@@ -1,7 +1,6 @@
 import { Tabs } from 'expo-router/js-tabs';
 
 import { FloatingTabBar, TAB_ITEMS } from '@/features/navigation/TabBar';
-import { useProfileSync } from '@/features/profile/sync';
 import { useStarterTemplates } from '@/features/workouts/useStarterTemplates';
 import { useAutoTargets } from '@/features/tdee/useAutoTargets';
 import { useReminderSync } from '@/features/reminders/useReminderSync';
@@ -17,7 +16,6 @@ export const unstable_settings = { initialRouteName: 'today' };
 /** Bottom tabs: Today · Workouts · [+] · Diet · Progress (floating custom bar). */
 export default function TabLayout() {
   const { c } = useTheme();
-  useProfileSync();
   useStarterTemplates();
   useAutoTargets();
   useReminderSync();

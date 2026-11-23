@@ -9,6 +9,15 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-23.4',
+    title: 'Setup stays finished',
+    notes: [
+      'Fixed: after finishing setup, Kubat could ask all the setup questions again (for example when you came back from the AI app). Your answers are now saved to your account right away',
+      'Your name is suggested from the last part of your e-mail, so it is your name and not your surname',
+      'If setup comes up one more time after this update, finish it once more and it will stay done',
+    ],
+  },
+  {
     label: '2026-11-23.3',
     title: 'Simpler meal logging, livelier exercise pictures',
     notes: [
