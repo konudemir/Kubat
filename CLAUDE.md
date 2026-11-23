@@ -30,6 +30,9 @@ Every push to `main` or `claude/**` deploys automatically to their phone. Optimi
    Check the deploy started (GitHub Actions → Deploy) and tell the owner.
 9. Never commit secrets or a real `.env` (only `.env.example`); CI's secret scan fails the build. Never create `android/` or `ios/` (CNG/prebuild only). Never create `src/app/` (Expo Router would switch its root there).
 10. Use `npx expo install <pkg>` (not plain npm) so versions match the SDK.
+11. **Every user-visible string is English + Turkish** (see "Language" below): wrap it in `t('English text')` and add the
+    Turkish to `src/lib/i18n/tr/<area>.ts` in the same change. `src/lib/i18n/__tests__` fails on any raw English in a screen,
+    a missing/English-looking Turkish string, or a `t()` evaluated at module load. No Turkish in English, no English in Turkish.
 
 ## Stack
 
@@ -62,7 +65,8 @@ src/
                           SwipeToDelete, MetricTile, Avatar, MonthGrid, CalendarSheet, States (EmptyState, Skeleton, SkeletonRows), Toasts, UpdateBanner)
   theme/                  tokens.ts (ONLY place for colors + all tokens; contrast test in __tests__), fonts.ts (Inter), index.tsx (useTheme)
   lib/                    supabase client, db access layer, offline queue, session, settings, units, dates, updates, version,
-                          releaseNotes, features (flags), haptics, chart (pure chart math), toast
+                          releaseNotes (+ releaseNotesTr), features (flags), haptics, chart (pure chart math), toast,
+                          i18n/ (t/tp/tk, language store + persist, tr/*.ts Turkish strings, guard tests)
   features/
     auth/                 api.ts, AuthShell
     diet/                 api/{queries,mutations}, components/, logic/{prompt,parse,totals,weight}, state/{draft,day}
@@ -77,7 +81,8 @@ src/
     body/                 body measurements: api.ts, logic/measurements.ts (series/summary/merge), components/ (BodyCard, MeasurementsChart), types.ts
     today/                Today dashboard: logic/today.ts (greeting, streak, week strip, template suggestion), components/
     progress/             logic/aggregate.ts (ranges, weekly buckets, nutrition summary, heatmap), components/ (Body/Strength/Nutrition, Heatmap)
-    navigation/           TabBar.tsx (floating bar + center +), WorkoutMiniBar.tsx (minimized workout above the tabs)
+    navigation/           TabBar.tsx (floating bar + center +), WorkoutMiniBar.tsx (minimized workout above the tabs),
+                          tabs.ts (TAB_ORDER, swipeTarget), TabSwipe.tsx (swipe between tabs)
     export/               logic.ts (buildExport, tested), api.ts (fetch/share/save), ExportSheet.tsx
     premium/              api.ts (usePremium, requestAiMeal), logic.ts (aiErrorMessage)
     quickadd/             QuickAddSheet.tsx (+ button: start workout, log meal, weigh-in, creatine (above water), water, repeat last meal, templates)
@@ -100,6 +105,41 @@ scripts/                  generate-icons.mjs, secret-scan.js, build-legal.js (np
 supabase/                 config.toml, migrations/, functions/{ai-meal,delete-account}, tests/ (SQL tests + run.sh)
 .github/workflows/deploy.yml + .github/scripts/
 ```
+
+## Language (English + Turkish, 2026-11-23)
+
+- **One app language for everything** (UI, legal screens, notifications, AI prompt, exercise library, release notes):
+  `src/lib/i18n` — `useLangPref` (Profile → Preferences → Language: Phone / English / Türkçe; device-only, saved by
+  `i18n/persist.ts` as `kubat-lang`; Phone = Turkish when the phone is Turkish, else English). Changing it re-mounts the root
+  Stack (`key={lang}`) so every screen re-renders, then reopens Profile.
+- **`t('English text', { vars })`** — the key IS the English text; Turkish lives in `src/lib/i18n/tr/{common,today,diet,workouts,
+  profile,progress,onboarding,auth,legal,misc}.ts` (merged in `tr/index.ts`). `tp(n, '{n} set', '{n} sets')` for counts
+  (Turkish never pluralizes after a number; it translates the plural key). `tk('Text')` marks a string in a module-level
+  constant; call `t(x)` where it is shown, or use a getter (`get label() { return t('All'); }`) — never `t()` at module load.
+  A key may carry a context after `|` when one English word needs different Turkish ("Workouts|tab" shows "Workouts" in English,
+  "Antrenman" in Turkish — used to keep tab/tile labels short).
+- Turkish UI uses informal **"sen"** everywhere (legal *documents* in `/legal/tr` stay formal). Turkish gym terms, no English
+  loanwords where a Turkish word exists (Halter, Dambıl, Girya, Ön köprü, Azaltmalı set; set tags I/A/T instead of W/D/F).
+- Numbers/dates follow the language: `trimNumber`/`groupNumber`/`fixedNumber` (Turkish "82,5", "2.200"), `formatDistance`;
+  `lib/dates` month/day names (`monthNameLong`, `dowLong`, `weekdayInitials`), `formatTime` (24 h), `localeTag()` for
+  `toLocale*`. `parseDecimal` accepts comma and dot.
+- Exercises: Turkish name/steps/tips/mistakes in `features/workouts/data/tr/exercises{1-4}.ts` (test: every exercise, same counts);
+  built-in exercise objects expose them via getters; `exerciseDisplayName(id, storedName)` shows the localized name for rows that
+  store `exercise_name`. `muscleLabel` / `equipmentLabel` / `musclesLabel` for taxonomy keys. Search also matches English names.
+- AI prompt: `buildMealPrompt()` has an English and a Turkish version (JSON keys stay English; both markers are rejected by the
+  clipboard check). Server error text (Supabase auth, Edge Functions) is English: shown only when the app is English.
+- Release notes: add the Turkish entry to `src/lib/releaseNotesTr.ts` with every new English entry (test checks counts).
+- Legal: `legalLang()` = app language; `features/legal/strings.ts` keeps its own EN/TR table. Delete confirmation word is
+  DELETE / SİL (`deleteWordMatches`, also accepts SIL); document versions display as "(draft)" / "(taslak)" (`versionLabel`).
+- Visual check in Turkish: `LOCALE=tr-TR` for `scripts/visual/flow.js` (see its README).
+
+## Swipe between tabs (2026-11-23)
+
+- `features/navigation/TabSwipe.tsx` (inside every `TabScreen`): a horizontal pan anywhere on a tab screen moves to the
+  next/previous tab in `TAB_ORDER` (`features/navigation/tabs.ts`, `swipeTarget` tested); the content follows the finger a
+  little and tabs change with a full sideways slide (`sceneStyleInterpolator` in `app/(tabs)/_layout.tsx`).
+- Horizontal gestures inside must win over it: use `useTabSwipeGesture()` and `blocksExternalGesture(tabSwipe)` (done for
+  SwipeToDelete rows, chart scrubbing, `ChipRow`, and Diet's date bar `DayFling` — on Diet, swiping the date changes the day).
 
 ## Data layer (important)
 
@@ -380,8 +420,9 @@ calories, meals, workouts: **special-category data** (GDPR Art. 9 / KVKK Art. 6)
   log only an error class/status.
 - **Deletion**: Delete account = `delete-account` function (all rows + auth user); Delete all data = `delete_my_data()` (keeps login +
   consent log). Web page: `web/delete-account/`. New tables are covered automatically if they have `user_id` (the deletion test checks it).
-- **Language**: legal screens/texts follow the phone language (Turkish → `tr`, else `en`); every legal UI string lives in
-  `features/legal/strings.ts` in both languages (test).
+- **Language**: legal screens/texts follow the app language (Profile → Preferences → Language; default = phone); every legal UI
+  string lives in `features/legal/strings.ts` in both languages (tests: same keys, no Turkish letters in English, no English
+  words in Turkish).
 - **Health disclaimer**: shown in onboarding (own step before the plan) and Profile → About. Calorie targets below 1200 (f) / 1500 (m)
   show a warning (`belowCalorieFloor`).
 - **Licences**: Profile → About → Open-source licences (`npm run licenses` after adding a dependency; a test checks direct deps).

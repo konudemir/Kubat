@@ -103,30 +103,30 @@ export default function CheckinScreen() {
 
             <Section title={t('Weight')}>
               <Row label={t('Trend')} value={c.weight.end === null ? t('No weigh-ins yet') : `${c.weight.start === null ? '—' : w(c.weight.start)} → ${w(c.weight.end)} ${units.weight}`} />
-              <Row label={t('Weigh-ins')} value={`${c.weight.weighIns} of ${c.daysElapsed} days`} />
+              <Row label={t('Weigh-ins')} value={t('{n} of {total} days', { n: c.weight.weighIns, total: c.daysElapsed })} />
             </Section>
 
             <Section title={t('Nutrition')}>
-              <Row label={t('Full days logged')} value={`${c.nutrition.loggedDays} of ${c.daysElapsed}`} />
+              <Row label={t('Full days logged')} value={t('{n} of {total}', { n: c.nutrition.loggedDays, total: c.daysElapsed })} />
               <Row
                 label={t('Average calories')}
                 value={c.nutrition.avgCalories === null ? '—' : t('{kcal} kcal ({diff} vs goal)', { kcal: groupNumber(c.nutrition.avgCalories), diff: `${(c.nutrition.calorieDiff ?? 0) > 0 ? '+' : ''}${groupNumber(c.nutrition.calorieDiff ?? 0)}` })}
               />
-              <Row label={t('Days on target')} value={`${c.nutrition.daysOnTarget} of ${c.nutrition.loggedDays}`} />
-              <Row label={t('Average protein')} value={c.nutrition.avgProtein === null ? '—' : `${c.nutrition.avgProtein} g of ${goals.protein_g} g`} />
+              <Row label={t('Days on target')} value={t('{n} of {total}', { n: c.nutrition.daysOnTarget, total: c.nutrition.loggedDays })} />
+              <Row label={t('Average protein')} value={c.nutrition.avgProtein === null ? '—' : t('{n} of {total}', { n: `${c.nutrition.avgProtein} g`, total: `${goals.protein_g} g` })} />
             </Section>
 
             <Section title={t('Training')}>
-              <Row label={t('Workouts')} value={`${c.training.workouts} of ${c.training.goal}`} />
-              <Row label={t('Time')} value={`${c.training.minutes} min`} />
+              <Row label={t('Workouts')} value={t('{n} of {total}', { n: c.training.workouts, total: c.training.goal })} />
+              <Row label={t('Time')} value={t('{n} min', { n: c.training.minutes })} />
               <Row label={t('Volume')} value={`${groupNumber(weightToDisplay(c.training.volumeKg, units.weight))} ${units.weight}`} />
               <Row label={t('New records')} value={String(c.training.prs)} />
             </Section>
 
             <Section title={t('Habits')}>
               <Row label={t('Water (avg on logged days)')} value={c.habits.waterAvgMl === null ? '—' : formatWater(c.habits.waterAvgMl, units.water)} />
-              <Row label={t('Water goal reached')} value={`${c.habits.waterGoalDays} of ${c.daysElapsed} days`} />
-              {(creatine.data ?? []).length ? <Row label={t('Creatine')} value={`${c.habits.creatineDays} of ${c.daysElapsed} days`} /> : null}
+              <Row label={t('Water goal reached')} value={t('{n} of {total} days', { n: c.habits.waterGoalDays, total: c.daysElapsed })} />
+              {(creatine.data ?? []).length ? <Row label={t('Creatine')} value={t('{n} of {total} days', { n: c.habits.creatineDays, total: c.daysElapsed })} /> : null}
             </Section>
 
             <MaintenanceCard />

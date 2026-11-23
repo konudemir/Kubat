@@ -43,7 +43,7 @@ export default function SignIn() {
         </Link>
         <Link href="/sign-up">
           <Text color="textSecondary">
-            No account? <Text color="accent" weight="semibold">{t('Sign up')}</Text>
+            {t('No account?')} <Text color="accent" weight="semibold">{t('Sign up')}</Text>
           </Text>
         </Link>
       </View>

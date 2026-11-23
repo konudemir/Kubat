@@ -149,7 +149,7 @@ export function BodyStep({ name, sex, birthYear, heightCm, weightKg, unit, onCha
   const thisYear = new Date().getFullYear();
   return (
     <View style={{ gap: spacing.md }}>
-      <StepTitle title={name ? `A bit about you, ${name}` : 'A bit about you'} sub={t('Slide the rulers — no typing needed.')} />
+      <StepTitle title={name ? t('A bit about you, {name}', { name }) : t('A bit about you')} sub={t('Slide the rulers — no typing needed.')} />
       <Animated.View entering={enterUp(60)}>
         <GlideToggle<Sex>
           value={sex}

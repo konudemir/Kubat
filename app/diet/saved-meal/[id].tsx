@@ -92,7 +92,7 @@ export default function SavedMealScreen() {
             />
             {!isNew && meal ? (
               <Card style={{ gap: spacing.md }}>
-                <Label>Log to {formatDayLabel(day)}</Label>
+                <Label>{t('Log to {day}', { day: formatDayLabel(day) })}</Label>
                 <ChipRow>
                   {MEAL_SLOTS.map((s) => (
                     <Chip key={s} label={slotLabel(s)} selected={slot === s} onPress={() => setSlot(s)} />

@@ -56,7 +56,7 @@ export function ExportSheet({ visible, onClose }: { visible: boolean; onClose: (
         </View>
       ) : null}
       {state.kind === 'error' ? (
-        <Text color="danger">Export needs a connection. {state.message}</Text>
+        <Text color="danger">{t('Export needs a connection. Check your internet and try again.')}</Text>
       ) : null}
       {state.kind === 'ready' ? (
         <View style={{ gap: spacing.md }}>

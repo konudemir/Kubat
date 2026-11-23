@@ -80,7 +80,7 @@ export default function SignUp() {
       <View style={{ alignItems: 'center', marginTop: spacing.sm }}>
         <Link href="/sign-in">
           <Text color="textSecondary">
-            Have an account? <Text color="accent" weight="semibold">{t('Sign in')}</Text>
+            {t('Have an account?')} <Text color="accent" weight="semibold">{t('Sign in')}</Text>
           </Text>
         </Link>
       </View>

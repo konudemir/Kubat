@@ -60,7 +60,7 @@ export default function WeightScreen() {
       <Screen onRefresh={() => q.refetch()} refreshing={q.isRefetching}>
         {daily.length ? (
           <Card style={{ gap: spacing.xs }}>
-            <Label>Current · {formatDayLabel(daily[daily.length - 1].date)}</Label>
+            <Label>{`${t('Current')} · ${formatDayLabel(daily[daily.length - 1].date)}`}</Label>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm }}>
               <Odometer value={weightToDisplay(daily[daily.length - 1].weight_kg, unit).toFixed(1)} size="display" />
               <Text size="lg" weight="medium" color="textSecondary" style={{ paddingBottom: spacing.xs }}>

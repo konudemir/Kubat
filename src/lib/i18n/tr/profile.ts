@@ -198,4 +198,8 @@ export const PROFILE: Record<string, string> = {
   "{n} run": "{n} koşu",
   "Every day at {time} · tap to change": "Her gün {time} · değiştirmek için dokun",
   "Take your {dose} g and tap it off in Kubat.": "{dose} g kreatinini al ve Kubat'ta işaretle.",
+  "Export needs a connection. Check your internet and try again.": "Dışa aktarmak için bağlantı gerekir. İnternetini kontrol edip tekrar dene.",
+  "since {date}": "{date} tarihinden beri",
+  "Highlighted bars are within ±{pct}% of your {kcal} kcal goal (line). A dash means nothing was logged; outlined bars are days you marked as not a full day. Tap a bar for its value.": "Vurgulu çubuklar {kcal} kcal hedefinin (çizgi) ±%{pct} aralığındadır. Çizgi, kayıt olmadığını gösterir; çerçeveli çubuklar tam gün olmadığını işaretlediğin günlerdir. Değerini görmek için bir çubuğa dokun.",
+  "Measured from what you ate and your weight trend ({change} over the window). Updated every day.": "Yediklerinden ve kilo eğiliminden ölçülür (bu aralıkta {change}). Her gün güncellenir.",
 };

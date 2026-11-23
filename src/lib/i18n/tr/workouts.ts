@@ -187,7 +187,7 @@ export const WORKOUTS: Record<string, string> = {
   "Push": "İtme",
   "Chest, shoulders, triceps": "Göğüs, omuz, arka kol",
   "Pull": "Çekme",
-  "Back, rear delts, biceps": "Sırt, arka omuz, ön kol",
+  "Back, rear delts, biceps": "Sırt, arka omuz, pazu",
   "Legs": "Bacak",
   "Quads, hamstrings, glutes, calves": "Ön bacak, arka bacak, kalça, baldır",
   "Start from template": "Şablondan başlat",
@@ -261,4 +261,6 @@ export const WORKOUTS: Record<string, string> = {
   "{n} GPS points · {m} filtered": "{n} GPS noktası · {m} filtrelendi",
   "rest {time}": "dinlenme {time}",
   "{n} workout days": "{n} antrenman günü",
+  "Start workout|tile": "Antrenman",
+  "Resume workout|tile": "Devam et",
 };

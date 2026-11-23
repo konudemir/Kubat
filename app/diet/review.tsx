@@ -156,7 +156,7 @@ function MealTotal({ items, slot }: { items: { calories: number; protein_g: numb
   return (
     <Card style={{ gap: spacing.md }}>
       <View>
-        <Label>Total · {slot}</Label>
+        <Label>{`${t('Total')} · ${slot}`}</Label>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs }}>
           <Odometer value={groupNumber(tv.calories)} size="display" />
           <Text size="lg" weight="medium" color="textSecondary" style={{ paddingBottom: spacing.xs }}>

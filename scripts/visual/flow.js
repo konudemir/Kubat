@@ -28,6 +28,7 @@ const session = { access_token: 'x.eyJzdWIiOiJ1MSJ9.y', token_type: 'bearer', ex
       else if (op === 'clickLabel') { await page.getByLabel(arg, { exact: true }).last().click(); await page.waitForTimeout(900); }
       else if (op === 'wait') await page.waitForTimeout(arg);
       else if (op === 'scroll') { await page.mouse.move(195, 400); await page.mouse.wheel(0, arg); await page.waitForTimeout(700); }
+      else if (op === 'drag') { await page.mouse.move(200, 450); await page.mouse.down(); for (let i = 1; i <= 12; i++) await page.mouse.move(200 + (arg * i) / 12, 452); await page.mouse.up(); await page.waitForTimeout(1200); }
       else if (op === 'type') { await page.keyboard.type(arg); await page.waitForTimeout(300); }
       else if (op === 'fill') { const [ph, val] = arg; await page.getByPlaceholder(ph).first().fill(val); await page.waitForTimeout(300); }
       else if (op === 'shot') await page.screenshot({ path: `${out}/${scheme}_${arg}.png` });

@@ -76,14 +76,14 @@ export default function WeeklySummary() {
           />
         </Row>
         <Card style={{ gap: spacing.md }}>
-          <Label>Average macros ({summary.loggedDays} logged days)</Label>
+          <Label>{t('Average macros ({n} logged days)', { n: summary.loggedDays })}</Label>
           <MacroBar label={t('Protein')} value={summary.avg.protein_g} target={goals.protein_g} color="protein" />
           <MacroBar label={t('Carbs')} value={summary.avg.carbs_g} target={goals.carbs_g} color="carbs" />
           <MacroBar label={t('Fat')} value={summary.avg.fat_g} target={goals.fat_g} color="fat" />
         </Card>
         <Card>
           <Label>{t('Water')}</Label>
-          <Text>Avg {formatWater(waterTotal / waterDays, settings.units.water)} / day</Text>
+          <Text>{t('Avg {amount} / day', { amount: formatWater(waterTotal / waterDays, settings.units.water) })}</Text>
         </Card>
       </Screen>
     </>

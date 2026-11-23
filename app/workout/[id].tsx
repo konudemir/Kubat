@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { Button, Card, EmptyState, IconButton, Label, Row, Screen, SkeletonList, Text } from '@/components';
 import { deleteWorkout, saveTemplate, workoutToActive, workoutToEditable, workoutToTemplate } from '@/features/workouts/api/mutations';
-import { useExerciseLibrary } from '@/features/workouts/exercises';
+import { exerciseDisplayName, useExerciseLibrary } from '@/features/workouts/exercises';
 import { setLabel, setTypeTag } from '@/features/workouts/logic/tracking';
 import { useTemplates, useWorkoutExercises, useWorkouts, useWorkoutSets } from '@/features/workouts/api/queries';
 import { estimate1RM } from '@/features/workouts/logic/strength';
@@ -11,7 +11,6 @@ import { useActiveWorkout } from '@/features/workouts/state/active';
 import { confirm } from '@/lib/confirm';
 import { formatDateTime, formatDurationShort } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
-import { exerciseDisplayName } from '@/features/workouts/exercises';
 import { toast } from '@/lib/toast';
 import { formatWeight, trimNumber, weightToDisplay } from '@/lib/units';
 import { spacing } from '@/theme';

@@ -6,14 +6,13 @@ import { deleteTemplate, duplicateTemplate, setTemplateArchived, templateRowToDr
 import { useTemplateExercises, useTemplates, useWorkouts } from '@/features/workouts/api/queries';
 import { ExerciseAnimation } from '@/features/workouts/components/ExerciseAnimation';
 import { latestIso, templateSummary } from '@/features/workouts/logic/templateSummary';
-import { useExerciseLibrary } from '@/features/workouts/exercises';
+import { exerciseDisplayName, useExerciseLibrary } from '@/features/workouts/exercises';
 import { supersetAt } from '@/features/workouts/logic/superset';
 import { setLabel, setTypeTag } from '@/features/workouts/logic/tracking';
 import { startWorkout } from '@/features/workouts/start';
 import { confirm } from '@/lib/confirm';
 import { formatDuration } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
-import { exerciseDisplayName } from '@/features/workouts/exercises';
 import { toast } from '@/lib/toast';
 import { icon, spacing, useTheme } from '@/theme';
 import { t, tp } from '@/lib/i18n';

@@ -52,8 +52,7 @@ export function MaintenanceCard({ compact }: { compact?: boolean }) {
         </>
       ) : compact ? null : (
         <Text size="xs" color="textMuted">
-          Measured from what you ate and your weight trend ({m.estimate.weightChangeKg > 0 ? '+' : ''}
-          {trimNumber(weightToDisplay(m.estimate.weightChangeKg, unit), 1)} {unit} over the window). Updated every day.
+          {t('Measured from what you ate and your weight trend ({change} over the window). Updated every day.', { change: `${m.estimate.weightChangeKg > 0 ? '+' : ''}${trimNumber(weightToDisplay(m.estimate.weightChangeKg, unit), 1)} ${unit}` })}
         </Text>
       )}
     </Card>

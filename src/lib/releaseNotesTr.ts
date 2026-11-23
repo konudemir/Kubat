@@ -5,6 +5,16 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-23.2': {
+    title: "Kubat artık Türkçe, sekmeler arasında kaydır",
+    notes: [
+      "Tüm uygulama artık Türkçe veya İngilizce: her ekran, mesaj, bildirim ve yapay zekâ istemi",
+      "Dili Profil → Tercihler → Dil'den seç (Telefon, English veya Türkçe)",
+      "92 egzersizin hepsinin Türkçe adı, adımları, form ipuçları ve sık yapılan hataları var",
+      "Sayılar ve tarihler dili izler (Türkçede 82,5 kg ve 23 Kasım)",
+      "Bugün, Antrenmanlar, Beslenme ve İlerleme arasında geçmek için herhangi bir yerde sağa veya sola kaydır. Beslenme'de günü değiştirmek için tarihi kaydır",
+    ],
+  },
   '2026-11-23.1': {
     title: "Daha temiz İngilizce ve Türkçe metinler",
     notes: [

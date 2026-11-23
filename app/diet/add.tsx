@@ -43,7 +43,7 @@ export default function AddMeal() {
           ))}
         </ChipRow>
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <Action icon="sparkles" label={t('Describe with AI')} active={mode === 'ai'} onPress={() => setMode(mode === 'ai' ? 'search' : 'ai')} />
+          <Action icon="sparkles" label={t('Describe with AI|tile')} active={mode === 'ai'} onPress={() => setMode(mode === 'ai' ? 'search' : 'ai')} />
           <Action icon="zap" label={t('Quick add')} onPress={() => setQuick(true)} />
           <Action icon="pencil" label={t('Manual')} onPress={manual} />
         </View>

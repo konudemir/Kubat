@@ -4,8 +4,8 @@ export const AUTH: Record<string, string> = {
   "Email": "E-posta",
   "Code from email": "E-postadaki kod",
   "New password": "Yeni şifre",
-  "Enter a valid email.": "Geçerli bir e-posta girin.",
-  "Enter the code from the email.": "E-postadaki kodu girin.",
+  "Enter a valid email.": "Geçerli bir e-posta gir.",
+  "Enter the code from the email.": "E-postadaki kodu gir.",
   "Set new password": "Yeni şifreyi kaydet",
   "Send code": "Kod gönder",
   "Back to sign in": "Girişe dön",
@@ -41,4 +41,6 @@ export const AUTH: Record<string, string> = {
   "That password is too easy to guess. Try a longer one with numbers or symbols.": "Bu şifre çok kolay tahmin edilir. Rakam veya sembollerle daha uzun bir tane dene.",
   "We sent a code to {email}.": "{email} adresine bir kod gönderdik.",
   "We’ll email you a reset code.": "Sana e-postayla bir sıfırlama kodu göndereceğiz.",
+  "No account?": "Hesabın yok mu?",
+  "Have an account?": "Hesabın var mı?",
 };

@@ -142,4 +142,6 @@ export const COMMON: Record<string, string> = {
   "Less": "Az",
   "More": "Çok",
   "servings": "porsiyon",
+  "{n} of {total} days": "{total} günün {n} tanesi",
+  "{n} of {total}": "{n} / {total}",
 };

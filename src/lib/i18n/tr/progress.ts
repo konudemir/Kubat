@@ -1,6 +1,6 @@
 /** Turkish UI strings (progress). Key = the English text. */
 export const PROGRESS: Record<string, string> = {
-  "Enter at least one measurement": "En az bir ölçü girin",
+  "Enter at least one measurement": "En az bir ölçü gir",
   "Log measurements": "Ölçüleri kaydet",
   "Editing the entry for this date — clear a field to remove it.": "Bu tarihin kaydı düzenleniyor — kaldırmak için alanı boşalt.",
   "All optional — fill in what you measured. Measure in the morning, tape snug but not tight.": "Hepsi isteğe bağlı — ölçtüklerini doldur. Sabah ölç; mezura sıkı ama sıkmadan.",

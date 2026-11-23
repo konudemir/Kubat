@@ -15,12 +15,12 @@ import { flushQueue } from '@/lib/queue/sync';
 import { RELEASE_NOTES } from '@/lib/releaseNotes';
 import { useSettings, type ThemePref } from '@/lib/settings';
 import { toast } from '@/lib/toast';
-import type { DistanceUnit, WaterUnit, WeightUnit } from '@/lib/units';
+import { trimNumber, type DistanceUnit, type WaterUnit, type WeightUnit } from '@/lib/units';
 import { applyUpdate, checkAndFetchUpdate, getUpdateInfo, useUpdateState } from '@/lib/updates';
 import { control, icon, motion, spacing, useTheme } from '@/theme';
 import { WorkoutSection } from './SettingsSections';
 import { HealthDisclaimer } from '@/features/legal/components/HealthDisclaimer';
-import { t, tp, useLangPref, type LangPref } from '@/lib/i18n';
+import { t, tp, type LangPref, useLangPref } from '@/lib/i18n';
 
 /** Settings group: small label above a card of rows (no icon tiles, no tints). */
 function Section({ title, children, sheets }: { title: string; children: React.ReactNode; enterIndex?: number; sheets?: React.ReactNode }) {
@@ -119,7 +119,7 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
       <ListItem
         icon="pill"
         title={t('Creatine')}
-        subtitle={creatine.setupDone ? `${creatine.doseG ?? 5} g · since ${creatine.since ? formatDayLabel(creatine.since) : '—'}` : t('Not set up')}
+        subtitle={creatine.setupDone ? `${trimNumber(creatine.doseG ?? 5, 1)} g · ${t('since {date}', { date: creatine.since ? formatDayLabel(creatine.since) : '—' })}` : t('Not set up')}
         onPress={() => setCreatineOpen(true)}
       />
       <DailyReminderRow kind="weighReminder" icon="bell" title={t('Weigh-in reminder')} />

@@ -131,7 +131,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
       {mode === 'main' ? (
         <>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-            <Tile icon="dumbbell" title={active ? t('Resume workout') : t('Start workout')} subtitle={active ? active.name : t('Empty session')} onPress={() => go(resumeOrStartWorkout)} />
+            <Tile icon="dumbbell" title={active ? t('Resume workout|tile') : t('Start workout|tile')} subtitle={active ? active.name : t('Empty session')} onPress={() => go(resumeOrStartWorkout)} />
             <Tile icon="utensils" title={t('Log meal')} subtitle={slotLabel(slotForTime())} onPress={logMeal} />
           </View>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>

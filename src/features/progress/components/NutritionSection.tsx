@@ -69,7 +69,7 @@ export function NutritionSection({ start, end }: { start: string; end: string })
           }))}
         />
         <Text size="xs" color="textMuted">
-          Highlighted bars are within ±{pct}% of your {groupNumber(targets.calories)} kcal goal (line). A dash means nothing was logged; outlined bars are days you marked as not a full day. Tap a bar for its value.
+          {t('Highlighted bars are within ±{pct}% of your {kcal} kcal goal (line). A dash means nothing was logged; outlined bars are days you marked as not a full day. Tap a bar for its value.', { pct, kcal: groupNumber(targets.calories) })}
         </Text>
       </Card>
       <Card style={{ gap: spacing.md }}>

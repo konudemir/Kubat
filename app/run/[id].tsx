@@ -85,7 +85,7 @@ export default function RunDetail() {
           ) : null}
         </Card>
         <Card style={{ gap: spacing.sm }}>
-          <Label>Splits (per {unit})</Label>
+          <Label>{t('Splits (per {unit})', { unit })}</Label>
           {splits.length === 0 ? (
             <Text color="textSecondary">{t('Too short for splits.')}</Text>
           ) : (

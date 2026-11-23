@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-23.2',
+    title: 'Kubat in Turkish, and swipe between tabs',
+    notes: [
+      'The whole app now speaks Turkish or English: every screen, message, notification and the AI prompt',
+      'Choose the language in Profile → Preferences → Language (Phone, English or Türkçe)',
+      'All 92 exercises have Turkish names, steps, form cues and common mistakes',
+      'Numbers and dates follow the language (82,5 kg and 23 Kasım in Turkish)',
+      'Swipe left or right anywhere on Today, Workouts, Diet and Progress to move between them. On Diet, swipe the date to change the day',
+    ],
+  },
+  {
     label: '2026-11-23.1',
     title: 'Cleaner English and Turkish texts',
     notes: [

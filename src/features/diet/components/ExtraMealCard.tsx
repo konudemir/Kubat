@@ -12,7 +12,7 @@ export function ExtraMealCard({ meal, index, onChange, onRemove }: { meal: Draft
   return (
     <Card style={{ gap: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Label style={{ flex: 1 }}>Meal {index}</Label>
+        <Label style={{ flex: 1 }}>{t('Meal {n}', { n: index })}</Label>
         <IconButton icon="trash" color="textSecondary" label={t('Remove this meal')} onPress={onRemove} />
       </View>
       <Input label={t('Meal name')} value={meal.title} onChangeText={(tv) => onChange({ ...meal, title: tv })} placeholder={t('e.g. Chicken rice bowl')} />

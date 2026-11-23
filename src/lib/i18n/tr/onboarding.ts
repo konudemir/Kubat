@@ -44,4 +44,6 @@ export const ONBOARDING: Record<string, string> = {
   "About {n} weeks at a {pace} pace": "{pace} tempoda yaklaşık {n} hafta",
   "{age} yrs": "{age} yaş",
   "BMI": "VKİ",
+  "A bit about you, {name}": "Biraz senden bahset, {name}",
+  "A bit about you": "Biraz senden bahset",
 };
