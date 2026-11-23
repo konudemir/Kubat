@@ -13,32 +13,32 @@ import { WaterTodayCard, WeightTodayCard } from '@/features/today/components/Tod
 import { WeekStrip } from '@/features/today/components/WeekStrip';
 import { computeStreak, displayName, foodLoggedDays, greeting, initials, weekDays } from '@/features/today/logic/today';
 import { useWorkouts } from '@/features/workouts/api/queries';
-import { addDays, formatDayLabel, fromDay, monthName } from '@/lib/dates';
+import { addDays, dowLong, formatDayLabel, fromDay, monthNameLong } from '@/lib/dates';
 import { useToday } from '@/lib/useToday';
 import { FEATURES } from '@/lib/features';
 import { useSession } from '@/lib/session';
 import { useSettings } from '@/lib/settings';
 import { icon, motion, spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 const STREAK_WINDOW = 120;
-const FULL_DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 export default function Today() {
   // `picked` = a day the user tapped; otherwise follow today (also across midnight).
-  const t = useToday();
+  const now = useToday();
   const [picked, setPicked] = useState<string | null>(null);
-  const day = picked ?? t;
-  const setDay = (d: string) => setPicked(d === t ? null : d);
+  const day = picked ?? now;
+  const setDay = (d: string) => setPicked(d === now ? null : d);
   const settings = useSettings();
   const email = useSession((s) => s.session?.user.email ?? '');
   const week = weekDays(day);
   const weekStart = week[0];
   const weekEnd = week[6];
-  const from = addDays(t, -STREAK_WINDOW);
+  const from = addDays(now, -STREAK_WINDOW);
 
   const items = useEntryItems(day);
   const water = useWater(day);
-  const streakItems = useEntryItems(from, t);
+  const streakItems = useEntryItems(from, now);
   const weekItems = useEntryItems(weekStart, weekEnd);
   const weigh = useWeighIns();
   const workouts = useWorkouts();
@@ -53,7 +53,7 @@ export default function Today() {
   // A day counts only when food was logged (calories > 0): water, weigh-ins or workouts alone don't.
   const streakSet = useMemo(() => foodLoggedDays(streakItems.data ?? []), [streakItems.data]);
   const weekSet = useMemo(() => foodLoggedDays(weekItems.data ?? []), [weekItems.data]);
-  const streak = computeStreak(streakSet, t);
+  const streak = computeStreak(streakSet, now);
   const refresh = () => {
     void items.refetch();
     void water.refetch();
@@ -73,10 +73,10 @@ export default function Today() {
             onPress={() => router.push('/calendar')}
             hitSlop={spacing.sm}
             accessibilityRole="button"
-            accessibilityLabel="Open calendar"
+            accessibilityLabel={t('Open calendar')}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, opacity: pressed ? motion.pressedOpacity : 1 })}>
             <Text size="sm" weight="medium" color="textSecondary">
-              {FULL_DOW[date.getDay()]}, {date.getDate()} {monthName(date.getMonth())}
+              {dowLong(date.getDay())}, {date.getDate()} {monthNameLong(date.getMonth())}
             </Text>
             <Icon name="chevron-down" size={icon.sm} tone="textSecondary" />
           </Pressable>
@@ -90,10 +90,10 @@ export default function Today() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
         <Icon name="flame" size={icon.sm} tone={streak ? 'warning' : 'textMuted'} />
         <Text size="sm" weight="medium" color={streak ? 'text' : 'textSecondary'} style={{ flex: 1 }} numberOfLines={1}>
-          {streak ? `${streak}-day streak` : 'No streak yet'}
+          {streak ? t('{n}-day streak', { n: streak }) : t('No streak yet')}
         </Text>
-        {day !== t ? <Chip small label="Today" onPress={() => setDay(t)} /> : null}
-        <IconButton icon="calendar" color="textSecondary" onPress={() => router.push('/calendar')} label="Calendar" />
+        {day !== now ? <Chip small label={t('Today')} onPress={() => setDay(now)} /> : null}
+        <IconButton icon="calendar" color="textSecondary" onPress={() => router.push('/calendar')} label={t('Calendar')} />
       </View>
       <WeekStrip days={week} selected={day} logged={weekSet} onSelect={setDay} onLongPress={(d) => router.push({ pathname: '/day/[date]', params: { date: d } })} />
     </View>
@@ -101,10 +101,10 @@ export default function Today() {
 
   return (
     <>
-      <TabScreen title="Today" header={header} onRefresh={refresh} refreshing={items.isRefetching}>
-        {day !== t ? (
+      <TabScreen title={t('Today')} header={header} onRefresh={refresh} refreshing={items.isRefetching}>
+        {day !== now ? (
           <Text size="sm" weight="medium" color="textSecondary">
-            Showing {formatDayLabel(day)}
+            {t('Showing {day}', { day: formatDayLabel(day) })}
           </Text>
         ) : null}
         <CalorieHero
@@ -121,13 +121,13 @@ export default function Today() {
         <WeightTodayCard enterIndex={3} latest={latest} change7={change7} spark={spark} unit={settings.units.weight} />
         <Enter index={4}>
           <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
-            <ListItem icon="clipboard-check" title="Weekly check-in" subtitle="Weight trend, food, training and habits for the week" onPress={() => router.push('/checkin')} />
+            <ListItem icon="clipboard-check" title={t('Weekly check-in')} subtitle={t('Weight trend, food, training and habits for the week')} onPress={() => router.push('/checkin')} />
           </Card>
         </Enter>
         {FEATURES.runs ? (
           <Enter index={4}>
             <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
-              <ListItem icon="footprints" title="Runs & walks" subtitle="GPS tracking, routes and splits" onPress={() => router.push('/run')} />
+              <ListItem icon="footprints" title={t('Runs & walks')} subtitle={t('GPS tracking, routes and splits')} onPress={() => router.push('/run')} />
             </Card>
           </Enter>
         ) : null}

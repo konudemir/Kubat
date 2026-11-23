@@ -70,9 +70,9 @@ export function useLocalDataGuard(userId: string | null): boolean {
     const unsubs = [useLocalOwner, useSettings, useQueue].map((s) => s.persist.onFinishHydration(check));
     check();
     // Never block launch on a storage error: after 3 s go on with what was read.
-    const t = setTimeout(() => setHydrated(true), 3000);
+    const tv = setTimeout(() => setHydrated(true), 3000);
     return () => {
-      clearTimeout(t);
+      clearTimeout(tv);
       unsubs.forEach((u) => u());
     };
   }, [hydrated]);

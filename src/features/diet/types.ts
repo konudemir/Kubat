@@ -1,13 +1,17 @@
 import type { Micros } from './logic/micros';
+import { t, tk } from '@/lib/i18n';
 
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snacks';
 export const MEAL_SLOTS: MealSlot[] = ['breakfast', 'lunch', 'dinner', 'snacks'];
 export const SLOT_LABEL: Record<MealSlot, string> = {
-  breakfast: 'Breakfast',
-  lunch: 'Lunch',
-  dinner: 'Dinner',
-  snacks: 'Snacks',
+  breakfast: tk('Breakfast'),
+  lunch: tk('Lunch'),
+  dinner: tk('Dinner'),
+  snacks: tk('Snacks'),
 };
+
+/** Translated meal name ("Breakfast" / "Kahvaltı"). */
+export const slotLabel = (slot: MealSlot): string => t(SLOT_LABEL[slot]);
 
 /** Macro numbers. Always grams / kcal. fiber & sugar optional. */
 export type Macros = {

@@ -5,8 +5,9 @@ import { icon, spacing } from '@/theme';
 import { titleCase } from '../exercises';
 import { TRACKINGS } from '../logic/tracking';
 import type { Exercise } from '../types';
+import { t } from '@/lib/i18n';
 
-const LEVEL: Record<string, string> = { beginner: 'Beginner', intermediate: 'Intermediate', expert: 'Advanced' };
+const LEVEL: Record<string, string> = { get beginner() { return t('Beginner'); }, get intermediate() { return t('Intermediate'); }, get expert() { return t('Advanced'); } };
 
 /** Exercise page → About: muscles, equipment, level, how it's logged, steps, cues and common mistakes. */
 export function ExerciseAbout({ ex }: { ex: Exercise }) {
@@ -14,33 +15,33 @@ export function ExerciseAbout({ ex }: { ex: Exercise }) {
     <>
       <Card style={{ gap: spacing.sm }}>
         <Row style={{ flexWrap: 'wrap' }}>
-          <Label>Primary</Label>
+          <Label>{t('Primary')}</Label>
           <Text>{titleCase(ex.primaryMuscles.join(', ') || '—')}</Text>
         </Row>
         {ex.secondaryMuscles.length ? (
           <Row style={{ flexWrap: 'wrap' }}>
-            <Label>Secondary</Label>
+            <Label>{t('Secondary')}</Label>
             <Text color="textSecondary">{titleCase(ex.secondaryMuscles.join(', '))}</Text>
           </Row>
         ) : null}
         <Row>
-          <Label>Equipment</Label>
+          <Label>{t('Equipment')}</Label>
           <Text>{titleCase(ex.equipment)}</Text>
         </Row>
         {ex.level ? (
           <Row>
-            <Label>Level</Label>
+            <Label>{t('Level')}</Label>
             <Text>{LEVEL[ex.level] ?? titleCase(ex.level)}</Text>
           </Row>
         ) : null}
         <Row>
-          <Label>Logged as</Label>
-          <Text>{TRACKINGS.find((t) => t.value === ex.tracking)?.label}</Text>
+          <Label>{t('Logged as')}</Label>
+          <Text>{TRACKINGS.find((tv) => tv.value === ex.tracking)?.label}</Text>
         </Row>
       </Card>
       {ex.instructions.length ? (
         <Card style={{ gap: spacing.sm }}>
-          <Label>How to</Label>
+          <Label>{t('How to')}</Label>
           {ex.instructions.map((s, i) => (
             <Text key={i} color="textSecondary">
               {i + 1}. {s}
@@ -50,7 +51,7 @@ export function ExerciseAbout({ ex }: { ex: Exercise }) {
       ) : null}
       {ex.tips.length ? (
         <Card style={{ gap: spacing.sm }}>
-          <Label>Form cues</Label>
+          <Label>{t('Form cues')}</Label>
           {ex.tips.map((s, i) => (
             <View key={i} style={{ flexDirection: 'row', gap: spacing.sm }}>
               <Icon name="check" size={icon.sm} tone="success" />
@@ -63,7 +64,7 @@ export function ExerciseAbout({ ex }: { ex: Exercise }) {
       ) : null}
       {ex.mistakes.length ? (
         <Card style={{ gap: spacing.sm }}>
-          <Label>Common mistakes</Label>
+          <Label>{t('Common mistakes')}</Label>
           {ex.mistakes.map((s, i) => (
             <View key={i} style={{ flexDirection: 'row', gap: spacing.sm }}>
               <Icon name="x" size={icon.sm} tone="danger" />

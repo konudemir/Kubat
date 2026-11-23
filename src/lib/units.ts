@@ -1,3 +1,5 @@
+import { currentLang } from './i18n/lang';
+
 /**
  * Unit conversion. RULE: data is ALWAYS stored metric (kg, meters, ml,
  * seconds). Convert only for display / input.
@@ -47,19 +49,27 @@ export function waterFromDisplay(value: number, unit: WaterUnit): number {
   return unit === 'ml' ? value : value * ML_PER_FLOZ;
 }
 
-/** Round to at most `dp` decimals and drop trailing zeros: 62.50 -> "62.5". */
+/** Decimal separator of the app language: "." (English) or "," (Turkish). */
+const decimalSep = () => (currentLang() === 'tr' ? ',' : '.');
+
+/** Round to at most `dp` decimals and drop trailing zeros: 62.50 -> "62.5" (Turkish "62,5"). */
 export function trimNumber(n: number, dp = 1): string {
   if (!Number.isFinite(n)) return '0';
   const f = Math.pow(10, dp);
   const r = Math.round(n * f) / f;
-  return String(r);
+  return String(r).replace('.', decimalSep());
+}
+
+/** toFixed with the app language's decimal separator (keeps trailing zeros: "82.0" / "82,0"). */
+export function fixedNumber(n: number, dp = 1): string {
+  return (Number.isFinite(n) ? n : 0).toFixed(dp).replace('.', decimalSep());
 }
 
 export function formatWeight(kg: number, unit: WeightUnit, dp = 1): string {
   return `${trimNumber(weightToDisplay(kg, unit), dp)} ${unit}`;
 }
 export function formatDistance(meters: number, unit: DistanceUnit, dp = 2): string {
-  return `${distanceToDisplay(meters, unit).toFixed(dp)} ${unit}`;
+  return `${distanceToDisplay(meters, unit).toFixed(dp).replace('.', decimalSep())} ${unit}`;
 }
 export function formatWater(ml: number, unit: WaterUnit): string {
   return unit === 'ml' ? `${Math.round(ml)} ml` : `${trimNumber(waterToDisplay(ml, unit), 1)} fl oz`;
@@ -101,12 +111,13 @@ export function formatLength(cm: number, unit: LengthUnit, dp = 1): string {
   return `${trimNumber(lengthToDisplay(cm, unit), dp)} ${unit}`;
 }
 
-/** Grouped number for display: 4250 -> "4,250", 82.45 (dp 1) -> "82.5". */
+/** Grouped number for display: 4250 -> "4,250", 82.45 (dp 1) -> "82.5" (Turkish "4.250", "82,5"). */
 export function groupNumber(n: number, dp = 0): string {
   if (!Number.isFinite(n)) return '0';
   const f = Math.pow(10, dp);
   const r = Math.round(n * f) / f;
   const [int, frac] = String(Math.abs(r)).split('.');
-  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `${r < 0 ? '-' : ''}${grouped}${frac ? `.${frac}` : ''}`;
+  const tr = currentLang() === 'tr';
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, tr ? '.' : ',');
+  return `${r < 0 ? '-' : ''}${grouped}${frac ? `${tr ? ',' : '.'}${frac}` : ''}`;
 }

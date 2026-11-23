@@ -13,6 +13,7 @@ import { setLabel } from '@/features/workouts/logic/tracking';
 import { confirm } from '@/lib/confirm';
 import { formatShortDate } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
+import { t } from '@/lib/i18n';
 
 type Tab = 'about' | 'history' | 'progress';
 
@@ -35,7 +36,7 @@ export default function ExerciseDetail() {
     return [...m.values()].sort((a, b) => b[0].performed_at.localeCompare(a[0].performed_at));
   }, [history]);
 
-  const name = ex?.name ?? 'Exercise';
+  const name = ex?.name ?? t('Exercise');
   return (
     <>
       <Stack.Screen options={{ title: name }} />
@@ -44,9 +45,9 @@ export default function ExerciseDetail() {
           value={tab}
           onChange={setTab}
           options={[
-            { value: 'about', label: 'About' },
-            { value: 'history', label: 'History' },
-            { value: 'progress', label: 'Progress' },
+            { value: 'about', label: t('About') },
+            { value: 'history', label: t('History') },
+            { value: 'progress', label: t('Progress') },
           ]}
         />
         {tab === 'about' ? (
@@ -57,10 +58,10 @@ export default function ExerciseDetail() {
             {ex ? <ExerciseAbout ex={ex} /> : null}
             {ex?.custom ? (
               <Button
-                title="Delete custom exercise"
+                title={t('Delete custom exercise')}
                 variant="danger"
                 onPress={async () => {
-                  if (await confirm('Delete exercise?', 'Past workouts keep their sets.')) {
+                  if (await confirm(t('Delete exercise?'), t('Past workouts keep their sets.'))) {
                     deleteCustomExercise(id);
                     router.back();
                   }
@@ -71,7 +72,7 @@ export default function ExerciseDetail() {
         ) : null}
         {tab === 'history' ? (
           byWorkout.length === 0 ? (
-            <EmptyState icon="clock" title="No history yet" message="Complete a set of this exercise to see it here." />
+            <EmptyState icon="clock" title={t('No history yet')} message={t('Complete a set of this exercise to see it here.')} />
           ) : (
             byWorkout.map((list) => (
               <Card key={list[0].workout_id} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: list[0].workout_id } })} style={{ gap: 2 }}>

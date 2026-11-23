@@ -7,6 +7,7 @@ import { haptic } from '@/lib/haptics';
 import { icon as iconSize, motion, radius, spacing, useTheme, type ColorTokens } from '@/theme';
 import { Icon } from './Icon';
 import { Text } from './Text';
+import { t } from '@/lib/i18n';
 
 const ACircle = Animated.createAnimatedComponent(Circle);
 const EASE = Easing.out(Easing.cubic);
@@ -127,7 +128,7 @@ export function MacroBar({ label, value, target, color, unit = 'g', mode = 'of',
             <Text size="sm" weight="semibold" color={left < 0 ? 'warning' : 'text'}>
               {Math.abs(left)}
             </Text>
-            {` ${unit} ${left < 0 ? 'over' : 'left'}`}
+            {` ${unit} ${left < 0 ? t('over') : t('left')}`}
           </Text>
         ) : (
           <Text size="xs" color="textSecondary">

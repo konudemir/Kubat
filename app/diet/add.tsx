@@ -8,11 +8,12 @@ import { AiDescribe } from '@/features/diet/components/AiDescribe';
 import { FoodSearch } from '@/features/diet/components/FoodSearch';
 import { QuickMacrosSheet } from '@/features/diet/components/QuickMacrosSheet';
 import { useMealDraft } from '@/features/diet/state/draft';
-import { MEAL_SLOTS, SLOT_LABEL } from '@/features/diet/types';
+import { MEAL_SLOTS, slotLabel } from '@/features/diet/types';
 import { formatDayLabel, today } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import { control, icon, radius, spacing, useTheme } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** Log food: search first; AI (describe / copy-paste), quick add and manual entry as entry points. */
 export default function AddMeal() {
@@ -34,17 +35,17 @@ export default function AddMeal() {
 
   return (
     <>
-      <Stack.Screen options={{ title: `${SLOT_LABEL[draft.slot]} · ${formatDayLabel(day)}` }} />
+      <Stack.Screen options={{ title: `${slotLabel(draft.slot)} · ${formatDayLabel(day)}` }} />
       <Screen>
         <ChipRow>
           {MEAL_SLOTS.map((s) => (
-            <Chip key={s} label={SLOT_LABEL[s]} selected={draft.slot === s} onPress={() => draft.set({ slot: s })} />
+            <Chip key={s} label={slotLabel(s)} selected={draft.slot === s} onPress={() => draft.set({ slot: s })} />
           ))}
         </ChipRow>
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <Action icon="sparkles" label="Describe with AI" active={mode === 'ai'} onPress={() => setMode(mode === 'ai' ? 'search' : 'ai')} />
-          <Action icon="zap" label="Quick add" onPress={() => setQuick(true)} />
-          <Action icon="pencil" label="Manual" onPress={manual} />
+          <Action icon="sparkles" label={t('Describe with AI')} active={mode === 'ai'} onPress={() => setMode(mode === 'ai' ? 'search' : 'ai')} />
+          <Action icon="zap" label={t('Quick add')} onPress={() => setQuick(true)} />
+          <Action icon="pencil" label={t('Manual')} onPress={manual} />
         </View>
         {mode === 'ai' ? <AiDescribe /> : <FoodSearch day={day} slot={draft.slot} />}
       </Screen>
@@ -55,7 +56,7 @@ export default function AddMeal() {
           logMeal({ date: day, slot: draft.slot, title: item.name, items: [item], source: 'manual' });
           setQuick(false);
           haptic.success();
-          toast.success(`Logged ${Math.round(item.calories)} kcal · ${formatDayLabel(day)}`);
+          toast.success(t('Logged {kcal} kcal · {day}', { kcal: Math.round(item.calories), day: formatDayLabel(day) }));
           router.back();
         }}
       />

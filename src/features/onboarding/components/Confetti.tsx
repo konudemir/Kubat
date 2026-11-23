@@ -10,12 +10,12 @@ type P = { x: number; y: number; r: number; color: keyof ColorTokens; w: number;
 
 function Piece({ p, originX, originY }: { p: P; originX: number; originY: number }) {
   const { c } = useTheme();
-  const t = useSharedValue(0);
+  const tv = useSharedValue(0);
   useEffect(() => {
-    t.value = withDelay(p.delay, withTiming(1, { duration: 1500, easing: Easing.out(Easing.quad) }));
-  }, [t, p.delay]);
+    tv.value = withDelay(p.delay, withTiming(1, { duration: 1500, easing: Easing.out(Easing.quad) }));
+  }, [tv, p.delay]);
   const style = useAnimatedStyle(() => {
-    const k = t.value;
+    const k = tv.value;
     return {
       opacity: k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25,
       transform: [{ translateX: p.x * k }, { translateY: p.y * k + 380 * k * k }, { rotate: `${p.r * k}deg` }],

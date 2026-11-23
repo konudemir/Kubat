@@ -7,6 +7,7 @@ import type { MealEntryItemRow, MealEntryRow } from '@/lib/db-types';
 import { addDays, formatDayLabel, today } from '@/lib/dates';
 import { toast } from '@/lib/toast';
 import { copyMeal, deleteMeal, saveSavedMeal, setEntryFavorite, toMealItem } from '../api/mutations';
+import { t } from '@/lib/i18n';
 
 /** Actions for a logged meal: edit, favorite, copy, save as meal, delete. */
 export function EntryActionsSheet({ entry, items, onClose }: { entry: MealEntryRow | null; items: MealEntryItemRow[]; onClose: () => void }) {
@@ -15,28 +16,28 @@ export function EntryActionsSheet({ entry, items, onClose }: { entry: MealEntryR
   const mine = items.filter((i) => i.meal_entry_id === entry.id);
   const copyTo = (d: string) => {
     copyMeal(entry, mine, d);
-    toast.success(`Copied to ${formatDayLabel(d)}`);
+    toast.success(t('Copied to {day}', { day: formatDayLabel(d) }));
     onClose();
   };
   return (
     <>
-      <Sheet visible={!pickDate} onClose={onClose} title={entry.title || 'Meal'}>
-        <ListItem icon="pencil" title="Edit" onPress={() => (onClose(), router.push({ pathname: '/diet/review', params: { entryId: entry.id, date: entry.date } }))} />
+      <Sheet visible={!pickDate} onClose={onClose} title={entry.title || t('Meal')}>
+        <ListItem icon="pencil" title={t('Edit')} onPress={() => (onClose(), router.push({ pathname: '/diet/review', params: { entryId: entry.id, date: entry.date } }))} />
         <ListItem
           icon={entry.is_favorite ? 'star' : 'star'}
-          title={entry.is_favorite ? 'Remove from favorites' : 'Add to favorites'}
+          title={entry.is_favorite ? t('Remove from favorites') : t('Add to favorites')}
           onPress={() => (setEntryFavorite(entry, !entry.is_favorite), onClose())}
         />
         <Divider />
-        <ListItem icon="copy" title="Copy to today" onPress={() => copyTo(today())} />
-        <ListItem icon="arrow-right-circle" title="Copy to next day" onPress={() => copyTo(addDays(entry.date, 1))} />
-        <ListItem icon="calendar" title="Copy to date…" onPress={() => setPickDate(true)} />
+        <ListItem icon="copy" title={t('Copy to today')} onPress={() => copyTo(today())} />
+        <ListItem icon="arrow-right-circle" title={t('Copy to next day')} onPress={() => copyTo(addDays(entry.date, 1))} />
+        <ListItem icon="calendar" title={t('Copy to date…')} onPress={() => setPickDate(true)} />
         <ListItem
           icon="bookmark"
-          title="Save as reusable meal"
+          title={t('Save as reusable meal')}
           onPress={() => {
-            saveSavedMeal({ name: entry.title || 'Saved meal' }, mine.map(toMealItem));
-            toast.success('Saved to Saved meals');
+            saveSavedMeal({ name: entry.title || t('Saved meal') }, mine.map(toMealItem));
+            toast.success(t('Saved to Saved meals'));
             onClose();
           }}
         />
@@ -44,16 +45,16 @@ export function EntryActionsSheet({ entry, items, onClose }: { entry: MealEntryR
         <ListItem
           icon="trash"
           danger
-          title="Delete"
+          title={t('Delete')}
           onPress={async () => {
-            if (await confirm('Delete this meal?', entry.title)) {
+            if (await confirm(t('Delete this meal?'), entry.title, t('Delete'))) {
               deleteMeal(entry, items);
               onClose();
             }
           }}
         />
       </Sheet>
-      <CalendarSheet visible={pickDate} value={entry.date} onSelect={copyTo} onClose={() => (setPickDate(false), onClose())} title="Copy to date" />
+      <CalendarSheet visible={pickDate} value={entry.date} onSelect={copyTo} onClose={() => (setPickDate(false), onClose())} title={t('Copy to date')} />
     </>
   );
 }

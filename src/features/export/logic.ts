@@ -1,6 +1,7 @@
 import type { TableName } from '@/lib/db-types';
 import { applyOps } from '@/lib/queue/overlay';
 import type { NewQueueOp } from '@/lib/queue/types';
+import { t } from '@/lib/i18n';
 
 /** Every table that holds the user's data, parents before children. */
 export const EXPORT_TABLES = [
@@ -61,10 +62,10 @@ export function buildExport(opts: {
   const mine = (r: AnyRow) => r.user_id === undefined || r.user_id === opts.userId;
   const data = {} as Record<ExportTable, AnyRow[]>;
   const counts = {} as Record<ExportTable, number>;
-  for (const t of EXPORT_TABLES) {
-    const merged = applyOps((opts.rows[t] ?? []).filter(mine), pending, t, mine, byCreated);
-    data[t] = merged;
-    counts[t] = merged.length;
+  for (const tv of EXPORT_TABLES) {
+    const merged = applyOps((opts.rows[tv] ?? []).filter(mine), pending, tv, mine, byCreated);
+    data[tv] = merged;
+    counts[tv] = merged.length;
   }
   return {
     format: EXPORT_FORMAT,
@@ -72,7 +73,7 @@ export function buildExport(opts: {
     exported_at: opts.exportedAt.toISOString(),
     app_build: opts.appBuild,
     user_id: opts.userId,
-    units_note: 'All values are metric: kg, cm, meters, ml, seconds, kcal, grams.',
+    units_note: t('All values are metric: kg, cm, meters, ml, seconds, kcal, grams.'),
     counts,
     data,
   };
@@ -103,7 +104,7 @@ export function exportSummary(counts: Record<ExportTable, number>): string {
     [counts.runs, 'run', 'runs'],
   ];
   const shown = parts.filter(([n]) => n > 0).map(([n, one, many]) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`);
-  return shown.length ? shown.join(' · ') : 'No logs yet — only your profile and settings';
+  return shown.length ? shown.join(' · ') : t('No logs yet — only your profile and settings');
 }
 
 /** Size in a readable unit: "840 KB". */

@@ -1,6 +1,7 @@
 import type { Macros, MealItem } from '../types';
 import { sumMacros } from './totals';
 import { parseMicros } from './micros';
+import { t } from '@/lib/i18n';
 
 /** One meal of the answer. `name` null = not given; `saveAsMeal` = keep as a regular (saved) meal. */
 export type ParsedMeal = { name: string | null; saveAsMeal: boolean; items: MealItem[] };
@@ -50,7 +51,7 @@ function toItem(raw: unknown, index: number): MealItem | null {
   const nutrients = (pick(o, ['nutrition', 'macros', 'nutrients']) as Record<string, unknown> | undefined) ?? {};
   const get = (keys: string[]) => pick(o, keys) ?? pick(nutrients, keys);
   return {
-    name: typeof name === 'string' && name.trim() ? name.trim() : `Item ${index + 1}`,
+    name: typeof name === 'string' && name.trim() ? name.trim() : t('Item {n}', { n: index + 1 }),
     amount: amount === undefined || amount === null ? '' : String(amount).trim(),
     calories: toNumber(get(['calories', 'kcal', 'calories_kcal', 'energy_kcal', 'energy'])),
     protein_g: toNumber(get(['protein_g', 'protein', 'proteins', 'protein_grams'])),
@@ -197,7 +198,7 @@ function findMeals(v: unknown): { name: string | null; saveAsMeal: boolean; raw:
  */
 export function parseMealJson(text: string): ParseResult {
   const raw = text ?? '';
-  if (!raw.trim()) return { ok: false, error: 'Nothing to parse — paste the AI answer first.', raw };
+  if (!raw.trim()) return { ok: false, error: t('Nothing to parse — paste the AI answer first.'), raw };
   for (const candidate of extractJsonCandidates(raw)) {
     const value = tryParse(candidate);
     if (value === undefined) continue;
@@ -215,15 +216,15 @@ export function parseMealJson(text: string): ParseResult {
     if (aiTotal && typeof aiTotal === 'object') {
       const aiCal = toNumber(pick(aiTotal, ['calories', 'kcal']));
       if (aiCal && Math.abs(aiCal - total.calories) > Math.max(20, total.calories * 0.05)) {
-        warnings.push(`AI total said ${aiCal} kcal; using the sum of items (${Math.round(total.calories)} kcal).`);
+        warnings.push(t('AI total said {ai} kcal; using the sum of items ({sum} kcal).', { ai: aiCal, sum: Math.round(total.calories) }));
       }
     }
-    if (items.every((i) => i.calories === 0)) warnings.push('All calories are 0 — double-check the numbers.');
+    if (items.every((i) => i.calories === 0)) warnings.push(t('All calories are 0 — double-check the numbers.'));
     return { ok: true, items, total, warnings, meals };
   }
   return {
     ok: false,
-    error: "Couldn't find valid meal JSON in the pasted text. Make sure you copied the AI's whole answer.",
+    error: t('Couldn’t find valid meal JSON in the pasted text. Make sure you copied the AI’s whole answer.'),
     raw,
   };
 }

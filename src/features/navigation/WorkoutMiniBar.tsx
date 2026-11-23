@@ -7,6 +7,7 @@ import { ElapsedTimer } from '@/features/workouts/components/Timers';
 import { useActiveWorkout } from '@/features/workouts/state/active';
 import { haptic } from '@/lib/haptics';
 import { icon, motion, radius, spacing, tabBar, useTheme } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** The minimized in-progress workout, docked above the tab bar. Tap to resume. */
 export function WorkoutMiniBar() {
@@ -38,7 +39,7 @@ export function WorkoutMiniBar() {
             {workout.name}
           </Text>
           <Text size="xs" color="textSecondary" numberOfLines={1}>
-            {workout.editing ? 'Editing · tap to finish' : rest ? 'Resting' : 'In progress'}
+            {workout.editing ? t('Editing · tap to finish') : rest ? t('Resting') : t('In progress')}
           </Text>
         </View>
         {workout.durationOverride ? null : <ElapsedTimer since={workout.startedAt} size="md" />}

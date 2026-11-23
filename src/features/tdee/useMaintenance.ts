@@ -18,8 +18,8 @@ import { estimateTdee, maintenanceFrom, MAX_WINDOW_DAYS, type Maintenance } from
  * estimate"). Also returns the partial-day threshold that goes with it.
  */
 export function useMaintenance(): { maintenance: Maintenance | null; threshold: number; loading: boolean } {
-  const t = useToday();
-  const items = useEntryItems(addDays(t, -(MAX_WINDOW_DAYS + 1)), addDays(t, -1));
+  const tv = useToday();
+  const items = useEntryItems(addDays(tv, -(MAX_WINDOW_DAYS + 1)), addDays(tv, -1));
   const weigh = useWeighIns();
   const { flags } = useDayFlags();
   const body = useSettings((s) => s.body);
@@ -34,12 +34,12 @@ export function useMaintenance(): { maintenance: Maintenance | null; threshold: 
     const latest = weights.length ? weights[weights.length - 1].weight_kg : null;
     const initial = planFromBody(body, latest)?.tdee ?? null;
     const creatineSince = creatineStart(since, logs.data ?? []);
-    const run = (threshold: number) => estimateTdee({ kcalByDay, weights, flags, today: t, threshold, creatineSince });
+    const run = (threshold: number) => estimateTdee({ kcalByDay, weights, flags, today: tv, threshold, creatineSince });
     // The threshold depends on maintenance (50 % of it, max 1,000 kcal): estimate with the formula's, then settle.
     const first = partialThreshold(initial);
     let est = run(first);
     const threshold = partialThreshold(maintenanceFrom(est, initial)?.kcal);
     if (threshold !== first) est = run(threshold);
     return { maintenance: maintenanceFrom(est, initial), threshold, loading };
-  }, [items.data, weigh.data, flags, body, since, logs.data, t, loading]);
+  }, [items.data, weigh.data, flags, body, since, logs.data, tv, loading]);
 }

@@ -69,7 +69,7 @@ export function NumberCell({
   /** Shown instead of the raw value while not editing (e.g. "1:30" for 90 seconds). */
   display?: string;
   value: string;
-  onChangeText: (t: string) => void;
+  onChangeText: (tv: string) => void;
   placeholder?: string;
   width?: number;
   done?: boolean;
@@ -85,15 +85,15 @@ export function NumberCell({
   const [text, setText] = useState(value);
   useEffect(() => {
     const num = (s: string) => (s.trim() === '' ? null : Number(s.replace(',', '.')));
-    setText((t) => (num(t) === num(value) ? t : value));
+    setText((tv) => (num(tv) === num(value) ? tv : value));
   }, [value]);
   return (
     <TextInput
       value={!focused && display !== undefined && text.trim() !== '' ? display : text}
       accessibilityLabel={accessibilityLabel}
-      onChangeText={(t) => {
-        setText(t);
-        onChangeText(t);
+      onChangeText={(tv) => {
+        setText(tv);
+        onChangeText(tv);
       }}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}

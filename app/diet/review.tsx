@@ -13,12 +13,13 @@ import { useDietDay } from '@/features/diet/state/day';
 import { fromDraftItem, useMealDraft } from '@/features/diet/state/draft';
 import { sumMacros } from '@/features/diet/logic/totals';
 import { haptic } from '@/lib/haptics';
-import { MEAL_SLOTS, SLOT_LABEL, type MealSlot } from '@/features/diet/types';
+import { MEAL_SLOTS, slotLabel, type MealSlot } from '@/features/diet/types';
 import { confirm } from '@/lib/confirm';
 import { formatDayLabel } from '@/lib/dates';
 import { toast } from '@/lib/toast';
 import { spacing, useTheme } from '@/theme';
 import { groupNumber } from '@/lib/units';
+import { t } from '@/lib/i18n';
 
 /**
  * Review / edit a meal before saving. Two modes:
@@ -54,24 +55,24 @@ export default function ReviewMeal() {
     setLoaded(true);
   }, [entryId, loaded, entry, items.isLoading, entryItems, draft]);
 
-  if (!loaded) return <Screen>{entries.isLoading ? <SkeletonList /> : <Text color="textSecondary">Meal not found.</Text>}</Screen>;
+  if (!loaded) return <Screen>{entries.isLoading ? <SkeletonList /> : <Text color="textSecondary">{t('Meal not found.')}</Text>}</Screen>;
 
   const submit = () => {
     if (saved) return;
     const clean = (items: typeof draft.items) => items.map(fromDraftItem).filter((i) => i.name.trim() || i.calories > 0);
     const list = clean(draft.items);
     const extras = draft.extraMeals.map((m) => ({ ...m, list: clean(m.items) })).filter((m) => m.list.length);
-    if (!list.length && !extras.length) return toast.error('Add at least one item');
+    if (!list.length && !extras.length) return toast.error(t('Add at least one item'));
     const source = draft.pasted ? 'ai' : 'manual';
     let savedCount = 0;
     if (draft.entryId && entry) {
       updateMeal(entry, { title: draft.title.trim() || entry.title, note: draft.note.trim() || null, slot: draft.slot, date: draft.date }, list, entryItems);
-      toast.success('Meal updated');
+      toast.success(t('Meal updated'));
     } else {
       if (list.length) logMeal({ date: draft.date, slot: draft.slot, title: draft.title, note: draft.note, items: list, source });
       for (const m of extras) logMeal({ date: draft.date, slot: draft.slot, title: m.title, items: m.list, source });
       const n = (list.length ? 1 : 0) + extras.length;
-      toast.success(n > 1 ? `Logged ${n} meals to ${SLOT_LABEL[draft.slot]}` : `Logged to ${SLOT_LABEL[draft.slot]}`);
+      toast.success(n > 1 ? t('Logged {n} meals to {slot}', { n, slot: slotLabel(draft.slot) }) : t('Logged to {slot}', { slot: slotLabel(draft.slot) }));
     }
     if (draft.saveAsMeal && list.length) {
       saveRegularMeal(draft.title.trim() || list.map((i) => i.name).slice(0, 3).join(', '), list);
@@ -82,7 +83,7 @@ export default function ReviewMeal() {
       saveRegularMeal(m.title.trim() || m.list.map((i) => i.name).slice(0, 3).join(', '), m.list);
       savedCount++;
     }
-    if (savedCount) toast.info(savedCount > 1 ? `${savedCount} meals added to Saved meals` : 'Added to Saved meals');
+    if (savedCount) toast.info(savedCount > 1 ? t('{n} meals added to Saved meals', { n: savedCount }) : t('Added to Saved meals'));
     const editing = !!draft.entryId;
     setSaved(true);
     haptic.success();
@@ -96,29 +97,29 @@ export default function ReviewMeal() {
 
   return (
     <>
-      <Stack.Screen options={{ title: draft.entryId ? 'Edit meal' : 'Review meal' }} />
+      <Stack.Screen options={{ title: draft.entryId ? t('Edit meal') : t('Review meal') }} />
       <Screen
         footer={
           <View style={{ padding: spacing.lg, backgroundColor: c.bg }}>
-            <Button title={draft.entryId ? 'Save changes' : 'Save meal'} icon="check" large onPress={submit} disabled={saved} />
+            <Button title={draft.entryId ? t('Save changes') : t('Save meal')} icon="check" large onPress={submit} disabled={saved} />
           </View>
         }>
         <MealTotal
           items={[...draft.items, ...draft.extraMeals.flatMap((m) => m.items)].map(fromDraftItem)}
-          slot={draft.extraMeals.length ? `${draft.extraMeals.length + 1} meals · ${SLOT_LABEL[draft.slot]}` : SLOT_LABEL[draft.slot]}
+          slot={draft.extraMeals.length ? t('{n} meals · {slot}', { n: draft.extraMeals.length + 1, slot: slotLabel(draft.slot) }) : slotLabel(draft.slot)}
         />
-        <Input label="Meal name" value={draft.title} onChangeText={(t) => draft.set({ title: t })} placeholder="e.g. Chicken rice bowl" />
+        <Input label={t('Meal name')} value={draft.title} onChangeText={(tv) => draft.set({ title: tv })} placeholder={t('e.g. Chicken rice bowl')} />
         <ChipRow>
           {MEAL_SLOTS.map((s) => (
-            <Chip key={s} label={SLOT_LABEL[s]} selected={draft.slot === s} onPress={() => draft.set({ slot: s })} />
+            <Chip key={s} label={slotLabel(s)} selected={draft.slot === s} onPress={() => draft.set({ slot: s })} />
           ))}
         </ChipRow>
         <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
-          <ListItem icon="calendar" title="Date" value={formatDayLabel(draft.date)} onPress={() => setPickDate(true)} />
+          <ListItem icon="calendar" title={t('Date')} value={formatDayLabel(draft.date)} onPress={() => setPickDate(true)} />
         </Card>
-        <SectionHeader title="Items" />
+        <SectionHeader title={t('Items')} />
         <MealItemsEditor items={draft.items} onChange={(items) => draft.set({ items })} stagger={fresh === '1'} />
-        <Input label="Note" value={draft.note} onChangeText={(t) => draft.set({ note: t })} placeholder="Optional" />
+        <Input label={t('Note')} value={draft.note} onChangeText={(tv) => draft.set({ note: tv })} placeholder={t('Optional')} />
         {!draft.entryId ? <SaveAsMealCheck value={draft.saveAsMeal} onChange={(v) => draft.set({ saveAsMeal: v })} /> : null}
         {!draft.entryId
           ? draft.extraMeals.map((m, i) => (
@@ -133,10 +134,10 @@ export default function ReviewMeal() {
           : null}
         {draft.entryId ? (
           <Button
-            title="Discard changes"
+            title={t('Discard changes')}
             variant="ghost"
             onPress={async () => {
-              if (await confirm('Discard changes?', '', 'Discard')) {
+              if (await confirm(t('Discard changes?'), '', t('Discard'))) {
                 draft.reset(draft.date, draft.slot);
                 router.back();
               }
@@ -151,22 +152,22 @@ export default function ReviewMeal() {
 
 /** Meal total: kcal rolls like an odometer (the one animated number here), macros below. */
 function MealTotal({ items, slot }: { items: { calories: number; protein_g: number; carbs_g: number; fat_g: number }[]; slot: string }) {
-  const t = sumMacros(items);
+  const tv = sumMacros(items);
   return (
     <Card style={{ gap: spacing.md }}>
       <View>
         <Label>Total · {slot}</Label>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs }}>
-          <Odometer value={groupNumber(t.calories)} size="display" />
+          <Odometer value={groupNumber(tv.calories)} size="display" />
           <Text size="lg" weight="medium" color="textSecondary" style={{ paddingBottom: spacing.xs }}>
             kcal
           </Text>
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: spacing.lg }}>
-        <MacroCol label="Protein" value={t.protein_g} />
-        <MacroCol label="Carbs" value={t.carbs_g} />
-        <MacroCol label="Fat" value={t.fat_g} />
+        <MacroCol label={t('Protein')} value={tv.protein_g} />
+        <MacroCol label={t('Carbs')} value={tv.carbs_g} />
+        <MacroCol label={t('Fat')} value={tv.fat_g} />
       </View>
     </Card>
   );

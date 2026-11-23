@@ -8,6 +8,7 @@ import { BUILD_LABEL } from '@/lib/version';
 import { radius, spacing, useTheme } from '@/theme';
 import { notesToShow } from './logic';
 import { useWhatsNew } from './store';
+import { t } from '@/lib/i18n';
 
 function NoteBlock({ note, showLabel }: { note: ReleaseNote; showLabel: boolean }) {
   const { c } = useTheme();
@@ -36,13 +37,13 @@ function NoteBlock({ note, showLabel }: { note: ReleaseNote; showLabel: boolean 
 /** Sheet listing release notes. `history` = all entries (Profile → About). */
 export function WhatsNewSheet({ visible, onClose, notes, history }: { visible: boolean; onClose: () => void; notes: readonly ReleaseNote[]; history?: boolean }) {
   return (
-    <Sheet visible={visible} onClose={onClose} title={history ? 'Release notes' : "What's new in Kubat"} subtitle={history ? undefined : notes.length === 1 ? notes[0].title : `${notes.length} updates since you last looked`} hideClose={!history}>
+    <Sheet visible={visible} onClose={onClose} title={history ? t('Release notes') : "What's new in Kubat"} subtitle={history ? undefined : notes.length === 1 ? notes[0].title : `${notes.length} updates since you last looked`} hideClose={!history}>
       {notes.map((n, i) => (
         <View key={n.label} style={{ gap: spacing.md, marginTop: i ? spacing.md : 0 }}>
           <NoteBlock note={n} showLabel={history || notes.length > 1} />
         </View>
       ))}
-      {history ? null : <Button title="Got it" large onPress={onClose} style={{ marginTop: spacing.md }} />}
+      {history ? null : <Button title={t('Got it')} large onPress={onClose} style={{ marginTop: spacing.md }} />}
     </Sheet>
   );
 }
@@ -67,11 +68,11 @@ export function WhatsNewHost({ blocked }: { blocked?: boolean }) {
   useEffect(() => {
     if (!hydrated || blocked) return;
     if (notes.length) {
-      const t = setTimeout(() => {
+      const tv = setTimeout(() => {
         setShown(notes);
         setVisible(true);
       }, 900);
-      return () => clearTimeout(t);
+      return () => clearTimeout(tv);
     }
     if (lastSeen !== BUILD_LABEL) markSeen(BUILD_LABEL);
     return undefined;

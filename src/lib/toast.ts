@@ -18,9 +18,9 @@ export const useToasts = create<ToastState>()((set) => ({
   show: (message, kind = 'info', action) => {
     const id = nextId++;
     set((s) => ({ toasts: [...s.toasts.slice(-2), { id, kind, message, action }] }));
-    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), action ? 5000 : kind === 'error' ? 5000 : 2500);
+    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((tv) => tv.id !== id) })), action ? 5000 : kind === 'error' ? 5000 : 2500);
   },
-  dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+  dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((tv) => tv.id !== id) })),
 }));
 
 /** Fire-and-forget toast from anywhere (also outside React). */

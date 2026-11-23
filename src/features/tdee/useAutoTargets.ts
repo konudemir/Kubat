@@ -18,7 +18,7 @@ export const AUTO_TARGET_MIN_CHANGE = 25;
  * Editing a target by hand turns the automatic adjustment off.
  */
 export function useAutoTargets() {
-  const t = useToday();
+  const tv = useToday();
   const uid = useSession((s) => s.session?.user.id ?? null);
   const auto = useSettings((s) => s.autoTargets);
   const hydrated = useSettings((s) => s.hydratedForUser);
@@ -30,13 +30,13 @@ export function useAutoTargets() {
   useEffect(() => {
     if (!uid || hydrated !== uid || !onboarded || !auto || !adaptive || !rec) return;
     const s = useSettings.getState();
-    if (s.autoTargetsDay === t) return;
+    if (s.autoTargetsDay === tv) return;
     const cur = s.targets;
     if (Math.abs(cur.calories - rec.calories) < AUTO_TARGET_MIN_CHANGE) {
-      s.set({ autoTargetsDay: t });
+      s.set({ autoTargetsDay: tv });
       return;
     }
-    s.set({ targets: { calories: rec.calories, protein_g: rec.protein_g, carbs_g: rec.carbs_g, fat_g: rec.fat_g }, autoTargetsDay: t });
+    s.set({ targets: { calories: rec.calories, protein_g: rec.protein_g, carbs_g: rec.carbs_g, fat_g: rec.fat_g }, autoTargetsDay: tv });
     toast.info(`Daily goal updated to ${groupNumber(rec.calories)} kcal from your measured maintenance`);
-  }, [uid, hydrated, onboarded, auto, adaptive, rec, t]);
+  }, [uid, hydrated, onboarded, auto, adaptive, rec, tv]);
 }

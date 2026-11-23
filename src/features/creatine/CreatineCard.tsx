@@ -9,6 +9,7 @@ import { trimNumber } from '@/lib/units';
 import { icon, radius, spacing, useTheme } from '@/theme';
 import { setCreatineTaken, useCreatineLogs } from './api';
 import { CreatineSetupSheet } from './CreatineSetupSheet';
+import { t } from '@/lib/i18n';
 
 /**
  * Small Diet-tab card: tap = taken on this day, tap again = undo.
@@ -37,13 +38,13 @@ export function CreatineCard({ day = today() }: { day?: string }) {
         style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md }}>
         <Icon name="pill" size={icon.md} tone={taken ? 'text' : 'textSecondary'} />
         <View style={{ flex: 1 }}>
-          <Text weight="semibold">Creatine</Text>
+          <Text weight="semibold">{t('Creatine')}</Text>
           <Text size="xs" color="textSecondary" numberOfLines={1}>
-            {!setup.setupDone ? 'Tap to set up' : taken ? `Taken ${label}${dose ? ` · ${dose}` : ''}` : `Tap when taken ${label}${dose ? ` · ${dose}` : ''}`}
+            {!setup.setupDone ? t('Tap to set up') : taken ? `Taken ${label}${dose ? ` · ${dose}` : ''}` : `Tap when taken ${label}${dose ? ` · ${dose}` : ''}`}
           </Text>
         </View>
         <View
-          accessibilityLabel={taken ? 'Taken' : 'Not taken'}
+          accessibilityLabel={taken ? t('Taken') : t('Not taken')}
           style={{
             width: icon.lg + spacing.xs,
             height: icon.lg + spacing.xs,

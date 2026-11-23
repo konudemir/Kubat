@@ -14,6 +14,7 @@ import { trimNumber, weightToDisplay } from '@/lib/units';
 import { spacing } from '@/theme';
 import { latestPRs, volumeByDay, weeklyWorkouts } from '../logic/aggregate';
 import { WorkoutHeatmap } from './Heatmap';
+import { t } from '@/lib/i18n';
 
 const compact = (n: number) => (n >= 10000 ? `${trimNumber(n / 1000, 0)}k` : n >= 1000 ? `${trimNumber(n / 1000, 1)}k` : String(Math.round(n)));
 
@@ -36,7 +37,7 @@ export function StrengthSection({ start, end }: { start: string; end: string }) 
   if (list.length === 0) {
     return (
       <Card>
-        <EmptyState icon="dumbbell" title="No workouts yet" message="Finish your first workout to see strength progress here." action="Start workout" onAction={() => void startWorkout()} />
+        <EmptyState icon="dumbbell" title={t('No workouts yet')} message={t('Finish your first workout to see strength progress here.')} action={t('Start workout')} onAction={() => void startWorkout()} />
       </Card>
     );
   }
@@ -44,43 +45,43 @@ export function StrengthSection({ start, end }: { start: string; end: string }) 
     <View style={{ gap: spacing.lg }}>
       <Card style={{ gap: spacing.md }}>
         <View>
-          <Label>Workouts</Label>
+          <Label>{t('Workouts')}</Label>
           <Num value={String(total)} size="xl" />
         </View>
         <View style={{ flexDirection: 'row', gap: spacing.lg }}>
-          <MetricTile label="Per week" value={trimNumber(avg, 1)} />
-          <MetricTile label="Volume" value={compact(weightToDisplay(totalVol, unit))} unit={unit} />
+          <MetricTile label={t('Per week')} value={trimNumber(avg, 1)} />
+          <MetricTile label={t('Volume')} value={compact(weightToDisplay(totalVol, unit))} unit={unit} />
         </View>
       </Card>
       <Card style={{ gap: spacing.md }}>
-        <Text weight="semibold">Workouts per week</Text>
+        <Text weight="semibold">{t('Workouts per week')}</Text>
         <BarChart height={140} color="workouts" target={goals.workoutsPerWeek} bars={weeks.map((w) => ({ label: formatShortDate(fromDay(w.week)), value: w.count, highlight: w.count >= goals.workoutsPerWeek }))} />
         <Text size="xs" color="textSecondary">
           Highlighted weeks reached your goal of {goals.workoutsPerWeek} workouts (line).
         </Text>
       </Card>
       <Card style={{ gap: spacing.md }}>
-        <Text weight="semibold">Weekly volume</Text>
+        <Text weight="semibold">{t('Weekly volume')}</Text>
         <LineChart
           height={170}
           series={[{ points: weeks.map((w) => ({ x: fromDay(w.week).getTime(), y: weightToDisplay(w.volume, unit) })), color: 'workouts', fill: true }]}
           formatY={compact}
           formatX={(x) => formatShortDate(new Date(x))}
           formatTooltip={(p) => `${compact(p.y)} ${unit} · wk of ${formatShortDate(new Date(p.x))}`}
-          emptyText="Train for two weeks to see a trend"
+          emptyText={t('Train for two weeks to see a trend')}
         />
       </Card>
       <Card style={{ gap: spacing.sm }}>
-        <Text weight="semibold">Recent PRs</Text>
+        <Text weight="semibold">{t('Recent PRs')}</Text>
         {recent.length === 0 ? (
           <Text size="sm" color="textSecondary">
-            Beat your best set on an exercise to set a PR.
+            {t('Beat your best set on an exercise to set a PR.')}
           </Text>
         ) : (
           recent.map((s) => (
             <ListItem
               key={s.id}
-              title={byId.get(s.exercise_id)?.name ?? 'Exercise'}
+              title={byId.get(s.exercise_id)?.name ?? t('Exercise')}
               subtitle={`${trimNumber(weightToDisplay(Number(s.weight_kg), unit), 1)} ${unit} × ${s.reps} · e1RM ${trimNumber(weightToDisplay(estimate1RM(Number(s.weight_kg), s.reps), unit), 0)} ${unit}`}
               value={formatShortDate(s.performed_at)}
               onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: s.exercise_id, tab: 'progress' } })}

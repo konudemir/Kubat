@@ -10,26 +10,27 @@ import { icon, motion, radius, spacing, tabBar, useTheme } from '@/theme';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { Text } from './Text';
+import { t, tk, tp } from '@/lib/i18n';
 
 /** Human names for the tables a rejected change belonged to. */
 const WHAT: Record<string, string> = {
-  meal_entries: 'meal',
-  meal_entry_items: 'meal',
-  water_logs: 'water',
-  weigh_ins: 'weigh-in',
-  workouts: 'workout',
-  workout_exercises: 'workout',
-  sets: 'workout',
-  workout_templates: 'workout template',
-  template_exercises: 'workout template',
-  foods: 'food',
-  saved_meals: 'saved meal',
-  saved_meal_items: 'saved meal',
-  body_measurements: 'measurement',
-  creatine_logs: 'creatine log',
-  diet_day_flags: 'day answer',
-  profiles: 'settings',
-  exercises: 'exercise',
+  meal_entries: tk('meal'),
+  meal_entry_items: tk('meal'),
+  water_logs: tk('water'),
+  weigh_ins: tk('weigh-in'),
+  workouts: tk('workout'),
+  workout_exercises: tk('workout'),
+  sets: tk('workout'),
+  workout_templates: tk('workout template'),
+  template_exercises: tk('workout template'),
+  foods: tk('food'),
+  saved_meals: tk('saved meal'),
+  saved_meal_items: tk('saved meal'),
+  body_measurements: tk('measurement'),
+  creatine_logs: tk('creatine log'),
+  diet_day_flags: tk('day answer'),
+  profiles: tk('settings'),
+  exercises: tk('exercise'),
 };
 
 /**
@@ -44,7 +45,7 @@ export function SyncIssueBanner() {
   const seen = useQueue((s) => s.failedSeen);
   const fresh = failed.length - seen;
   if (fresh <= 0) return null;
-  const kinds = [...new Set(failed.slice(seen).map((o) => WHAT[o.table] ?? o.table))];
+  const kinds = [...new Set(failed.slice(seen).map((o) => t(WHAT[o.table] ?? o.table)))];
   return (
     <Animated.View
       entering={FadeInDown.duration(motion.base)}
@@ -63,16 +64,16 @@ export function SyncIssueBanner() {
         <Icon name="alert" size={icon.md} tone="danger" />
         <View style={{ flex: 1 }}>
           <Text weight="semibold">
-            {fresh} change{fresh > 1 ? 's' : ''} couldn&apos;t be saved
+            {tp(fresh, '{n} change couldn’t be saved', '{n} changes couldn’t be saved')}
           </Text>
           <Text size="sm" color="textSecondary">
-            {kinds.join(', ')} · {failed[failed.length - 1]?.lastError ?? 'rejected by the server'}
+            {kinds.join(', ')} · {failed[failed.length - 1]?.lastError ?? t('rejected by the server')}
           </Text>
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <Button
-          title="Retry"
+          title={t('Retry')}
           small
           icon="refresh"
           onPress={() => {
@@ -83,7 +84,7 @@ export function SyncIssueBanner() {
           style={{ flex: 1 }}
         />
         <Button
-          title="Details"
+          title={t('Details')}
           small
           variant="secondary"
           onPress={() => {
@@ -92,7 +93,7 @@ export function SyncIssueBanner() {
           }}
           style={{ flex: 1 }}
         />
-        <Button title="Dismiss" small variant="ghost" onPress={() => useQueue.getState().ackFailed()} />
+        <Button title={t('Dismiss')} small variant="ghost" onPress={() => useQueue.getState().ackFailed()} />
       </View>
     </Animated.View>
   );

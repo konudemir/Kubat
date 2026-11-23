@@ -29,15 +29,15 @@ export default function ConsentScreen() {
   const [giveAgain, setGiveAgain] = useState(false);
 
   const missing = status?.missing ?? [];
-  const toggle = (t: ConsentType) => setChecked((c) => ({ ...c, [t]: !c[t] }));
-  const canContinue = missing.every((t) => checked[t]);
+  const toggle = (tv: ConsentType) => setChecked((c) => ({ ...c, [tv]: !c[tv] }));
+  const canContinue = missing.every((tv) => checked[tv]);
 
   const submit = async () => {
     if (!canContinue) return setError(lt(lang, 'needRequired'));
     setBusy(true);
     setError(null);
     try {
-      const types = (['terms', 'privacy', 'health_consent'] as const).filter((t) => checked[t]);
+      const types = (['terms', 'privacy', 'health_consent'] as const).filter((tv) => checked[tv]);
       await recordConsents(types, lang);
       useSettings.getState().set({ privacyNoticeSeen: CURRENT_VERSIONS.privacy });
       router.replace('/');

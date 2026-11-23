@@ -1,11 +1,12 @@
 import { addDays, startOfWeek, toDay } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 
 /** "Good morning" / "Good afternoon" / "Good evening" / "Good night" for an hour 0-23. */
 export function greeting(hour: number): string {
-  if (hour < 5) return 'Good night';
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
+  if (hour < 5) return t('Good night');
+  if (hour < 12) return t('Good morning');
+  if (hour < 18) return t('Good afternoon');
+  return t('Good evening');
 }
 
 /** Friendly first name: explicit name, else from the e-mail ("demir.konu@x" -> "Demir"). */
@@ -73,7 +74,7 @@ export function loggedDaySet(sources: { dates?: readonly string[]; isoTimes?: re
   const out = new Set<string>();
   for (const s of sources) {
     for (const d of s.dates ?? []) out.add(d);
-    for (const t of s.isoTimes ?? []) out.add(dayOfIso(t));
+    for (const tv of s.isoTimes ?? []) out.add(dayOfIso(tv));
   }
   return out;
 }

@@ -3,11 +3,10 @@ import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handl
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { haptic } from '@/lib/haptics';
-import { monthGrid, today } from '@/lib/dates';
+import { monthGrid, today, weekdayInitials } from '@/lib/dates';
 import { radius, spacing, touch, useTheme, type ColorTokens } from '@/theme';
 import { Text } from './Text';
 
-const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 type Props = {
   year: number;
@@ -28,7 +27,7 @@ type Props = {
 export function MonthGrid({ year, month, selected, onSelect, onLongPress, onShift, dots, maxDay, cellHeight = 48 }: Props) {
   const { c } = useTheme();
   const weeks = monthGrid(year, month);
-  const t = today();
+  const tv = today();
   const swipe = Gesture.Exclusive(
     Gesture.Fling()
       .direction(Directions.LEFT)
@@ -43,7 +42,7 @@ export function MonthGrid({ year, month, selected, onSelect, onLongPress, onShif
     <GestureDetector gesture={swipe}>
       <Animated.View key={`${year}-${month}`} entering={FadeIn.duration(220)} collapsable={false}>
         <View style={{ flexDirection: 'row', marginBottom: spacing.xs }}>
-          {DOW.map((d, i) => (
+          {weekdayInitials().map((d, i) => (
             <Text key={i} size="xs" weight="semibold" color="textMuted" align="center" style={{ flex: 1 }}>
               {d}
             </Text>
@@ -53,7 +52,7 @@ export function MonthGrid({ year, month, selected, onSelect, onLongPress, onShif
           <View key={i} style={{ flexDirection: 'row' }}>
             {w.map((day, j) => {
               const sel = !!day && day === selected;
-              const isToday = day === t;
+              const isToday = day === tv;
               const disabled = !day || (maxDay ? day > maxDay : false);
               const ds = day && dots ? dots(day).slice(0, 3) : [];
               return (

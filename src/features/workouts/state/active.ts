@@ -5,6 +5,7 @@ import { newId } from '@/lib/id';
 import { zustandStorage } from '@/lib/storage';
 import { linkWithNextAt, supersetAt, unlinkAt } from '../logic/superset';
 import type { ActiveExercise, ActiveSet, ActiveWorkout, Exercise } from '../types';
+import { t } from '@/lib/i18n';
 
 export type RestTimer = { endsAt: number; duration: number; exerciseName: string };
 
@@ -157,6 +158,6 @@ export const useActiveWorkout = create<State>()(
 
 export function defaultWorkoutName(d = new Date()): string {
   const h = d.getHours();
-  const part = h < 11 ? 'Morning' : h < 15 ? 'Midday' : h < 19 ? 'Afternoon' : 'Evening';
+  const part = h < 11 ? t('Morning') : h < 15 ? t('Midday') : h < 19 ? t('Afternoon') : t('Evening');
   return `${part} workout`;
 }

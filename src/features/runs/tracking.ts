@@ -12,6 +12,7 @@ import { darkColors } from '@/theme/tokens';
 import { distanceToDisplay } from '@/lib/units';
 import { GPS_DISTANCE_INTERVAL_M, GPS_TIME_INTERVAL_MS, NOTIFICATION_REFRESH_MS, RUN_TASK } from './config';
 import { activeSeconds, useRunStore } from './state/run';
+import { t } from '@/lib/i18n';
 
 export type PermissionState = { foreground: boolean; background: boolean; canAskAgain: boolean };
 
@@ -39,7 +40,7 @@ export function openAppSettings() {
 function notificationText(): { title: string; body: string } {
   const s = useRunStore.getState();
   const unit = useSettings.getState().units.distance;
-  const label = s.activity === 'walk' ? 'Walk' : 'Run';
+  const label = s.activity === 'walk' ? t('Walk') : t('Run');
   const dist = `${distanceToDisplay(s.distance, unit).toFixed(2)} ${unit}`;
   const time = formatDuration(activeSeconds(s));
   return {

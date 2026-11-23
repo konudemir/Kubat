@@ -10,6 +10,7 @@ import { spacing } from '@/theme';
 import { useMeasurements } from '../api';
 import { seriesFor } from '../logic/measurements';
 import { MEASURES, type MeasureKey } from '../types';
+import { t } from '@/lib/i18n';
 
 /** Progress → Body: measurement trend with a chip per measurement. */
 export function MeasurementsChart({ start, end }: { start: string; end: string }) {
@@ -26,7 +27,7 @@ export function MeasurementsChart({ start, end }: { start: string; end: string }
   return (
     <Card style={{ gap: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Label style={{ flex: 1 }}>Measurements</Label>
+        <Label style={{ flex: 1 }}>{t('Measurements')}</Label>
         <Text size="xs" weight="semibold" color="accent" onPress={() => router.push({ pathname: '/body/[key]', params: { key: cur.key } })}>
           Details
         </Text>

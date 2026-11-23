@@ -2,14 +2,15 @@
 import { isOnTarget } from '@/features/diet/logic/totals';
 import type { Macros } from '@/features/diet/types';
 import { addDays, dayRange, startOfWeek, toDay } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 
 export type RangeKey = '1W' | '1M' | '3M' | '1Y' | 'ALL';
 export const RANGES: { value: RangeKey; label: string }[] = [
-  { value: '1W', label: '1W' },
-  { value: '1M', label: '1M' },
-  { value: '3M', label: '3M' },
-  { value: '1Y', label: '1Y' },
-  { value: 'ALL', label: 'All' },
+  { value: '1W', get label() { return t('1W'); } },
+  { value: '1M', get label() { return t('1M'); } },
+  { value: '3M', get label() { return t('3M'); } },
+  { value: '1Y', get label() { return t('1Y'); } },
+  { value: 'ALL', get label() { return t('All'); } },
 ];
 const RANGE_DAYS: Record<Exclude<RangeKey, 'ALL'>, number> = { '1W': 7, '1M': 30, '3M': 90, '1Y': 365 };
 export const ALL_START = '2000-01-01';

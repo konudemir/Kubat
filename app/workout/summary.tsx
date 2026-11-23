@@ -7,6 +7,7 @@ import { formatDuration } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { groupNumber, trimNumber, weightToDisplay } from '@/lib/units';
 import { icon, spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** Shown right after finishing: time, volume, sets, PRs. */
 export default function WorkoutSummary() {
@@ -20,38 +21,38 @@ export default function WorkoutSummary() {
   }
   return (
     <>
-      <Stack.Screen options={{ title: 'Workout complete', headerBackVisible: false, gestureEnabled: false }} />
+      <Stack.Screen options={{ title: t('Workout complete'), headerBackVisible: false, gestureEnabled: false }} />
       <Screen
         footer={
           <View style={{ padding: spacing.lg, gap: spacing.sm }}>
-            <Button title="Done" large onPress={() => router.dismissTo('/workouts')} />
-            {s ? <Button title="View workout" variant="ghost" onPress={() => router.replace({ pathname: '/workout/[id]', params: { id: s.workoutId } })} /> : null}
+            <Button title={t('Done')} large onPress={() => router.dismissTo('/workouts')} />
+            {s ? <Button title={t('View workout')} variant="ghost" onPress={() => router.replace({ pathname: '/workout/[id]', params: { id: s.workoutId } })} /> : null}
           </View>
         }>
         {s ? (
           <>
             <Card style={{ gap: spacing.lg }}>
               <View>
-                <Label>Time</Label>
+                <Label>{t('Time')}</Label>
                 <Num value={formatDuration(s.durationSeconds)} size="display" />
               </View>
               <Divider />
               <View style={{ flexDirection: 'row', gap: spacing.lg }}>
                 <View style={{ flex: 1 }}>
-                  <Label>Volume</Label>
+                  <Label>{t('Volume')}</Label>
                   <Num value={groupNumber(weightToDisplay(s.volumeKg, unit))} unit={unit} size="lg" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Label>Sets</Label>
+                  <Label>{t('Sets')}</Label>
                   <Num value={String(s.sets)} size="lg" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Label>PRs</Label>
+                  <Label>{t('PRs')}</Label>
                   <Num value={String(s.prs.length)} size="lg" color={s.prs.length ? 'warning' : 'text'} />
                 </View>
               </View>
             </Card>
-            <SectionHeader title="Personal records" />
+            <SectionHeader title={t('Personal records')} />
             <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
               {s.prs.length ? (
                 s.prs.map((p, i) => (
@@ -68,13 +69,13 @@ export default function WorkoutSummary() {
                 ))
               ) : (
                 <Text color="textSecondary" style={{ paddingVertical: spacing.lg }}>
-                  No new records this session.
+                  {t('No new records this session.')}
                 </Text>
               )}
             </Card>
           </>
         ) : (
-          <Text color="textSecondary">Workout saved.</Text>
+          <Text color="textSecondary">{t('Workout saved.')}</Text>
         )}
       </Screen>
     </>

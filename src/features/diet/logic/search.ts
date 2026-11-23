@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 /**
  * Search-first food logging: one ranked list across recent meals, my foods
  * and saved meals. Pure (tested).
@@ -23,7 +24,7 @@ const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 export function groupEntries<E extends { title: string; logged_at: string }>(entries: readonly E[]): { entry: E; count: number }[] {
   const by = new Map<string, { entry: E; count: number }>();
   for (const e of entries) {
-    const k = norm(e.title || 'Meal');
+    const k = norm(e.title || t('Meal'));
     const cur = by.get(k);
     if (!cur) by.set(k, { entry: e, count: 1 });
     else {

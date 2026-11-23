@@ -8,7 +8,7 @@ import { recentRange, useEntries, useEntryItems, useWater } from '@/features/die
 import { useMealDraft } from '@/features/diet/state/draft';
 import { setCreatineTaken, useCreatineLogs } from '@/features/creatine/api';
 import { CreatineSetupSheet } from '@/features/creatine/CreatineSetupSheet';
-import { slotForTime, SLOT_LABEL } from '@/features/diet/types';
+import { slotForTime, slotLabel } from '@/features/diet/types';
 import { useTemplateExercises, useTemplates } from '@/features/workouts/api/queries';
 import { resumeOrStartWorkout, startWorkout } from '@/features/workouts/start';
 import { useActiveWorkout } from '@/features/workouts/state/active';
@@ -20,6 +20,7 @@ import { useGoals } from '@/features/goals/useGoals';
 import { toast } from '@/lib/toast';
 import { formatWater } from '@/lib/units';
 import { control, icon, radius, spacing, useTheme } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** Large tile: neutral surface, icon in text color, title + one line. */
 function Tile({ icon: name, title, subtitle, onPress }: { icon: IconName; title: string; subtitle?: string; onPress: () => void }) {
@@ -53,8 +54,8 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
   const goals = useGoals();
   const waterGoal = goals.waterMl;
   const active = useActiveWorkout((s) => s.workout);
-  const t = today();
-  const water = useWater(t);
+  const tv = today();
+  const water = useWater(tv);
   const [from, to] = recentRange();
   const recent = useEntries(from, to);
   const recentItems = useEntryItems(from, to);
@@ -62,7 +63,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
   const tplRows = useTemplateExercises();
   const creatine = useSettings((s) => s.creatine);
   const creatineLogs = useCreatineLogs();
-  const creatineTaken = (creatineLogs.data ?? []).some((l) => l.date === t);
+  const creatineTaken = (creatineLogs.data ?? []).some((l) => l.date === tv);
   const [creatineSetup, setCreatineSetup] = useState(false);
 
   const lastMeal = useMemo(() => {
@@ -81,7 +82,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
 
   const waterMl = goals.waterSmallMl;
   const addGlass = () => {
-    addWater(t, waterMl);
+    addWater(tv, waterMl);
     haptic.success();
     const total = (water.data ?? []).reduce((s, w) => s + Number(w.amount_ml), 0) + waterMl;
     toast.success(`+${formatWater(waterMl, units.water)} water · ${formatWater(total, units.water)} / ${formatWater(waterGoal, units.water)}`);
@@ -90,7 +91,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
 
   const logMeal = () =>
     go(() => {
-      useMealDraft.getState().reset(t, slotForTime());
+      useMealDraft.getState().reset(tv, slotForTime());
       router.push('/diet/add');
     });
 
@@ -100,8 +101,8 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
       setTimeout(() => setCreatineSetup(true), 250);
       return;
     }
-    setCreatineTaken(t, !creatineTaken, creatine.doseG);
-    if (creatineTaken) toast.info('Creatine undone for today');
+    setCreatineTaken(tv, !creatineTaken, creatine.doseG);
+    if (creatineTaken) toast.info(t('Creatine undone for today'));
     else toast.success(`Creatine taken${creatine.doseG ? ` · ${creatine.doseG} g` : ''}`);
     close();
   };
@@ -110,9 +111,9 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
     if (!lastMeal) return;
     const slot = slotForTime();
     const mine = (recentItems.data ?? []).filter((i) => i.meal_entry_id === lastMeal.id);
-    copyMeal(lastMeal, recentItems.data ?? [], t, slot);
+    copyMeal(lastMeal, recentItems.data ?? [], tv, slot);
     haptic.success();
-    toast.success(`Logged ${lastMeal.title || 'meal'} · ${Math.round(mine.reduce((s, i) => s + Number(i.calories), 0))} kcal to ${SLOT_LABEL[slot].toLowerCase()}`);
+    toast.success(`Logged ${lastMeal.title || 'meal'} · ${Math.round(mine.reduce((s, i) => s + Number(i.calories), 0))} kcal to ${slotLabel(slot).toLowerCase()}`);
     close();
   };
 
@@ -122,36 +123,36 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
       visible={creatineSetup}
       onClose={() => setCreatineSetup(false)}
       onSaved={(st) => {
-        setCreatineTaken(t, true, st.doseG);
-        toast.success('Creatine taken today');
+        setCreatineTaken(tv, true, st.doseG);
+        toast.success(t('Creatine taken today'));
       }}
     />
-    <Sheet visible={visible} onClose={close} title={mode === 'main' ? 'Quick add' : 'Start from template'}>
+    <Sheet visible={visible} onClose={close} title={mode === 'main' ? t('Quick add') : t('Start from template')}>
       {mode === 'main' ? (
         <>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-            <Tile icon="dumbbell" title={active ? 'Resume workout' : 'Start workout'} subtitle={active ? active.name : 'Empty session'} onPress={() => go(resumeOrStartWorkout)} />
-            <Tile icon="utensils" title="Log meal" subtitle={SLOT_LABEL[slotForTime()]} onPress={logMeal} />
+            <Tile icon="dumbbell" title={active ? t('Resume workout') : t('Start workout')} subtitle={active ? active.name : t('Empty session')} onPress={() => go(resumeOrStartWorkout)} />
+            <Tile icon="utensils" title={t('Log meal')} subtitle={slotLabel(slotForTime())} onPress={logMeal} />
           </View>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-            <Tile icon="weight" title="Weigh-in" subtitle="Log today's weight" onPress={() => go(() => router.push('/diet/weight'))} />
-            <Tile icon="pill" title="Creatine" subtitle={!creatine.setupDone ? 'Tap to set up' : creatineTaken ? 'Taken today · tap to undo' : 'Tap when taken'} onPress={toggleCreatine} />
+            <Tile icon="weight" title={t('Weigh-in')} subtitle={t('Log today\'s weight')} onPress={() => go(() => router.push('/diet/weight'))} />
+            <Tile icon="pill" title={t('Creatine')} subtitle={!creatine.setupDone ? t('Tap to set up') : creatineTaken ? t('Taken today · tap to undo') : t('Tap when taken')} onPress={toggleCreatine} />
           </View>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-            <Tile icon="droplet" title={`Water +${formatWater(waterMl, units.water)}`} subtitle="Logs instantly" onPress={addGlass} />
+            <Tile icon="droplet" title={`Water +${formatWater(waterMl, units.water)}`} subtitle={t('Logs instantly')} onPress={addGlass} />
           </View>
           <Rows inset>
-            {lastMeal ? <ListItem icon="repeat" title="Repeat last meal" subtitle={lastMeal.title || 'Meal'} onPress={repeatLast} chevron={false} /> : null}
-            <ListItem icon="list" title="Start from template" onPress={() => setMode('templates')} />
-            {FEATURES.runs ? <ListItem icon="footprints" title="Start run" onPress={() => go(() => router.push('/run'))} /> : null}
+            {lastMeal ? <ListItem icon="repeat" title={t('Repeat last meal')} subtitle={lastMeal.title || t('Meal')} onPress={repeatLast} chevron={false} /> : null}
+            <ListItem icon="list" title={t('Start from template')} onPress={() => setMode('templates')} />
+            {FEATURES.runs ? <ListItem icon="footprints" title={t('Start run')} onPress={() => go(() => router.push('/run'))} /> : null}
           </Rows>
         </>
       ) : (
         <>
-          {(templates.data ?? []).filter((t) => !t.archived_at).length === 0 ? (
-            <EmptyState compact icon="list" title="No templates yet" message="Create one in the Workouts tab." action="Go to Workouts" onAction={() => go(() => router.navigate('/workouts'))} />
+          {(templates.data ?? []).filter((tv) => !tv.archived_at).length === 0 ? (
+            <EmptyState compact icon="list" title={t('No templates yet')} message={t('Create one in the Workouts tab.')} action={t('Go to Workouts')} onAction={() => go(() => router.navigate('/workouts'))} />
           ) : (
-            (templates.data ?? []).filter((t) => !t.archived_at).map((tpl) => {
+            (templates.data ?? []).filter((tv) => !tv.archived_at).map((tpl) => {
               const n = (tplRows.data ?? []).filter((r) => r.template_id === tpl.id).length;
               return (
                 <ListItem
@@ -164,7 +165,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
               );
             })
           )}
-          <ListItem icon="arrow-left" title="Back" onPress={() => setMode('main')} chevron={false} />
+          <ListItem icon="arrow-left" title={t('Back')} onPress={() => setMode('main')} chevron={false} />
         </>
       )}
     </Sheet>

@@ -37,12 +37,12 @@ export default function PrivacyScreen() {
   const { status } = useConsents();
   const [busy, setBusy] = useState(false);
 
-  const describe = (t: ConsentType): string => {
-    const r: ConsentRecord | undefined = status?.latest[t];
+  const describe = (tv: ConsentType): string => {
+    const r: ConsentRecord | undefined = status?.latest[tv];
     if (!r) return lt(lang, 'notYet');
     if (r.action === 'withdrawn') return lt(lang, 'withdrawnOn', { date: when(r.created_at, lang) });
     const base = lt(lang, r.action === 'accepted' ? 'acceptedOn' : 'acknowledgedOn', { date: when(r.created_at, lang), version: versionLabel(r.document_version, lang) });
-    return r.document_version === CURRENT_VERSIONS[t] ? base : `${base} · ${lt(lang, 'outdated')}`;
+    return r.document_version === CURRENT_VERSIONS[tv] ? base : `${base} · ${lt(lang, 'outdated')}`;
   };
 
   const withdraw = async () => {

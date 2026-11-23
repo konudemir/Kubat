@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { Avatar, Icon, Text } from '@/components';
 import { icon, motion, radius, spacing, useTheme } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Props = { name: string; email: string; memberSince: string; initials: string; onEditName: () => void; premium?: boolean };
 
@@ -14,10 +15,10 @@ export function ProfileHero({ name, email, memberSince, initials, onEditName, pr
         onPress={onEditName}
         hitSlop={spacing.sm}
         accessibilityRole="button"
-        accessibilityLabel="Edit name"
+        accessibilityLabel={t('Edit name')}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm, maxWidth: '90%', opacity: pressed ? motion.pressedOpacity : 1 })}>
         <Text size="xl" weight="semibold" numberOfLines={2} align="center" style={{ flexShrink: 1 }}>
-          {name || 'Add your name'}
+          {name || t('Add your name')}
         </Text>
         <Icon name="pencil" size={icon.sm} tone="textSecondary" />
       </Pressable>

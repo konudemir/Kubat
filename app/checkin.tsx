@@ -18,11 +18,12 @@ import { useSettings } from '@/lib/settings';
 import { useToday } from '@/lib/useToday';
 import { formatWater, groupNumber, trimNumber, weightToDisplay } from '@/lib/units';
 import { icon, spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** Weekly check-in: weight trend, nutrition, training and habits for one Monday–Sunday week, with takeaways. */
 export default function CheckinScreen() {
-  const t = useToday();
-  const [weekStart, setWeekStart] = useState(() => defaultCheckinWeek(t));
+  const tv = useToday();
+  const [weekStart, setWeekStart] = useState(() => defaultCheckinWeek(tv));
   const weekEnd = addDays(weekStart, 6);
   const units = useSettings((s) => s.units);
   const body = useSettings((s) => s.body);
@@ -33,7 +34,7 @@ export default function CheckinScreen() {
   const workouts = useWorkouts();
   const creatine = useCreatineLogs();
   const { partial } = useDayFlags();
-  const isCurrent = weekStart === startOfWeek(t);
+  const isCurrent = weekStart === startOfWeek(tv);
 
   const c = useMemo(() => {
     const intake = new Map<string, { calories: number; protein_g: number }>();
@@ -44,7 +45,7 @@ export default function CheckinScreen() {
     const kgPerWeek = kind === 'lose' ? -PACE_KG_PER_WEEK.lose[body.pace ?? 'steady'] : kind === 'gain' ? PACE_KG_PER_WEEK.gain[body.pace ?? 'steady'] : 0;
     return buildCheckin({
       weekStart,
-      today: t,
+      today: tv,
       intake,
       partialDays: partial,
       weights: dailyWeights((weigh.data ?? []).map((w) => ({ ...w, weight_kg: Number(w.weight_kg) }))),
@@ -54,26 +55,26 @@ export default function CheckinScreen() {
       goals: { calories: goals.calories, protein_g: goals.protein_g, waterMl: goals.waterMl, workoutsPerWeek: goals.workoutsPerWeek, onTarget: goals.onTarget },
       goal: { kind, kgPerWeek },
     });
-  }, [items.data, water.data, weigh.data, workouts.data, creatine.data, partial, weekStart, t, goals, body]);
+  }, [items.data, water.data, weigh.data, workouts.data, creatine.data, partial, weekStart, tv, goals, body]);
 
   const w = (kg: number) => trimNumber(weightToDisplay(kg, units.weight), 1);
   const loading = items.isLoading || workouts.isLoading || weigh.isLoading;
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Weekly check-in' }} />
+      <Stack.Screen options={{ title: t('Weekly check-in') }} />
       <Screen>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <IconButton icon="chevron-left" label="Previous week" onPress={() => setWeekStart(addDays(weekStart, -7))} />
+          <IconButton icon="chevron-left" label={t('Previous week')} onPress={() => setWeekStart(addDays(weekStart, -7))} />
           <View style={{ flex: 1, alignItems: 'center' }}>
             <Text weight="bold" size="lg">
               {formatShortDate(fromDay(weekStart))} – {formatShortDate(fromDay(weekEnd))}
             </Text>
             <Text size="xs" color="textSecondary">
-              {isCurrent ? `This week so far · ${c.daysElapsed} of 7 days` : 'Monday to Sunday'}
+              {isCurrent ? `This week so far · ${c.daysElapsed} of 7 days` : t('Monday to Sunday')}
             </Text>
           </View>
-          <IconButton icon="chevron-right" label="Next week" disabled={isCurrent} onPress={() => setWeekStart(addDays(weekStart, 7))} />
+          <IconButton icon="chevron-right" label={t('Next week')} disabled={isCurrent} onPress={() => setWeekStart(addDays(weekStart, 7))} />
         </View>
 
         {loading ? (
@@ -81,7 +82,7 @@ export default function CheckinScreen() {
         ) : (
           <>
             <Card style={{ gap: spacing.sm }}>
-              <Label>Takeaways</Label>
+              <Label>{t('Takeaways')}</Label>
               {c.insights.map((s, i) => (
                 <View key={i} style={{ flexDirection: 'row', gap: spacing.sm }}>
                   <Icon name="arrow-right" size={icon.sm} tone="textSecondary" />
@@ -92,40 +93,40 @@ export default function CheckinScreen() {
 
             <View style={{ flexDirection: 'row', gap: spacing.md }}>
               <MetricTile
-                label="Weight trend"
+                label={t('Weight trend')}
                 value={c.weight.change === null ? '—' : `${c.weight.change > 0 ? '+' : ''}${w(c.weight.change)}`}
                 unit={c.weight.change === null ? undefined : units.weight}
               />
-              <MetricTile label="Avg kcal" value={c.nutrition.avgCalories === null ? '—' : groupNumber(c.nutrition.avgCalories)} />
-              <MetricTile label="Workouts" value={String(c.training.workouts)} unit={`/ ${c.training.goal}`} />
+              <MetricTile label={t('Avg kcal')} value={c.nutrition.avgCalories === null ? '—' : groupNumber(c.nutrition.avgCalories)} />
+              <MetricTile label={t('Workouts')} value={String(c.training.workouts)} unit={`/ ${c.training.goal}`} />
             </View>
 
-            <Section title="Weight">
-              <Row label="Trend" value={c.weight.end === null ? 'No weigh-ins yet' : `${c.weight.start === null ? '—' : w(c.weight.start)} → ${w(c.weight.end)} ${units.weight}`} />
-              <Row label="Weigh-ins" value={`${c.weight.weighIns} of ${c.daysElapsed} days`} />
+            <Section title={t('Weight')}>
+              <Row label={t('Trend')} value={c.weight.end === null ? t('No weigh-ins yet') : `${c.weight.start === null ? '—' : w(c.weight.start)} → ${w(c.weight.end)} ${units.weight}`} />
+              <Row label={t('Weigh-ins')} value={`${c.weight.weighIns} of ${c.daysElapsed} days`} />
             </Section>
 
-            <Section title="Nutrition">
-              <Row label="Full days logged" value={`${c.nutrition.loggedDays} of ${c.daysElapsed}`} />
+            <Section title={t('Nutrition')}>
+              <Row label={t('Full days logged')} value={`${c.nutrition.loggedDays} of ${c.daysElapsed}`} />
               <Row
-                label="Average calories"
+                label={t('Average calories')}
                 value={c.nutrition.avgCalories === null ? '—' : `${groupNumber(c.nutrition.avgCalories)} kcal (${(c.nutrition.calorieDiff ?? 0) > 0 ? '+' : ''}${groupNumber(c.nutrition.calorieDiff ?? 0)} vs goal)`}
               />
-              <Row label="Days on target" value={`${c.nutrition.daysOnTarget} of ${c.nutrition.loggedDays}`} />
-              <Row label="Average protein" value={c.nutrition.avgProtein === null ? '—' : `${c.nutrition.avgProtein} g of ${goals.protein_g} g`} />
+              <Row label={t('Days on target')} value={`${c.nutrition.daysOnTarget} of ${c.nutrition.loggedDays}`} />
+              <Row label={t('Average protein')} value={c.nutrition.avgProtein === null ? '—' : `${c.nutrition.avgProtein} g of ${goals.protein_g} g`} />
             </Section>
 
-            <Section title="Training">
-              <Row label="Workouts" value={`${c.training.workouts} of ${c.training.goal}`} />
-              <Row label="Time" value={`${c.training.minutes} min`} />
-              <Row label="Volume" value={`${groupNumber(weightToDisplay(c.training.volumeKg, units.weight))} ${units.weight}`} />
-              <Row label="New records" value={String(c.training.prs)} />
+            <Section title={t('Training')}>
+              <Row label={t('Workouts')} value={`${c.training.workouts} of ${c.training.goal}`} />
+              <Row label={t('Time')} value={`${c.training.minutes} min`} />
+              <Row label={t('Volume')} value={`${groupNumber(weightToDisplay(c.training.volumeKg, units.weight))} ${units.weight}`} />
+              <Row label={t('New records')} value={String(c.training.prs)} />
             </Section>
 
-            <Section title="Habits">
-              <Row label="Water (avg on logged days)" value={c.habits.waterAvgMl === null ? '—' : formatWater(c.habits.waterAvgMl, units.water)} />
-              <Row label="Water goal reached" value={`${c.habits.waterGoalDays} of ${c.daysElapsed} days`} />
-              {(creatine.data ?? []).length ? <Row label="Creatine" value={`${c.habits.creatineDays} of ${c.daysElapsed} days`} /> : null}
+            <Section title={t('Habits')}>
+              <Row label={t('Water (avg on logged days)')} value={c.habits.waterAvgMl === null ? '—' : formatWater(c.habits.waterAvgMl, units.water)} />
+              <Row label={t('Water goal reached')} value={`${c.habits.waterGoalDays} of ${c.daysElapsed} days`} />
+              {(creatine.data ?? []).length ? <Row label={t('Creatine')} value={`${c.habits.creatineDays} of ${c.daysElapsed} days`} /> : null}
             </Section>
 
             <MaintenanceCard />

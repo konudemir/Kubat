@@ -7,6 +7,7 @@ import { Button, Card, Screen, Text } from '@/components';
 import { getPermissionState, openAppSettings, requestBackground, requestForeground, type PermissionState } from '@/features/runs/tracking';
 import { ensureNotificationPermission } from '@/features/workouts/logic/restNotifications';
 import { control, spacing, useTheme } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** Explains and requests location permissions: foreground first, then background ("Allow all the time"). */
 export default function RunPermissions() {
@@ -37,23 +38,23 @@ export default function RunPermissions() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Location access' }} />
+      <Stack.Screen options={{ title: t('Location access') }} />
       <Screen>
         <View style={{ alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg }}>
           <Icon name="navigation" size={control.lg} color={c.workouts} />
           <Text size="lg" weight="bold" align="center">
-            Kubat needs your location to record runs
+            {t('Kubat needs your location to record runs')}
           </Text>
           <Text color="textSecondary" align="center">
-            GPS is used only while you record a run or walk, to draw your route and measure distance and pace. Nothing is tracked otherwise.
+            {t('GPS is used only while you record a run or walk, to draw your route and measure distance and pace. Nothing is tracked otherwise.')}
           </Text>
         </View>
         <Card style={{ gap: spacing.sm }}>
           <Text weight="bold">1 · While using the app {state?.foreground ? '· done' : ''}</Text>
           <Text color="textSecondary" size="sm">
-            Lets Kubat read GPS while the app is open.
+            {t('Lets Kubat read GPS while the app is open.')}
           </Text>
-          {!state?.foreground ? <Button title="Allow location" onPress={step1} /> : null}
+          {!state?.foreground ? <Button title={t('Allow location')} onPress={step1} /> : null}
         </Card>
         <Card style={{ gap: spacing.sm, opacity: state?.foreground ? 1 : 0.5 }}>
           <Text weight="bold">2 · Allow all the time {state?.background ? '· done' : ''}</Text>
@@ -61,13 +62,13 @@ export default function RunPermissions() {
             Keeps recording with the screen off or when you switch apps. Android will open a settings page — choose “Allow all the time”. A notification shows
             while a run is recording.
           </Text>
-          {state?.foreground && !state.background ? <Button title="Allow in background" onPress={step2} /> : null}
+          {state?.foreground && !state.background ? <Button title={t('Allow in background')} onPress={step2} /> : null}
         </Card>
         {state && !state.canAskAgain && !state.foreground ? (
-          <Button title="Open app settings" variant="secondary" onPress={openAppSettings} />
+          <Button title={t('Open app settings')} variant="secondary" onPress={openAppSettings} />
         ) : null}
         {state?.foreground && !state.background ? (
-          <Button title="Continue without background (screen must stay on)" variant="ghost" onPress={() => router.replace('/run/active')} />
+          <Button title={t('Continue without background (screen must stay on)')} variant="ghost" onPress={() => router.replace('/run/active')} />
         ) : null}
       </Screen>
     </>

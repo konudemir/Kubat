@@ -10,6 +10,7 @@ import type { FoodRow } from '@/lib/db-types';
 import { toast } from '@/lib/toast';
 import { parseDecimal } from '@/lib/units';
 import { icon, spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Form = { id?: string; name: string; serving: string; calories: string; protein_g: string; carbs_g: string; fat_g: string; fiber_g: string; sugar_g: string; is_favorite: boolean; row?: FoodRow };
 const empty: Form = { name: '', serving: '1 serving', calories: '', protein_g: '', carbs_g: '', fat_g: '', fiber_g: '', sugar_g: '', is_favorite: false };
@@ -22,7 +23,7 @@ export default function Foods() {
 
   const submit = () => {
     if (!form) return;
-    if (!form.name.trim()) return toast.error('Name is required');
+    if (!form.name.trim()) return toast.error(t('Name is required'));
     const n = (s: string) => parseDecimal(s) ?? 0;
     const opt = (s: string) => (s.trim() ? n(s) : null);
     saveFood({
@@ -60,21 +61,21 @@ export default function Foods() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'My foods' }} />
+      <Stack.Screen options={{ title: t('My foods') }} />
       <Screen onRefresh={() => foods.refetch()} refreshing={foods.isRefetching}>
-        <Button title="Add food" icon="plus" onPress={() => setForm({ ...empty })} />
-        <Input placeholder="Search foods" value={search} onChangeText={setSearch} />
+        <Button title={t('Add food')} icon="plus" onPress={() => setForm({ ...empty, serving: t('1 serving') })} />
+        <Input placeholder={t('Search foods')} value={search} onChangeText={setSearch} />
         {foods.isLoading ? (
           <SkeletonList />
         ) : !list.length ? (
-          <EmptyState icon="apple" title="No foods" message="Add single foods with macros per serving for one-tap logging." />
+          <EmptyState icon="apple" title={t('No foods')} message={t('Add single foods with macros per serving for one-tap logging.')} />
         ) : (
           <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
             {list.map((f) => (
               <ListItem
                 key={f.id}
                 title={f.name}
-                subtitle={`${f.serving} · ${Math.round(f.calories)} kcal · P ${f.protein_g} · C ${f.carbs_g} · F ${f.fat_g}`}
+                subtitle={`${f.serving} · ${Math.round(f.calories)} kcal · ${t('P')} ${f.protein_g} · ${t('C')} ${f.carbs_g} · ${t('F')} ${f.fat_g}`}
                 right={f.is_favorite ? <Icon name="star" size={icon.sm} tone="textSecondary" /> : undefined}
                 onPress={() => edit(f)}
               />
@@ -82,43 +83,43 @@ export default function Foods() {
           </Card>
         )}
       </Screen>
-      <Sheet visible={!!form} onClose={() => setForm(null)} title={form?.id ? 'Edit food' : 'New food'}>
+      <Sheet visible={!!form} onClose={() => setForm(null)} title={form?.id ? t('Edit food') : t('New food')}>
         {form ? (
           <>
-            <Input label="Name" value={form.name} onChangeText={(t) => set({ name: t })} />
-            <Input label="Serving" value={form.serving} onChangeText={(t) => set({ serving: t })} placeholder="e.g. 100 g, 1 scoop" />
+            <Input label={t('Name')} value={form.name} onChangeText={(tv) => set({ name: tv })} />
+            <Input label={t('Serving')} value={form.serving} onChangeText={(tv) => set({ serving: tv })} placeholder={t('e.g. 100 g, 1 scoop')} />
             <Row>
               <View style={{ flex: 1 }}>
-                <Input label="kcal" value={form.calories} onChangeText={(t) => set({ calories: t })} keyboardType="decimal-pad" />
+                <Input label={t('kcal')} value={form.calories} onChangeText={(tv) => set({ calories: tv })} keyboardType="decimal-pad" />
               </View>
               <View style={{ flex: 1 }}>
-                <Input label="Protein g" value={form.protein_g} onChangeText={(t) => set({ protein_g: t })} keyboardType="decimal-pad" />
+                <Input label={t('Protein g')} value={form.protein_g} onChangeText={(tv) => set({ protein_g: tv })} keyboardType="decimal-pad" />
               </View>
             </Row>
             <Row>
               <View style={{ flex: 1 }}>
-                <Input label="Carbs g" value={form.carbs_g} onChangeText={(t) => set({ carbs_g: t })} keyboardType="decimal-pad" />
+                <Input label={t('Carbs g')} value={form.carbs_g} onChangeText={(tv) => set({ carbs_g: tv })} keyboardType="decimal-pad" />
               </View>
               <View style={{ flex: 1 }}>
-                <Input label="Fat g" value={form.fat_g} onChangeText={(t) => set({ fat_g: t })} keyboardType="decimal-pad" />
+                <Input label={t('Fat g')} value={form.fat_g} onChangeText={(tv) => set({ fat_g: tv })} keyboardType="decimal-pad" />
               </View>
             </Row>
             <Row>
               <View style={{ flex: 1 }}>
-                <Input label="Fiber g" value={form.fiber_g} onChangeText={(t) => set({ fiber_g: t })} keyboardType="decimal-pad" placeholder="optional" />
+                <Input label={t('Fiber g')} value={form.fiber_g} onChangeText={(tv) => set({ fiber_g: tv })} keyboardType="decimal-pad" placeholder={t('optional')} />
               </View>
               <View style={{ flex: 1 }}>
-                <Input label="Sugar g" value={form.sugar_g} onChangeText={(t) => set({ sugar_g: t })} keyboardType="decimal-pad" placeholder="optional" />
+                <Input label={t('Sugar g')} value={form.sugar_g} onChangeText={(tv) => set({ sugar_g: tv })} keyboardType="decimal-pad" placeholder={t('optional')} />
               </View>
             </Row>
-            <Button title={form.is_favorite ? 'Remove from favorites' : 'Add to favorites'} icon="star" variant="ghost" onPress={() => set({ is_favorite: !form.is_favorite })} />
-            <Button title="Save" icon="check" large onPress={submit} />
+            <Button title={form.is_favorite ? t('Remove from favorites') : t('Add to favorites')} icon="star" variant="ghost" onPress={() => set({ is_favorite: !form.is_favorite })} />
+            <Button title={t('Save')} icon="check" large onPress={submit} />
             {form.id ? (
               <Button
-                title="Delete food"
+                title={t('Delete food')}
                 variant="danger"
                 onPress={async () => {
-                  if (form.id && (await confirm('Delete food?', form.name))) {
+                  if (form.id && (await confirm(t('Delete food?'), form.name, t('Delete')))) {
                     deleteFood(form.id);
                     setForm(null);
                   }

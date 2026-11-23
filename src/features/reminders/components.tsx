@@ -9,12 +9,13 @@ import { spacing, useTheme } from '@/theme';
 import { WEIGH_IN_TIP } from './copy';
 import { formatTime, reminderTimes } from './logic';
 import { allowReminders } from './sync';
+import { t } from '@/lib/i18n';
 
 function TimeChips({ value, onPick, from, to }: { value: { hour: number; minute: number }; onPick: (h: number, m: number) => void; from?: number; to?: number }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-      {reminderTimes(from, to).map((t) => (
-        <Chip key={formatTime(t.hour, t.minute)} label={formatTime(t.hour, t.minute)} selected={t.hour === value.hour && t.minute === value.minute} onPress={() => onPick(t.hour, t.minute)} />
+      {reminderTimes(from, to).map((tv) => (
+        <Chip key={formatTime(tv.hour, tv.minute)} label={formatTime(tv.hour, tv.minute)} selected={tv.hour === value.hour && tv.minute === value.minute} onPress={() => onPick(tv.hour, tv.minute)} />
       ))}
     </View>
   );
@@ -23,7 +24,7 @@ function TimeChips({ value, onPick, from, to }: { value: { hour: number; minute:
 /** Turn a reminder on only when notifications are allowed. */
 async function enableWithPermission(apply: () => void): Promise<boolean> {
   if (!(await allowReminders())) {
-    toast.error('Allow notifications for Kubat in your phone settings to get reminders');
+    toast.error(t('Allow notifications for Kubat in your phone settings to get reminders'));
     return false;
   }
   apply();
@@ -41,7 +42,7 @@ export function DailyReminderRow({ kind, icon, title }: { kind: 'weighReminder' 
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
         <View style={{ flex: 1 }}>
-          <ListItem icon={icon} title={title} subtitle={r.enabled ? `Every day at ${formatTime(r.hour, r.minute)} · tap to change` : 'Off'} chevron={false} onPress={r.enabled ? () => setPick(true) : undefined} />
+          <ListItem icon={icon} title={title} subtitle={r.enabled ? `Every day at ${formatTime(r.hour, r.minute)} · tap to change` : t('Off')} chevron={false} onPress={r.enabled ? () => setPick(true) : undefined} />
         </View>
         <Switch
           value={r.enabled}
@@ -51,7 +52,7 @@ export function DailyReminderRow({ kind, icon, title }: { kind: 'weighReminder' 
           thumbColor={c.white}
         />
       </View>
-      <Sheet visible={pick} onClose={() => setPick(false)} title={`${title} time`} subtitle="Skipped automatically on days you've already logged it">
+      <Sheet visible={pick} onClose={() => setPick(false)} title={`${title} time`} subtitle={t('Skipped automatically on days you\'ve already logged it')}>
         <TimeChips
           value={r}
           onPick={(hour, minute) => {
@@ -77,40 +78,40 @@ export function WaterReminderRow() {
         <View style={{ flex: 1 }}>
           <ListItem
             icon="droplet"
-            title="Water reminders"
-            subtitle={r.enabled ? `Every ${r.everyHours} h, ${formatTime(r.startHour, 0)}–${formatTime(r.endHour, 0)} · tap to change` : 'Off'}
+            title={t('Water reminders')}
+            subtitle={r.enabled ? `Every ${r.everyHours} h, ${formatTime(r.startHour, 0)}–${formatTime(r.endHour, 0)} · tap to change` : t('Off')}
             chevron={false}
             onPress={r.enabled ? () => setPick(true) : undefined}
           />
         </View>
         <Switch
           value={r.enabled}
-          accessibilityLabel="Water reminders"
+          accessibilityLabel={t('Water reminders')}
           onValueChange={(on) => void (on ? enableWithPermission(() => update({ ...r, enabled: true })) : update({ ...r, enabled: false }))}
           trackColor={{ true: c.accent, false: c.border }}
           thumbColor={c.white}
         />
       </View>
-      <Sheet visible={pick} onClose={() => setPick(false)} title="Water reminders" subtitle="They stop for the day once you reach your water goal">
-        <Text weight="semibold">Every</Text>
+      <Sheet visible={pick} onClose={() => setPick(false)} title={t('Water reminders')} subtitle={t('They stop for the day once you reach your water goal')}>
+        <Text weight="semibold">{t('Every')}</Text>
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
           {[1, 2, 3, 4].map((h) => (
             <Chip key={h} label={`${h} h`} selected={r.everyHours === h} onPress={() => update({ ...r, everyHours: h })} />
           ))}
         </View>
-        <Text weight="semibold">From</Text>
+        <Text weight="semibold">{t('From')}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {[6, 7, 8, 9, 10, 11, 12].map((h) => (
             <Chip key={h} label={formatTime(h, 0)} selected={r.startHour === h} onPress={() => update({ ...r, startHour: h })} />
           ))}
         </View>
-        <Text weight="semibold">Until</Text>
+        <Text weight="semibold">{t('Until')}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {[17, 18, 19, 20, 21, 22, 23].map((h) => (
             <Chip key={h} label={formatTime(h, 0)} selected={r.endHour === h} onPress={() => update({ ...r, endHour: h })} />
           ))}
         </View>
-        <Button title="Done" onPress={() => setPick(false)} />
+        <Button title={t('Done')} onPress={() => setPick(false)} />
       </Sheet>
     </>
   );
@@ -132,10 +133,10 @@ export function WeighReminderOffer({ visible, onClose }: { visible: boolean; onC
         answer('later');
         onClose();
       }}
-      title="Daily weigh-in reminder?"
+      title={t('Daily weigh-in reminder?')}
       subtitle={WEIGH_IN_TIP}>
       <Text size="sm" color="textSecondary">
-        Pick a time shortly after you usually get up. It is skipped on days you have already weighed in.
+        {t('Pick a time shortly after you usually get up. It is skipped on days you have already weighed in.')}
       </Text>
       <TimeChips value={time} from={5} to={11} onPick={(hour, minute) => setTime({ hour, minute })} />
       <View style={{ gap: spacing.sm }}>
@@ -153,7 +154,7 @@ export function WeighReminderOffer({ visible, onClose }: { visible: boolean; onC
           }}
         />
         <Button
-          title="Not now"
+          title={t('Not now')}
           variant="secondary"
           onPress={() => {
             answer('later');
@@ -161,7 +162,7 @@ export function WeighReminderOffer({ visible, onClose }: { visible: boolean; onC
           }}
         />
         <Button
-          title="Don't ask again"
+          title={t('Don\'t ask again')}
           variant="ghost"
           onPress={() => {
             answer('never');

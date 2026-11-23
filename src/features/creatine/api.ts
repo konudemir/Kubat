@@ -9,7 +9,7 @@ export function useCreatineLogs() {
   return useRows({
     table: 'creatine_logs',
     key: ['all'],
-    fetch: () => fetchAll<CreatineLogRow>((f, t) => supabase.from('creatine_logs').select('*').order('date').range(f, t)),
+    fetch: () => fetchAll<CreatineLogRow>((f, tv) => supabase.from('creatine_logs').select('*').order('date').range(f, tv)),
     match: () => true,
     sort: (a, b) => a.date.localeCompare(b.date),
   });

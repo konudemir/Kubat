@@ -12,6 +12,7 @@ import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
 import { lengthFromDisplay, lengthToDisplay, lengthUnitFor, parseDecimal, trimNumber } from '@/lib/units';
 import { spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** Log body measurements for a date (all optional). Pre-fills that date's existing values. */
 export default function LogMeasurements() {
@@ -46,7 +47,7 @@ export default function LogMeasurements() {
       if (n === null || n <= 0 || (m.kind === 'percent' && n > 100)) return toast.error(`Check ${m.label.toLowerCase()}`);
       values[m.key] = m.kind === 'length' ? lengthFromDisplay(n, unit) : n;
     }
-    if (!hasAnyValue(values) && !existing) return toast.error('Enter at least one measurement');
+    if (!hasAnyValue(values) && !existing) return toast.error(t('Enter at least one measurement'));
     saving.current = true;
     saveMeasurements(date, values, q.data ?? []);
     haptic.success();
@@ -56,20 +57,20 @@ export default function LogMeasurements() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Log measurements' }} />
-      <Screen footer={<View style={{ padding: spacing.lg }}><Button title="Save" icon="check" large onPress={submit} /></View>}>
+      <Stack.Screen options={{ title: t('Log measurements') }} />
+      <Screen footer={<View style={{ padding: spacing.lg }}><Button title={t('Save')} icon="check" large onPress={submit} /></View>}>
         <Card style={{ gap: spacing.sm }}>
-          <Label>Date</Label>
+          <Label>{t('Date')}</Label>
           <Button title={formatDayLabel(date)} icon="calendar" variant="secondary" onPress={() => setPick(true)} />
           {existing ? (
             <Text size="xs" color="textSecondary">
-              Editing the entry for this date — clear a field to remove it.
+              {t('Editing the entry for this date — clear a field to remove it.')}
             </Text>
           ) : null}
         </Card>
         <Card style={{ gap: spacing.md }}>
           <Text size="sm" color="textSecondary">
-            All optional — fill in what you measured. Measure in the morning, tape snug but not tight.
+            {t('All optional — fill in what you measured. Measure in the morning, tape snug but not tight.')}
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
             {MEASURES.map((m) => (
@@ -77,7 +78,7 @@ export default function LogMeasurements() {
                 <Input
                   label={m.label}
                   value={value(m.key)}
-                  onChangeText={(t) => setText((s) => ({ ...s, [m.key]: t }))}
+                  onChangeText={(tv) => setText((s) => ({ ...s, [m.key]: tv }))}
                   keyboardType="decimal-pad"
                   placeholder="—"
                   suffix={m.kind === 'length' ? unit : '%'}

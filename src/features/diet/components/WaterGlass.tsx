@@ -13,16 +13,16 @@ const GLASS = `M5,4 L${W - 5},4 L${W - 11},${H - 6} Q${W - 12},${H - 2} ${W - 16
 
 function Drop({ i, go }: { i: number; go: number }) {
   const { c } = useTheme();
-  const t = useSharedValue(0);
+  const tv = useSharedValue(0);
   useEffect(() => {
     if (!go) return;
-    t.value = 0;
-    t.value = withDelay(i * 30, withTiming(1, { duration: 700, easing: Easing.out(Easing.quad) }));
-  }, [go, i, t]);
+    tv.value = 0;
+    tv.value = withDelay(i * 30, withTiming(1, { duration: 700, easing: Easing.out(Easing.quad) }));
+  }, [go, i, tv]);
   const dx = (i - 2.5) * 9;
   const style = useAnimatedStyle(() => ({
-    opacity: t.value === 0 ? 0 : 1 - t.value,
-    transform: [{ translateX: dx * t.value }, { translateY: -34 * Math.sin(Math.PI * Math.min(1, t.value * 1.2)) }, { scale: 1 - t.value * 0.4 }],
+    opacity: tv.value === 0 ? 0 : 1 - tv.value,
+    transform: [{ translateX: dx * tv.value }, { translateY: -34 * Math.sin(Math.PI * Math.min(1, tv.value * 1.2)) }, { scale: 1 - tv.value * 0.4 }],
   }));
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 4, left: W / 2 - 3, width: 6, height: 6, borderRadius: 3, backgroundColor: c.water }, style]} />;
 }

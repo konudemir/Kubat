@@ -12,6 +12,7 @@ import { defaultTemplateSets } from '@/features/workouts/logic/tracking';
 import { newId } from '@/lib/id';
 import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
+import { t } from '@/lib/i18n';
 
 /** Create / edit a workout template. */
 export default function TemplateEditor() {
@@ -22,7 +23,7 @@ export default function TemplateEditor() {
   const trackingOf = (id: string) => byId.get(id)?.tracking ?? 'weight_reps';
   const templates = useTemplates();
   const rows = useTemplateExercises();
-  const tpl = templates.data?.find((t) => t.id === id);
+  const tpl = templates.data?.find((tv) => tv.id === id);
   const [name, setName] = useState('');
   const [exercises, setExercises] = useState<TemplateDraftExercise[]>([]);
   const [loaded, setLoaded] = useState(isNew);
@@ -53,21 +54,21 @@ export default function TemplateEditor() {
     });
 
   const submit = () => {
-    if (!name.trim()) return toast.error('Name the template');
+    if (!name.trim()) return toast.error(t('Name the template'));
     saveTemplate({ ...(tpl ?? {}), name }, exercises, rows.data ?? [], templates.data?.length ?? 0);
-    toast.success('Template saved');
+    toast.success(t('Template saved'));
     router.back();
   };
 
   return (
     <>
-      <Stack.Screen options={{ title: isNew ? 'New template' : 'Edit template', headerRight: () => <Button title="Save" small onPress={submit} /> }} />
+      <Stack.Screen options={{ title: isNew ? t('New template') : t('Edit template'), headerRight: () => <Button title={t('Save')} small onPress={submit} /> }} />
       <Screen>
         {!loaded ? (
-          <Text color="textSecondary">Loading…</Text>
+          <Text color="textSecondary">{t('Loading…')}</Text>
         ) : (
           <>
-            <Input label="Template name" value={name} onChangeText={setName} placeholder="e.g. Push day" />
+            <Input label={t('Template name')} value={name} onChangeText={setName} placeholder={t('e.g. Push day')} />
             {exercises.map((e, i) => (
               <TemplateExerciseEditor
                 key={e.key}
@@ -83,8 +84,8 @@ export default function TemplateEditor() {
                 onToggleLink={() => setExercises((l) => (linkedWithNext(l, i) ? unlinkAt(l, i + 1) : linkWithNextAt(l, i)))}
               />
             ))}
-            <Button title="Add exercise" icon="plus" variant="secondary" large onPress={add} />
-            <Button title="Save template" icon="check" large onPress={submit} />
+            <Button title={t('Add exercise')} icon="plus" variant="secondary" large onPress={add} />
+            <Button title={t('Save template')} icon="check" large onPress={submit} />
           </>
         )}
       </Screen>

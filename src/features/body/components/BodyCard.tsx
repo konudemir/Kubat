@@ -10,6 +10,7 @@ import { radius, spacing, useTheme } from '@/theme';
 import { formatMeasure, useMeasurements } from '../api';
 import { summarize } from '../logic/measurements';
 import { MEASURES } from '../types';
+import { t } from '@/lib/i18n';
 
 /** Profile → Body: latest value, change since last entry and a sparkline per measurement. */
 export function BodyCard({ enterIndex }: { enterIndex?: number }) {
@@ -21,15 +22,15 @@ export function BodyCard({ enterIndex }: { enterIndex?: number }) {
   return (
     <Card enterIndex={enterIndex} style={{ gap: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Label style={{ flex: 1 }}>Body</Label>
-        <Button title="Log" icon="plus" small variant="ghost" onPress={() => router.push('/body/log')} />
+        <Label style={{ flex: 1 }}>{t('Body')}</Label>
+        <Button title={t('Log')} icon="plus" small variant="ghost" onPress={() => router.push('/body/log')} />
       </View>
       {!any ? (
         <View style={{ gap: spacing.sm }}>
           <Text size="sm" color="textSecondary">
-            Track waist, chest, arms and more — progress the scale doesn’t show.
+            {t('Track waist, chest, arms and more — progress the scale doesn’t show.')}
           </Text>
-          <Button title="Log measurements" icon="body" variant="secondary" onPress={() => router.push('/body/log')} />
+          <Button title={t('Log measurements')} icon="body" variant="secondary" onPress={() => router.push('/body/log')} />
         </View>
       ) : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>

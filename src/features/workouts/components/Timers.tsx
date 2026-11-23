@@ -9,6 +9,7 @@ import { haptic } from '@/lib/haptics';
 import { control, motion, radius, spacing, touch, useTheme, type font } from '@/theme';
 import { cancelRestDone, scheduleRestDone } from '../logic/restNotifications';
 import { useActiveWorkout } from '../state/active';
+import { t } from '@/lib/i18n';
 
 /** Re-render every `ms` milliseconds. */
 export function useTick(ms = 1000) {
@@ -77,11 +78,11 @@ export function RestDock() {
             {formatDuration(remaining)}
           </Text>
         </View>
-        <DockBtn label="−15" a11y="15 seconds less" onPress={() => change(-15)} />
-        <DockBtn label="+15" a11y="15 seconds more" onPress={() => change(15)} />
+        <DockBtn label="−15" a11y={t('15 seconds less')} onPress={() => change(-15)} />
+        <DockBtn label="+15" a11y={t('15 seconds more')} onPress={() => change(15)} />
         <DockBtn
-          label="Skip"
-          a11y="Skip rest"
+          label={t('Skip')}
+          a11y={t('Skip rest')}
           strong
           onPress={() => {
             haptic.tap();

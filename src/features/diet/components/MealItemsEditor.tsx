@@ -5,6 +5,8 @@ import { AnimatedNumber, Button, IconButton, Text, useFontStyle } from '@/compon
 import { font, radius, spacing, useTheme } from '@/theme';
 import { sumMacros } from '../logic/totals';
 import { emptyDraftItem, fromDraftItem, type DraftItem } from '../state/draft';
+import { t } from '@/lib/i18n';
+import { groupNumber } from '@/lib/units';
 
 type Field = keyof Omit<DraftItem, 'key'>;
 
@@ -23,7 +25,7 @@ export function MealItemsEditor({ items, onChange, stagger }: { items: DraftItem
           <ItemCard item={it} onField={(f, v) => update(it.key, f, v)} onDelete={() => onChange(items.filter((x) => x.key !== it.key))} />
         </Animated.View>
       ))}
-      <Button title="Add item" icon="plus" variant="secondary" onPress={() => onChange([...items, emptyDraftItem()])} />
+      <Button title={t('Add item')} icon="plus" variant="secondary" onPress={() => onChange([...items, emptyDraftItem()])} />
       <TotalsLine total={total} />
     </View>
   );
@@ -40,29 +42,29 @@ function ItemCard({ item, onField, onDelete }: { item: DraftItem; onField: (f: F
         <TextInput
           value={item.name}
           onChangeText={(v) => onField('name', v)}
-          placeholder="Food name"
+          placeholder={t('Food name')}
           placeholderTextColor={c.textMuted}
           style={[{ flex: 1, color: c.text, fontSize: font.md, paddingVertical: spacing.xs }, ff]}
         />
-        <AnimatedNumber value={kcal} weight="bold" color="calories" format={(n) => `${Math.round(n)} kcal`} duration={900} numberOfLines={1} />
-        <IconButton icon="trash" color="danger" onPress={onDelete} label="Delete item" size={20} />
+        <AnimatedNumber value={kcal} weight="bold" color="calories" format={(n) => `${groupNumber(Math.round(n))} kcal`} duration={900} numberOfLines={1} />
+        <IconButton icon="trash" color="danger" onPress={onDelete} label={t('Delete item')} size={20} />
       </View>
       <TextInput
         value={item.amount}
         onChangeText={(v) => onField('amount', v)}
-        placeholder="Amount (e.g. 150 g)"
+        placeholder={t('Amount (e.g. 150 g)')}
         placeholderTextColor={c.textMuted}
         style={[{ color: c.textSecondary, fontSize: font.sm, paddingVertical: spacing.xs }, regular]}
       />
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        <NumField label="kcal" color="calories" value={item.calories} onChange={(v) => onField('calories', v)} />
-        <NumField label="Protein" color="protein" value={item.protein_g} onChange={(v) => onField('protein_g', v)} />
-        <NumField label="Carbs" color="carbs" value={item.carbs_g} onChange={(v) => onField('carbs_g', v)} />
-        <NumField label="Fat" color="fat" value={item.fat_g} onChange={(v) => onField('fat_g', v)} />
+        <NumField label={t('kcal')} color="calories" value={item.calories} onChange={(v) => onField('calories', v)} />
+        <NumField label={t('Protein')} color="protein" value={item.protein_g} onChange={(v) => onField('protein_g', v)} />
+        <NumField label={t('Carbs')} color="carbs" value={item.carbs_g} onChange={(v) => onField('carbs_g', v)} />
+        <NumField label={t('Fat')} color="fat" value={item.fat_g} onChange={(v) => onField('fat_g', v)} />
       </View>
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        <NumField label="Fiber" color="textSecondary" value={item.fiber_g} onChange={(v) => onField('fiber_g', v)} placeholder="–" />
-        <NumField label="Sugar" color="textSecondary" value={item.sugar_g} onChange={(v) => onField('sugar_g', v)} placeholder="–" />
+        <NumField label={t('Fiber')} color="textSecondary" value={item.fiber_g} onChange={(v) => onField('fiber_g', v)} placeholder="–" />
+        <NumField label={t('Sugar')} color="textSecondary" value={item.sugar_g} onChange={(v) => onField('sugar_g', v)} placeholder="–" />
         <View style={{ flex: 2 }} />
       </View>
     </View>
@@ -109,13 +111,13 @@ export function TotalsLine({ total }: { total: { calories: number; protein_g: nu
         {Math.round(total.calories)} kcal
       </Text>
       <Text color="protein" weight="semibold">
-        P {Math.round(total.protein_g)}g
+        {t('P')} {Math.round(total.protein_g)}g
       </Text>
       <Text color="carbs" weight="semibold">
-        C {Math.round(total.carbs_g)}g
+        {t('C')} {Math.round(total.carbs_g)}g
       </Text>
       <Text color="fat" weight="semibold">
-        F {Math.round(total.fat_g)}g
+        {t('F')} {Math.round(total.fat_g)}g
       </Text>
     </View>
   );

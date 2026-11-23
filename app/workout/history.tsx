@@ -10,6 +10,7 @@ import { formatDateTime, formatDurationShort, today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { formatWeight } from '@/lib/units';
 import { spacing, useTheme } from '@/theme';
+import { t } from '@/lib/i18n';
 
 export default function WorkoutHistory() {
   const { c } = useTheme();
@@ -19,8 +20,8 @@ export default function WorkoutHistory() {
   const [pick, setPick] = useState(false);
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Stack.Screen options={{ title: 'History', headerRight: () => <IconButton icon="calendar" onPress={() => setPick(true)} label="Pick a date" /> }} />
-      <DayPickerSheet visible={pick} value={today()} maxDay={today()} title="Jump to a day" onClose={() => setPick(false)} onSelect={(d) => router.push({ pathname: '/day/[date]', params: { date: d } })} />
+      <Stack.Screen options={{ title: t('History'), headerRight: () => <IconButton icon="calendar" onPress={() => setPick(true)} label={t('Pick a date')} /> }} />
+      <DayPickerSheet visible={pick} value={today()} maxDay={today()} title={t('Jump to a day')} onClose={() => setPick(false)} onSelect={(d) => router.push({ pathname: '/day/[date]', params: { date: d } })} />
       {q.isLoading ? (
         <View style={{ padding: spacing.lg }}>
           <SkeletonList />
@@ -31,7 +32,7 @@ export default function WorkoutHistory() {
           keyExtractor={(w) => w.id}
           contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.lg + insets.bottom, gap: spacing.md }}
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={c.accent} colors={[c.accent]} />}
-          ListEmptyComponent={<EmptyState icon="clock" title="No workouts yet" message="Finished workouts show up here." />}
+          ListEmptyComponent={<EmptyState icon="clock" title={t('No workouts yet')} message={t('Finished workouts show up here.')} />}
           renderItem={({ item: w }) => (
             <Card onPress={() => router.push({ pathname: '/workout/[id]', params: { id: w.id } })} >
               <Text weight="bold">{w.name}</Text>

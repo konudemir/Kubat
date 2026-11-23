@@ -5,6 +5,7 @@ import type { Macros } from '@/features/diet/types';
 import type { DietTargets } from '@/lib/settings';
 import { groupNumber } from '@/lib/units';
 import { spacing, type ColorTokens } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** One clear number (calories left, rolling odometer), a bar, then the three macros as small columns. */
 export function CalorieHero({ total, targets, onPress, enterIndex }: { total: Macros; targets: DietTargets; onPress?: () => void; enterIndex?: number }) {
@@ -13,7 +14,7 @@ export function CalorieHero({ total, targets, onPress, enterIndex }: { total: Ma
   return (
     <Card tone="calories" onPress={onPress} enterIndex={enterIndex} style={{ gap: spacing.md }}>
       <View>
-        <Label>{over ? 'Calories over' : 'Calories left'}</Label>
+        <Label>{over ? t('Calories over') : t('Calories left')}</Label>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs }}>
           <Odometer value={groupNumber(Math.abs(left))} size="display" weight="bold" color={over ? 'warning' : 'text'} />
           <Text size="lg" weight="medium" color="textSecondary" style={{ paddingBottom: spacing.xs }}>
@@ -21,14 +22,14 @@ export function CalorieHero({ total, targets, onPress, enterIndex }: { total: Ma
           </Text>
         </View>
         <Text size="sm" color="textSecondary">
-          {groupNumber(total.calories)} eaten · {groupNumber(targets.calories)} goal
+          {t('{eaten} eaten · {goal} goal', { eaten: groupNumber(total.calories), goal: groupNumber(targets.calories) })}
         </Text>
       </View>
       <ProgressBar value={total.calories} max={targets.calories} color="calories" track="surface" height={spacing.sm} />
       <View style={{ flexDirection: 'row', gap: spacing.lg }}>
-        <MacroCol label="Protein" value={total.protein_g} target={targets.protein_g} color="protein" />
-        <MacroCol label="Carbs" value={total.carbs_g} target={targets.carbs_g} color="carbs" />
-        <MacroCol label="Fat" value={total.fat_g} target={targets.fat_g} color="fat" />
+        <MacroCol label={t('Protein')} value={total.protein_g} target={targets.protein_g} color="protein" />
+        <MacroCol label={t('Carbs')} value={total.carbs_g} target={targets.carbs_g} color="carbs" />
+        <MacroCol label={t('Fat')} value={total.fat_g} target={targets.fat_g} color="fat" />
       </View>
     </Card>
   );

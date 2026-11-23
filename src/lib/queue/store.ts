@@ -21,7 +21,7 @@ type QueueState = {
   retryFailed: () => void;
   ackFailed: () => void;
   clearAll: () => void;
-  setLastSync: (t: number) => void;
+  setLastSync: (tv: number) => void;
 };
 
 /** Persisted offline write queue (survives app kill). */
@@ -54,7 +54,7 @@ export const useQueue = create<QueueState>()(
       retryFailed: () => set((s) => ({ ops: [...s.failed.map((o) => ({ ...o, attempts: 0, lastError: undefined })), ...s.ops], failed: [], failedSeen: 0 })),
       ackFailed: () => set((s) => ({ failedSeen: s.failed.length })),
       clearAll: () => set({ ops: [], failed: [], failedSeen: 0 }),
-      setLastSync: (t) => set({ lastSyncAt: t }),
+      setLastSync: (tv) => set({ lastSyncAt: tv }),
     }),
     { name: 'kubat-queue', storage: zustandStorage, version: 1 },
   ),

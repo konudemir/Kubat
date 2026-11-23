@@ -5,6 +5,7 @@ import { Button, Input, Sheet, Text } from '@/components';
 import { parseDecimal } from '@/lib/units';
 import { spacing } from '@/theme';
 import type { MealItem } from '../types';
+import { t } from '@/lib/i18n';
 
 /** Quick add: just calories (and optionally macros), no food needed. */
 export function QuickMacrosSheet({ visible, onClose, onAdd }: { visible: boolean; onClose: () => void; onAdd: (item: MealItem) => void }) {
@@ -26,31 +27,31 @@ export function QuickMacrosSheet({ visible, onClose, onAdd }: { visible: boolean
     setF('');
   };
   return (
-    <Sheet visible={visible} onClose={onClose} title="Quick add" subtitle="Calories and macros, no food needed">
-      <Input label="Calories" value={kcal} onChangeText={setKcal} keyboardType="decimal-pad" suffix="kcal" placeholder={macroKcal ? String(Math.round(macroKcal)) : '0'} autoFocus />
+    <Sheet visible={visible} onClose={onClose} title={t('Quick add')} subtitle={t('Calories and macros, no food needed')}>
+      <Input label={t('Calories')} value={kcal} onChangeText={setKcal} keyboardType="decimal-pad" suffix="kcal" placeholder={macroKcal ? String(Math.round(macroKcal)) : '0'} autoFocus />
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <View style={{ flex: 1 }}>
-          <Input label="Protein" value={p} onChangeText={setP} keyboardType="decimal-pad" suffix="g" placeholder="0" />
+          <Input label={t('Protein')} value={p} onChangeText={setP} keyboardType="decimal-pad" suffix="g" placeholder="0" />
         </View>
         <View style={{ flex: 1 }}>
-          <Input label="Carbs" value={cb} onChangeText={setCb} keyboardType="decimal-pad" suffix="g" placeholder="0" />
+          <Input label={t('Carbs')} value={cb} onChangeText={setCb} keyboardType="decimal-pad" suffix="g" placeholder="0" />
         </View>
         <View style={{ flex: 1 }}>
-          <Input label="Fat" value={f} onChangeText={setF} keyboardType="decimal-pad" suffix="g" placeholder="0" />
+          <Input label={t('Fat')} value={f} onChangeText={setF} keyboardType="decimal-pad" suffix="g" placeholder="0" />
         </View>
       </View>
-      <Input label="Name (optional)" value={name} onChangeText={setName} placeholder="Quick add" />
+      <Input label={t('Name (optional)')} value={name} onChangeText={setName} placeholder={t('Quick add')} />
       {!kcal.trim() && macroKcal > 0 ? (
         <Text size="xs" color="textSecondary">
-          Calories from macros: {Math.round(macroKcal)} kcal
+          {t('Calories from macros: {kcal} kcal', { kcal: Math.round(macroKcal) })}
         </Text>
       ) : null}
       <Button
-        title="Add"
+        title={t('Add')}
         large
         disabled={!valid}
         onPress={() => {
-          onAdd({ name: name.trim() || 'Quick add', amount: '', calories: Math.round(calories), protein_g: n(p), carbs_g: n(cb), fat_g: n(f) });
+          onAdd({ name: name.trim() || t('Quick add'), amount: '', calories: Math.round(calories), protein_g: n(p), carbs_g: n(cb), fat_g: n(f) });
           reset();
         }}
       />

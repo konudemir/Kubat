@@ -26,11 +26,12 @@ import { useToday } from '@/lib/useToday';
 import { toast } from '@/lib/toast';
 import { formatWeight } from '@/lib/units';
 import { motion, spacing } from '@/theme';
+import { localeTag, t, tp } from '@/lib/i18n';
 
 export default function DietToday() {
   const { day, dir, setDay } = useDietDay();
-  const t = useToday();
-  useEffect(() => useDietDay.getState().rollToToday(t), [t]);
+  const now = useToday();
+  useEffect(() => useDietDay.getState().rollToToday(now), [now]);
   const settings = useSettings();
   const entriesQ = useEntries(day);
   const itemsQ = useEntryItems(day);
@@ -66,7 +67,7 @@ export default function DietToday() {
 
   const copyYesterday = () => {
     const n = copyDay(prevEntries.data ?? [], prevItems.data ?? [], day);
-    toast.success(n ? `Copied ${n} meal${n > 1 ? 's' : ''} from ${formatDayLabel(addDays(day, -1))}` : 'Nothing logged the day before');
+    toast.success(n ? tp(n, 'Copied {n} meal from {day}', 'Copied {n} meals from {day}', { day: formatDayLabel(addDays(day, -1)) }) : t('Nothing logged the day before'));
   };
 
   return (
@@ -74,7 +75,7 @@ export default function DietToday() {
       <GestureDetector gesture={swipe}>
         <View style={{ flex: 1 }}>
           <ParentGesturesContext.Provider value={[flingLeft, flingRight]}>
-          <TabScreen title="Diet" onRefresh={refresh} refreshing={entriesQ.isRefetching}>
+          <TabScreen title={t('Diet')} onRefresh={refresh} refreshing={entriesQ.isRefetching}>
             <DateNav day={day} onChange={setDay} />
             {entriesQ.isLoading || itemsQ.isLoading ? (
               <DaySkeleton />
@@ -83,7 +84,7 @@ export default function DietToday() {
                 <DaySummary total={total} targets={settings.targets} />
                 {entries.length === 0 ? (
                   <Text size="sm" color="textSecondary" align="center">
-                    {day === t ? 'No meals logged today' : formatDayLabel(day) === 'Yesterday' ? 'No meals logged yesterday' : `No meals logged on ${formatDayLabel(day)}`}
+                    {day === now ? t('No meals logged today') : day === addDays(now, -1) ? t('No meals logged yesterday') : t('No meals logged on {day}', { day: formatDayLabel(day) })}
                   </Text>
                 ) : null}
                 {MEAL_SLOTS.map((slot) => (
@@ -98,7 +99,7 @@ export default function DietToday() {
                   />
                 ))}
                 {entries.length === 0 && (prevEntries.data?.length ?? 0) > 0 ? (
-                  <Button title={`Same as ${formatDayLabel(addDays(day, -1)).toLowerCase()}`} icon="copy" variant="secondary" onPress={copyYesterday} />
+                  <Button title={t('Same as {day}', { day: formatDayLabel(addDays(day, -1)).toLocaleLowerCase(localeTag()) })} icon="copy" variant="secondary" onPress={copyYesterday} />
                 ) : null}
               </Animated.View>
             )}
@@ -109,18 +110,18 @@ export default function DietToday() {
               <Rows inset>
                 <ListItem
                   icon="weight"
-                  title="Weight"
+                  title={t('Weight')}
                   value={latestWeight ? formatWeight(latestWeight.weight_kg, settings.units.weight) : undefined}
-                  subtitle={latestWeight ? formatDayLabel(latestWeight.date) : 'No weigh-ins yet'}
+                  subtitle={latestWeight ? formatDayLabel(latestWeight.date) : t('No weigh-ins yet')}
                   onPress={() => router.push('/diet/weight')}
                 />
-                <ListItem icon="chart" title="Weekly summary" onPress={() => router.push('/diet/weekly')} />
-                <ListItem icon="bookmark" title="Saved meals" onPress={() => router.push('/diet/saved-meals')} />
-                <ListItem icon="apple" title="My foods" onPress={() => router.push('/diet/foods')} />
+                <ListItem icon="chart" title={t('Weekly summary')} onPress={() => router.push('/diet/weekly')} />
+                <ListItem icon="bookmark" title={t('Saved meals')} onPress={() => router.push('/diet/saved-meals')} />
+                <ListItem icon="apple" title={t('My foods')} onPress={() => router.push('/diet/foods')} />
               </Rows>
             </Card>
             <Text size="xs" color="textMuted" align="center">
-              Swipe left or right to change the day
+              {t('Swipe left or right to change the day')}
             </Text>
           </TabScreen>
           </ParentGesturesContext.Provider>

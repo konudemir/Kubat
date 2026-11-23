@@ -6,6 +6,7 @@ import { Card, Label, ListItem, Rows, Screen, Sheet, Text } from '@/components';
 import { LICENSE_EXTRAS, LICENSE_PACKAGES, LICENSE_TEXTS, type LicenseEntry } from '@/features/legal/data/licenses.generated';
 import { legalLang, lt } from '@/features/legal/lang';
 import { spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 function Entry({ e, onPress }: { e: LicenseEntry; onPress: () => void }) {
   return <ListItem title={`${e.name} ${e.version}`} subtitle={[e.note, e.license, e.copyright].filter(Boolean).join(' · ')} onPress={onPress} />;
@@ -19,10 +20,10 @@ export default function LicensesScreen() {
     <Screen>
       <Stack.Screen options={{ title: lt(legalLang(), 'docLicenses') }} />
       <Text size="sm" color="textSecondary">
-        Kubat is built with these open-source projects. Tap one to read its licence.
+        {t('Kubat is built with these open-source projects. Tap one to read its licence.')}
       </Text>
       <View style={{ gap: spacing.sm }}>
-        <Label style={{ paddingHorizontal: spacing.lg }}>Font, icons and pictures</Label>
+        <Label style={{ paddingHorizontal: spacing.lg }}>{t('Font, icons and pictures')}</Label>
         <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
           <Rows inset>
             {LICENSE_EXTRAS.map((e) => (
@@ -50,7 +51,7 @@ export default function LicensesScreen() {
           ))
         ) : (
           <Text size="sm" color="textSecondary">
-            Original work made for Kubat.
+            {t('Original work made for Kubat.')}
           </Text>
         )}
       </Sheet>

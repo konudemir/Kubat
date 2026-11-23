@@ -7,6 +7,8 @@ import { scaleAmount, scaleMacros } from '../logic/totals';
 import { microsFromJson } from '../logic/micros';
 import { useJustLogged } from '../state/justLogged';
 import type { MealItem, MealSlot } from '../types';
+import { t } from '@/lib/i18n';
+import { trimNumber } from '@/lib/units';
 
 const now = () => new Date().toISOString();
 const uid = () => currentUserId() ?? '';
@@ -17,7 +19,7 @@ function itemRow(entryId: string, date: string, item: MealItem, position: number
     user_id: uid(),
     meal_entry_id: entryId,
     date,
-    name: item.name.trim() || 'Item',
+    name: item.name.trim() || t('Item'),
     amount: item.amount ?? '',
     calories: item.calories,
     protein_g: item.protein_g,
@@ -58,7 +60,7 @@ export type LogMealInput = {
 /** Create a meal entry with its items. Returns the entry id. */
 export function logMeal(input: LogMealInput): string {
   const id = newId();
-  const title = input.title.trim() || input.items.map((i) => i.name).slice(0, 3).join(', ') || 'Meal';
+  const title = input.title.trim() || input.items.map((i) => i.name).slice(0, 3).join(', ') || t('Meal');
   const entry: MealEntryRow = {
     id,
     user_id: uid(),
@@ -148,7 +150,7 @@ export function saveFood(food: Partial<FoodRow> & Pick<FoodRow, 'name'>): string
     id,
     user_id: uid(),
     name: food.name.trim(),
-    serving: food.serving?.trim() || '1 serving',
+    serving: food.serving?.trim() || t('1 serving'),
     calories: food.calories ?? 0,
     protein_g: food.protein_g ?? 0,
     carbs_g: food.carbs_g ?? 0,
@@ -178,7 +180,7 @@ export function saveSavedMeal(meal: Partial<SavedMealRow> & Pick<SavedMealRow, '
   save('saved_meals', {
     id,
     user_id: uid(),
-    name: meal.name.trim() || 'Saved meal',
+    name: meal.name.trim() || t('Saved meal'),
     notes: meal.notes ?? null,
     is_favorite: meal.is_favorite ?? false,
     last_used_at: meal.last_used_at ?? null,
@@ -192,7 +194,7 @@ export function saveSavedMeal(meal: Partial<SavedMealRow> & Pick<SavedMealRow, '
       id: newId(),
       user_id: uid(),
       saved_meal_id: id,
-      name: it.name.trim() || 'Item',
+      name: it.name.trim() || t('Item'),
       amount: it.amount ?? '',
       calories: it.calories,
       protein_g: it.protein_g,
@@ -222,6 +224,6 @@ export function logSavedMeal(meal: SavedMealRow, items: SavedMealItemRow[], mult
       const scaled = scaleMacros(toMealItem(i), multiplier);
       return { ...scaled, amount: scaleAmount(i.amount, multiplier) };
     });
-  logMeal({ date, slot, title: multiplier === 1 ? meal.name : `${meal.name} (${multiplier}×)`, items: list, source: 'saved_meal' });
+  logMeal({ date, slot, title: multiplier === 1 ? meal.name : `${meal.name} (${trimNumber(multiplier, 2)}×)`, items: list, source: 'saved_meal' });
   save('saved_meals', { ...meal, last_used_at: now() });
 }

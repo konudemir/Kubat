@@ -64,12 +64,12 @@ export function consentStatus(rows: readonly ConsentRecord[], versions: Record<C
   // Stable: later rows (by time, then by position) win.
   const sorted = rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.created_at ?? '').localeCompare(b.r.created_at ?? '') || a.i - b.i);
   for (const { r } of sorted) if (r.type in GIVEN_ACTION) latest[r.type as ConsentType] = r;
-  const given = (t: ConsentType) => {
-    const l = latest[t];
-    return !!l && l.action === GIVEN_ACTION[t] && l.document_version === versions[t];
+  const given = (tv: ConsentType) => {
+    const l = latest[tv];
+    return !!l && l.action === GIVEN_ACTION[tv] && l.document_version === versions[tv];
   };
   return {
-    missing: REQUIRED.filter((t) => !given(t)),
+    missing: REQUIRED.filter((tv) => !given(tv)),
     healthWithdrawn: latest.health_consent?.action === 'withdrawn',
     privacyCurrent: given('privacy'),
     aiNotice: given('ai_notice'),

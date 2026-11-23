@@ -19,6 +19,7 @@ import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
 import { formatWeight } from '@/lib/units';
 import { control, icon, motion, spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 export default function WorkoutsHome() {
   const active = useActiveWorkout((s) => s.workout);
@@ -34,8 +35,8 @@ export default function WorkoutsHome() {
   const week = weekProgress((workouts.data ?? []).filter((w) => dayOfIso(w.started_at) >= thisWeek).length, goals.workoutsPerWeek);
 
   const all = templates.data ?? [];
-  const current = all.filter((t) => !t.archived_at);
-  const archived = all.filter((t) => !!t.archived_at);
+  const current = all.filter((tv) => !tv.archived_at);
+  const archived = all.filter((tv) => !!tv.archived_at);
   /** Last session per template (workouts are newest first). */
   const lastByTemplate = useMemo(() => {
     const m = new Map<string, string>();
@@ -52,47 +53,47 @@ export default function WorkoutsHome() {
     void workouts.refetch();
   };
 
-  const card = (t: TemplateRow, i: number) => (
+  const card = (tv: TemplateRow, i: number) => (
     <TemplateCard
-      key={t.id}
+      key={tv.id}
       enterIndex={i}
-      template={t}
-      rows={(rows.data ?? []).filter((r) => r.template_id === t.id)}
-      lastDone={latestIso(t.last_used_at, lastByTemplate.get(t.id))}
+      template={tv}
+      rows={(rows.data ?? []).filter((r) => r.template_id === tv.id)}
+      lastDone={latestIso(tv.last_used_at, lastByTemplate.get(tv.id))}
       defaultRestSeconds={defaultRest}
-      onOpen={() => router.push({ pathname: '/workout/routine/[id]', params: { id: t.id } })}
-      onEdit={() => router.push({ pathname: '/workout/template/[id]', params: { id: t.id } })}
+      onOpen={() => router.push({ pathname: '/workout/routine/[id]', params: { id: tv.id } })}
+      onEdit={() => router.push({ pathname: '/workout/template/[id]', params: { id: tv.id } })}
       onArchive={() => {
-        setTemplateArchived(t, true);
-        toast.success(`Archived ${t.name}`);
+        setTemplateArchived(tv, true);
+        toast.success(`Archived ${tv.name}`);
       }}
       onRestore={() => {
-        setTemplateArchived(t, false);
-        toast.success(`Restored ${t.name}`);
+        setTemplateArchived(tv, false);
+        toast.success(`Restored ${tv.name}`);
       }}
       onDelete={async () => {
-        if (await confirm('Delete workout?', `"${t.name}" will be removed. Past sessions stay in History.`, 'Delete')) deleteTemplate(t, rows.data ?? []);
+        if (await confirm('Delete workout?', `"${tv.name}" will be removed. Past sessions stay in History.`, 'Delete')) deleteTemplate(tv, rows.data ?? []);
       }}
     />
   );
 
   return (
     <TabScreen
-      title="Workouts"
+      title={t('Workouts')}
       onRefresh={refresh}
       refreshing={templates.isRefetching}
       right={
         <View style={{ flexDirection: 'row' }}>
-          <IconButton icon="history" onPress={() => router.push('/workout/history')} label="History" />
-          <IconButton icon="calendar" onPress={() => router.push('/workout/calendar')} label="Workout calendar" />
+          <IconButton icon="history" onPress={() => router.push('/workout/history')} label={t('History')} />
+          <IconButton icon="calendar" onPress={() => router.push('/workout/calendar')} label={t('Workout calendar')} />
         </View>
       }>
-      <SectionHeader title="Your Workouts" action="New" onAction={newTemplate} />
+      <SectionHeader title={t('Your Workouts')} action={t('New')} onAction={newTemplate} />
       {templates.isLoading ? (
         <TemplateSkeleton />
       ) : !current.length ? (
         <Card>
-          <EmptyState compact icon="list" title="No workouts yet" message="Save a routine like Push day to start it in one tap." action="Create workout" onAction={newTemplate} />
+          <EmptyState compact icon="list" title={t('No workouts yet')} message={t('Save a routine like Push day to start it in one tap.')} action={t('Create workout')} onAction={newTemplate} />
         </Card>
       ) : (
         current.map(card)
@@ -113,24 +114,24 @@ export default function WorkoutsHome() {
         </>
       ) : null}
 
-      {active ? null : <Button title="Start empty workout" icon="plus" variant="secondary" large onPress={() => begin()} />}
+      {active ? null : <Button title={t('Start empty workout')} icon="plus" variant="secondary" large onPress={() => begin()} />}
 
       <Card tone="workouts" style={{ gap: spacing.sm }} onPress={() => router.push('/goals')}>
-        <Label>This week</Label>
+        <Label>{t('This week')}</Label>
         <Num value={String(week.count)} unit={`of ${week.goal} workouts`} size="xl" color={week.done ? 'success' : 'text'} />
         <ProgressBar value={week.count} max={week.goal} color="workouts" track="surface" height={spacing.sm} />
       </Card>
 
       <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
         <Rows inset>
-          <ListItem icon="history" title="History" value={workouts.data?.length ? `${workouts.data.length}` : undefined} onPress={() => router.push('/workout/history')} />
-          <ListItem icon="dumbbell" title="Exercises" onPress={() => router.push('/exercises')} />
+          <ListItem icon="history" title={t('History')} value={workouts.data?.length ? `${workouts.data.length}` : undefined} onPress={() => router.push('/workout/history')} />
+          <ListItem icon="dumbbell" title={t('Exercises')} onPress={() => router.push('/exercises')} />
         </Rows>
       </Card>
 
       {workouts.data?.length ? (
         <>
-          <SectionHeader title="Recent" />
+          <SectionHeader title={t('Recent')} />
           <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
             <Rows>
               {workouts.data.slice(0, 3).map((w) => (

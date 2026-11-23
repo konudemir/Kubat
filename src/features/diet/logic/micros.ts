@@ -1,3 +1,4 @@
+import { tk } from '@/lib/i18n';
 /**
  * AI-estimated vitamins & minerals (pure, tested). Values are per item, in the
  * unit of the key's suffix. References are EU daily Nutrient Reference Values
@@ -5,17 +6,17 @@
  * as a limit, not a target. Estimates are rough — the UI says so.
  */
 export const MICROS = [
-  { key: 'sodium_mg', label: 'Sodium', unit: 'mg', ref: 2000, limit: true },
-  { key: 'potassium_mg', label: 'Potassium', unit: 'mg', ref: 2000 },
-  { key: 'calcium_mg', label: 'Calcium', unit: 'mg', ref: 800 },
-  { key: 'iron_mg', label: 'Iron', unit: 'mg', ref: 14 },
-  { key: 'magnesium_mg', label: 'Magnesium', unit: 'mg', ref: 375 },
-  { key: 'zinc_mg', label: 'Zinc', unit: 'mg', ref: 10 },
-  { key: 'vitamin_a_ug', label: 'Vitamin A', unit: 'µg', ref: 800 },
-  { key: 'vitamin_c_mg', label: 'Vitamin C', unit: 'mg', ref: 80 },
-  { key: 'vitamin_d_ug', label: 'Vitamin D', unit: 'µg', ref: 5 },
-  { key: 'vitamin_b12_ug', label: 'Vitamin B12', unit: 'µg', ref: 2.5 },
-  { key: 'folate_ug', label: 'Folate', unit: 'µg', ref: 200 },
+  { key: 'sodium_mg', label: tk('Sodium'), unit: 'mg', ref: 2000, limit: true },
+  { key: 'potassium_mg', label: tk('Potassium'), unit: 'mg', ref: 2000 },
+  { key: 'calcium_mg', label: tk('Calcium'), unit: 'mg', ref: 800 },
+  { key: 'iron_mg', label: tk('Iron'), unit: 'mg', ref: 14 },
+  { key: 'magnesium_mg', label: tk('Magnesium'), unit: 'mg', ref: 375 },
+  { key: 'zinc_mg', label: tk('Zinc'), unit: 'mg', ref: 10 },
+  { key: 'vitamin_a_ug', label: tk('Vitamin A'), unit: 'µg', ref: 800 },
+  { key: 'vitamin_c_mg', label: tk('Vitamin C'), unit: 'mg', ref: 80 },
+  { key: 'vitamin_d_ug', label: tk('Vitamin D'), unit: 'µg', ref: 5 },
+  { key: 'vitamin_b12_ug', label: tk('Vitamin B12'), unit: 'µg', ref: 2.5 },
+  { key: 'folate_ug', label: tk('Folate'), unit: 'µg', ref: 200 },
 ] as const;
 
 export type MicroKey = (typeof MICROS)[number]['key'];

@@ -12,7 +12,7 @@ export function useDayFlagRows() {
   return useRows({
     table: 'diet_day_flags',
     key: ['all'],
-    fetch: () => fetchAll<DietDayFlagRow>((f, t) => supabase.from('diet_day_flags').select('*').order('date').range(f, t)),
+    fetch: () => fetchAll<DietDayFlagRow>((f, tv) => supabase.from('diet_day_flags').select('*').order('date').range(f, tv)),
     match: () => true,
     sort: (a, b) => a.date.localeCompare(b.date),
   });

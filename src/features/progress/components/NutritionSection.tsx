@@ -12,6 +12,7 @@ import { groupNumber } from '@/lib/units';
 import { useGoals } from '@/features/goals/useGoals';
 import { radius, spacing, useTheme } from '@/theme';
 import { dailyCalories, nutritionSummary } from '../logic/aggregate';
+import { t } from '@/lib/i18n';
 
 /** Progress → Nutrition: avg calories vs target, macro split, days on target. */
 export function NutritionSection({ start, end }: { start: string; end: string }) {
@@ -29,21 +30,21 @@ export function NutritionSection({ start, end }: { start: string; end: string })
   if (s.loggedDays === 0) {
     return (
       <Card>
-        <EmptyState icon="utensils" title="Nothing logged in this range" message="Log meals to see your averages and macro split." action="Go to Diet" onAction={() => router.navigate('/diet')} />
+        <EmptyState icon="utensils" title={t('Nothing logged in this range')} message={t('Log meals to see your averages and macro split.')} action={t('Go to Diet')} onAction={() => router.navigate('/diet')} />
       </Card>
     );
   }
   const split = [
-    { key: 'Protein', pct: s.split.protein, color: c.protein, g: s.avgProtein },
-    { key: 'Carbs', pct: s.split.carbs, color: c.carbs, g: s.avgCarbs },
-    { key: 'Fat', pct: s.split.fat, color: c.fat, g: s.avgFat },
+    { key: t('Protein'), pct: s.split.protein, color: c.protein, g: s.avgProtein },
+    { key: t('Carbs'), pct: s.split.carbs, color: c.carbs, g: s.avgCarbs },
+    { key: t('Fat'), pct: s.split.fat, color: c.fat, g: s.avgFat },
   ];
   return (
     <View style={{ gap: spacing.lg }}>
       <MaintenanceCard compact />
       <Card style={{ gap: spacing.md }}>
         <View>
-          <Label>Average per logged day</Label>
+          <Label>{t('Average per logged day')}</Label>
           <Num value={groupNumber(s.avgCalories)} unit="kcal" size="xl" />
           <Text size="xs" color={isOnTarget(s.avgCalories, targets.calories, targets.onTarget) ? 'success' : 'warning'}>
             {`${diff > 0 ? '+' : ''}${groupNumber(diff)} kcal vs goal`}
@@ -51,7 +52,7 @@ export function NutritionSection({ start, end }: { start: string; end: string })
         </View>
         <View style={{ flexDirection: 'row', gap: spacing.lg }}>
           <MetricTile label={`On target (±${pct}%)`} value={`${s.daysOnTarget}`} unit={`/ ${s.loggedDays} days`} />
-          <MetricTile label="Days logged" value={String(s.loggedDays)} />
+          <MetricTile label={t('Days logged')} value={String(s.loggedDays)} />
         </View>
       </Card>
       <Card style={{ gap: spacing.md }}>
@@ -72,7 +73,7 @@ export function NutritionSection({ start, end }: { start: string; end: string })
         </Text>
       </Card>
       <Card style={{ gap: spacing.md }}>
-        <Text weight="semibold">Macro split</Text>
+        <Text weight="semibold">{t('Macro split')}</Text>
         <View style={{ flexDirection: 'row', height: spacing.sm, gap: spacing.xs / 2, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: c.surfaceRaised }}>
           {split.map((m) => (
             <View key={m.key} style={{ flex: Math.max(0.001, m.pct), backgroundColor: m.color }} />

@@ -20,6 +20,7 @@ import { applyUpdate, checkAndFetchUpdate, getUpdateInfo, useUpdateState } from 
 import { control, icon, motion, spacing, useTheme } from '@/theme';
 import { WorkoutSection } from './SettingsSections';
 import { HealthDisclaimer } from '@/features/legal/components/HealthDisclaimer';
+import { t } from '@/lib/i18n';
 
 /** Settings group: small label above a card of rows (no icon tiles, no tints). */
 function Section({ title, children, sheets }: { title: string; children: React.ReactNode; enterIndex?: number; sheets?: React.ReactNode }) {
@@ -67,49 +68,49 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
   const { c } = useTheme();
   return (
     <Section
-      title="Preferences"
+      title={t('Preferences')}
       enterIndex={enterIndex}
       sheets={
         <>
-          <Sheet visible={restOpen} onClose={() => setRestOpen(false)} title="Default rest timer">
+          <Sheet visible={restOpen} onClose={() => setRestOpen(false)} title={t('Default rest timer')}>
             <WorkoutSection bare />
           </Sheet>
           <CreatineSetupSheet visible={creatineOpen} onClose={() => setCreatineOpen(false)} />
         </>
       }>
-      <InlineRow icon="palette" title="Theme">
+      <InlineRow icon="palette" title={t('Theme')}>
         <Segmented<ThemePref>
           value={theme}
-          onChange={(t) => set({ theme: t })}
+          onChange={(tv) => set({ theme: tv })}
           options={[
-            { value: 'light', label: 'Light' },
-            { value: 'dark', label: 'Dark' },
+            { value: 'light', label: t('Light') },
+            { value: 'dark', label: t('Dark') },
           ]}
         />
       </InlineRow>
-      <InlineRow icon="weight" title="Weight & body" side>
-        <Segmented<WeightUnit> value={units.weight} onChange={(weight) => set({ units: { ...units, weight } })} options={[{ value: 'kg', label: 'kg·cm' }, { value: 'lb', label: 'lb·in' }]} />
+      <InlineRow icon="weight" title={t('Weight & body')} side>
+        <Segmented<WeightUnit> value={units.weight} onChange={(weight) => set({ units: { ...units, weight } })} options={[{ value: 'kg', label: t('kg·cm') }, { value: 'lb', label: t('lb·in') }]} />
       </InlineRow>
-      <InlineRow icon="map" title="Distance" side>
-        <Segmented<DistanceUnit> value={units.distance} onChange={(distance) => set({ units: { ...units, distance } })} options={[{ value: 'km', label: 'km' }, { value: 'mi', label: 'mi' }]} />
+      <InlineRow icon="map" title={t('Distance')} side>
+        <Segmented<DistanceUnit> value={units.distance} onChange={(distance) => set({ units: { ...units, distance } })} options={[{ value: 'km', label: t('km') }, { value: 'mi', label: t('mi') }]} />
       </InlineRow>
-      <InlineRow icon="droplet" title="Water" side>
-        <Segmented<WaterUnit> value={units.water} onChange={(water) => set({ units: { ...units, water } })} options={[{ value: 'ml', label: 'ml' }, { value: 'floz', label: 'fl oz' }]} />
+      <InlineRow icon="droplet" title={t('Water')} side>
+        <Segmented<WaterUnit> value={units.water} onChange={(water) => set({ units: { ...units, water } })} options={[{ value: 'ml', label: t('ml') }, { value: 'floz', label: t('fl oz') }]} />
       </InlineRow>
-      <ListItem icon="timer" title="Default rest timer" value={formatDuration(rest)} onPress={() => setRestOpen(true)} />
+      <ListItem icon="timer" title={t('Default rest timer')} value={formatDuration(rest)} onPress={() => setRestOpen(true)} />
       <ListItem
         icon="pill"
-        title="Creatine"
-        subtitle={creatine.setupDone ? `${creatine.doseG ?? 5} g · since ${creatine.since ? formatDayLabel(creatine.since) : '—'}` : 'Not set up'}
+        title={t('Creatine')}
+        subtitle={creatine.setupDone ? `${creatine.doseG ?? 5} g · since ${creatine.since ? formatDayLabel(creatine.since) : '—'}` : t('Not set up')}
         onPress={() => setCreatineOpen(true)}
       />
-      <DailyReminderRow kind="weighReminder" icon="bell" title="Weigh-in reminder" />
-      <DailyReminderRow kind="creatineReminder" icon="pill" title="Creatine reminder" />
+      <DailyReminderRow kind="weighReminder" icon="bell" title={t('Weigh-in reminder')} />
+      <DailyReminderRow kind="creatineReminder" icon="pill" title={t('Creatine reminder')} />
       <WaterReminderRow />
       <ListItem
         icon="clipboard"
-        title="Read AI answers from clipboard"
-        subtitle={clip === 'ask' ? 'Asks the next time you copy a prompt' : 'After you copy the AI prompt'}
+        title={t('Read AI answers from clipboard')}
+        subtitle={clip === 'ask' ? t('Asks the next time you copy a prompt') : t('After you copy the AI prompt')}
         right={
           <Switch
             value={clip === 'allow'}
@@ -121,8 +122,8 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
       />
       <ListItem
         icon="reset"
-        title="Redo setup"
-        subtitle="Recalculate your targets from your goal and body"
+        title={t('Redo setup')}
+        subtitle={t('Recalculate your targets from your goal and body')}
         onPress={() => {
           seedOnboarding(latestWeightKg ?? null, true);
           router.push('/onboarding');
@@ -136,21 +137,21 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
 /** Name + e-mail. */
 export function AccountSection({ name, email, onEditName, enterIndex }: { name: string; email: string; onEditName: () => void; enterIndex?: number }) {
   return (
-    <Section title="Account" enterIndex={enterIndex}>
-      <ListItem icon="user" title="Name" value={name || 'Add'} onPress={onEditName} />
-      <ListItem icon="mail" title="E-mail" value={email} chevron={false} />
+    <Section title={t('Account')} enterIndex={enterIndex}>
+      <ListItem icon="user" title={t('Name')} value={name || t('Add')} onPress={onEditName} />
+      <ListItem icon="mail" title={t('E-mail')} value={email} chevron={false} />
     </Section>
   );
 }
 
 const STATUS_TEXT: Record<string, string> = {
-  idle: 'Not checked',
-  checking: 'Checking…',
-  downloading: 'Downloading…',
-  ready: 'Restart to update',
-  'up-to-date': 'Up to date',
-  error: 'Check failed',
-  disabled: 'Dev build',
+  get idle() { return t('Not checked'); },
+  get checking() { return t('Checking…'); },
+  get downloading() { return t('Downloading…'); },
+  get ready() { return t('Restart to update'); },
+  get 'up-to-date'() { return t('Up to date'); },
+  get error() { return t('Check failed'); },
+  get disabled() { return t('Dev build'); },
 };
 
 /** What's new, updates, sync, technical details (collapsed). */
@@ -177,24 +178,24 @@ export function AppSection({ enterIndex }: { enterIndex?: number }) {
     ['Rejected changes', String(failed.length)],
   ];
   return (
-    <Section title="App" enterIndex={enterIndex} sheets={<WhatsNewSheet visible={notes} onClose={() => setNotes(false)} notes={RELEASE_NOTES} history />}>
-      <ListItem icon="sparkles" title="What's new" onPress={() => setNotes(true)} />
+    <Section title={t('App')} enterIndex={enterIndex} sheets={<WhatsNewSheet visible={notes} onClose={() => setNotes(false)} notes={RELEASE_NOTES} history />}>
+      <ListItem icon="sparkles" title={t('What\'s new')} onPress={() => setNotes(true)} />
       <ListItem
         icon={status === 'ready' ? 'refresh' : 'cloud-download'}
-        title={status === 'ready' ? 'Restart to apply update' : 'Check for updates'}
+        title={status === 'ready' ? t('Restart to apply update') : t('Check for updates')}
         subtitle={`Build ${info.buildLabel}${error ? ` · ${error}` : ''}`}
         value={STATUS_TEXT[status]}
         onPress={() => (status === 'ready' ? void applyUpdate() : void checkAndFetchUpdate())}
       />
       <ListItem
         icon="refresh"
-        title="Sync now"
+        title={t('Sync now')}
         subtitle={failed.length ? `${failed.length} change(s) rejected by the server` : undefined}
-        value={pending ? `${pending} pending` : 'All synced'}
-        onPress={() => void flushQueue().then(() => toast.info('Sync finished'))}
+        value={pending ? `${pending} pending` : t('All synced')}
+        onPress={() => void flushQueue().then(() => toast.info(t('Sync finished')))}
       />
       <View>
-      <ListItem icon="code" title="Technical details" chevron={false} right={<Icon name={tech ? 'chevron-up' : 'chevron-down'} size={icon.sm} tone="textMuted" />} onPress={() => setTech((v) => !v)} />
+      <ListItem icon="code" title={t('Technical details')} chevron={false} right={<Icon name={tech ? 'chevron-up' : 'chevron-down'} size={icon.sm} tone="textMuted" />} onPress={() => setTech((v) => !v)} />
         {tech ? (
           <Animated.View entering={FadeIn.duration(motion.fast)} style={{ gap: spacing.xs, paddingBottom: spacing.md }}>
             {rows.map(([k, v]) => (
@@ -212,7 +213,7 @@ export function AppSection({ enterIndex }: { enterIndex?: number }) {
                 <Text size="sm" color="danger">
                   Last rejection: {failed[failed.length - 1].lastError ?? 'unknown'}
                 </Text>
-                <Button title="Clear rejected changes" variant="ghost" small onPress={() => useQueue.getState().clearFailed()} />
+                <Button title={t('Clear rejected changes')} variant="ghost" small onPress={() => useQueue.getState().clearFailed()} />
               </>
             ) : null}
           </Animated.View>
@@ -226,9 +227,9 @@ export function AppSection({ enterIndex }: { enterIndex?: number }) {
 export function DataSection({ enterIndex }: { enterIndex?: number }) {
   const [open, setOpen] = useState(false);
   return (
-    <Section title="Your data" enterIndex={enterIndex} sheets={<ExportSheet visible={open} onClose={() => setOpen(false)} />}>
-      <ListItem icon="download" title="Export my data" subtitle="One JSON file · share or save" onPress={() => setOpen(true)} />
-      <ListItem icon="shield" title="Privacy" subtitle="Consents, documents, withdraw, delete" onPress={() => router.push('/privacy')} />
+    <Section title={t('Your data')} enterIndex={enterIndex} sheets={<ExportSheet visible={open} onClose={() => setOpen(false)} />}>
+      <ListItem icon="download" title={t('Export my data')} subtitle={t('One JSON file · share or save')} onPress={() => setOpen(true)} />
+      <ListItem icon="shield" title={t('Privacy')} subtitle={t('Consents, documents, withdraw, delete')} onPress={() => router.push('/privacy')} />
     </Section>
   );
 }
@@ -238,14 +239,14 @@ export function AboutSection({ enterIndex }: { enterIndex?: number }) {
   const open = (id: string) => router.push({ pathname: '/legal/[id]', params: { id } });
   return (
     <View style={{ gap: spacing.sm }}>
-      <Label style={{ paddingHorizontal: spacing.lg }}>About</Label>
+      <Label style={{ paddingHorizontal: spacing.lg }}>{t('About')}</Label>
       <HealthDisclaimer />
       <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
         <Rows inset>
-          <ListItem icon="file-text" title="Terms of Use" onPress={() => open('terms')} />
-          <ListItem icon="shield" title="Privacy Notice" onPress={() => open('privacy')} />
-          <ListItem icon="check-circle" title="Health data consent" onPress={() => open('health_consent')} />
-          <ListItem icon="book-open" title="Open-source licences" onPress={() => router.push('/licenses')} />
+          <ListItem icon="file-text" title={t('Terms of Use')} onPress={() => open('terms')} />
+          <ListItem icon="shield" title={t('Privacy Notice')} onPress={() => open('privacy')} />
+          <ListItem icon="check-circle" title={t('Health data consent')} onPress={() => open('health_consent')} />
+          <ListItem icon="book-open" title={t('Open-source licences')} onPress={() => router.push('/licenses')} />
         </Rows>
       </Card>
     </View>
@@ -255,9 +256,9 @@ export function AboutSection({ enterIndex }: { enterIndex?: number }) {
 /** Sign out / delete account (danger zone). "Delete all data, keep the account" lives in Privacy. */
 export function DangerSection({ onSignOut, enterIndex }: { onSignOut: () => void; enterIndex?: number }) {
   return (
-    <Section title="Danger zone" enterIndex={enterIndex}>
-      <ListItem icon="log-out" title="Sign out" danger onPress={onSignOut} chevron={false} />
-      <ListItem icon="trash" title="Delete account" subtitle="Export first, then delete everything for good" danger onPress={() => router.push('/delete-account')} />
+    <Section title={t('Danger zone')} enterIndex={enterIndex}>
+      <ListItem icon="log-out" title={t('Sign out')} danger onPress={onSignOut} chevron={false} />
+      <ListItem icon="trash" title={t('Delete account')} subtitle={t('Export first, then delete everything for good')} danger onPress={() => router.push('/delete-account')} />
     </Section>
   );
 }

@@ -14,6 +14,7 @@ import { useSettings } from '@/lib/settings';
 import { groupNumber, trimNumber, waterFromDisplay, waterToDisplay, weightFromDisplay, weightToDisplay } from '@/lib/units';
 import { spacing, useTheme } from '@/theme';
 import { MaintenanceCard } from '@/features/tdee/MaintenanceCard';
+import { t } from '@/lib/i18n';
 
 /**
  * Profile → Goals: every target the app compares against. Rings, bars,
@@ -43,49 +44,49 @@ export default function GoalsScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Goals' }} />
+      <Stack.Screen options={{ title: t('Goals') }} />
       <Screen>
         <Text size="sm" color="textSecondary">
-          Every ring, bar and calendar marker in Kubat uses these goals.
+          {t('Every ring, bar and calendar marker in Kubat uses these goals.')}
         </Text>
 
         <MaintenanceCard />
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
           <View style={{ flex: 1 }}>
-            <Text weight="medium">Adjust calories automatically</Text>
+            <Text weight="medium">{t('Adjust calories automatically')}</Text>
             <Text size="xs" color="textSecondary">
-              Once your maintenance is measured (14+ full days), your calorie and macro goals follow it every day. Editing a goal by hand turns this off.
+              {t('Once your maintenance is measured (14+ full days), your calorie and macro goals follow it every day. Editing a goal by hand turns this off.')}
             </Text>
           </View>
           <Switch value={autoTargets} onValueChange={(v) => set({ autoTargets: v, autoTargetsDay: null })} trackColor={{ true: c.accent, false: c.border }} thumbColor={c.white} />
         </Card>
 
-        <Label>Calories, macros and water</Label>
+        <Label>{t('Calories, macros and water')}</Label>
         <Card>
           <TargetsSection bare />
         </Card>
 
-        <Label>Weight</Label>
+        <Label>{t('Weight')}</Label>
         <Card style={{ gap: spacing.md }}>
           <Segmented<Goal>
             value={goal}
             onChange={(g) => setBody({ goal: g })}
             options={[
-              { value: 'lose', label: 'Lose' },
-              { value: 'maintain', label: 'Maintain' },
-              { value: 'gain', label: 'Gain' },
+              { value: 'lose', label: t('Lose') },
+              { value: 'maintain', label: t('Maintain') },
+              { value: 'gain', label: t('Gain') },
             ]}
           />
           {goal !== 'maintain' ? (
             <>
               <NumField
-                label="Goal weight"
+                label={t('Goal weight')}
                 value={body.goalWeightKg ? Math.round(weightToDisplay(body.goalWeightKg, wUnit) * 10) / 10 : 0}
                 suffix={wUnit}
                 note={current ? `Now ${trimNumber(weightToDisplay(current, wUnit), 1)} ${wUnit}` : undefined}
                 onCommit={(n) => setBody({ goalWeightKg: n > 0 ? weightFromDisplay(n, wUnit) : null })}
               />
-              <Label>Pace</Label>
+              <Label>{t('Pace')}</Label>
               <Segmented<Pace>
                 value={pace}
                 onChange={(p) => setBody({ pace: p })}
@@ -107,30 +108,30 @@ export default function GoalsScreen() {
             </Text>
           ) : (
             <Text size="sm" color="textSecondary">
-              Finish setup (Profile → Redo setup) to see recommended calories for this goal.
+              {t('Finish setup (Profile → Redo setup) to see recommended calories for this goal.')}
             </Text>
           )}
         </Card>
 
-        <Label>Workouts</Label>
+        <Label>{t('Workouts')}</Label>
         <Card style={{ gap: spacing.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
             <View style={{ flex: 1 }}>
-              <Text>Workouts per week</Text>
+              <Text>{t('Workouts per week')}</Text>
               <Text size="xs" color={goals.workoutsPerWeek === recWorkouts ? 'success' : 'textSecondary'}>
-                {goals.workoutsPerWeek === recWorkouts ? 'Recommended' : `Recommended ${recWorkouts}`}
+                {goals.workoutsPerWeek === recWorkouts ? t('Recommended') : `Recommended ${recWorkouts}`}
               </Text>
             </View>
-            <IconButton icon="minus" soft label="Fewer workouts" disabled={goals.workoutsPerWeek <= 1} onPress={() => set({ workoutsPerWeek: Math.max(1, goals.workoutsPerWeek - 1) })} />
+            <IconButton icon="minus" soft label={t('Fewer workouts')} disabled={goals.workoutsPerWeek <= 1} onPress={() => set({ workoutsPerWeek: Math.max(1, goals.workoutsPerWeek - 1) })} />
             <Num value={String(goals.workoutsPerWeek)} size="xl" />
-            <IconButton icon="plus" soft label="More workouts" disabled={goals.workoutsPerWeek >= 14} onPress={() => set({ workoutsPerWeek: Math.min(14, goals.workoutsPerWeek + 1) })} />
+            <IconButton icon="plus" soft label={t('More workouts')} disabled={goals.workoutsPerWeek >= 14} onPress={() => set({ workoutsPerWeek: Math.min(14, goals.workoutsPerWeek + 1) })} />
           </View>
         </Card>
 
-        <Label>On target</Label>
+        <Label>{t('On target')}</Label>
         <Card style={{ gap: spacing.sm }}>
           <NumField
-            label="A day counts as on target within"
+            label={t('A day counts as on target within')}
             value={Math.round(goals.onTarget * 100)}
             suffix="%"
             decimals={0}
@@ -138,15 +139,15 @@ export default function GoalsScreen() {
             onCommit={(n) => set({ onTargetPct: Math.min(50, Math.max(1, Math.round(n))) })}
           />
           <Text size="xs" color="textSecondary">
-            Used by calendar markers, the weekly summary and Progress → Nutrition.
+            {t('Used by calendar markers, the weekly summary and Progress → Nutrition.')}
           </Text>
         </Card>
 
-        <Label>Water buttons</Label>
+        <Label>{t('Water buttons')}</Label>
         <Card style={{ gap: spacing.md }}>
           <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' }}>
             <NumField
-              label="Small glass"
+              label={t('Small glass')}
               value={Math.round(waterToDisplay(goals.waterSmallMl, water))}
               suffix={waterLabel}
               decimals={0}
@@ -154,7 +155,7 @@ export default function GoalsScreen() {
               onCommit={(n) => n > 0 && set({ waterPresetsMl: { small: Math.round(waterFromDisplay(n, water)), large: goals.waterLargeMl } })}
             />
             <NumField
-              label="Large glass"
+              label={t('Large glass')}
               value={Math.round(waterToDisplay(goals.waterLargeMl, water))}
               suffix={waterLabel}
               decimals={0}
@@ -162,7 +163,7 @@ export default function GoalsScreen() {
               onCommit={(n) => n > 0 && set({ waterPresetsMl: { small: goals.waterSmallMl, large: Math.round(waterFromDisplay(n, water)) } })}
             />
           </View>
-          {customWater ? <Button title="Reset to recommended" icon="reset" variant="secondary" small onPress={() => set({ waterPresetsMl: null })} /> : null}
+          {customWater ? <Button title={t('Reset to recommended')} icon="reset" variant="secondary" small onPress={() => set({ waterPresetsMl: null })} /> : null}
         </Card>
       </Screen>
     </>

@@ -15,6 +15,7 @@ import { frequentOf, groupEntries, recentOf, searchCandidates, type Candidate } 
 import { sumMacros } from '../logic/totals';
 import type { Macros, MealSlot } from '../types';
 import { PortionSheet } from './PortionSheet';
+import { t, tk } from '@/lib/i18n';
 
 type Ref = { entry: MealEntryRow; items: MealEntryItemRow[] } | { food: FoodRow } | { meal: SavedMealRow; items: SavedMealItemRow[] };
 
@@ -24,7 +25,7 @@ const macrosOf = (items: { calories: number | string; protein_g: number | string
 /** After a log: success haptic + toast, then back to where logging started. */
 function done(day: string, what: string) {
   haptic.success();
-  toast.success(`Logged ${what} · ${formatDayLabel(day)}`);
+  toast.success(t('Logged {name}', { name: `${what} · ${formatDayLabel(day)}` }));
   router.back();
 }
 
@@ -52,14 +53,14 @@ export function FoodSearch({ day, slot }: { day: string; slot: MealSlot }) {
     const items = entryItems.data ?? [];
     const out: Candidate<Ref>[] = groupEntries(entries.data ?? []).map(({ entry, count }) => {
       const mine = items.filter((i) => i.meal_entry_id === entry.id);
-      return { key: `e:${entry.id}`, kind: 'entry', name: entry.title || 'Meal', kcal: macrosOf(mine).calories, count, last: entry.logged_at, favorite: entry.is_favorite, ref: { entry, items: mine } };
+      return { key: `e:${entry.id}`, kind: 'entry', name: entry.title || t('Meal'), kcal: macrosOf(mine).calories, count, last: entry.logged_at, favorite: entry.is_favorite, ref: { entry, items: mine } };
     });
     // Starred meals older than the recent window stay findable.
     const seen = new Set(out.map((x) => x.name.trim().toLowerCase()));
     for (const e of favEntries.data ?? []) {
-      if (seen.has((e.title || 'Meal').trim().toLowerCase())) continue;
+      if (seen.has((e.title || t('Meal')).trim().toLowerCase())) continue;
       const mine = (favItems.data ?? []).filter((i) => i.meal_entry_id === e.id);
-      out.push({ key: `e:${e.id}`, kind: 'entry', name: e.title || 'Meal', kcal: macrosOf(mine).calories, count: 1, last: e.logged_at, favorite: true, ref: { entry: e, items: mine } });
+      out.push({ key: `e:${e.id}`, kind: 'entry', name: e.title || t('Meal'), kcal: macrosOf(mine).calories, count: 1, last: e.logged_at, favorite: true, ref: { entry: e, items: mine } });
     }
     for (const f of foods.data ?? []) out.push({ key: `f:${f.id}`, kind: 'food', name: f.name, kcal: Number(f.calories), count: 0, last: f.last_used_at ?? '', favorite: f.is_favorite, ref: { food: f } });
     for (const m of meals.data ?? []) {
@@ -91,15 +92,15 @@ export function FoodSearch({ day, slot }: { day: string; slot: MealSlot }) {
         <TextInput
           value={q}
           onChangeText={setQ}
-          placeholder="Search foods and meals"
+          placeholder={t('Search foods and meals')}
           placeholderTextColor={c.textMuted}
           selectionColor={c.accent}
           returnKeyType="search"
           autoCorrect={false}
-          accessibilityLabel="Search foods"
+          accessibilityLabel={t('Search foods')}
           style={[{ flex: 1, color: c.text, fontSize: font.md, paddingVertical: spacing.sm }, ff]}
         />
-        {q ? <IconButton icon="x" color="textSecondary" onPress={() => setQ('')} label="Clear search" /> : null}
+        {q ? <IconButton icon="x" color="textSecondary" onPress={() => setQ('')} label={t('Clear search')} /> : null}
       </View>
 
       {loading ? (
@@ -108,22 +109,22 @@ export function FoodSearch({ day, slot }: { day: string; slot: MealSlot }) {
         results.length ? (
           <ResultList list={results} onPick={pick} />
         ) : (
-          <EmptyState compact icon="search" title={`No matches for “${q.trim()}”`} message="Describe it with AI, or quick add the calories." />
+          <EmptyState compact icon="search" title={`No matches for “${q.trim()}”`} message={t('Describe it with AI, or quick add the calories.')} />
         )
       ) : candidates.length === 0 ? (
-        <EmptyState compact icon="utensils" title="Nothing logged yet" message="Describe your first meal with AI or quick add calories. It will show up here next time." />
+        <EmptyState compact icon="utensils" title={t('Nothing logged yet')} message={t('Describe your first meal with AI or quick add calories. It will show up here next time.')} />
       ) : (
         <>
-          {recent.length ? <Section title="Recent" list={recent} onPick={pick} /> : null}
-          {frequent.length ? <Section title="Frequent" list={frequent} onPick={pick} /> : null}
-          {favorites.length ? <Section title="Favorites" list={favorites} onPick={pick} /> : null}
+          {recent.length ? <Section title={t('Recent')} list={recent} onPick={pick} /> : null}
+          {frequent.length ? <Section title={t('Frequent')} list={frequent} onPick={pick} /> : null}
+          {favorites.length ? <Section title={t('Favorites')} list={favorites} onPick={pick} /> : null}
         </>
       )}
 
       <PortionSheet
         key={portion?.key ?? 'none'}
         title={portion?.name ?? ''}
-        subtitle={portion && 'food' in portion.ref ? `Per serving: ${portion.ref.food.serving}` : 'Saved meal'}
+        subtitle={portion && 'food' in portion.ref ? `Per serving: ${portion.ref.food.serving}` : t('Saved meal')}
         base={base}
         onClose={() => setPortion(null)}
         onLog={(mult) => {
@@ -148,7 +149,7 @@ function Section({ title, list, onPick }: { title: string; list: Candidate<Ref>[
   );
 }
 
-const KIND_LABEL = { entry: 'Logged', food: 'Food', saved: 'Saved meal' } as const;
+const KIND_LABEL = { entry: tk('Logged'), food: tk('Food'), saved: tk('Saved meal') } as const;
 
 function ResultList({ list, onPick }: { list: Candidate<Ref>[]; onPick: (c: Candidate<Ref>) => void }) {
   return (
@@ -164,13 +165,13 @@ function ResultList({ list, onPick }: { list: Candidate<Ref>[]; onPick: (c: Cand
 
 function ResultRow({ cand, onPress }: { cand: Candidate<Ref>; onPress: () => void }) {
   const r = cand.ref;
-  const sub = 'food' in r ? r.food.serving : 'entry' in r && cand.count > 1 ? `${KIND_LABEL.entry} ${cand.count}×` : KIND_LABEL[cand.kind];
+  const sub = 'food' in r ? r.food.serving : 'entry' in r && cand.count > 1 ? `${t(KIND_LABEL.entry)} ${cand.count}×` : t(KIND_LABEL[cand.kind]);
   const oneTap = cand.kind === 'entry';
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${oneTap ? 'Log again' : 'Choose servings for'} ${cand.name}, ${Math.round(cand.kcal)} kcal`}
+      accessibilityLabel={`${oneTap ? t('Log again') : t('Choose servings')}: ${cand.name}, ${Math.round(cand.kcal)} kcal`}
       style={({ pressed }) => ({ minHeight: control.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, opacity: pressed ? motion.pressedOpacity : 1 })}>
       <View style={{ flex: 1 }}>
         <Text weight="medium" numberOfLines={2}>

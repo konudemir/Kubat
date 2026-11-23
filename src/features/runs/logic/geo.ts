@@ -118,9 +118,9 @@ export function computeSplits(points: readonly TrackPoint[], unitMeters = 1000):
 
 /** Moving time (s): sum of time between consecutive points in the same segment. */
 export function movingTime(points: readonly TrackPoint[]): number {
-  let t = 0;
-  for (let i = 1; i < points.length; i++) if (points[i].seg === points[i - 1].seg) t += (points[i].t - points[i - 1].t) / 1000;
-  return t;
+  let tv = 0;
+  for (let i = 1; i < points.length; i++) if (points[i].seg === points[i - 1].seg) tv += (points[i].t - points[i - 1].t) / 1000;
+  return tv;
 }
 
 /**

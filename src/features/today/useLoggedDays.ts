@@ -6,8 +6,8 @@ import { foodLoggedDays } from './logic/today';
 
 /** Days (>= from) with food logged (calories > 0). Water / weigh-ins / workouts alone don't count. */
 export function useLoggedDays(from: string): { days: Set<string>; loading: boolean } {
-  const t = today();
-  const items = useEntryItems(from, t);
+  const tv = today();
+  const items = useEntryItems(from, tv);
   const days = useMemo(() => foodLoggedDays(items.data ?? []), [items.data]);
   return { days, loading: items.isLoading };
 }

@@ -8,6 +8,7 @@ import { spacing } from '@/theme';
 import { bestSet, e1rmTimeline, estimate1RM } from '../logic/strength';
 import { formatClock, setLabel, setScore, type SetValues } from '../logic/tracking';
 import type { Tracking } from '../types';
+import { t } from '@/lib/i18n';
 
 export type HistoryRow = SetValues & { id: string; workout_id: string; performed_at: string; position: number; is_pr: boolean; weight_kg: number; reps: number; set_type: string };
 
@@ -36,20 +37,20 @@ export function ExerciseProgress({ tracking, history, units }: { tracking: Track
     return (
       <>
         <Row gap={spacing.md}>
-          <Stat label="Best set" value={top ? `${w(top.weight_kg)} × ${top.reps}` : '—'} />
-          <Stat label="Est. 1RM" value={top ? `${w(estimate1RM(top.weight_kg, top.reps))} ${unit}` : '—'} />
-          <Stat label="Heaviest" value={heaviest ? `${w(heaviest)} ${unit}` : '—'} />
+          <Stat label={t('Best set')} value={top ? `${w(top.weight_kg)} × ${top.reps}` : '—'} />
+          <Stat label={t('Est. 1RM')} value={top ? `${w(estimate1RM(top.weight_kg, top.reps))} ${unit}` : '—'} />
+          <Stat label={t('Heaviest')} value={heaviest ? `${w(heaviest)} ${unit}` : '—'} />
         </Row>
-        <Records prs={prs} label={label} empty="No PRs yet. A PR is a working set that beats your best estimated 1RM." extra={(s) => `1RM ${w(estimate1RM(s.weight_kg, s.reps))}`} />
+        <Records prs={prs} label={label} empty={t('No PRs yet. A PR is a working set that beats your best estimated 1RM.')} extra={(s) => `1RM ${w(estimate1RM(s.weight_kg, s.reps))}`} />
         <Card style={{ gap: spacing.sm }}>
-          <Label>Estimated 1RM per workout</Label>
+          <Label>{t('Estimated 1RM per workout')}</Label>
           <LineChart
             series={[{ points: timeline.map((p) => ({ x: new Date(p.date).getTime(), y: weightToDisplay(p.e1rm, unit) })), color: 'workouts', dots: true }]}
             formatY={(v) => trimNumber(v, 0)}
             formatX={(x) => formatShortDate(new Date(x))}
           />
           <Text size="xs" color="textMuted">
-            Epley formula: weight × (1 + reps / 30), best working set of each workout.
+            {t('Epley formula: weight × (1 + reps / 30), best working set of each workout.')}
           </Text>
         </Card>
       </>
@@ -63,14 +64,14 @@ export function ExerciseProgress({ tracking, history, units }: { tracking: Track
   const y = (s: HistoryRow) =>
     tracking === 'duration' ? (s.duration_seconds ?? 0) / 60 : tracking === 'cardio' ? (s.distance_m ? distanceToDisplay(s.distance_m, units.distance) : (s.duration_seconds ?? 0) / 60) : (s.reps ?? 0);
   const chartTitle =
-    tracking === 'duration' ? 'Longest hold per workout (min)' : tracking === 'cardio' ? `Longest distance per workout (${units.distance})` : 'Most reps in a set per workout';
+    tracking === 'duration' ? t('Longest hold per workout (min)') : tracking === 'cardio' ? `Longest distance per workout (${units.distance})` : t('Most reps in a set per workout');
   return (
     <>
       <Row gap={spacing.md}>
-        <Stat label="Best" value={best ? label(best) : '—'} />
-        <Stat label="Sessions" value={String(perWorkout.length)} />
+        <Stat label={t('Best')} value={best ? label(best) : '—'} />
+        <Stat label={t('Sessions')} value={String(perWorkout.length)} />
         <Stat
-          label="Total"
+          label={t('Total')}
           value={
             tracking === 'bodyweight'
               ? `${totalReps} reps`
@@ -80,7 +81,7 @@ export function ExerciseProgress({ tracking, history, units }: { tracking: Track
           }
         />
       </Row>
-      <Records prs={prs} label={label} empty="No records yet. Beat your best set to set one." />
+      <Records prs={prs} label={label} empty={t('No records yet. Beat your best set to set one.')} />
       <Card style={{ gap: spacing.sm }}>
         <Label>{chartTitle}</Label>
         <LineChart
@@ -107,7 +108,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 function Records({ prs, label, empty, extra }: { prs: HistoryRow[]; label: (s: HistoryRow) => string; empty: string; extra?: (s: HistoryRow) => string }) {
   return (
     <Card style={{ gap: spacing.sm }}>
-      <Label>Personal records</Label>
+      <Label>{t('Personal records')}</Label>
       {prs.length === 0 ? (
         <Text size="sm" color="textSecondary">
           {empty}

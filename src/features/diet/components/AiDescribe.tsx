@@ -17,12 +17,13 @@ import { aiErrorMessage } from '@/features/premium/logic';
 import { useConsents } from '@/features/legal/api';
 import { AiNoticeSheet } from '@/features/legal/components/AiNoticeSheet';
 import { legalLang, lt } from '@/features/legal/lang';
+import { t, tk } from '@/lib/i18n';
 
 /** Current time (outside render, for the copy handler). */
 const nowMs = () => Date.now();
 
 /** Toast after copying the prompt (the food is described in the AI chat). */
-export const COPIED_TOAST = 'Prompt copied, paste it and describe your meal';
+export const COPIED_TOAST = tk('Prompt copied, paste it and describe your meal');
 
 /**
  * Fuel-Log flow: copy the prompt (or open ChatGPT / Claude / Gemini with it)
@@ -45,7 +46,7 @@ export function AiDescribe() {
 
   /** Premium: built-in AI returns the JSON directly, then the same parse -> review path. */
   const logWithAi = async (acknowledged = false) => {
-    if (!draft.description.trim()) return toast.error('Describe your meal first');
+    if (!draft.description.trim()) return toast.error(t('Describe your meal first'));
     // First use: one-time notice that the meal text goes to Anthropic (stored in consents).
     if (!acknowledged && !consents.status?.aiNotice) return setNotice(true);
     setAiBusy(true);
@@ -72,7 +73,7 @@ export function AiDescribe() {
 
   const copyPrompt = async () => {
     await copy();
-    toast.info(COPIED_TOAST);
+    toast.info(t(COPIED_TOAST));
   };
 
   /** Always copies too: if the app ignores the prefill (or has none, like Gemini), paste works. */
@@ -82,15 +83,15 @@ export function AiDescribe() {
     const meta = AI_APPS.find((a) => a.id === app);
     try {
       await Linking.openURL(aiAppUrl(app, prompt));
-      toast.info(meta?.prefill ? `Prompt copied. If ${aiAppName(app)} didn't fill it in, paste it and describe your meal` : COPIED_TOAST);
+      toast.info(meta?.prefill ? t('Prompt copied. If {app} didn’t fill it in, paste it and describe your meal', { app: aiAppName(app) }) : t(COPIED_TOAST));
     } catch {
-      toast.error(`Couldn't open ${aiAppName(app)}. ${COPIED_TOAST}`);
+      toast.error(`${t('Couldn’t open {app}.', { app: aiAppName(app) })} ${t(COPIED_TOAST)}`);
     }
   };
 
   const pasteAnswer = async () => {
     const text = await Clipboard.getStringAsync();
-    if (!text.trim()) return toast.error('Clipboard is empty');
+    if (!text.trim()) return toast.error(t('Clipboard is empty'));
     draft.set({ pasted: text });
     parse(text);
   };
@@ -119,21 +120,21 @@ export function AiDescribe() {
       <AiNoticeSheet visible={notice} onClose={() => setNotice(false)} onAccepted={() => void logWithAi(true)} />
       <ClipboardWatcher
         onAnswer={(text) => {
-          toast.info('Found the AI answer on your clipboard');
+          toast.info(t('Found the AI answer on your clipboard'));
           parse(text);
         }}
       />
       {premium ? (
         <Card style={{ gap: spacing.md }}>
-          <Text weight="semibold">Describe your meal</Text>
+          <Text weight="semibold">{t('Describe your meal')}</Text>
           <Input
             value={draft.description}
-            onChangeText={(t) => draft.set({ description: t })}
-            placeholder="e.g. 2 scrambled eggs, 2 slices sourdough with butter, black coffee"
+            onChangeText={(tv) => draft.set({ description: tv })}
+            placeholder={t('e.g. 2 scrambled eggs, 2 slices sourdough with butter, black coffee')}
             multiline
             style={{ minHeight: control.lg * 2 - spacing.lg, textAlignVertical: 'top' }}
           />
-          <Button title="Log with AI" icon="sparkles" onPress={() => void logWithAi()} loading={aiBusy} disabled={reading} large />
+          <Button title={t('Log with AI')} icon="sparkles" onPress={() => void logWithAi()} loading={aiBusy} disabled={reading} large />
           {aiError ? (
             <Text size="sm" color="danger">
               {aiError}
@@ -145,20 +146,20 @@ export function AiDescribe() {
         </Card>
       ) : null}
       <Card style={{ gap: spacing.md }}>
-        <Text weight="semibold">{premium ? 'Or use any AI chat' : 'Log with an AI chat'}</Text>
+        <Text weight="semibold">{premium ? t('Or use any AI chat') : t('Log with an AI chat')}</Text>
         <Text size="sm" color="textSecondary">
-          Describe your meal in the chat. The AI estimates it, asks which meals to save as regular meals, then gives you a final answer to copy back here.
+          {t('Describe your meal in the chat. The AI estimates it, asks which meals to save as regular meals, then gives you a final answer to copy back here.')}
         </Text>
-        <Button title={copied ? 'Copy prompt again' : 'Copy AI prompt'} icon="copy" variant={premium ? 'secondary' : 'primary'} onPress={() => void copyPrompt()} large={!premium} />
-        <Button title="Open in AI" icon="arrow-right-circle" variant="secondary" onPress={() => setPicker(true)} />
+        <Button title={copied ? t('Copy prompt again') : t('Copy AI prompt')} icon="copy" variant={premium ? 'secondary' : 'primary'} onPress={() => void copyPrompt()} large={!premium} />
+        <Button title={t('Open in AI')} icon="arrow-right-circle" variant="secondary" onPress={() => setPicker(true)} />
         <Text size="xs" color="textMuted">
           {lt(legalLang(), 'aiPasteNote')}
         </Text>
       </Card>
-      <Sheet visible={picker} onClose={() => setPicker(false)} title="Open in AI" subtitle="The prompt is copied too, in case you need to paste it.">
+      <Sheet visible={picker} onClose={() => setPicker(false)} title={t('Open in AI')} subtitle={t('The prompt is copied too, in case you need to paste it.')}>
         <Rows>
           {AI_APPS.map((a) => (
-            <ListItem key={a.id} icon="sparkles" title={a.name} subtitle={a.prefill ? 'Prompt filled in where the app supports it' : 'Paste the prompt when it opens'} onPress={() => void openIn(a.id)} />
+            <ListItem key={a.id} icon="sparkles" title={a.name} subtitle={a.prefill ? t('Prompt filled in where the app supports it') : t('Paste the prompt when it opens')} onPress={() => void openIn(a.id)} />
           ))}
         </Rows>
         <Text size="xs" color="textMuted">
@@ -166,20 +167,20 @@ export function AiDescribe() {
         </Text>
       </Sheet>
       <Card style={{ gap: spacing.md }}>
-        <Text weight="semibold">Paste the AI answer</Text>
-        <Button title="Paste from clipboard" icon="clipboard" variant="secondary" onPress={pasteAnswer} />
+        <Text weight="semibold">{t('Paste the AI answer')}</Text>
+        <Button title={t('Paste from clipboard')} icon="clipboard" variant="secondary" onPress={pasteAnswer} />
         <Input
           value={draft.pasted}
-          onChangeText={(t) => draft.set({ pasted: t })}
-          placeholder="…or paste / type the JSON here"
+          onChangeText={(tv) => draft.set({ pasted: tv })}
+          placeholder={t('…or paste / type the JSON here')}
           multiline
           style={{ minHeight: control.lg + spacing.xl, textAlignVertical: 'top', fontSize: font.sm }}
         />
-        <Button title="Review" icon="check-check" variant="secondary" onPress={() => parse()} disabled={!draft.pasted.trim() || reading} />
+        <Button title={t('Review')} icon="check-check" variant="secondary" onPress={() => parse()} disabled={!draft.pasted.trim() || reading} />
         {reading ? (
           <Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(150)} style={{ gap: spacing.sm }}>
             <Text size="sm" color="textSecondary">
-              Reading your meal…
+              {t('Reading your meal…')}
             </Text>
             <ShimmerCard lines={3} height={96} />
           </Animated.View>

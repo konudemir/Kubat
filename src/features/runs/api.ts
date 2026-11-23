@@ -5,6 +5,7 @@ import { currentUserId } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { computeSplits, elevationGain, encodePolyline, pace, totalDistance, type TrackPoint } from './logic/geo';
 import type { ActivityType } from './state/run';
+import { t } from '@/lib/i18n';
 
 /** Run list without the heavy `points` column. */
 const LIST_COLUMNS =
@@ -15,7 +16,7 @@ export function useRuns() {
     table: 'runs',
     key: ['list'],
     fetch: async () =>
-      (await fetchAll<Omit<RunRow, 'points'>>((f, t) => supabase.from('runs').select(LIST_COLUMNS).order('started_at', { ascending: false }).range(f, t))).map(
+      (await fetchAll<Omit<RunRow, 'points'>>((f, tv) => supabase.from('runs').select(LIST_COLUMNS).order('started_at', { ascending: false }).range(f, tv))).map(
         (r) => ({ ...r, points: [] }) as RunRow,
       ),
     match: () => true,
@@ -38,7 +39,7 @@ export function useRun(id: string) {
 
 function defaultTitle(activity: ActivityType, startedAt: number): string {
   const h = new Date(startedAt).getHours();
-  const part = h < 11 ? 'Morning' : h < 15 ? 'Lunch' : h < 19 ? 'Afternoon' : h < 22 ? 'Evening' : 'Night';
+  const part = h < 11 ? t('Morning') : h < 15 ? t('Lunch') : h < 19 ? t('Afternoon') : h < 22 ? t('Evening') : t('Night');
   return `${part} ${activity === 'walk' ? 'walk' : 'run'}`;
 }
 

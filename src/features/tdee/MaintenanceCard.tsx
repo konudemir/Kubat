@@ -6,6 +6,7 @@ import { groupNumber, trimNumber, weightToDisplay } from '@/lib/units';
 import { spacing } from '@/theme';
 import { MIN_VALID_DAYS } from './logic';
 import { useMaintenance } from './useMaintenance';
+import { t } from '@/lib/i18n';
 
 /**
  * "Maintenance · 2,450 kcal ± 120 · based on 18 days" (adaptive) or the
@@ -18,16 +19,16 @@ export function MaintenanceCard({ compact }: { compact?: boolean }) {
     if (loading) return null;
     return (
       <Card style={{ gap: spacing.xs }}>
-        <Label>Maintenance</Label>
+        <Label>{t('Maintenance')}</Label>
         <Text size="sm" color="textSecondary">
-          Finish setup (Profile → Redo setup) for an initial estimate. After 14 days of full logging plus regular weigh-ins it is measured from your own data.
+          {t('Finish setup (Profile → Redo setup) for an initial estimate. After 14 days of full logging plus regular weigh-ins it is measured from your own data.')}
         </Text>
       </Card>
     );
   }
   return (
     <Card style={{ gap: spacing.sm }}>
-      <Label>Maintenance (TDEE)</Label>
+      <Label>{t('Maintenance (TDEE)')}</Label>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, flexWrap: 'wrap' }}>
         <Num value={groupNumber(m.kcal)} unit="kcal" size="xl" />
         {m.kind === 'adaptive' ? (
@@ -36,7 +37,7 @@ export function MaintenanceCard({ compact }: { compact?: boolean }) {
           </Text>
         ) : (
           <Text size="sm" weight="medium" color="textSecondary" style={{ paddingBottom: spacing.xs }}>
-            Initial estimate
+            {t('Initial estimate')}
           </Text>
         )}
       </View>

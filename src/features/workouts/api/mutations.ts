@@ -11,6 +11,7 @@ import { trackingFor } from '../exercises';
 import { bestScore, prIndexFor, setLabel } from '../logic/tracking';
 import type { ActiveExercise, ActiveWorkout, Exercise, SetType, TemplateSet, Tracking } from '../types';
 import type { DistanceUnit, WeightUnit } from '@/lib/units';
+import { t } from '@/lib/i18n';
 
 const now = () => new Date().toISOString();
 const uid = () => currentUserId() ?? '';
@@ -118,7 +119,7 @@ export async function finishWorkout(w: ActiveWorkout, units: { weight: WeightUni
     id: w.id,
     user_id: uid(),
     template_id: w.templateId,
-    name: w.name.trim() || 'Workout',
+    name: w.name.trim() || t('Workout'),
     notes: w.notes.trim() || null,
     started_at: startedIso,
     ended_at: new Date(endedAt).toISOString(),
@@ -140,8 +141,8 @@ export async function finishWorkout(w: ActiveWorkout, units: { weight: WeightUni
   save('workout_exercises', exRows);
   save('sets', setRows);
   if (w.templateId && !w.editing) {
-    const t = queryClient.getQueryData<TemplateRow[]>(['workout_templates', 'all'])?.find((x) => x.id === w.templateId);
-    if (t) save('workout_templates', { ...t, last_used_at: now() });
+    const tv = queryClient.getQueryData<TemplateRow[]>(['workout_templates', 'all'])?.find((x) => x.id === w.templateId);
+    if (tv) save('workout_templates', { ...tv, last_used_at: now() });
   }
   return { workoutId: w.id, durationSeconds: duration, volumeKg: volume, sets: setRows.length, prs, edited: !!w.editing };
 }
@@ -182,7 +183,7 @@ export function workoutToEditable(w: WorkoutRow, exRows: WorkoutExerciseRow[], s
   };
 }
 
-const asSetType = (t: string): SetType => (t === 'warmup' || t === 'drop' || t === 'failure' ? t : 'normal');
+const asSetType = (tv: string): SetType => (tv === 'warmup' || tv === 'drop' || tv === 'failure' ? tv : 'normal');
 
 export function deleteWorkout(id: string, exRows: WorkoutExerciseRow[], setRows: SetRow[]) {
   remove('sets', setRows.filter((s) => s.workout_id === id).map((s) => s.id));
@@ -198,7 +199,7 @@ export function saveTemplate(tpl: Partial<TemplateRow> & { name: string }, exerc
   save('workout_templates', {
     id,
     user_id: uid(),
-    name: tpl.name.trim() || 'Template',
+    name: tpl.name.trim() || t('Template'),
     notes: tpl.notes ?? null,
     position: tpl.position ?? position,
     last_used_at: tpl.last_used_at ?? null,
@@ -227,20 +228,20 @@ export function saveTemplate(tpl: Partial<TemplateRow> & { name: string }, exerc
   return id;
 }
 
-export function deleteTemplate(t: TemplateRow, rows: TemplateExerciseRow[]) {
-  remove('template_exercises', rows.filter((r) => r.template_id === t.id).map((r) => r.id));
-  remove('workout_templates', t.id);
+export function deleteTemplate(tv: TemplateRow, rows: TemplateExerciseRow[]) {
+  remove('template_exercises', rows.filter((r) => r.template_id === tv.id).map((r) => r.id));
+  remove('workout_templates', tv.id);
 }
 
 /** Archive (hide in the "Archived" section) or restore a template. */
-export function setTemplateArchived(t: TemplateRow, archived: boolean) {
-  save('workout_templates', { ...t, archived_at: archived ? now() : null });
+export function setTemplateArchived(tv: TemplateRow, archived: boolean) {
+  save('workout_templates', { ...tv, archived_at: archived ? now() : null });
 }
 
-export function duplicateTemplate(t: TemplateRow, rows: TemplateExerciseRow[], position: number) {
+export function duplicateTemplate(tv: TemplateRow, rows: TemplateExerciseRow[], position: number) {
   return saveTemplate(
-    { name: `${t.name} (copy)`, notes: t.notes, position },
-    rows.filter((r) => r.template_id === t.id).map(templateRowToDraft),
+    { name: `${tv.name} (copy)`, notes: tv.notes, position },
+    rows.filter((r) => r.template_id === tv.id).map(templateRowToDraft),
     [],
   );
 }
@@ -344,14 +345,14 @@ export function deleteCustomExercise(id: string) {
 /** Create the missing default Push/Pull/Legs templates with stable ids (safe to repeat on any device). */
 export function seedStarterTemplates(userId: string, existing: readonly TemplateRow[]): number {
   const missing = missingStarters(existing, userId);
-  let pos = existing.reduce((m, t) => Math.max(m, t.position + 1), 0);
-  for (const t of missing) {
-    const tplId = stableUuid(`${userId}:tpl:${t.key}`);
-    save('workout_templates', { id: tplId, user_id: userId, name: t.name, notes: t.notes, position: pos++, last_used_at: null, archived_at: null, created_at: now(), updated_at: now() });
+  let pos = existing.reduce((m, tv) => Math.max(m, tv.position + 1), 0);
+  for (const tv of missing) {
+    const tplId = stableUuid(`${userId}:tpl:${tv.key}`);
+    save('workout_templates', { id: tplId, user_id: userId, name: tv.name, notes: tv.notes, position: pos++, last_used_at: null, archived_at: null, created_at: now(), updated_at: now() });
     save(
       'template_exercises',
-      t.exercises.map((e, i) => ({
-        id: stableUuid(`${userId}:tpl:${t.key}:${i}`),
+      tv.exercises.map((e, i) => ({
+        id: stableUuid(`${userId}:tpl:${tv.key}:${i}`),
         user_id: userId,
         template_id: tplId,
         exercise_id: e.exerciseId,

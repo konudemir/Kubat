@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { applyUpdate, useUpdateState } from '@/lib/updates';
 import { control, icon, radius, spacing, useTheme } from '@/theme';
 import { Text } from './Text';
+import { t } from '@/lib/i18n';
 
 /** "Update ready · tap to restart" banner (shown when an OTA update was downloaded). */
 export function UpdateBanner() {
@@ -31,7 +32,7 @@ export function UpdateBanner() {
       }}>
       <Icon name="cloud-download" size={icon.md} color={c.onAccent} />
       <Text weight="semibold" color="onAccent" size="sm">
-        Update ready · tap to restart
+        {t('Update ready · tap to restart')}
       </Text>
     </Pressable>
   );

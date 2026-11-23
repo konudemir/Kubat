@@ -127,7 +127,7 @@ describe('parseMealJson', () => {
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.raw).toBe(raw);
-    expect(r.error).toMatch(/Couldn't find/);
+    expect(r.error).toMatch(/Couldn’t find/);
   });
 
   it('fails on empty input', () => {

@@ -18,9 +18,9 @@ export type PreparedExport = { doc: KubatExport; json: string; fileName: string 
 /** Fetch every table (paged), overlay unsynced local changes, serialize. */
 export async function prepareExport(userId: string): Promise<PreparedExport> {
   const rows: Partial<Record<ExportTable, ({ id: string } & Record<string, unknown>)[]>> = {};
-  for (const t of EXPORT_TABLES) {
-    rows[t] = await fetchAll<{ id: string } & Record<string, unknown>>((from, to) =>
-      supabase.from(t).select('*').eq('user_id', userId).order('created_at').order('id').range(from, to),
+  for (const tv of EXPORT_TABLES) {
+    rows[tv] = await fetchAll<{ id: string } & Record<string, unknown>>((from, to) =>
+      supabase.from(tv).select('*').eq('user_id', userId).order('created_at').order('id').range(from, to),
     );
   }
   const now = new Date();
@@ -53,7 +53,7 @@ export async function saveExportToFolder(p: PreparedExport): Promise<boolean> {
 
 function downloadOnWeb(p: PreparedExport) {
   const g = globalThis as unknown as {
-    document?: { createElement: (t: string) => { href: string; download: string; click: () => void } };
+    document?: { createElement: (tv: string) => { href: string; download: string; click: () => void } };
     URL: { createObjectURL: (b: Blob) => string; revokeObjectURL: (u: string) => void };
   };
   if (!g.document) return;

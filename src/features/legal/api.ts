@@ -11,6 +11,7 @@ import { supabase } from '@/lib/supabase';
 import { BUILD_LABEL } from '@/lib/version';
 import { consentRows, consentStatus, CURRENT_VERSIONS, type ConsentRecord, type ConsentStatus, type ConsentType } from './logic';
 import type { LegalLang } from './types';
+import { t } from '@/lib/i18n';
 
 const KEY = 'consents';
 
@@ -72,9 +73,9 @@ export async function deleteAccount(): Promise<DeleteResult> {
     if (error instanceof FunctionsFetchError) return { ok: false, offline: true, message: 'offline' };
     if (error instanceof FunctionsHttpError) {
       const body = (await (error.context as Response).json().catch(() => null)) as { message?: string } | null;
-      return { ok: false, message: body?.message ?? 'Server error' };
+      return { ok: false, message: body?.message ?? t('Server error') };
     }
-    return { ok: false, message: 'Server error' };
+    return { ok: false, message: t('Server error') };
   }
   await clearLocal();
   await supabase.auth.signOut({ scope: 'local' }).catch(() => {});

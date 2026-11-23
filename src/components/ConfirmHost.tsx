@@ -5,6 +5,7 @@ import { answerConfirm, useConfirm, type ConfirmRequest } from '@/lib/confirm';
 import { spacing } from '@/theme';
 import { Button } from './Button';
 import { Sheet } from './Sheet';
+import { t } from '@/lib/i18n';
 
 /** Renders `confirm()` requests as a Kubat sheet (mount once in the root layout). */
 export function ConfirmHost() {
@@ -17,7 +18,7 @@ export function ConfirmHost() {
     <Sheet visible={!!current} onClose={() => answerConfirm(false)} title={r?.title} subtitle={r?.message || undefined} hideClose>
       <View style={{ gap: spacing.sm }}>
         <Button title={r?.confirmText ?? 'OK'} variant={r?.destructive ? 'danger' : 'primary'} large onPress={() => answerConfirm(true)} />
-        <Button title="Cancel" variant="secondary" large onPress={() => answerConfirm(false)} />
+        <Button title={t('Cancel')} variant="secondary" large onPress={() => answerConfirm(false)} />
       </View>
     </Sheet>
   );

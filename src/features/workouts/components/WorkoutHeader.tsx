@@ -9,6 +9,7 @@ import { spacing, useTheme } from '@/theme';
 import { sessionStats } from '../logic/strength';
 import type { ActiveWorkout } from '../types';
 import { useTick } from './Timers';
+import { t } from '@/lib/i18n';
 
 /** Pinned live-workout header: minimize, Finish, and the three numbers that matter. */
 export function WorkoutHeader({
@@ -35,23 +36,23 @@ export function WorkoutHeader({
   return (
     <View style={{ paddingTop: insets.top, backgroundColor: c.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, paddingTop: spacing.xs, gap: spacing.sm }}>
-        <IconButton icon="chevron-down" onPress={onMinimize} label="Minimize workout" />
+        <IconButton icon="chevron-down" onPress={onMinimize} label={t('Minimize workout')} />
         <Text weight="semibold" style={{ flex: 1 }} align="center" numberOfLines={1}>
-          {workout.editing ? 'Editing workout' : past ? `Past · ${formatDateTime(new Date(workout.startedAt).toISOString())}` : 'Workout'}
+          {workout.editing ? t('Editing workout') : past ? `Past · ${formatDateTime(new Date(workout.startedAt).toISOString())}` : t('Workout')}
         </Text>
         <Button title={finishLabel} small onPress={onFinish} loading={saving} style={{ minWidth: spacing.xxl * 3 }} />
       </View>
       <View style={{ flexDirection: 'row', paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md, gap: spacing.lg }}>
         <View style={{ flex: 1 }}>
-          <Label>Time</Label>
+          <Label>{t('Time')}</Label>
           <Num value={formatDuration(elapsed)} size="lg" color={past ? 'textSecondary' : 'text'} />
         </View>
         <View style={{ flex: 1 }}>
-          <Label>Volume</Label>
+          <Label>{t('Volume')}</Label>
           <Num value={groupNumber(weightToDisplay(stats.volumeKg, unit))} unit={unit} size="lg" />
         </View>
         <View style={{ flex: 1 }}>
-          <Label>Sets</Label>
+          <Label>{t('Sets')}</Label>
           <Num value={String(stats.doneSets)} unit={`/ ${stats.totalSets}`} size="lg" />
         </View>
       </View>

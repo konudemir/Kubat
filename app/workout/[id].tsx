@@ -14,6 +14,7 @@ import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
 import { formatWeight, trimNumber, weightToDisplay } from '@/lib/units';
 import { spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 export default function WorkoutDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -30,7 +31,7 @@ export default function WorkoutDetail() {
   const setRows = setQ.data ?? [];
 
   if (workouts.isLoading || exQ.isLoading) return <Screen><SkeletonList /></Screen>;
-  if (!w) return <Screen><EmptyState icon="alert" title="Workout not found" /></Screen>;
+  if (!w) return <Screen><EmptyState icon="alert" title={t('Workout not found')} /></Screen>;
 
   const remove = async () => {
     if (await confirm('Delete workout?', w.name)) {
@@ -41,7 +42,7 @@ export default function WorkoutDetail() {
 
   const edit = async () => {
     const st = useActiveWorkout.getState();
-    if (st.workout && !(await confirm(st.workout.editing ? 'Stop editing the other workout?' : 'Replace current workout?', `"${st.workout.name}" is still open.`, 'Replace'))) return;
+    if (st.workout && !(await confirm(st.workout.editing ? t('Stop editing the other workout?') : t('Replace current workout?'), `"${st.workout.name}" is still open.`, 'Replace'))) return;
     st.load(workoutToEditable(w, exRows, setRows, (id) => trackingOf(id)));
     router.push('/workout/active');
   };
@@ -55,13 +56,13 @@ export default function WorkoutDetail() {
 
   return (
     <>
-      <Stack.Screen options={{ title: w.name, headerRight: () => <IconButton icon="trash" color="danger" onPress={remove} label="Delete workout" /> }} />
+      <Stack.Screen options={{ title: w.name, headerRight: () => <IconButton icon="trash" color="danger" onPress={remove} label={t('Delete workout')} /> }} />
       <Screen onRefresh={() => (exQ.refetch(), setQ.refetch())} refreshing={exQ.isRefetching}>
         <Text color="textSecondary">{formatDateTime(w.started_at)}</Text>
         <Row gap={spacing.md}>
-          <Stat label="Duration" value={formatDurationShort(w.duration_seconds)} />
-          <Stat label="Volume" value={formatWeight(Number(w.total_volume_kg), unit, 0)} />
-          <Stat label="PRs" value={String(w.pr_count)} />
+          <Stat label={t('Duration')} value={formatDurationShort(w.duration_seconds)} />
+          <Stat label={t('Volume')} value={formatWeight(Number(w.total_volume_kg), unit, 0)} />
+          <Stat label={t('PRs')} value={String(w.pr_count)} />
         </Row>
         {w.notes ? <Text color="textSecondary">{w.notes}</Text> : null}
         {exRows.map((e) => (
@@ -106,15 +107,15 @@ export default function WorkoutDetail() {
             })()}
           </Card>
         ))}
-        <Button title="Edit workout" icon="pencil" variant="secondary" onPress={() => void edit()} />
-        <Button title="Repeat this workout" icon="repeat" onPress={repeat} />
+        <Button title={t('Edit workout')} icon="pencil" variant="secondary" onPress={() => void edit()} />
+        <Button title={t('Repeat this workout')} icon="repeat" onPress={repeat} />
         <Button
-          title="Save as template"
+          title={t('Save as template')}
           icon="bookmark"
           variant="secondary"
           onPress={() => {
             saveTemplate({ name: w.name }, workoutToTemplate(exRows, setRows), [], templates.data?.length ?? 0);
-            toast.success('Template saved');
+            toast.success(t('Template saved'));
           }}
         />
       </Screen>

@@ -22,6 +22,7 @@ import { useSession } from '@/lib/session';
 import { useSettings } from '@/lib/settings';
 import { groupNumber, trimNumber, weightToDisplay } from '@/lib/units';
 import { BUILD_LABEL } from '@/lib/version';
+import { t } from '@/lib/i18n';
 
 const ALL = '2000-01-01';
 
@@ -45,14 +46,14 @@ export default function Profile() {
   const shownName = name.trim() || displayName(null, email);
 
   const stats: ProfileStat[] = [
-    { label: 'Workouts', value: groupNumber(workouts.data?.length ?? 0) },
-    { label: 'Day streak', value: String(computeStreak(days, today())) },
-    { label: 'Days logged', value: groupNumber(days.size) },
+    { label: t('Workouts'), value: groupNumber(workouts.data?.length ?? 0) },
+    { label: t('Day streak'), value: String(computeStreak(days, today())) },
+    { label: t('Days logged'), value: groupNumber(days.size) },
     {
-      label: 'Weight',
+      label: t('Weight'),
       value: latest ? trimNumber(weightToDisplay(latest.weight_kg, unit), 1) : '—',
       unit: latest ? unit : undefined,
-      sub: change30 === null ? (latest ? 'No change data yet' : 'No weigh-ins') : `${change30 > 0 ? '+' : ''}${trimNumber(weightToDisplay(change30, unit), 1)} ${unit} in 30 days`,
+      sub: change30 === null ? (latest ? t('No change data yet') : t('No weigh-ins')) : `${change30 > 0 ? '+' : ''}${trimNumber(weightToDisplay(change30, unit), 1)} ${unit} in 30 days`,
     },
   ];
 
@@ -70,7 +71,7 @@ export default function Profile() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Profile' }} />
+      <Stack.Screen options={{ title: t('Profile') }} />
       <Screen>
         <ProfileHero name={shownName} email={email} memberSince={memberSince} initials={initials(name, email)} onEditName={() => setEditName(name)} premium={premium} />
         <StatsRow stats={stats} />
@@ -86,9 +87,9 @@ export default function Profile() {
           Kubat · {BUILD_LABEL}
         </Text>
       </Screen>
-      <Sheet visible={editName !== null} onClose={() => setEditName(null)} title="Your name">
-        <Input value={editName ?? ''} onChangeText={setEditName} placeholder="What should we call you?" autoFocus autoCapitalize="words" returnKeyType="done" onSubmitEditing={saveName} maxLength={40} />
-        <Button title="Save" onPress={saveName} />
+      <Sheet visible={editName !== null} onClose={() => setEditName(null)} title={t('Your name')}>
+        <Input value={editName ?? ''} onChangeText={setEditName} placeholder={t('What should we call you?')} autoFocus autoCapitalize="words" returnKeyType="done" onSubmitEditing={saveName} maxLength={40} />
+        <Button title={t('Save')} onPress={saveName} />
       </Sheet>
     </>
   );

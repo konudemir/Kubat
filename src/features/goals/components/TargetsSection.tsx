@@ -11,6 +11,7 @@ import { macroKcal, macroPercents, macrosOutOfSync, rescaleMacros, type MacroTar
 import { NumField } from './NumField';
 import { belowCalorieFloor, calorieFloor } from '@/features/legal/logic';
 import { legalLang, lt } from '@/features/legal/lang';
+import { t } from '@/lib/i18n';
 
 /**
  * Daily calories, macros (grams + % of calories) and water. Every field
@@ -47,8 +48,8 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
 
   return (
     <Wrap style={{ gap: spacing.md }}>
-      {bare ? null : <Label>Daily targets</Label>}
-      <NumField label="Calories" value={targets.calories} suffix="kcal" decimals={0} recommended={rec?.calories} onCommit={setCalories} />
+      {bare ? null : <Label>{t('Daily targets')}</Label>}
+      <NumField label={t('Calories')} value={targets.calories} suffix="kcal" decimals={0} recommended={rec?.calories} onCommit={setCalories} />
       {belowCalorieFloor(targets.calories, sex) ? (
         // Same floors as the plan (1200 f / 1500 m): a manual target below them gets a warning.
         <View style={{ padding: spacing.md, borderRadius: radius.md, backgroundColor: c.dangerSoft }}>
@@ -66,15 +67,15 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
             Protein {offer.protein_g} g · Carbs {offer.carbs_g} g · Fat {offer.fat_g} g (same split)
           </Text>
           <Row>
-            <Button title="Rescale" small onPress={() => (set({ targets: offer }), setOffer(null))} />
-            <Button title="Keep macros" small variant="ghost" onPress={() => setOffer(null)} />
+            <Button title={t('Rescale')} small onPress={() => (set({ targets: offer }), setOffer(null))} />
+            <Button title={t('Keep macros')} small variant="ghost" onPress={() => setOffer(null)} />
           </Row>
         </View>
       ) : null}
       <Row style={{ alignItems: 'flex-start' }}>
-        <NumField label="Protein" value={targets.protein_g} suffix="g" decimals={0} note={`${pct.protein}% of kcal`} recommended={rec?.protein_g} onCommit={setMacro('protein_g')} />
-        <NumField label="Carbs" value={targets.carbs_g} suffix="g" decimals={0} note={`${pct.carbs}% of kcal`} recommended={rec?.carbs_g} onCommit={setMacro('carbs_g')} />
-        <NumField label="Fat" value={targets.fat_g} suffix="g" decimals={0} note={`${pct.fat}% of kcal`} recommended={rec?.fat_g} onCommit={setMacro('fat_g')} />
+        <NumField label={t('Protein')} value={targets.protein_g} suffix="g" decimals={0} note={`${pct.protein}% of kcal`} recommended={rec?.protein_g} onCommit={setMacro('protein_g')} />
+        <NumField label={t('Carbs')} value={targets.carbs_g} suffix="g" decimals={0} note={`${pct.carbs}% of kcal`} recommended={rec?.carbs_g} onCommit={setMacro('carbs_g')} />
+        <NumField label={t('Fat')} value={targets.fat_g} suffix="g" decimals={0} note={`${pct.fat}% of kcal`} recommended={rec?.fat_g} onCommit={setMacro('fat_g')} />
       </Row>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
         <Text size="xs" color={macrosOutOfSync(targets, 0.1) ? 'warning' : 'textSecondary'} style={{ flex: 1 }}>
@@ -87,7 +88,7 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
         ) : null}
       </View>
       <NumField
-        label="Water goal"
+        label={t('Water goal')}
         value={Math.round(waterToDisplay(waterGoal, waterUnit))}
         decimals={0}
         tolerance={waterUnit === 'ml' ? 50 : 2}
@@ -97,7 +98,7 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
       />
       {rec && custom.length ? (
         <Button
-          title="Reset to recommended"
+          title={t('Reset to recommended')}
           icon="reset"
           variant="secondary"
           small
@@ -109,7 +110,7 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
       ) : null}
       {!rec ? (
         <Text size="xs" color="textSecondary">
-          Finish setup (Profile → Redo setup) to get recommended targets.
+          {t('Finish setup (Profile → Redo setup) to get recommended targets.')}
         </Text>
       ) : null}
     </Wrap>

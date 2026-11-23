@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { IconButton, Text } from '@/components';
-import { monthGrid, monthName, today } from '@/lib/dates';
+import { monthGrid, monthNameLong, today } from '@/lib/dates';
 import { radius, spacing, useTheme } from '@/theme';
 import { heatLevel } from '../logic/aggregate';
+import { t } from '@/lib/i18n';
 
 const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const ALPHA = [0, 0.25, 0.5, 0.75, 1];
@@ -20,7 +21,7 @@ export function WorkoutHeatmap({ volume }: { volume: ReadonlyMap<string, number>
   const max = Math.max(0, ...vals);
   const min = vals.length > 1 ? Math.min(...vals) : 0;
   const count = monthDays.filter((d) => (volume.get(d) ?? 0) > 0).length;
-  const t = today();
+  const tv = today();
   const shift = (n: number) => {
     const d = new Date(ym.y, ym.m + n, 1);
     setYm({ y: d.getFullYear(), m: d.getMonth() });
@@ -29,16 +30,16 @@ export function WorkoutHeatmap({ volume }: { volume: ReadonlyMap<string, number>
   return (
     <View style={{ gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <IconButton icon="chevron-left" size={18} onPress={() => shift(-1)} label="Previous month" />
+        <IconButton icon="chevron-left" size={18} onPress={() => shift(-1)} label={t('Previous month')} />
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Text weight="bold">
-            {monthName(ym.m)} {ym.y}
+            {monthNameLong(ym.m)} {ym.y}
           </Text>
           <Text size="xs" color="textSecondary">
             {count} workout day{count === 1 ? '' : 's'}
           </Text>
         </View>
-        <IconButton icon="chevron-right" size={18} onPress={() => shift(1)} disabled={isCurrent} label="Next month" />
+        <IconButton icon="chevron-right" size={18} onPress={() => shift(1)} disabled={isCurrent} label={t('Next month')} />
       </View>
       <View style={{ flexDirection: 'row', gap: spacing.xs }}>
         {DOW.map((d, i) => (
@@ -59,7 +60,7 @@ export function WorkoutHeatmap({ volume }: { volume: ReadonlyMap<string, number>
                   aspectRatio: 1,
                   borderRadius: radius.sm,
                   backgroundColor: d ? c.surfaceRaised : c.transparent,
-                  borderWidth: d === t ? 1.5 : 0,
+                  borderWidth: d === tv ? 1.5 : 0,
                   borderColor: c.workouts,
                   overflow: 'hidden',
                 }}>

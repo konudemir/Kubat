@@ -8,7 +8,7 @@ export function useWorkouts() {
   return useRows({
     table: 'workouts',
     key: ['all'],
-    fetch: () => fetchAll<WorkoutRow>((f, t) => supabase.from('workouts').select('*').order('started_at', { ascending: false }).range(f, t)),
+    fetch: () => fetchAll<WorkoutRow>((f, tv) => supabase.from('workouts').select('*').order('started_at', { ascending: false }).range(f, tv)),
     match: () => true,
     sort: (a, b) => b.started_at.localeCompare(a.started_at),
   });
@@ -40,8 +40,8 @@ export function useExerciseSets(exerciseId: string) {
     table: 'sets',
     key: ['exercise', exerciseId],
     fetch: () =>
-      fetchAll<SetRow>((f, t) =>
-        supabase.from('sets').select('*').eq('exercise_id', exerciseId).eq('done', true).order('performed_at', { ascending: false }).range(f, t),
+      fetchAll<SetRow>((f, tv) =>
+        supabase.from('sets').select('*').eq('exercise_id', exerciseId).eq('done', true).order('performed_at', { ascending: false }).range(f, tv),
       ),
     match: (r) => r.exercise_id === exerciseId && r.done,
     sort: (a, b) => b.performed_at.localeCompare(a.performed_at) || a.position - b.position,
@@ -52,7 +52,7 @@ export function useTemplates() {
   return useRows({
     table: 'workout_templates',
     key: ['all'],
-    fetch: () => fetchAll<TemplateRow>((f, t) => supabase.from('workout_templates').select('*').order('position').range(f, t)),
+    fetch: () => fetchAll<TemplateRow>((f, tv) => supabase.from('workout_templates').select('*').order('position').range(f, tv)),
     match: () => true,
     sort: (a, b) => a.position - b.position || a.name.localeCompare(b.name),
   });
@@ -62,7 +62,7 @@ export function useTemplateExercises() {
   return useRows({
     table: 'template_exercises',
     key: ['all'],
-    fetch: () => fetchAll<TemplateExerciseRow>((f, t) => supabase.from('template_exercises').select('*').order('position').range(f, t)),
+    fetch: () => fetchAll<TemplateExerciseRow>((f, tv) => supabase.from('template_exercises').select('*').order('position').range(f, tv)),
     match: () => true,
     sort: byPos,
   });

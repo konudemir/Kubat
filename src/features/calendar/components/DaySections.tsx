@@ -17,6 +17,7 @@ import { useSettings } from '@/lib/settings';
 import { formatWeight, lengthUnitFor } from '@/lib/units';
 import { icon, radius, spacing, useTheme } from '@/theme';
 import { atTime, workoutsOnDay } from '../logic/calendar';
+import { t } from '@/lib/i18n';
 
 const TIMES = ['07:00', '12:00', '17:00', '18:00', '19:00', '20:00'];
 const DURATIONS = [30, 45, 60, 75, 90];
@@ -48,13 +49,13 @@ export function DayWorkouts({ date }: { date: string }) {
   return (
     <View style={{ gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Label style={{ flex: 1 }}>Workouts</Label>
-        {!isFuture ? <Button title="Log workout" icon="plus" small variant="ghost" onPress={() => setOpen(true)} /> : null}
+        <Label style={{ flex: 1 }}>{t('Workouts')}</Label>
+        {!isFuture ? <Button title={t('Log workout')} icon="plus" small variant="ghost" onPress={() => setOpen(true)} /> : null}
       </View>
       {list.length === 0 ? (
         <Card>
           <Text size="sm" color="textSecondary">
-            {isFuture ? 'Nothing planned.' : 'No workout this day.'}
+            {isFuture ? t('Nothing planned.') : t('No workout this day.')}
           </Text>
         </Card>
       ) : (
@@ -78,27 +79,27 @@ export function DayWorkouts({ date }: { date: string }) {
           </Card>
         ))
       )}
-      <Sheet visible={open} onClose={() => setOpen(false)} title="Log a workout" subtitle="Pick a routine, time and length — then tick the sets you did.">
-        <Label>Routine</Label>
+      <Sheet visible={open} onClose={() => setOpen(false)} title={t('Log a workout')} subtitle={t('Pick a routine, time and length — then tick the sets you did.')}>
+        <Label>{t('Routine')}</Label>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-          <Chip label="Empty" selected={!tpl} onPress={() => setTpl(null)} />
-          {(templates.data ?? []).filter((t) => !t.archived_at).map((t) => (
-            <Chip key={t.id} label={t.name} selected={tpl?.id === t.id} onPress={() => setTpl(t)} />
+          <Chip label={t('Empty')} selected={!tpl} onPress={() => setTpl(null)} />
+          {(templates.data ?? []).filter((tv) => !tv.archived_at).map((tv) => (
+            <Chip key={tv.id} label={tv.name} selected={tpl?.id === tv.id} onPress={() => setTpl(tv)} />
           ))}
         </View>
-        <Label>Started at</Label>
+        <Label>{t('Started at')}</Label>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-          {TIMES.map((t) => (
-            <Chip key={t} label={t} selected={time === t} onPress={() => setTime(t)} />
+          {TIMES.map((tv) => (
+            <Chip key={tv} label={tv} selected={time === tv} onPress={() => setTime(tv)} />
           ))}
         </View>
-        <Label>Duration</Label>
+        <Label>{t('Duration')}</Label>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {DURATIONS.map((m) => (
             <Chip key={m} label={`${m} min`} selected={mins === m} onPress={() => setMins(m)} />
           ))}
         </View>
-        <Button title="Continue" icon="arrow-right" onPress={start} style={{ marginTop: spacing.sm }} />
+        <Button title={t('Continue')} icon="arrow-right" onPress={start} style={{ marginTop: spacing.sm }} />
       </Sheet>
     </View>
   );
@@ -115,29 +116,29 @@ export function DayBody({ date }: { date: string }) {
   const values = m ? MEASURES.filter((k) => m[k.key] !== null && m[k.key] !== undefined) : [];
   return (
     <View style={{ gap: spacing.sm }}>
-      <Label>Body</Label>
+      <Label>{t('Body')}</Label>
       <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
         {w ? (
           <ListItem
             icon="weight"
             title={formatWeight(Number(w.weight_kg), unit)}
-            subtitle="Weigh-in"
+            subtitle={t('Weigh-in')}
             onPress={() => router.push({ pathname: '/diet/weight', params: { date } })}
-            right={<IconButton icon="trash" color="textSecondary" size={18} onPress={async () => (await confirm('Delete weigh-in?')) && deleteWeight(w.id)} label="Delete weigh-in" />}
+            right={<IconButton icon="trash" color="textSecondary" size={18} onPress={async () => (await confirm(t('Delete weigh-in?'))) && deleteWeight(w.id)} label={t('Delete weigh-in')} />}
             chevron={false}
           />
         ) : (
-          <ListItem icon="weight" title="Log weigh-in" onPress={() => router.push({ pathname: '/diet/weight', params: { date } })} />
+          <ListItem icon="weight" title={t('Log weigh-in')} onPress={() => router.push({ pathname: '/diet/weight', params: { date } })} />
         )}
         {values.length ? (
           <ListItem
             icon="body"
-            title="Measurements"
+            title={t('Measurements')}
             subtitle={values.map((k) => `${k.label} ${formatMeasure(Number(m![k.key]), k.kind, lu)}`).join(' · ')}
             onPress={() => router.push({ pathname: '/body/log', params: { date } })}
           />
         ) : (
-          <ListItem icon="body" title="Log measurements" onPress={() => router.push({ pathname: '/body/log', params: { date } })} />
+          <ListItem icon="body" title={t('Log measurements')} onPress={() => router.push({ pathname: '/body/log', params: { date } })} />
         )}
       </Card>
     </View>
@@ -145,5 +146,5 @@ export function DayBody({ date }: { date: string }) {
 }
 
 export function DayEmptyHint() {
-  return <EmptyState compact icon="calendar" title="Nothing logged" message="Use the buttons above to add anything to this day." />;
+  return <EmptyState compact icon="calendar" title={t('Nothing logged')} message={t('Use the buttons above to add anything to this day.')} />;
 }

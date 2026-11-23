@@ -5,20 +5,21 @@
 import { distanceFromDisplay, distanceToDisplay, trimNumber, weightToDisplay, type DistanceUnit, type WeightUnit } from '@/lib/units';
 import type { SetType, TemplateSet, Tracking } from '../types';
 import { estimate1RM } from './strength';
+import { t } from '@/lib/i18n';
 
 export const TRACKINGS: { value: Tracking; label: string; hint: string }[] = [
-  { value: 'weight_reps', label: 'Weight × reps', hint: 'Barbell, dumbbell, machine, cable' },
-  { value: 'bodyweight', label: 'Bodyweight reps', hint: 'Pull-ups, dips, push-ups (+ optional added weight)' },
-  { value: 'duration', label: 'Time', hint: 'Plank, dead hang, wall sit' },
-  { value: 'cardio', label: 'Distance + time', hint: 'Treadmill, bike, rower, walking' },
+  { value: 'weight_reps', get label() { return t('Weight × reps'); }, get hint() { return t('Barbell, dumbbell, machine, cable'); } },
+  { value: 'bodyweight', get label() { return t('Bodyweight reps'); }, get hint() { return t('Pull-ups, dips, push-ups (+ optional added weight)'); } },
+  { value: 'duration', get label() { return t('Time'); }, get hint() { return t('Plank, dead hang, wall sit'); } },
+  { value: 'cardio', get label() { return t('Distance + time'); }, get hint() { return t('Treadmill, bike, rower, walking'); } },
 ];
 
-export const asTracking = (t: string | null | undefined): Tracking =>
-  t === 'bodyweight' || t === 'duration' || t === 'cardio' ? t : 'weight_reps';
+export const asTracking = (tv: string | null | undefined): Tracking =>
+  tv === 'bodyweight' || tv === 'duration' || tv === 'cardio' ? tv : 'weight_reps';
 
 /** Left column (weight / added weight / distance / none) and right column (reps / time). */
-export function columnsFor(t: Tracking): { left: 'weight' | 'added' | 'distance' | null; right: 'reps' | 'time' } {
-  switch (t) {
+export function columnsFor(tv: Tracking): { left: 'weight' | 'added' | 'distance' | null; right: 'reps' | 'time' } {
+  switch (tv) {
     case 'bodyweight':
       return { left: 'added', right: 'reps' };
     case 'duration':
@@ -31,7 +32,7 @@ export function columnsFor(t: Tracking): { left: 'weight' | 'added' | 'distance'
 }
 
 /** Plain numbers in a time cell mean seconds for holds and minutes for cardio. */
-export const timeInputUnit = (t: Tracking): 'sec' | 'min' => (t === 'cardio' ? 'min' : 'sec');
+export const timeInputUnit = (tv: Tracking): 'sec' | 'min' => (tv === 'cardio' ? 'min' : 'sec');
 
 /** "1:30", "45", "1:02:03" or a plain number in `plain` units → seconds (null when empty/invalid). */
 export function parseDuration(text: string, plain: 'sec' | 'min'): number | null {
@@ -50,10 +51,10 @@ export function parseDuration(text: string, plain: 'sec' | 'min'): number | null
 /** 90 → "1:30", 3723 → "1:02:03", 45 → "0:45". */
 export function formatClock(sec: number | null | undefined): string {
   if (sec === null || sec === undefined || !Number.isFinite(sec)) return '';
-  const t = Math.max(0, Math.round(sec));
-  const h = Math.floor(t / 3600);
-  const m = Math.floor((t % 3600) / 60);
-  const s = t % 60;
+  const tv = Math.max(0, Math.round(sec));
+  const h = Math.floor(tv / 3600);
+  const m = Math.floor((tv % 3600) / 60);
+  const s = tv % 60;
   const ss = String(s).padStart(2, '0');
   return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
@@ -67,9 +68,9 @@ export function durationEditText(sec: number | null | undefined, plain: 'sec' | 
 export type SetValues = { weight_kg: number | null; reps: number | null; duration_seconds?: number | null; distance_m?: number | null; set_type?: SetType | string | null };
 
 /** "60 kg × 8", "BW × 12", "BW +10 kg × 8", "1:30", "5.00 km · 30:00". */
-export function setLabel(t: Tracking, s: SetValues, w: WeightUnit, d: DistanceUnit): string {
+export function setLabel(tv: Tracking, s: SetValues, w: WeightUnit, d: DistanceUnit): string {
   const kg = (v: number) => `${trimNumber(weightToDisplay(v, w), 1)} ${w}`;
-  switch (t) {
+  switch (tv) {
     case 'bodyweight':
       return `BW${s.weight_kg ? ` +${kg(s.weight_kg)}` : ''} × ${s.reps ?? 0}`;
     case 'duration':
@@ -94,9 +95,9 @@ export const distanceFromText = (n: number, d: DistanceUnit) => distanceFromDisp
  * weight counts as extra reps: +1 rep per 2.5 kg), seconds for holds, meters
  * for cardio (seconds when no distance). 0 = not a scoring set.
  */
-export function setScore(t: Tracking, s: SetValues): number {
+export function setScore(tv: Tracking, s: SetValues): number {
   if (s.set_type === 'warmup') return 0;
-  switch (t) {
+  switch (tv) {
     case 'bodyweight':
       return (s.reps ?? 0) > 0 ? (s.reps ?? 0) + Math.max(0, s.weight_kg ?? 0) / 2.5 : 0;
     case 'duration':
@@ -109,19 +110,19 @@ export function setScore(t: Tracking, s: SetValues): number {
 }
 
 /** Best historic score (null without history). */
-export function bestScore(t: Tracking, history: readonly SetValues[]): number | null {
+export function bestScore(tv: Tracking, history: readonly SetValues[]): number | null {
   let best = 0;
-  for (const s of history) best = Math.max(best, setScore(t, s));
+  for (const s of history) best = Math.max(best, setScore(tv, s));
   return best > 0 ? best : null;
 }
 
 /** Index of the set that beats the historic best (the best one if several), or -1. No PR on a first session. */
-export function prIndexFor(t: Tracking, current: readonly SetValues[], historic: number | null): number {
+export function prIndexFor(tv: Tracking, current: readonly SetValues[], historic: number | null): number {
   if (historic === null || historic <= 0) return -1;
   let idx = -1;
   let best = historic;
   current.forEach((s, i) => {
-    const v = setScore(t, s);
+    const v = setScore(tv, s);
     if (v > best + 1e-9) {
       best = v;
       idx = i;
@@ -131,8 +132,8 @@ export function prIndexFor(t: Tracking, current: readonly SetValues[], historic:
 }
 
 /** Can this set be ticked as done without typing anything? (has the values its columns need) */
-export function setHasValues(t: Tracking, s: { weightKg: number | null; reps: number | null; durationSec?: number | null; distanceM?: number | null }): boolean {
-  switch (t) {
+export function setHasValues(tv: Tracking, s: { weightKg: number | null; reps: number | null; durationSec?: number | null; distanceM?: number | null }): boolean {
+  switch (tv) {
     case 'bodyweight':
       return (s.reps ?? 0) > 0;
     case 'duration':
@@ -145,8 +146,8 @@ export function setHasValues(t: Tracking, s: { weightKg: number | null; reps: nu
 }
 
 /** Starting sets for a new template exercise: 3 × 8, 3 × 10 bodyweight, 3 × 30 s holds, one 20-min cardio block. */
-export function defaultTemplateSets(t: Tracking): TemplateSet[] {
-  switch (t) {
+export function defaultTemplateSets(tv: Tracking): TemplateSet[] {
+  switch (tv) {
     case 'bodyweight':
       return [0, 1, 2].map(() => ({ reps: 10, weight_kg: null }));
     case 'duration':

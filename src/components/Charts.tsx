@@ -13,6 +13,7 @@ import { monotonePath, nearestIndex, niceRange } from '@/lib/chart';
 import { font, radius, spacing, useTheme, type ColorTokens } from '@/theme';
 import { FONT_FAMILY, useFontsReady } from '@/theme/fonts';
 import { Text } from './Text';
+import { t } from '@/lib/i18n';
 
 export type Point = { x: number; y: number };
 
@@ -44,7 +45,7 @@ export function LineChart({
   formatX,
   formatTooltip,
   tooltipSeries = 0,
-  emptyText = 'Not enough data yet',
+  emptyText,
   markers,
 }: {
   markers?: ChartMarker[];
@@ -94,7 +95,7 @@ export function LineChart({
     return (
       <View onLayout={onLayout} style={{ height, alignItems: 'center', justifyContent: 'center' }}>
         <Text color="textMuted" size="sm">
-          {emptyText}
+          {emptyText ?? t('Not enough data yet')}
         </Text>
       </View>
     );
@@ -109,12 +110,12 @@ export function LineChart({
     <GestureDetector gesture={gesture}>
       <View onLayout={onLayout} collapsable={false}>
         <Svg width={w} height={height}>
-          {ticks.map((t, i) => (
-            <Line key={i} x1={padL} x2={w - padR} y1={sy(t)} y2={sy(t)} stroke={c.border} strokeWidth={StyleSheet.hairlineWidth * 2} />
+          {ticks.map((tv, i) => (
+            <Line key={i} x1={padL} x2={w - padR} y1={sy(tv)} y2={sy(tv)} stroke={c.border} strokeWidth={StyleSheet.hairlineWidth * 2} />
           ))}
-          {ticks.map((t, i) => (
-            <SvgText fontFamily={ff} key={`l${i}`} x={padL - 6} y={sy(t) + 4} fontSize={font.xs} fill={c.textMuted} textAnchor="end">
-              {formatY(t)}
+          {ticks.map((tv, i) => (
+            <SvgText fontFamily={ff} key={`l${i}`} x={padL - 6} y={sy(tv) + 4} fontSize={font.xs} fill={c.textMuted} textAnchor="end">
+              {formatY(tv)}
             </SvgText>
           ))}
           {formatX ? (
@@ -253,7 +254,7 @@ export function BarChart({
             labelAt(i) ? (
               <SvgText
                 fontFamily={ff}
-                key={`t${i}`}
+                key={`tv${i}`}
                 x={i === 0 && bars.length > 7 ? 0 : i === bars.length - 1 && bars.length > 7 ? w : i * (bw + gap) + bw / 2}
                 y={height - 5}
                 fontSize={font.xs}
@@ -265,7 +266,7 @@ export function BarChart({
           )}
           {sel !== null && bars[sel] && bars[sel].value === null ? (
             <SvgText fontFamily={ff} x={Math.min(Math.max(sel * (bw + gap) + bw / 2, 32), w - 32)} y={height - padB - 8} fontSize={font.xs} fill={c.textMuted} textAnchor="middle">
-              not logged
+              {t('not logged')}
             </SvgText>
           ) : null}
           {bars.map((b, i) =>

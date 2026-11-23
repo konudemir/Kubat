@@ -1,6 +1,6 @@
 import type { Macros, MealItem } from '../types';
 import { parseMealJson } from './parse';
-import { PROMPT_MARKER } from './prompt';
+import { PROMPT_MARKERS } from './prompt';
 
 /** Clipboard texts longer than this are never treated as an AI answer. */
 export const MAX_CLIPBOARD_CHARS = 50_000;
@@ -18,7 +18,7 @@ export type ClipboardMeal = { items: MealItem[]; total: Macros; warnings: string
 export function clipboardMealAnswer(text: string | null | undefined, lastPrompt?: string | null): ClipboardMeal | null {
   const raw = (text ?? '').trim();
   if (!raw || raw.length > MAX_CLIPBOARD_CHARS) return null;
-  if (raw.includes(PROMPT_MARKER)) return null;
+  if (PROMPT_MARKERS.some((m) => raw.includes(m))) return null;
   if (lastPrompt && raw === lastPrompt.trim()) return null;
   const r = parseMealJson(raw);
   if (!r.ok) return null;

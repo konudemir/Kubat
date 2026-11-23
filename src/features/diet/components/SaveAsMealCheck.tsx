@@ -3,15 +3,16 @@ import { Pressable, View } from 'react-native';
 import { Icon, Text } from '@/components';
 import { haptic } from '@/lib/haptics';
 import { icon, motion, radius, spacing, useTheme } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** "Save as regular meal" checkbox (one per meal on Review). */
-export function SaveAsMealCheck({ value, onChange, label = 'Save as regular meal' }: { value: boolean; onChange: (v: boolean) => void; label?: string }) {
+export function SaveAsMealCheck({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label?: string }) {
   const { c } = useTheme();
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: value }}
-      accessibilityLabel={label}
+      accessibilityLabel={label ?? t('Save as regular meal')}
       onPress={() => {
         haptic.select();
         onChange(!value);
@@ -32,9 +33,9 @@ export function SaveAsMealCheck({ value, onChange, label = 'Save as regular meal
         {value ? <Icon name="check" size={icon.sm} color={c.bg} /> : null}
       </View>
       <View style={{ flex: 1 }}>
-        <Text>{label}</Text>
+        <Text>{label ?? t('Save as regular meal')}</Text>
         <Text size="xs" color="textSecondary">
-          Adds it to Saved meals so you can log it again in one tap
+          {t('Adds it to Saved meals so you can log it again in one tap')}
         </Text>
       </View>
     </Pressable>

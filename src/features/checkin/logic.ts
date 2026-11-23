@@ -5,6 +5,7 @@
  */
 import { emaTrend } from '@/features/tdee/logic';
 import { addDays, dayRange, startOfWeek, toDay } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 
 export type CheckinInput = {
   weekStart: string;
@@ -106,7 +107,7 @@ function insights(c: Checkin, i: CheckinInput): string[] {
     const weekly = (c.weight.change * 7) / Math.max(1, n);
     const target = i.goal.kgPerWeek;
     if (i.goal.kind === 'maintain') {
-      out.push(Math.abs(weekly) <= 0.25 ? 'Weight trend is steady, right where you want it.' : `Trend moved ${weekly > 0 ? 'up' : 'down'} ${Math.abs(r1(weekly))} kg this week; adjust calories a little if that continues.`);
+      out.push(Math.abs(weekly) <= 0.25 ? t('Weight trend is steady, right where you want it.') : `Trend moved ${weekly > 0 ? 'up' : 'down'} ${Math.abs(r1(weekly))} kg this week; adjust calories a little if that continues.`);
     } else if (target !== 0) {
       const ratio = weekly / target;
       if (ratio >= 0.75 && ratio <= 1.5) out.push(`Weight trend is on pace (${r1(weekly) > 0 ? '+' : ''}${r1(weekly)} kg/week, goal ${target > 0 ? '+' : ''}${target}).`);

@@ -5,6 +5,7 @@ import { today } from '@/lib/dates';
 import { zustandStorage } from '@/lib/storage';
 import type { MealItem, MealSlot } from '../types';
 import type { Micros } from '../logic/micros';
+import { t } from '@/lib/i18n';
 
 /** Editable item: numbers kept as strings while typing. */
 export type DraftItem = {
@@ -81,7 +82,7 @@ const optNum = (s: string) => (s.trim() === '' ? null : num(s));
 
 export function fromDraftItem(d: DraftItem): MealItem {
   return {
-    name: d.name.trim() || 'Item',
+    name: d.name.trim() || t('Item'),
     amount: d.amount.trim(),
     calories: num(d.calories),
     protein_g: num(d.protein_g),
@@ -117,7 +118,7 @@ export const useMealDraft = create<DraftState>()(
             items: first.items.map(toDraftItem),
             title: first.name ?? s.title,
             saveAsMeal: first.saveAsMeal,
-            extraMeals: rest.map((m, i) => ({ key: key(), title: m.name ?? `Meal ${i + 2}`, items: m.items.map(toDraftItem), saveAsMeal: m.saveAsMeal })),
+            extraMeals: rest.map((m, i) => ({ key: key(), title: m.name ?? t('Meal {n}', { n: i + 2 }), items: m.items.map(toDraftItem), saveAsMeal: m.saveAsMeal })),
           };
         }),
       // An empty date (e.g. after sign-out cleared the draft) falls back to today.

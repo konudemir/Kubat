@@ -9,6 +9,7 @@ import { EQUIPMENT, filterExercises, MUSCLES, titleCase, useExerciseLibrary } fr
 import { useExercisePicker } from '@/features/workouts/state/picker';
 import type { Exercise } from '@/features/workouts/types';
 import { spacing, useTheme } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** Exercise library. With ?pick=1 a tap selects the exercise for the caller. */
 export default function ExerciseLibrary() {
@@ -36,17 +37,17 @@ export default function ExerciseLibrary() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Stack.Screen options={{ title: picking ? 'Add exercise' : 'Exercises', headerRight: () => <Button title="New" icon="plus" small variant="ghost" onPress={() => router.push('/exercises/new')} /> }} />
+      <Stack.Screen options={{ title: picking ? t('Add exercise') : t('Exercises'), headerRight: () => <Button title={t('New')} icon="plus" small variant="ghost" onPress={() => router.push('/exercises/new')} /> }} />
       <View style={{ padding: spacing.lg, paddingBottom: spacing.sm, gap: spacing.sm }}>
-        <Input placeholder="Search exercises" value={q} onChangeText={setQ} autoCorrect={false} />
+        <Input placeholder={t('Search exercises')} value={q} onChangeText={setQ} autoCorrect={false} />
         <ChipRow>
-          <Chip label="All muscles" selected={!muscle} onPress={() => setMuscle(null)} />
+          <Chip label={t('All muscles')} selected={!muscle} onPress={() => setMuscle(null)} />
           {usedMuscles.map((m) => (
             <Chip key={m} label={titleCase(m)} selected={muscle === m} onPress={() => setMuscle(muscle === m ? null : m)} />
           ))}
         </ChipRow>
         <ChipRow>
-          <Chip label="All equipment" selected={!equipment} onPress={() => setEquipment(null)} />
+          <Chip label={t('All equipment')} selected={!equipment} onPress={() => setEquipment(null)} />
           {usedEquip.map((m) => (
             <Chip key={m} label={titleCase(m)} selected={equipment === m} onPress={() => setEquipment(equipment === m ? null : m)} />
           ))}
@@ -59,7 +60,7 @@ export default function ExerciseLibrary() {
         contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl + insets.bottom }}
         ListEmptyComponent={
           <Text color="textSecondary" align="center" style={{ marginTop: spacing.xl }}>
-            No exercises match. Create a custom one with “New”.
+            {t('No exercises match. Create a custom one with “New”.')}
           </Text>
         }
         renderItem={({ item: e }) => (

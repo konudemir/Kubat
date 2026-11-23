@@ -20,6 +20,8 @@ import { useLocalDataGuard } from '@/features/profile/account';
 import { WhatsNewHost } from '@/features/whatsnew/WhatsNew';
 import { setupNotifications } from '@/features/workouts/logic/restNotifications';
 import { isSupabaseConfigured } from '@/lib/env';
+import { t, useLang, useLangPref } from '@/lib/i18n';
+import { startLangPersistence } from '@/lib/i18n/persist';
 import { persistDehydrateOptions, QUERY_CACHE_BUSTER, queryClient, queryPersister } from '@/lib/query';
 import { startSyncLoop } from '@/lib/queue/sync';
 import { startSessionListener, useSession } from '@/lib/session';
@@ -29,6 +31,7 @@ import { AppThemeProvider, font, motion, spacing, useTheme, weight } from '@/the
 import { FONT_FAMILY, INTER_FONTS, useFontsReady } from '@/theme/fonts';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
+startLangPersistence();
 startSessionListener();
 startSyncLoop();
 setupNotifications();
@@ -38,8 +41,8 @@ function useInter(): boolean {
   const [loaded, error] = useFonts(INTER_FONTS);
   const [timedOut, setTimedOut] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setTimedOut(true), 2500);
-    return () => clearTimeout(t);
+    const tv = setTimeout(() => setTimedOut(true), 2500);
+    return () => clearTimeout(tv);
   }, []);
   useEffect(() => {
     if (loaded) useFontsReady.setState({ ready: true });
@@ -57,7 +60,10 @@ function RootNavigator() {
   const userId = session?.user.id ?? null;
   // Another account's local data (cache, queue, drafts) is wiped before anything renders.
   const dataReady = useLocalDataGuard(userId);
-  const loading = sessionLoading || !fontsDone || !dataReady;
+  const langReady = useLangPref((s) => s.hydrated);
+  // Changing the language re-mounts the navigator so every screen re-renders in it.
+  const lang = useLang();
+  const loading = sessionLoading || !fontsDone || !dataReady || !langReady;
   const hydratedFor = useSettings((s) => s.hydratedForUser);
   const onboardingDone = useSettings((s) => s.onboardingDone);
   // Onboarding: shown to any signed-in user whose profile says it isn't done
@@ -108,11 +114,10 @@ function RootNavigator() {
     return (
       <View style={{ flex: 1, backgroundColor: c.bg, justifyContent: 'center', padding: spacing.xl, gap: spacing.md }}>
         <Text size="lg" weight="bold">
-          Kubat isn&apos;t configured
+          {t('Kubat isn’t configured')}
         </Text>
         <Text color="textSecondary">
-          EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_ANON_KEY were missing when this bundle was built. Check the GitHub secrets and re-run the
-          deploy workflow (see SETUP.md).
+          {t('EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_ANON_KEY were missing when this bundle was built. Check the GitHub secrets and re-run the deploy workflow (see SETUP.md).')}
         </Text>
       </View>
     );
@@ -125,6 +130,7 @@ function RootNavigator() {
     <ThemeProvider value={navTheme}>
       <StatusBar style={dark ? 'light' : 'dark'} />
       <Stack
+        key={lang}
         screenOptions={{
           // One header everywhere: same color as the screen, centered semibold title, minimal back chevron.
           headerStyle: { backgroundColor: c.bg },
@@ -139,7 +145,7 @@ function RootNavigator() {
         }}>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'fade' }} />
-          <Stack.Screen name="profile" options={{ title: 'Profile' }} />
+          <Stack.Screen name="profile" options={{ title: t('Profile') }} />
           <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="consent" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
         </Stack.Protected>

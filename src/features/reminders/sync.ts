@@ -8,13 +8,14 @@ import { Platform } from 'react-native';
 
 import { ensureNotificationPermission } from '@/features/workouts/logic/restNotifications';
 import { diffSchedule, ID_PREFIX, LEGACY_IDS, type PlannedReminder } from './logic';
+import { t } from '@/lib/i18n';
 
 const CHANNEL = 'reminders';
 let running: Promise<void> | null = null;
 
 async function ensureChannel() {
   if (Platform.OS !== 'android') return;
-  await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Reminders', importance: Notifications.AndroidImportance.DEFAULT }).catch(() => {});
+  await Notifications.setNotificationChannelAsync(CHANNEL, { name: t('Reminders'), importance: Notifications.AndroidImportance.DEFAULT }).catch(() => {});
 }
 
 async function apply(planned: PlannedReminder[]) {

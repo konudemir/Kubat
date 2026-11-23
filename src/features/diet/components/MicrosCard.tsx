@@ -5,6 +5,7 @@ import { Card, Icon, Label, ProgressBar, Text } from '@/components';
 import type { MealEntryItemRow } from '@/lib/db-types';
 import { icon, motion, spacing } from '@/theme';
 import { formatMicro, microPercent, MICROS, microsFromJson, sumMicros } from '../logic/micros';
+import { t } from '@/lib/i18n';
 
 const COLLAPSED = 4;
 
@@ -23,9 +24,9 @@ export function MicrosCard({ items }: { items: readonly Pick<MealEntryItemRow, '
   return (
     <Card style={{ gap: spacing.md }}>
       <View>
-        <Label>Vitamins & minerals</Label>
+        <Label>{t('Vitamins & minerals')}</Label>
         <Text size="xs" color="textMuted">
-          AI estimate from {withData} of {items.length} foods · % of daily reference
+          {t('AI estimate from {n} of {total} foods · % of daily reference', { n: withData, total: items.length })}
         </Text>
       </View>
       {shown.map((m) => {
@@ -36,8 +37,8 @@ export function MicrosCard({ items }: { items: readonly Pick<MealEntryItemRow, '
           <View key={m.key} style={{ gap: spacing.xs }}>
             <View style={{ flexDirection: 'row', gap: spacing.sm }}>
               <Text size="sm" style={{ flex: 1 }}>
-                {m.label}
-                {limit ? <Text size="xs" color="textMuted"> · limit</Text> : null}
+                {t(m.label)}
+                {limit ? <Text size="xs" color="textMuted">{`· ${t('limit')}`}</Text> : null}
               </Text>
               <Text size="sm" color="textSecondary">
                 {formatMicro(m.key, v)} · {pct}%
@@ -53,7 +54,7 @@ export function MicrosCard({ items }: { items: readonly Pick<MealEntryItemRow, '
           accessibilityRole="button"
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center', opacity: pressed ? motion.pressedOpacity : 1 })}>
           <Text size="sm" weight="medium" color="textSecondary">
-            {open ? 'Show less' : `Show all ${rows.length}`}
+            {open ? t('Show less') : `Show all ${rows.length}`}
           </Text>
           <Icon name={open ? 'chevron-up' : 'chevron-down'} size={icon.sm} tone="textSecondary" />
         </Pressable>

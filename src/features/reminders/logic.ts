@@ -6,6 +6,7 @@
  */
 import type { DailyReminder, ReminderAsk, WaterReminder } from '@/lib/settings';
 import { WEIGH_IN_TIP_SHORT } from './copy';
+import { t } from '@/lib/i18n';
 
 export const PLAN_DAYS = 3;
 export const ID_PREFIX = 'kubat-rem-';
@@ -46,19 +47,19 @@ export function planReminders(i: ReminderInput): PlannedReminder[] {
   const out: PlannedReminder[] = [];
   for (let d = 0; d < days; d++) {
     if (i.weigh.enabled && !(d === 0 && i.weighedToday)) {
-      const t = at(i.now, d, i.weigh.hour, i.weigh.minute);
-      out.push({ id: `${ID_PREFIX}weigh-${dayKey(t)}`, at: t, kind: 'weigh', title: 'Time to weigh in', body: WEIGH_IN_TIP_SHORT });
+      const tv = at(i.now, d, i.weigh.hour, i.weigh.minute);
+      out.push({ id: `${ID_PREFIX}weigh-${dayKey(tv)}`, at: tv, kind: 'weigh', title: t('Time to weigh in'), body: WEIGH_IN_TIP_SHORT });
     }
     if (i.creatine.enabled && !(d === 0 && i.creatineTakenToday)) {
-      const t = at(i.now, d, i.creatine.hour, i.creatine.minute);
-      out.push({ id: `${ID_PREFIX}creatine-${dayKey(t)}`, at: t, kind: 'creatine', title: 'Creatine', body: i.creatineDoseG ? `Take your ${i.creatineDoseG} g and tap it off in Kubat.` : 'Take your creatine and tap it off in Kubat.' });
+      const tv = at(i.now, d, i.creatine.hour, i.creatine.minute);
+      out.push({ id: `${ID_PREFIX}creatine-${dayKey(tv)}`, at: tv, kind: 'creatine', title: t('Creatine'), body: i.creatineDoseG ? `Take your ${i.creatineDoseG} g and tap it off in Kubat.` : t('Take your creatine and tap it off in Kubat.') });
     }
     if (i.water.enabled && !(d === 0 && i.waterMlToday >= i.waterGoalMl)) {
       for (const h of waterHours(i.water)) {
-        const t = at(i.now, d, h, 0);
+        const tv = at(i.now, d, h, 0);
         const left = d === 0 ? Math.max(0, i.waterGoalMl - i.waterMlToday) : i.waterGoalMl;
         // today's ids carry the amount left, so logging water refreshes the text
-        out.push({ id: `${ID_PREFIX}water-${dayKey(t)}-${pad(h)}${d === 0 ? `-${Math.round(left)}` : ''}`, at: t, kind: 'water', title: 'Drink some water', body: d === 0 ? `${i.formatWater(left)} to go today.` : 'Stay on top of your water goal.' });
+        out.push({ id: `${ID_PREFIX}water-${dayKey(tv)}-${pad(h)}${d === 0 ? `-${Math.round(left)}` : ''}`, at: tv, kind: 'water', title: t('Drink some water'), body: d === 0 ? `${i.formatWater(left)} to go today.` : t('Stay on top of your water goal.') });
       }
     }
   }

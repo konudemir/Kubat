@@ -19,6 +19,7 @@ import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
 import { distanceToDisplay, metersPerUnit } from '@/lib/units';
 import { font, radius, spacing, useTheme } from '@/theme';
+import { t } from '@/lib/i18n';
 
 const KEEP_AWAKE_TAG = 'kubat-run';
 
@@ -53,8 +54,8 @@ export default function ActiveRun() {
       return;
     }
     haptic.tap();
-    const t = setTimeout(() => setCountdown(countdown - 1), 1000);
-    return () => clearTimeout(t);
+    const tv = setTimeout(() => setCountdown(countdown - 1), 1000);
+    return () => clearTimeout(tv);
   }, [countdown]);
 
   useEffect(() => {
@@ -85,7 +86,7 @@ export default function ActiveRun() {
     await stopTracking().catch(() => {});
     if (saveIt) {
       if (s.points.length < 2 || !s.startedAt) {
-        toast.error('Not enough GPS data to save this activity');
+        toast.error(t('Not enough GPS data to save this activity'));
       } else {
         const id = saveRun({ activity: s.activity, startedAt: s.startedAt, endedAt: Date.now(), activeSeconds: activeSeconds(s), points: s.points });
         s.reset();
@@ -104,12 +105,12 @@ export default function ActiveRun() {
       <View style={{ flex: 1, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', gap: spacing.xl }}>
         <Stack.Screen options={{ headerShown: false }} />
         <Text color="textSecondary" size="lg">
-          {run.activity === 'walk' ? 'Walk' : 'Run'} starts in
+          {run.activity === 'walk' ? t('Walk') : t('Run')} starts in
         </Text>
         <Text weight="bold" color="workouts" maxFontSizeMultiplier={1} style={{ fontSize: font.display * 3, lineHeight: font.display * 3.4 }}>
           {countdown}
         </Text>
-        <Button title="Cancel" variant="ghost" onPress={() => router.back()} />
+        <Button title={t('Cancel')} variant="ghost" onPress={() => router.back()} />
       </View>
     );
   }
@@ -130,24 +131,24 @@ export default function ActiveRun() {
           ) : null}
         </View>
         <Row>
-          <StatTile label="Distance" value={distanceToDisplay(run.distance, unit).toFixed(2)} unit={unit} />
-          <StatTile label="Pace" value={formatPace(run.status === 'running' ? currentPace(run.points, 30, unitM) : null)} unit={`/${unit}`} />
-          <StatTile label="Avg pace" value={formatPace(pace(secs, run.distance, unitM))} unit={`/${unit}`} />
+          <StatTile label={t('Distance')} value={distanceToDisplay(run.distance, unit).toFixed(2)} unit={unit} />
+          <StatTile label={t('Pace')} value={formatPace(run.status === 'running' ? currentPace(run.points, 30, unitM) : null)} unit={`/${unit}`} />
+          <StatTile label={t('Avg pace')} value={formatPace(pace(secs, run.distance, unitM))} unit={`/${unit}`} />
         </Row>
         <Row gap={spacing.md}>
           <Button
-            title={run.status === 'running' ? 'Pause' : 'Resume'}
+            title={run.status === 'running' ? t('Pause') : t('Resume')}
             icon={run.status === 'running' ? 'pause' : 'play'}
             large
             variant={run.status === 'running' ? 'secondary' : 'primary'}
             style={{ flex: 1 }}
             onPress={togglePause}
           />
-          <Button title="Stop" icon="stop" large variant="danger" style={{ flex: 1 }} onPress={() => setStopSheet(true)} />
+          <Button title={t('Stop')} icon="stop" large variant="danger" style={{ flex: 1 }} onPress={() => setStopSheet(true)} />
         </Row>
         <Row style={{ justifyContent: 'space-between' }}>
           <Text size="sm" color="textSecondary">
-            Keep screen on
+            {t('Keep screen on')}
           </Text>
           <Switch value={keepAwake} onValueChange={(v) => setSettings({ keepAwakeOnRun: v })} trackColor={{ true: c.accent, false: c.surfaceRaised }} thumbColor={c.white} />
         </Row>
@@ -156,16 +157,16 @@ export default function ActiveRun() {
         </Text>
       </View>
       <Sheet visible={stopSheet} onClose={() => setStopSheet(false)} title={`Finish ${run.activity}?`}>
-        <ListItem icon="check-circle" title="Finish & save" onPress={() => void finish(true)} />
+        <ListItem icon="check-circle" title={t('Finish & save')} onPress={() => void finish(true)} />
         <ListItem
           icon="trash"
           danger
-          title="Discard"
+          title={t('Discard')}
           onPress={async () => {
-            if (await confirm('Discard this activity?', 'The recorded route will be lost.', 'Discard')) void finish(false);
+            if (await confirm(t('Discard this activity?'), t('The recorded route will be lost.'), t('Discard'))) void finish(false);
           }}
         />
-        <ListItem icon="x" title="Keep going" onPress={() => setStopSheet(false)} chevron={false} />
+        <ListItem icon="x" title={t('Keep going')} onPress={() => setStopSheet(false)} chevron={false} />
       </Sheet>
     </View>
   );

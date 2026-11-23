@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { t } from '@/lib/i18n';
 
 const CHANNEL = 'rest-timer';
 let notifId: string | null = null;
@@ -17,7 +18,7 @@ export function setupNotifications() {
     });
     if (Platform.OS === 'android') {
       void Notifications.setNotificationChannelAsync(CHANNEL, {
-        name: 'Rest timer',
+        name: t('Rest timer'),
         importance: Notifications.AndroidImportance.HIGH,
         vibrationPattern: [0, 400, 200, 400],
         sound: 'default',
@@ -46,8 +47,8 @@ export async function scheduleRestDone(seconds: number, exerciseName?: string) {
   try {
     notifId = await Notifications.scheduleNotificationAsync({
       content: {
-        title: 'Rest finished',
-        body: exerciseName ? `Time for your next set of ${exerciseName}.` : 'Time for your next set.',
+        title: t('Rest finished'),
+        body: exerciseName ? `Time for your next set of ${exerciseName}.` : t('Time for your next set.'),
         sound: 'default',
         vibrate: [0, 400, 200, 400],
       },

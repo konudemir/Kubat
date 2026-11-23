@@ -12,6 +12,7 @@ import { useSettings } from '@/lib/settings';
 import { trimNumber, weightToDisplay } from '@/lib/units';
 import { spacing } from '@/theme';
 import { bodyStats } from '../logic/aggregate';
+import { t } from '@/lib/i18n';
 
 /** Progress → Body: weight trend with 7-day average and start/current/change. */
 export function BodySection({ start, end }: { start: string; end: string }) {
@@ -30,7 +31,7 @@ export function BodySection({ start, end }: { start: string; end: string }) {
     return (
       <View style={{ gap: spacing.lg }}>
         <Card>
-          <EmptyState icon="weight" title="No weigh-ins yet" message="Log your weight a few times a week to see your trend." action="Log weight" onAction={() => router.push('/diet/weight')} />
+          <EmptyState icon="weight" title={t('No weigh-ins yet')} message={t('Log your weight a few times a week to see your trend.')} action={t('Log weight')} onAction={() => router.push('/diet/weight')} />
         </Card>
         <MeasurementsChart start={start} end={end} />
       </View>
@@ -40,16 +41,16 @@ export function BodySection({ start, end }: { start: string; end: string }) {
     <View style={{ gap: spacing.lg }}>
       <Card style={{ gap: spacing.md }}>
         <View>
-          <Label>Current weight</Label>
+          <Label>{t('Current weight')}</Label>
           <Num value={stats ? w(stats.current) : '—'} unit={stats ? unit : undefined} size="xl" />
         </View>
         <View style={{ flexDirection: 'row', gap: spacing.lg }}>
-          <MetricTile label="Start of range" value={stats ? w(stats.start) : '—'} unit={stats ? unit : undefined} />
-          <MetricTile label="Change" value={stats ? `${stats.change > 0 ? '+' : ''}${w(stats.change)}` : '—'} unit={stats ? unit : undefined} />
+          <MetricTile label={t('Start of range')} value={stats ? w(stats.start) : '—'} unit={stats ? unit : undefined} />
+          <MetricTile label={t('Change')} value={stats ? `${stats.change > 0 ? '+' : ''}${w(stats.change)}` : '—'} unit={stats ? unit : undefined} />
         </View>
       </Card>
       <Card style={{ gap: spacing.md }}>
-        <Text weight="semibold">Weight trend</Text>
+        <Text weight="semibold">{t('Weight trend')}</Text>
         <LineChart
           markers={creatineMarker}
           height={200}
@@ -61,10 +62,10 @@ export function BodySection({ start, end }: { start: string; end: string }) {
           formatY={(v) => trimNumber(v, 1)}
           formatX={(x) => formatShortDate(new Date(x))}
           formatTooltip={(p) => `${trimNumber(p.y, 1)} ${unit} · ${formatShortDate(new Date(p.x))}`}
-          emptyText="Log at least two weigh-ins in this range"
+          emptyText={t('Log at least two weigh-ins in this range')}
         />
-        <Legend items={[{ label: 'Weigh-ins', color: 'textMuted' }, { label: '7-day average', color: 'text' }]} />
-        <Button title="Log weight" icon="plus" variant="secondary" small onPress={() => router.push('/diet/weight')} />
+        <Legend items={[{ label: t('Weigh-ins'), color: 'textMuted' }, { label: '7-day average', color: 'text' }]} />
+        <Button title={t('Log weight')} icon="plus" variant="secondary" small onPress={() => router.push('/diet/weight')} />
       </Card>
       <MeasurementsChart start={start} end={end} />
     </View>

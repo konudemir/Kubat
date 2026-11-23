@@ -15,6 +15,7 @@ import { formatDuration } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
 import { icon, spacing, useTheme } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /**
  * A saved workout (template): name, summary, every exercise with its sets,
@@ -30,7 +31,7 @@ export default function RoutinePage() {
   const templates = useTemplates();
   const rowsQ = useTemplateExercises();
   const workouts = useWorkouts();
-  const tpl = templates.data?.find((t) => t.id === id);
+  const tpl = templates.data?.find((tv) => tv.id === id);
   const rows = (rowsQ.data ?? []).filter((r) => r.template_id === id);
   const rowsGroups = rows.map((r) => ({ supersetId: r.superset_group }));
 
@@ -44,7 +45,7 @@ export default function RoutinePage() {
   if (!tpl) {
     return (
       <Screen>
-        <EmptyState icon="alert" title="Workout not found" message="It may have been deleted on another device." />
+        <EmptyState icon="alert" title={t('Workout not found')} message={t('It may have been deleted on another device.')} />
       </Screen>
     );
   }
@@ -54,13 +55,13 @@ export default function RoutinePage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: tpl.name, headerRight: () => <IconButton icon="pencil" onPress={edit} label="Edit workout" /> }} />
+      <Stack.Screen options={{ title: tpl.name, headerRight: () => <IconButton icon="pencil" onPress={edit} label={t('Edit workout')} /> }} />
       <Screen
         onRefresh={() => (templates.refetch(), rowsQ.refetch())}
         refreshing={rowsQ.isRefetching}
         footer={
           <View style={{ padding: spacing.lg, backgroundColor: c.bg }}>
-            <Button title="Start Workout" icon="play" large onPress={() => void startWorkout(tpl, rowsQ.data ?? [])} />
+            <Button title={t('Start Workout')} icon="play" large onPress={() => void startWorkout(tpl, rowsQ.data ?? [])} />
           </View>
         }>
         <View style={{ gap: spacing.xs }}>
@@ -80,7 +81,7 @@ export default function RoutinePage() {
 
         {rows.length === 0 ? (
           <Card>
-            <EmptyState compact icon="dumbbell" title="No exercises yet" message="Add exercises to this workout." action="Edit workout" onAction={edit} />
+            <EmptyState compact icon="dumbbell" title={t('No exercises yet')} message={t('Add exercises to this workout.')} action={t('Edit workout')} onAction={edit} />
           </Card>
         ) : (
           rows.map((r, idx) => {
@@ -142,7 +143,7 @@ export default function RoutinePage() {
 
         <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' }}>
           <Button
-            title="Duplicate"
+            title={t('Duplicate')}
             icon="copy"
             variant="ghost"
             small
@@ -152,7 +153,7 @@ export default function RoutinePage() {
             }}
           />
           <Button
-            title={tpl.archived_at ? 'Restore' : 'Archive'}
+            title={tpl.archived_at ? t('Restore') : t('Archive')}
             icon={tpl.archived_at ? 'archive-restore' : 'archive'}
             variant="ghost"
             small
@@ -162,7 +163,7 @@ export default function RoutinePage() {
             }}
           />
           <Button
-            title="Delete"
+            title={t('Delete')}
             icon="trash"
             variant="ghost"
             small

@@ -5,6 +5,7 @@ import type { TemplateExerciseRow, TemplateRow } from '@/lib/db-types';
 import { templateToActive } from './api/mutations';
 import { ensureNotificationPermission } from './logic/restNotifications';
 import { useActiveWorkout } from './state/active';
+import { t } from '@/lib/i18n';
 
 /**
  * Start a workout (empty or from a template) and open it. Asks before
@@ -28,7 +29,7 @@ export async function logPastWorkout(startedAt: Date, durationMinutes: number, t
   const active = useActiveWorkout.getState().workout;
   if (active && !(await confirm('Replace current workout?', `"${active.name}" is still in progress.`, 'Replace'))) return;
   useActiveWorkout.getState().start({
-    name: tpl?.name ?? 'Workout',
+    name: tpl?.name ?? t('Workout'),
     templateId: tpl?.id ?? null,
     exercises: tpl ? templateToActive(rows.filter((r) => r.template_id === tpl.id)) : [],
     startedAt: startedAt.getTime(),

@@ -12,7 +12,7 @@ import { syncReminders } from './sync';
 
 /** Mounted in the tab layout: re-plans reminders when settings or today's logs change and when the app comes back. */
 export function useReminderSync() {
-  const t = useToday();
+  const tv = useToday();
   const weigh = useSettings((s) => s.weighReminder);
   const creatine = useSettings((s) => s.creatineReminder);
   const water = useSettings((s) => s.waterReminder);
@@ -21,7 +21,7 @@ export function useReminderSync() {
   const goals = useGoals();
   const weighIns = useWeighIns();
   const logs = useCreatineLogs();
-  const waterLogs = useWater(t);
+  const waterLogs = useWater(tv);
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -29,8 +29,8 @@ export function useReminderSync() {
     return () => sub.remove();
   }, []);
 
-  const weighedToday = (weighIns.data ?? []).some((w) => w.date === t);
-  const creatineTakenToday = (logs.data ?? []).some((l) => l.date === t);
+  const weighedToday = (weighIns.data ?? []).some((w) => w.date === tv);
+  const creatineTakenToday = (logs.data ?? []).some((l) => l.date === tv);
   const waterMlToday = (waterLogs.data ?? []).reduce((s, w) => s + Number(w.amount_ml), 0);
   const ready = !weighIns.isLoading && !logs.isLoading && !waterLogs.isLoading;
 
@@ -53,5 +53,5 @@ export function useReminderSync() {
       );
     }, 800);
     return () => clearTimeout(timer);
-  }, [ready, weigh, creatine, water, weighedToday, creatineTakenToday, dose, waterMlToday, goals.waterMl, unit, t, tick]);
+  }, [ready, weigh, creatine, water, weighedToday, creatineTakenToday, dose, waterMlToday, goals.waterMl, unit, tv, tick]);
 }

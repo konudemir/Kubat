@@ -19,13 +19,13 @@ export function ToastHost() {
     <View
       pointerEvents="box-none"
       style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + tabBar.inset + tabBar.height + spacing.md + (workout ? tabBar.workoutBar + spacing.sm : 0), alignItems: 'center', gap: spacing.sm }}>
-      {toasts.map((t) => {
-        const tint = t.kind === 'error' ? c.danger : t.kind === 'success' ? c.success : c.bg;
-        const icon = t.kind === 'error' ? 'alert' : t.kind === 'success' ? 'check-circle' : 'info';
+      {toasts.map((tv) => {
+        const tint = tv.kind === 'error' ? c.danger : tv.kind === 'success' ? c.success : c.bg;
+        const icon = tv.kind === 'error' ? 'alert' : tv.kind === 'success' ? 'check-circle' : 'info';
         return (
-          <Animated.View key={t.id} entering={FadeInDown.duration(motion.base)} exiting={FadeOutDown.duration(motion.fast)} layout={LinearTransition.duration(motion.fast)} style={{ maxWidth: '92%' }}>
+          <Animated.View key={tv.id} entering={FadeInDown.duration(motion.base)} exiting={FadeOutDown.duration(motion.fast)} layout={LinearTransition.duration(motion.fast)} style={{ maxWidth: '92%' }}>
             <Pressable
-              onPress={() => dismiss(t.id)}
+              onPress={() => dismiss(tv.id)}
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -35,22 +35,22 @@ export function ToastHost() {
                 minHeight: control.md,
                 paddingVertical: spacing.sm,
                 paddingLeft: spacing.md,
-                paddingRight: t.action ? spacing.xs : spacing.lg,
+                paddingRight: tv.action ? spacing.xs : spacing.lg,
               }}>
               <Icon name={icon} size={iconSize.md} color={tint} />
               <Text size="sm" weight="medium" color="bg" style={{ flexShrink: 1 }}>
-                {t.message}
+                {tv.message}
               </Text>
-              {t.action ? (
+              {tv.action ? (
                 <Pressable
                   onPress={() => {
-                    t.action?.onPress();
-                    dismiss(t.id);
+                    tv.action?.onPress();
+                    dismiss(tv.id);
                   }}
                   hitSlop={8}
                   style={{ paddingHorizontal: spacing.md, paddingVertical: spacing.xs }}>
                   <Text size="sm" weight="bold" color="bg" style={{ textDecorationLine: 'underline' }}>
-                    {t.action.label}
+                    {tv.action.label}
                   </Text>
                 </Pressable>
               ) : null}

@@ -10,7 +10,8 @@ import { control, icon, motion, spacing, useTheme } from '@/theme';
 import { deleteMeal, restoreMeal } from '../api/mutations';
 import { sumMacros } from '../logic/totals';
 import { isFresh, useJustLogged } from '../state/justLogged';
-import { SLOT_LABEL, type MealSlot } from '../types';
+import { slotLabel, type MealSlot } from '../types';
+import { t } from '@/lib/i18n';
 
 /**
  * One meal of the day: "Breakfast · 520 kcal  +", then its entries as plain
@@ -38,14 +39,14 @@ export function MealSlotSection({
     <Card padded={false} animateLayout>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingLeft: spacing.lg, paddingRight: spacing.xs, minHeight: control.lg }}>
         <Text weight="semibold" style={{ flex: 1 }}>
-          {SLOT_LABEL[slot]}
+          {slotLabel(slot)}
         </Text>
         {entries.length ? (
           <Text size="sm" color="textSecondary">
             {groupNumber(total.calories)} kcal
           </Text>
         ) : null}
-        <IconButton icon="plus" color="accent" onPress={onAdd} label={`Add to ${SLOT_LABEL[slot]}`} />
+        <IconButton icon="plus" color="accent" onPress={onAdd} label={t('Add to {slot}', { slot: slotLabel(slot) })} />
       </View>
       {entries.map((e) => (
         <Animated.View key={e.id} exiting={FadeOut.duration(motion.fast)} layout={LinearTransition.duration(motion.base)}>
@@ -56,7 +57,7 @@ export function MealSlotSection({
             onDelete={() => {
               const mine = items.filter((i) => i.meal_entry_id === e.id);
               deleteMeal(e, items);
-              toast.info(`Deleted ${e.title || 'meal'}`, { label: 'Undo', onPress: () => restoreMeal(e, mine) });
+              toast.info(`Deleted ${e.title || 'meal'}`, { label: t('Undo'), onPress: () => restoreMeal(e, mine) });
             }}>
             <EntryRow entry={e} items={items.filter((i) => i.meal_entry_id === e.id)} onPress={() => onOpenEntry(e)} onLongPress={() => onEntryActions(e)} />
           </SwipeToDelete>
@@ -68,7 +69,7 @@ export function MealSlotSection({
 
 function EntryRow({ entry, items, onPress, onLongPress }: { entry: MealEntryRow; items: MealEntryItemRow[]; onPress: () => void; onLongPress: () => void }) {
   const { c } = useTheme();
-  const t = sumMacros(items.map((i) => ({ ...i })));
+  const tv = sumMacros(items.map((i) => ({ ...i })));
   // A just-logged meal briefly highlights so you can see where it landed.
   const fresh = useJustLogged((s) => isFresh(entry.id, s));
   const flash = useSharedValue(fresh ? 1 : 0);
@@ -83,22 +84,22 @@ function EntryRow({ entry, items, onPress, onLongPress }: { entry: MealEntryRow;
         onPress={onPress}
         onLongPress={onLongPress}
         accessibilityRole="button"
-        accessibilityHint="Long-press for more actions"
+        accessibilityHint={t('Long-press for more actions')}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: control.lg, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, opacity: pressed ? motion.pressedOpacity : 1 })}>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
             {entry.is_favorite ? <Icon name="star" size={icon.sm - 2} tone="textSecondary" /> : null}
             <Text weight="medium" numberOfLines={2} style={{ flexShrink: 1 }}>
-              {entry.title || 'Meal'}
+              {entry.title || t('Meal')}
             </Text>
           </View>
           <Text size="xs" color="textSecondary" numberOfLines={1}>
-            P {Math.round(t.protein_g)} · C {Math.round(t.carbs_g)} · F {Math.round(t.fat_g)}
+            {t('P')} {Math.round(tv.protein_g)} · {t('C')} {Math.round(tv.carbs_g)} · {t('F')} {Math.round(tv.fat_g)}
             {entry.note ? ` · ${entry.note}` : ''}
           </Text>
         </View>
         <Text weight="semibold">
-          {groupNumber(t.calories)}
+          {groupNumber(tv.calories)}
           <Text size="xs" color="textSecondary">
             {' kcal'}
           </Text>

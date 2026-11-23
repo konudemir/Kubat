@@ -5,10 +5,11 @@ import { View } from 'react-native';
 import { Button, Card, IconButton, MetricTile, MonthGrid, Screen, Text } from '@/components';
 import { monthBounds, shiftMonth } from '@/features/calendar/logic/calendar';
 import { markerDots, useCalendarData } from '@/features/calendar/useCalendarData';
-import { monthName, today } from '@/lib/dates';
+import { monthNameLong, today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { trimNumber, weightToDisplay } from '@/lib/units';
 import { radius, spacing, useTheme, type ColorTokens } from '@/theme';
+import { t } from '@/lib/i18n';
 
 function LegendDot({ color, label }: { color: keyof ColorTokens; label: string }) {
   const { c } = useTheme();
@@ -36,29 +37,29 @@ export default function CalendarScreen() {
     <>
       <Stack.Screen
         options={{
-          title: 'Calendar',
-          headerRight: () => (isCurrent ? null : <Button title="Today" small variant="secondary" onPress={() => setYm({ y: now.getFullYear(), m: now.getMonth() })} />),
+          title: t('Calendar'),
+          headerRight: () => (isCurrent ? null : <Button title={t('Today')} small variant="secondary" onPress={() => setYm({ y: now.getFullYear(), m: now.getMonth() })} />),
         }}
       />
       <Screen>
         <View style={{ flexDirection: 'row', gap: spacing.md }}>
-          <MetricTile label="Workouts" value={String(summary.workouts)} />
-          <MetricTile label="On target" value={`${summary.daysOnTarget}/${summary.loggedDays}`} sub="kcal days" />
-          <MetricTile label="Weight" value={wc === null ? '—' : `${wc > 0 ? '+' : ''}${trimNumber(weightToDisplay(wc, unit), 1)}`} unit={wc === null ? undefined : unit} />
+          <MetricTile label={t('Workouts')} value={String(summary.workouts)} />
+          <MetricTile label={t('On target')} value={`${summary.daysOnTarget}/${summary.loggedDays}`} sub={t('kcal days')} />
+          <MetricTile label={t('Weight')} value={wc === null ? '—' : `${wc > 0 ? '+' : ''}${trimNumber(weightToDisplay(wc, unit), 1)}`} unit={wc === null ? undefined : unit} />
         </View>
         <Card style={{ gap: spacing.md }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <IconButton icon="chevron-left" onPress={() => shift(-1)} label="Previous month" />
+            <IconButton icon="chevron-left" onPress={() => shift(-1)} label={t('Previous month')} />
             <Text size="lg" weight="bold" align="center" style={{ flex: 1 }}>
-              {monthName(ym.m)} {ym.y}
+              {monthNameLong(ym.m)} {ym.y}
             </Text>
-            <IconButton icon="chevron-right" onPress={() => shift(1)} label="Next month" />
+            <IconButton icon="chevron-right" onPress={() => shift(1)} label={t('Next month')} />
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.md }}>
-            <LegendDot color="workouts" label="Workout" />
-            <LegendDot color="success" label="On target" />
-            <LegendDot color="warning" label="Over/under" />
-            <LegendDot color="textSecondary" label="Weigh-in / body" />
+            <LegendDot color="workouts" label={t('Workout')} />
+            <LegendDot color="success" label={t('On target')} />
+            <LegendDot color="warning" label={t('Over/under')} />
+            <LegendDot color="textSecondary" label={t('Weigh-in / body')} />
           </View>
           <MonthGrid
             year={ym.y}
@@ -70,7 +71,7 @@ export default function CalendarScreen() {
             onSelect={(d) => router.push({ pathname: '/day/[date]', params: { date: d } })}
           />
           <Text size="xs" color="textMuted" align="center">
-            Tap a day to see or log anything · swipe to change month
+            {t('Tap a day to see or log anything · swipe to change month')}
           </Text>
         </Card>
       </Screen>

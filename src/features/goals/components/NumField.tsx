@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { Input, Text } from '@/components';
 import { groupNumber, parseDecimal, trimNumber } from '@/lib/units';
 import { spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /**
  * Numeric goal field: commits on blur / submit. Under it: an optional note
@@ -48,7 +49,7 @@ export function NumField({
       ) : null}
       {recommended !== undefined ? (
         <Text size="xs" color={differs ? 'textSecondary' : 'success'} numberOfLines={2}>
-          {differs ? 'Recommended ' : 'Recommended'}
+          {differs ? t('Recommended ') : t('Recommended')}
           {differs ? (
             <>
               <Text size="xs" weight="semibold" color="textSecondary">

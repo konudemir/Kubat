@@ -4,6 +4,7 @@
  * upserts the same rows instead of creating duplicates.
  */
 import type { TemplateSet } from '../types';
+import { t } from '@/lib/i18n';
 
 export type StarterExercise = { exerciseId: string; name: string; sets: number; reps: number; restSeconds: number };
 export type StarterTemplate = { key: 'push' | 'pull' | 'legs'; name: string; notes: string; exercises: StarterExercise[] };
@@ -13,8 +14,8 @@ const ex = (exerciseId: string, name: string, sets: number, reps: number, restSe
 export const STARTER_TEMPLATES: StarterTemplate[] = [
   {
     key: 'push',
-    name: 'Push',
-    notes: 'Chest, shoulders, triceps',
+    get name() { return t('Push'); },
+    get notes() { return t('Chest, shoulders, triceps'); },
     exercises: [
       ex('Barbell_Bench_Press_-_Medium_Grip', 'Bench Press (Barbell)', 4, 8, 150),
       ex('Incline_Dumbbell_Press', 'Incline Dumbbell Press', 3, 10, 120),
@@ -26,8 +27,8 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
   },
   {
     key: 'pull',
-    name: 'Pull',
-    notes: 'Back, rear delts, biceps',
+    get name() { return t('Pull'); },
+    get notes() { return t('Back, rear delts, biceps'); },
     exercises: [
       ex('Pullups', 'Pull-Up', 4, 8, 120),
       ex('Bent_Over_Barbell_Row', 'Bent Over Row (Barbell)', 4, 8, 120),
@@ -39,8 +40,8 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
   },
   {
     key: 'legs',
-    name: 'Legs',
-    notes: 'Quads, hamstrings, glutes, calves',
+    get name() { return t('Legs'); },
+    get notes() { return t('Quads, hamstrings, glutes, calves'); },
     exercises: [
       ex('Barbell_Squat', 'Squat (Barbell)', 4, 6, 180),
       ex('Romanian_Deadlift', 'Romanian Deadlift', 3, 8, 150),
@@ -78,7 +79,7 @@ export function stableUuid(seed: string): string {
 
 /** Templates (and their exercises) the user is missing: skip any whose id exists or whose name is already used. */
 export function missingStarters(existing: readonly { id: string; name: string }[], userId: string): StarterTemplate[] {
-  const ids = new Set(existing.map((t) => t.id));
-  const names = new Set(existing.map((t) => t.name.trim().toLowerCase()));
-  return STARTER_TEMPLATES.filter((t) => !ids.has(stableUuid(`${userId}:tpl:${t.key}`)) && !names.has(t.name.toLowerCase()) && !names.has(`${t.name.toLowerCase()} day`));
+  const ids = new Set(existing.map((tv) => tv.id));
+  const names = new Set(existing.map((tv) => tv.name.trim().toLowerCase()));
+  return STARTER_TEMPLATES.filter((tv) => !ids.has(stableUuid(`${userId}:tpl:${tv.key}`)) && !names.has(tv.name.toLowerCase()) && !names.has(`${tv.name.toLowerCase()} day`));
 }

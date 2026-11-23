@@ -6,6 +6,7 @@ import { icon, motion, spacing, useTheme } from '@/theme';
 import type { TemplateDraftExercise } from '../api/mutations';
 import { columnsFor, distanceFromText, distanceText, durationEditText, formatClock, parseDuration, timeInputUnit } from '../logic/tracking';
 import type { SetType, TemplateSet, Tracking } from '../types';
+import { t } from '@/lib/i18n';
 
 const NEXT_TYPE: Record<SetType, SetType> = { normal: 'warmup', warmup: 'drop', drop: 'failure', failure: 'normal' };
 const TAG: Record<SetType, string> = { normal: '', warmup: 'W', drop: 'D', failure: 'F' };
@@ -54,9 +55,9 @@ export function TemplateExerciseEditor({
         <Text weight="bold" style={{ flex: 1 }} numberOfLines={2}>
           {ex.name}
         </Text>
-        <IconButton icon="arrow-up" size={icon.sm} label="Move up" onPress={() => onMove(-1)} />
-        <IconButton icon="arrow-down" size={icon.sm} label="Move down" onPress={() => onMove(1)} />
-        <IconButton icon="trash" color="danger" size={icon.sm} label="Remove exercise" onPress={onRemove} />
+        <IconButton icon="arrow-up" size={icon.sm} label={t('Move up')} onPress={() => onMove(-1)} />
+        <IconButton icon="arrow-down" size={icon.sm} label={t('Move down')} onPress={() => onMove(1)} />
+        <IconButton icon="trash" color="danger" size={icon.sm} label={t('Remove exercise')} onPress={onRemove} />
       </View>
       {ex.sets.map((s, i) => {
         const type = s.type ?? 'normal';
@@ -77,8 +78,8 @@ export function TemplateExerciseEditor({
                 width={80}
                 value={distanceText(s.distance_m, units.distance)}
                 placeholder={units.distance}
-                onChangeText={(t) => {
-                  const n = parseDecimal(t);
+                onChangeText={(tv) => {
+                  const n = parseDecimal(tv);
                   setAt(i, { distance_m: n === null ? null : distanceFromText(n, units.distance) });
                 }}
               />
@@ -87,8 +88,8 @@ export function TemplateExerciseEditor({
                 width={80}
                 value={s.weight_kg === null || s.weight_kg === undefined ? '' : trimNumber(weightToDisplay(s.weight_kg, units.weight), 2)}
                 placeholder={cols.left === 'added' ? `+${units.weight}` : units.weight}
-                onChangeText={(t) => {
-                  const n = parseDecimal(t);
+                onChangeText={(tv) => {
+                  const n = parseDecimal(tv);
                   setAt(i, { weight_kg: n === null ? null : weightFromDisplay(n, units.weight) });
                 }}
               />
@@ -100,33 +101,33 @@ export function TemplateExerciseEditor({
                 value={durationEditText(s.duration_seconds, plain)}
                 display={formatClock(s.duration_seconds)}
                 placeholder={plain}
-                onChangeText={(t) => setAt(i, { duration_seconds: parseDuration(t, plain) })}
+                onChangeText={(tv) => setAt(i, { duration_seconds: parseDuration(tv, plain) })}
               />
             ) : (
               <NumberCell
                 value={s.reps === null ? '' : String(s.reps)}
-                placeholder="reps"
+                placeholder={t('reps')}
                 decimal={false}
-                onChangeText={(t) => {
-                  const n = parseInt(t, 10);
+                onChangeText={(tv) => {
+                  const n = parseInt(tv, 10);
                   setAt(i, { reps: Number.isFinite(n) ? n : null });
                 }}
               />
             )}
             <View style={{ flex: 1 }} />
-            <IconButton icon="minus-circle" size={icon.md} color="textSecondary" label="Remove set" onPress={() => onChange((x) => ({ ...x, sets: x.sets.filter((_, j) => j !== i) }))} />
+            <IconButton icon="minus-circle" size={icon.md} color="textSecondary" label={t('Remove set')} onPress={() => onChange((x) => ({ ...x, sets: x.sets.filter((_, j) => j !== i) }))} />
           </View>
         );
       })}
       <Button
-        title="Add set"
+        title={t('Add set')}
         icon="plus"
         variant="secondary"
         small
         onPress={() => onChange((x) => ({ ...x, sets: [...x.sets, { ...(x.sets[x.sets.length - 1] ?? { reps: 8, weight_kg: null }), type: 'normal' }] }))}
       />
       <Text size="xs" color="textMuted">
-        Tap a set number for warm-up (W), drop set (D) or failure (F)
+        {t('Tap a set number for warm-up (W), drop set (D) or failure (F)')}
       </Text>
       {canLinkNext ? (
         <Pressable
@@ -135,7 +136,7 @@ export function TemplateExerciseEditor({
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, opacity: pressed ? motion.pressedOpacity : 1 })}>
           <Icon name={linkedWithNext ? 'unlink' : 'link'} size={icon.sm} tone={linkedWithNext ? 'workouts' : 'textSecondary'} />
           <Text size="sm" weight="medium" color={linkedWithNext ? 'workouts' : 'textSecondary'}>
-            {linkedWithNext ? 'Unlink from the next exercise' : 'Superset with the next exercise'}
+            {linkedWithNext ? t('Unlink from the next exercise') : t('Superset with the next exercise')}
           </Text>
         </Pressable>
       ) : null}

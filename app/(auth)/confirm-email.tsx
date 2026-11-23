@@ -6,6 +6,7 @@ import { Button, Input, Text } from '@/components';
 import { authMessage, isValidEmail, resendSignupCode, verifySignupCode } from '@/features/auth/api';
 import { AuthShell } from '@/features/auth/AuthShell';
 import { spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /**
  * Confirm a new account with the 6-digit code from the e-mail (email confirmation is ON).
@@ -21,8 +22,8 @@ export default function ConfirmEmail() {
   const [info, setInfo] = useState<string | null>(null);
 
   const confirm = async () => {
-    if (!isValidEmail(email)) return setError('Enter a valid email.');
-    if (code.trim().length < 6) return setError('Enter the code from the email.');
+    if (!isValidEmail(email)) return setError(t('Enter a valid email.'));
+    if (code.trim().length < 6) return setError(t('Enter the code from the email.'));
     setBusy(true);
     setError(null);
     try {
@@ -35,7 +36,7 @@ export default function ConfirmEmail() {
   };
 
   const resend = async () => {
-    if (!isValidEmail(email)) return setError('Enter a valid email.');
+    if (!isValidEmail(email)) return setError(t('Enter a valid email.'));
     setError(null);
     try {
       await resendSignupCode(email);
@@ -46,16 +47,16 @@ export default function ConfirmEmail() {
   };
 
   return (
-    <AuthShell title="Confirm your email" subtitle="Enter the 6-digit code we emailed you to finish creating your account.">
-      <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-      <Input label="Code from email" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={10} autoComplete="one-time-code" onSubmitEditing={confirm} />
+    <AuthShell title={t('Confirm your email')} subtitle={t('Enter the 6-digit code we emailed you to finish creating your account.')}>
+      <Input label={t('Email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+      <Input label={t('Code from email')} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={10} autoComplete="one-time-code" onSubmitEditing={confirm} />
       {error ? <Text color="danger">{error}</Text> : null}
       {info ? <Text color="success">{info}</Text> : null}
-      <Button title="Confirm" onPress={confirm} loading={busy} large />
+      <Button title={t('Confirm')} onPress={confirm} loading={busy} large />
       <View style={{ alignItems: 'center', gap: spacing.md, marginTop: spacing.sm }}>
-        <Button title="Send a new code" variant="ghost" onPress={() => void resend()} />
+        <Button title={t('Send a new code')} variant="ghost" onPress={() => void resend()} />
         <Link href="/sign-in">
-          <Text color="accent">Back to sign in</Text>
+          <Text color="accent">{t('Back to sign in')}</Text>
         </Link>
       </View>
     </AuthShell>

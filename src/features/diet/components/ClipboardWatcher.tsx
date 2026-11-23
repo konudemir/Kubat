@@ -9,6 +9,7 @@ import { spacing } from '@/theme';
 import { clipboardMealAnswer } from '../logic/clipboard';
 import { buildMealPrompt } from '../logic/prompt';
 import { useMealDraft } from '../state/draft';
+import { t } from '@/lib/i18n';
 
 /** Only look at the clipboard this long after the prompt was copied. */
 const WINDOW_MS = 30 * 60 * 1000;
@@ -82,15 +83,14 @@ export function ClipboardWatcher({ onAnswer }: { onAnswer: (text: string) => voi
   };
 
   return (
-    <Sheet visible={asking && access === 'ask'} onClose={() => answer('later')} title="Read clipboard for AI answers?">
+    <Sheet visible={asking && access === 'ask'} onClose={() => answer('later')} title={t('Read clipboard for AI answers?')}>
       <Text color="textSecondary">
-        When you come back from the AI chat, Kubat can pick up its answer from your clipboard and open the review screen. Nothing is saved until you
-        confirm. You can change this in Profile → Preferences.
+        {t('When you come back from the AI chat, Kubat can pick up its answer from your clipboard and open the review screen. Nothing is saved until you confirm. You can change this in Profile → Preferences.')}
       </Text>
       <View style={{ gap: spacing.sm }}>
-        <Button title="Allow" onPress={() => answer('allow')} large />
-        <Button title="Not now" variant="secondary" onPress={() => answer('later')} />
-        <Button title="Never" variant="ghost" onPress={() => answer('never')} />
+        <Button title={t('Allow')} onPress={() => answer('allow')} large />
+        <Button title={t('Not now')} variant="secondary" onPress={() => answer('later')} />
+        <Button title={t('Never')} variant="ghost" onPress={() => answer('never')} />
       </View>
     </Sheet>
   );

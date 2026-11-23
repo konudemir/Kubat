@@ -67,7 +67,7 @@ async function doFlush() {
   }
   if (touched.size) {
     useQueue.getState().setLastSync(Date.now());
-    for (const t of touched) void queryClient.invalidateQueries({ queryKey: [t] });
+    for (const tv of touched) void queryClient.invalidateQueries({ queryKey: [tv] });
   }
 }
 

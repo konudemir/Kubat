@@ -6,6 +6,7 @@ import { useStarterTemplates } from '@/features/workouts/useStarterTemplates';
 import { useAutoTargets } from '@/features/tdee/useAutoTargets';
 import { useReminderSync } from '@/features/reminders/useReminderSync';
 import { PartialDaysHost } from '@/features/diet/components/PartialDaysSheet';
+import { t as tr } from '@/lib/i18n';
 import { useTheme } from '@/theme';
 
 export const unstable_settings = { initialRouteName: 'today' };
@@ -26,8 +27,8 @@ export default function TabLayout() {
         sceneStyle: { backgroundColor: c.bg },
         animation: 'fade',
       }}>
-      {TAB_ITEMS.map((t) => (
-        <Tabs.Screen key={t.name} name={t.name} options={{ title: t.title }} />
+      {TAB_ITEMS.map((tv) => (
+        <Tabs.Screen key={tv.name} name={tv.name} options={{ title: tr(tv.title) }} />
       ))}
     </Tabs>
     <PartialDaysHost />

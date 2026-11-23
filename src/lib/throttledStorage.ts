@@ -24,15 +24,15 @@ export function throttledStorage(ms: number) {
       if (!timers.has(name)) timers.set(name, setTimeout(() => void write(name), ms));
     },
     removeItem: async (name) => {
-      const t = timers.get(name);
-      if (t) clearTimeout(t);
+      const tv = timers.get(name);
+      if (tv) clearTimeout(tv);
       timers.delete(name);
       pending.delete(name);
       await AsyncStorage.removeItem(name);
     },
     flush: async () => {
-      for (const [name, t] of timers) {
-        clearTimeout(t);
+      for (const [name, tv] of timers) {
+        clearTimeout(tv);
         await write(name);
       }
     },

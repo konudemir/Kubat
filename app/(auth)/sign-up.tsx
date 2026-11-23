@@ -12,6 +12,7 @@ import { checkBirthYear, CURRENT_VERSIONS, signupMetadata, type ConsentType } fr
 import { useSettings } from '@/lib/settings';
 import { BUILD_LABEL } from '@/lib/version';
 import { spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /**
  * Sign-up with the legal mechanics: year of birth (18+, only the year is kept) and
@@ -29,12 +30,12 @@ export default function SignUp() {
   const [checked, setChecked] = useState<Partial<Record<ConsentType, boolean>>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const toggle = (t: ConsentType) => setChecked((c) => ({ ...c, [t]: !c[t] }));
+  const toggle = (tv: ConsentType) => setChecked((c) => ({ ...c, [tv]: !c[tv] }));
   const year = checkBirthYear(birthYear);
   const requiredGiven = !!checked.terms && !!checked.health_consent;
 
   const submit = async () => {
-    if (!isValidEmail(email)) return setError('Enter a valid email.');
+    if (!isValidEmail(email)) return setError(t('Enter a valid email.'));
     const pwError = passwordError(password);
     if (pwError) return setError(pwError);
     if (password !== password2) return setError("Passwords don't match.");
@@ -43,7 +44,7 @@ export default function SignUp() {
     setBusy(true);
     setError(null);
     try {
-      const given = (['terms', 'privacy', 'health_consent'] as const).filter((t) => checked[t]);
+      const given = (['terms', 'privacy', 'health_consent'] as const).filter((tv) => checked[tv]);
       const signedIn = await signUp(email, password, signupMetadata(year.year, given, lang, BUILD_LABEL));
       // The Privacy Notice was offered here; don't show it again as "updated".
       useSettings.getState().set({ privacyNoticeSeen: CURRENT_VERSIONS.privacy });
@@ -58,14 +59,14 @@ export default function SignUp() {
   };
 
   return (
-    <AuthShell title="Create account" subtitle="Your workouts, meals and progress, synced to your account.">
-      <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
-      <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" />
+    <AuthShell title={t('Create account')} subtitle={t('Your workouts, meals and progress, synced to your account.')}>
+      <Input label={t('Email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
+      <Input label={t('Password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" />
       <Text size="sm" color="textSecondary">
         {passwordHint(password)}
       </Text>
-      <Input label="Confirm password" value={password2} onChangeText={setPassword2} secureTextEntry />
-      <Input label={lt(lang, 'birthYear')} value={birthYear} onChangeText={(t) => setBirthYear(t.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" maxLength={4} placeholder="1990" />
+      <Input label={t('Confirm password')} value={password2} onChangeText={setPassword2} secureTextEntry />
+      <Input label={lt(lang, 'birthYear')} value={birthYear} onChangeText={(tv) => setBirthYear(tv.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" maxLength={4} placeholder="1990" />
       <Text size="sm" color={birthYear.length === 4 && !year.ok && year.reason === 'under18' ? 'danger' : 'textSecondary'}>
         {birthYear.length === 4 && !year.ok && year.reason === 'under18' ? lt(lang, 'under18') : lt(lang, 'birthYearHint')}
       </Text>
@@ -75,11 +76,11 @@ export default function SignUp() {
         <ConsentCheck lang={lang} doc="health_consent" required checked={!!checked.health_consent} onToggle={() => toggle('health_consent')} label={lt(lang, 'checkHealth')} />
       </Card>
       {error ? <Text color="danger">{error}</Text> : null}
-      <Button title="Sign up" onPress={submit} loading={busy} disabled={!requiredGiven || !year.ok} large />
+      <Button title={t('Sign up')} onPress={submit} loading={busy} disabled={!requiredGiven || !year.ok} large />
       <View style={{ alignItems: 'center', marginTop: spacing.sm }}>
         <Link href="/sign-in">
           <Text color="textSecondary">
-            Have an account? <Text color="accent" weight="semibold">Sign in</Text>
+            Have an account? <Text color="accent" weight="semibold">{t('Sign in')}</Text>
           </Text>
         </Link>
       </View>

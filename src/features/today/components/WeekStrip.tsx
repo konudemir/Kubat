@@ -1,11 +1,10 @@
 import { View } from 'react-native';
 
 import { PressableScale, Text } from '@/components';
-import { fromDay, today } from '@/lib/dates';
+import { fromDay, today, weekdayInitials } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { radius, spacing, useTheme } from '@/theme';
 
-const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const DOT = spacing.xs + 1;
 
 /**
@@ -14,13 +13,13 @@ const DOT = spacing.xs + 1;
  */
 export function WeekStrip({ days, selected, logged, onSelect, onLongPress }: { days: string[]; selected: string; logged: ReadonlySet<string>; onSelect: (d: string) => void; onLongPress?: (d: string) => void }) {
   const { c } = useTheme();
-  const t = today();
+  const tv = today();
   return (
     <View style={{ flexDirection: 'row', gap: spacing.xs }}>
       {days.map((d, i) => {
         const sel = d === selected;
-        const isToday = d === t;
-        const future = d > t;
+        const isToday = d === tv;
+        const future = d > tv;
         return (
           <PressableScale
             key={d}
@@ -41,7 +40,7 @@ export function WeekStrip({ days, selected, logged, onSelect, onLongPress }: { d
             }
             style={{ flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: radius.md, backgroundColor: sel ? c.text : c.transparent, gap: spacing.xs }}>
             <Text size="xs" weight="medium" color={sel ? 'bg' : 'textMuted'}>
-              {DOW[i]}
+              {weekdayInitials()[i]}
             </Text>
             <Text size="md" weight={isToday || sel ? 'bold' : 'medium'} color={sel ? 'bg' : future ? 'textMuted' : 'text'}>
               {fromDay(d).getDate()}

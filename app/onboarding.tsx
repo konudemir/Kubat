@@ -26,6 +26,7 @@ import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/lib/settings';
 import { BUILD_LABEL } from '@/lib/version';
 import { radius, spacing, useTheme } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** One question per screen setup flow (~60 s). Answers persist per step. */
 export default function Onboarding() {
@@ -182,7 +183,7 @@ export default function Onboarding() {
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.bg }}>
         <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
         <View style={{ paddingTop: insets.top + spacing.sm, paddingHorizontal: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: insets.top + 56 }}>
-          <View style={{ width: 44 }}>{idx > 0 ? <IconButton icon="chevron-left" onPress={back} label="Back" /> : null}</View>
+          <View style={{ width: 44 }}>{idx > 0 ? <IconButton icon="chevron-left" onPress={back} label={t('Back')} /> : null}</View>
           <View style={{ flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
             <Animated.View style={[{ height: 6, borderRadius: radius.pill, backgroundColor: c.accent }, bar]} />
           </View>
@@ -208,18 +209,18 @@ export default function Onboarding() {
         <View style={{ paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: insets.bottom + spacing.lg, gap: spacing.sm }}>
           {step === 'plan' ? (
             <>
-              <Button title="Let’s go" large onPress={finish} />
-              <Button title="Adjust" variant="ghost" small onPress={() => setAdjust(true)} />
+              <Button title={t('Let’s go')} large onPress={finish} />
+              <Button title={t('Adjust')} variant="ghost" small onPress={() => setAdjust(true)} />
             </>
           ) : step === 'goal' || step === 'activity' ? (
-            canContinue ? <Button title="Continue" large onPress={next} /> : <View style={{ height: 56 }} />
+            canContinue ? <Button title={t('Continue')} large onPress={next} /> : <View style={{ height: 56 }} />
           ) : (
-            <Button title={step === 'welcome' ? 'Start' : step === 'disclaimer' ? lt(legalLang(), 'disclaimerOk') : 'Continue'} large disabled={!canContinue} onPress={next} />
+            <Button title={step === 'welcome' ? t('Start') : step === 'disclaimer' ? lt(legalLang(), 'disclaimerOk') : t('Continue')} large disabled={!canContinue} onPress={next} />
           )}
         </View>
-        <Sheet visible={adjust} onClose={() => setAdjust(false)} title="Adjust your targets" subtitle="Change anything — your recommended values stay shown">
+        <Sheet visible={adjust} onClose={() => setAdjust(false)} title={t('Adjust your targets')} subtitle={t('Change anything — your recommended values stay shown')}>
           <TargetsSection bare recommended={plan} />
-          <Button title="Done" onPress={() => setAdjust(false)} />
+          <Button title={t('Done')} onPress={() => setAdjust(false)} />
         </Sheet>
       </KeyboardAvoidingView>
     </GestureDetector>

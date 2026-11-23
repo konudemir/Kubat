@@ -11,6 +11,7 @@ import { formatDayLabel, formatShortDate, fromDay } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { lengthToDisplay, lengthUnitFor, trimNumber } from '@/lib/units';
 import { spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** One measurement: latest, change, chart, history (delete clears just this value). */
 export default function MeasurementDetail() {
@@ -20,7 +21,7 @@ export default function MeasurementDetail() {
   const q = useMeasurements();
   const rows = useMemo(() => q.data ?? [], [q.data]);
   const sum = info ? summarize(rows, info.key) : null;
-  if (!info) return <EmptyState icon="help" title="Unknown measurement" />;
+  if (!info) return <EmptyState icon="help" title={t('Unknown measurement')} />;
   const k = info.key as MeasureKey;
   const disp = (v: number) => (info.kind === 'length' ? lengthToDisplay(v, unit) : v);
   const fmt = (v: number, signed = false) => formatMeasure(v, info.kind, unit, signed);
@@ -41,23 +42,23 @@ export default function MeasurementDetail() {
       <Screen onRefresh={() => q.refetch()} refreshing={q.isRefetching}>
         {!sum ? (
           <Card>
-            <EmptyState icon={info.icon} title={`No ${info.label.toLowerCase()} yet`} message="Log it to start tracking the trend." action="Log measurements" onAction={() => router.push('/body/log')} />
+            <EmptyState icon={info.icon} title={`No ${info.label.toLowerCase()} yet`} message={t('Log it to start tracking the trend.')} action={t('Log measurements')} onAction={() => router.push('/body/log')} />
           </Card>
         ) : (
           <>
             <View style={{ flexDirection: 'row', gap: spacing.md }}>
-              <MetricTile label="Latest" value={fmt(sum.latest)} sub={formatDayLabel(sum.latestDate)} />
-              <MetricTile label="Change" value={sum.change === null ? '—' : fmt(sum.change, true)} />
-              <MetricTile label="Overall" value={first && first.date !== sum.latestDate ? fmt(sum.latest - first.value, true) : '—'} />
+              <MetricTile label={t('Latest')} value={fmt(sum.latest)} sub={formatDayLabel(sum.latestDate)} />
+              <MetricTile label={t('Change')} value={sum.change === null ? '—' : fmt(sum.change, true)} />
+              <MetricTile label={t('Overall')} value={first && first.date !== sum.latestDate ? fmt(sum.latest - first.value, true) : '—'} />
             </View>
             <Card style={{ gap: spacing.md }}>
-              <Label>Trend</Label>
+              <Label>{t('Trend')}</Label>
               <LineChart
                 series={[{ points: sum.series.map((p) => ({ x: fromDay(p.date).getTime(), y: disp(p.value) })), color: 'text', dots: true, fill: true, width: 3 }]}
                 formatY={(v) => trimNumber(v, 1)}
                 formatX={(x) => formatShortDate(new Date(x))}
                 formatTooltip={(p) => `${trimNumber(p.y, 1)} ${info.kind === 'length' ? unit : '%'} · ${formatShortDate(new Date(p.x))}`}
-                emptyText="Log it twice to see a trend"
+                emptyText={t('Log it twice to see a trend')}
               />
             </Card>
             <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
@@ -68,13 +69,13 @@ export default function MeasurementDetail() {
                   subtitle={formatDayLabel(p.date)}
                   chevron={false}
                   onPress={() => router.push({ pathname: '/body/log', params: { date: p.date } })}
-                  right={<IconButton icon="trash" color="textSecondary" size={18} onPress={() => void removeValue(p.date)} label="Delete" />}
+                  right={<IconButton icon="trash" color="textSecondary" size={18} onPress={() => void removeValue(p.date)} label={t('Delete')} />}
                 />
               ))}
             </Card>
           </>
         )}
-        <Button title="Log measurements" icon="plus" variant="secondary" onPress={() => router.push('/body/log')} />
+        <Button title={t('Log measurements')} icon="plus" variant="secondary" onPress={() => router.push('/body/log')} />
       </Screen>
     </>
   );

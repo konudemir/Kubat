@@ -18,6 +18,7 @@ import type { MealEntryRow } from '@/lib/db-types';
 import { today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 const isDay = (s?: string) => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
@@ -40,12 +41,12 @@ export default function DayDetail() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Day' }} />
+      <Stack.Screen options={{ title: t('Day') }} />
       <Screen onRefresh={() => (void entries.refetch(), void items.refetch(), void water.refetch())} refreshing={entries.isRefetching}>
         <DateNav day={date} onChange={(d) => router.setParams({ date: d })} />
         <DayWorkouts date={date} />
         <View style={{ gap: spacing.sm }}>
-          <Label>Food</Label>
+          <Label>{t('Food')}</Label>
           {entries.isLoading || items.isLoading ? (
             <SkeletonList rows={2} />
           ) : (

@@ -10,8 +10,9 @@ import { dailyWeights, movingAverage } from '@/features/diet/logic/weight';
 import { addDays, dayRange, dowShort, formatShortDate, fromDay, startOfWeek, today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { useGoals } from '@/features/goals/useGoals';
-import { formatWater, trimNumber, weightToDisplay } from '@/lib/units';
+import { formatWater, groupNumber, trimNumber, weightToDisplay } from '@/lib/units';
 import { spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 export default function WeeklySummary() {
   const settings = useSettings();
@@ -42,7 +43,7 @@ export default function WeeklySummary() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Weekly summary' }} />
+      <Stack.Screen options={{ title: t('Weekly summary') }} />
       <Screen onRefresh={() => (items.refetch(), water.refetch())} refreshing={items.isRefetching}>
         <Row style={{ justifyContent: 'space-between' }}>
           <IconButton icon="chevron-left" onPress={() => setStart(addDays(start, -7))} />
@@ -52,7 +53,7 @@ export default function WeeklySummary() {
           <IconButton icon="chevron-right" onPress={() => setStart(addDays(start, 7))} disabled={start >= startOfWeek(today())} />
         </Row>
         <Card style={{ gap: spacing.md }}>
-          <Label>Calories per day</Label>
+          <Label>{t('Calories per day')}</Label>
           <BarChart
             color="calories"
             bars={days.map((d) => {
@@ -62,26 +63,26 @@ export default function WeeklySummary() {
             target={goals.calories}
           />
           <Text size="xs" color="textMuted">
-            Highlighted bars are within ±{pct}% of your {goals.calories} kcal goal (line).
+            {t('Highlighted bars are within ±{pct}% of your {kcal} kcal goal (line).', { pct, kcal: groupNumber(goals.calories) })}
           </Text>
         </Card>
         <Row gap={spacing.md}>
-          <Stat label="Avg kcal" value={String(summary.avg.calories)} />
-          <Stat label="On target" value={`${summary.daysOnTarget}/${summary.loggedDays || 0}`} />
+          <Stat label={t('Avg kcal')} value={String(summary.avg.calories)} />
+          <Stat label={t('On target')} value={`${summary.daysOnTarget}/${summary.loggedDays || 0}`} />
           <Stat
-            label="Weight"
+            label={t('Weight')}
             value={weightDelta === null ? '—' : `${weightDelta > 0 ? '+' : ''}${trimNumber(weightToDisplay(weightDelta, settings.units.weight), 1)}`}
             unit={weightDelta === null ? '' : settings.units.weight}
           />
         </Row>
         <Card style={{ gap: spacing.md }}>
           <Label>Average macros ({summary.loggedDays} logged days)</Label>
-          <MacroBar label="Protein" value={summary.avg.protein_g} target={goals.protein_g} color="protein" />
-          <MacroBar label="Carbs" value={summary.avg.carbs_g} target={goals.carbs_g} color="carbs" />
-          <MacroBar label="Fat" value={summary.avg.fat_g} target={goals.fat_g} color="fat" />
+          <MacroBar label={t('Protein')} value={summary.avg.protein_g} target={goals.protein_g} color="protein" />
+          <MacroBar label={t('Carbs')} value={summary.avg.carbs_g} target={goals.carbs_g} color="carbs" />
+          <MacroBar label={t('Fat')} value={summary.avg.fat_g} target={goals.fat_g} color="fat" />
         </Card>
         <Card>
-          <Label>Water</Label>
+          <Label>{t('Water')}</Label>
           <Text>Avg {formatWater(waterTotal / waterDays, settings.units.water)} / day</Text>
         </Card>
       </Screen>

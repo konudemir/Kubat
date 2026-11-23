@@ -1,4 +1,5 @@
-/** Date helpers. "Day" strings are local-time ISO dates: 'YYYY-MM-DD'. */
+/** Date helpers. "Day" strings are local-time ISO dates: 'YYYY-MM-DD'. Labels follow the app language. */
+import { currentLang, t } from './i18n';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -41,37 +42,72 @@ export function dayRange(start: string, end: string): string[] {
   return out;
 }
 
-const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const NAMES = {
+  en: {
+    dow: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    monLong: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    dowLong: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  },
+  tr: {
+    dow: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'],
+    mon: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'],
+    monLong: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+    dowLong: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
+  },
+};
+const names = () => NAMES[currentLang()];
+const DOW = { get: (i: number) => names().dow[i] ?? '' };
+const MON = { get: (i: number) => names().mon[i] ?? '' };
 
+/** Short month name ("Nov" / "Kas"). */
 export function monthName(m: number): string {
-  return MON[m] ?? '';
+  return MON.get(m);
 }
+/** Full month name ("November" / "Kasım"). */
+export function monthNameLong(m: number): string {
+  return names().monLong[m] ?? '';
+}
+/** Short weekday, 0 = Sunday ("Mon" / "Pzt"). */
 export function dowShort(d: number): string {
-  return DOW[d] ?? '';
+  return DOW.get(d);
+}
+/** One-letter weekday headers, Monday first ("M T W T F S S" / "P S Ç P C C P"). */
+export function weekdayInitials(): string[] {
+  return currentLang() === 'tr' ? ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+}
+/** Full weekday, 0 = Sunday ("Monday" / "Pazartesi"). */
+export function dowLong(d: number): string {
+  return names().dowLong[d] ?? '';
 }
 
 /** "Today", "Yesterday", "Tomorrow" or "Mon 18 Nov". */
 export function formatDayLabel(day: string, ref: string = today()): string {
   const diff = daysBetween(ref, day);
-  if (diff === 0) return 'Today';
-  if (diff === -1) return 'Yesterday';
-  if (diff === 1) return 'Tomorrow';
+  if (diff === 0) return t('Today');
+  if (diff === -1) return t('Yesterday');
+  if (diff === 1) return t('Tomorrow');
   const d = fromDay(day);
-  const base = `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
+  const base = `${DOW.get(d.getDay())} ${d.getDate()} ${MON.get(d.getMonth())}`;
   return d.getFullYear() === fromDay(ref).getFullYear() ? base : `${base} ${d.getFullYear()}`;
 }
 
 /** "18 Nov" */
 export function formatShortDate(dateOrIso: Date | string): string {
   const d = typeof dateOrIso === 'string' ? new Date(dateOrIso) : dateOrIso;
-  return `${d.getDate()} ${MON[d.getMonth()]}`;
+  return `${d.getDate()} ${MON.get(d.getMonth())}`;
 }
 
 /** "Mon 18 Nov, 07:42" */
 export function formatDateTime(iso: string): string {
   const d = new Date(iso);
-  return `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${DOW.get(d.getDay())} ${d.getDate()} ${MON.get(d.getMonth())}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** "07:42" (24 h, both languages). */
+export function formatTime(dateOrIso: Date | string | number): string {
+  const d = new Date(dateOrIso);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 /** Seconds -> "1:02:03" or "2:03". */
@@ -87,7 +123,7 @@ export function formatDuration(totalSeconds: number): string {
 export function formatDurationShort(totalSeconds: number): string {
   const m = Math.round(totalSeconds / 60);
   const h = Math.floor(m / 60);
-  return h > 0 ? `${h}h ${pad(m % 60)}m` : `${m}m`;
+  return h > 0 ? t('{h}h {m}m', { h, m: pad(m % 60) }) : t('{m}m', { m });
 }
 
 /** 6x7 month grid of day strings (null = outside month), Monday first. */

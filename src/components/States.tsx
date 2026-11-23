@@ -6,6 +6,7 @@ import { control, font, icon as iconSize, leading, radius, spacing, useTheme } f
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { t } from '@/lib/i18n';
 
 /** Empty state: muted icon, one plain line, optional secondary CTA. */
 export function EmptyState({
@@ -92,9 +93,9 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   return (
     <EmptyState
       icon="cloud-off"
-      title="Couldn't load"
+      title={t('Couldn’t load')}
       message={error instanceof Error ? error.message : String(error)}
-      action={onRetry ? 'Retry' : undefined}
+      action={onRetry ? t('Retry') : undefined}
       onAction={onRetry}
     />
   );

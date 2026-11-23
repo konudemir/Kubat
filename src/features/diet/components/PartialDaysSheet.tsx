@@ -16,6 +16,7 @@ import { setDayFlags, useDayFlags } from '../api/dayFlags';
 import { useEntryItems } from '../api/queries';
 import { ASK_LOOKBACK_DAYS, daysToAsk, type DayFlagStatus } from '../logic/dayFlags';
 import { totalsByDay } from '../logic/totals';
+import { t } from '@/lib/i18n';
 
 type Answer = Exclude<DayFlagStatus, 'skipped'>;
 
@@ -27,12 +28,12 @@ type Answer = Exclude<DayFlagStatus, 'skipped'>;
  * closing without answering stores "skipped".
  */
 export function PartialDaysHost() {
-  const t = useToday();
+  const tv = useToday();
   const uid = useSession((s) => s.session?.user.id ?? null);
   const hydrated = useSettings((s) => s.hydratedForUser);
   const onboarded = useSettings((s) => s.onboardingDone);
   const whatsNewDone = useWhatsNew((s) => s.lastSeen === BUILD_LABEL);
-  const items = useEntryItems(addDays(t, -ASK_LOOKBACK_DAYS), addDays(t, -1));
+  const items = useEntryItems(addDays(tv, -ASK_LOOKBACK_DAYS), addDays(tv, -1));
   const { flags, loaded } = useDayFlags();
   const { threshold, loading } = useMaintenance();
   const [days, setDays] = useState<string[]>([]);
@@ -42,8 +43,8 @@ export function PartialDaysHost() {
   const pending = useMemo(() => {
     const kcal = new Map<string, number>();
     for (const [d, m] of totalsByDay(items.data ?? [])) kcal.set(d, m.calories);
-    return daysToAsk(kcal, flags, threshold, t);
-  }, [items.data, flags, threshold, t]);
+    return daysToAsk(kcal, flags, threshold, tv);
+  }, [items.data, flags, threshold, tv]);
 
   const ready = !!uid && hydrated === uid && onboarded && whatsNewDone && items.isSuccess && loaded && !loading;
   useEffect(() => {
@@ -72,16 +73,16 @@ export function PartialDaysHost() {
     }
   };
 
-  const title = days.length === 1 ? `Was ${formatDayLabel(days[0], t).toLowerCase() === 'yesterday' ? 'yesterday' : formatDayLabel(days[0], t)} a full day of eating?` : 'Were these full days of eating?';
+  const title = days.length === 1 ? `Was ${formatDayLabel(days[0], tv).toLowerCase() === 'yesterday' ? 'yesterday' : formatDayLabel(days[0], tv)} a full day of eating?` : t('Were these full days of eating?');
   return (
-    <Sheet visible={visible} onClose={finish} title={title} subtitle="Only a little food was logged. Days you mark as not full are left out of your averages and your maintenance estimate.">
+    <Sheet visible={visible} onClose={finish} title={title} subtitle={t('Only a little food was logged. Days you mark as not full are left out of your averages and your maintenance estimate.')}>
       {days.map((d, i) => (
         <View key={d} style={{ gap: spacing.md }}>
           {i ? <Divider /> : null}
-          <DayBlock day={d} today={t} items={(items.data ?? []).filter((x) => x.date === d)} showLabel={days.length > 1} value={answers[d]} onAnswer={(a) => answer(d, a)} />
+          <DayBlock day={d} today={tv} items={(items.data ?? []).filter((x) => x.date === d)} showLabel={days.length > 1} value={answers[d]} onAnswer={(a) => answer(d, a)} />
         </View>
       ))}
-      {days.length > 1 ? <Button title="Done" large onPress={finish} style={{ marginTop: spacing.sm }} /> : null}
+      {days.length > 1 ? <Button title={t('Done')} large onPress={finish} style={{ marginTop: spacing.sm }} /> : null}
     </Sheet>
   );
 }
@@ -113,8 +114,8 @@ function DayBlock({ day, today, items, showLabel, value, onAnswer }: { day: stri
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        <Button title="Yes, full day" icon={value === 'full' ? 'check' : undefined} variant={value === 'full' ? 'primary' : 'secondary'} onPress={() => onAnswer('full')} style={{ flex: 1 }} />
-        <Button title="No, not all" icon={value === 'partial' ? 'check' : undefined} variant={value === 'partial' ? 'primary' : 'secondary'} onPress={() => onAnswer('partial')} style={{ flex: 1 }} />
+        <Button title={t('Yes, full day')} icon={value === 'full' ? 'check' : undefined} variant={value === 'full' ? 'primary' : 'secondary'} onPress={() => onAnswer('full')} style={{ flex: 1 }} />
+        <Button title={t('No, not all')} icon={value === 'partial' ? 'check' : undefined} variant={value === 'partial' ? 'primary' : 'secondary'} onPress={() => onAnswer('partial')} style={{ flex: 1 }} />
       </View>
     </View>
   );

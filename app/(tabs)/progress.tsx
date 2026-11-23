@@ -6,6 +6,7 @@ import { NutritionSection } from '@/features/progress/components/NutritionSectio
 import { StrengthSection } from '@/features/progress/components/StrengthSection';
 import { RANGES, rangeStart, type RangeKey } from '@/features/progress/logic/aggregate';
 import { today } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 
 type Segment = 'body' | 'strength' | 'nutrition';
 
@@ -15,14 +16,14 @@ export default function Progress() {
   const end = today();
   const start = rangeStart(range, end);
   return (
-    <TabScreen title="Progress">
+    <TabScreen title={t('Progress')}>
       <Segmented<Segment>
         value={seg}
         onChange={setSeg}
         options={[
-          { value: 'body', label: 'Body' },
-          { value: 'strength', label: 'Strength' },
-          { value: 'nutrition', label: 'Nutrition' },
+          { value: 'body', label: t('Body') },
+          { value: 'strength', label: t('Strength') },
+          { value: 'nutrition', label: t('Nutrition') },
         ]}
       />
       <Segmented<RangeKey> small value={range} onChange={setRange} options={RANGES.map((r) => ({ value: r.value, label: r.label }))} />

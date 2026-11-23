@@ -16,10 +16,10 @@ export function versionLabel(version: string, lang: LegalLang): string {
  * (non-Turkish keyboard) count.
  */
 export function deleteWordMatches(typed: string, lang: LegalLang): boolean {
-  const t = typed.trim();
+  const tv = typed.trim();
   if (lang === 'tr') {
-    const up = t.toLocaleUpperCase('tr-TR');
-    return up === 'SİL' || t.toUpperCase() === 'SIL';
+    const up = tv.toLocaleUpperCase('tr-TR');
+    return up === 'SİL' || tv.toUpperCase() === 'SIL';
   }
-  return t.toUpperCase() === STRINGS.en.deleteWord;
+  return tv.toUpperCase() === STRINGS.en.deleteWord;
 }

@@ -9,6 +9,7 @@ import { radius, spacing, useTheme, type ColorTokens } from '@/theme';
 import { enterUp } from '../components/Bits';
 import { Confetti } from '../components/Confetti';
 import type { Plan } from '../logic/plan';
+import { t } from '@/lib/i18n';
 
 function Building() {
   const { c } = useTheme();
@@ -21,7 +22,7 @@ function Building() {
     <Animated.View entering={FadeIn} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xl }}>
       <Animated.View style={[{ width: 96, height: 96, borderRadius: radius.pill, borderWidth: 8, borderColor: c.surfaceRaised, borderTopColor: c.accent, borderRightColor: c.accent }, ring]} />
       <Text size="lg" weight="bold">
-        Building your plan…
+        {t('Building your plan…')}
       </Text>
     </Animated.View>
   );
@@ -43,18 +44,18 @@ function MacroRow({ label, grams, color, index }: { label: string; grams: number
 export function PlanStep({ name, plan, explanation, waterUnit }: { name: string; plan: Plan; explanation: string; waterUnit: WaterUnit }) {
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => {
+    const tv = setTimeout(() => {
       setRevealed(true);
       haptic.success();
     }, 1500);
-    return () => clearTimeout(t);
+    return () => clearTimeout(tv);
   }, []);
   if (!revealed) return <Building />;
   return (
     <View style={{ gap: spacing.lg }}>
       <Animated.View entering={enterUp()} style={{ gap: spacing.xs }}>
         <Text size="xl" weight="bold">
-          {name ? `Your plan, ${name}` : 'Your plan'}
+          {name ? `Your plan, ${name}` : t('Your plan')}
         </Text>
         <Text color="textSecondary">{explanation}</Text>
       </Animated.View>
@@ -62,17 +63,17 @@ export function PlanStep({ name, plan, explanation, waterUnit }: { name: string;
         <Ring value={plan.calories} max={plan.calories} size={190} stroke={16} color="calories">
           <AnimatedNumber value={plan.calories} size="display" weight="bold" format={(n) => Math.round(n).toLocaleString('en-US')} />
           <Text size="sm" color="textSecondary">
-            kcal / day
+            {t('kcal / day')}
           </Text>
         </Ring>
       </View>
       <View style={{ gap: spacing.md }}>
-        <MacroRow index={0} label="Protein" grams={plan.protein_g} color="protein" />
-        <MacroRow index={1} label="Carbs" grams={plan.carbs_g} color="carbs" />
-        <MacroRow index={2} label="Fat" grams={plan.fat_g} color="fat" />
+        <MacroRow index={0} label={t('Protein')} grams={plan.protein_g} color="protein" />
+        <MacroRow index={1} label={t('Carbs')} grams={plan.carbs_g} color="carbs" />
+        <MacroRow index={2} label={t('Fat')} grams={plan.fat_g} color="fat" />
       </View>
       <Animated.View entering={enterUp(1000)} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Label>Water goal</Label>
+        <Label>{t('Water goal')}</Label>
         <Text weight="bold" color="water">
           {formatWater(plan.waterMl, waterUnit)}
         </Text>

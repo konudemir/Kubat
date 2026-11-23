@@ -17,6 +17,7 @@ import { useActiveWorkout } from '../state/active';
 import { useRestPrefs } from '../state/restPrefs';
 import type { ActiveExercise, SetType } from '../types';
 import { SetHeader, SetRow } from './SetRow';
+import { t } from '@/lib/i18n';
 
 const REST_OPTIONS = [0, 30, 60, 90, 120, 150, 180, 240, 300];
 
@@ -127,16 +128,16 @@ export function ExerciseCard({
           })}>
           <Icon name="timer" size={icon.sm} tone="textSecondary" />
           <Text size="xs" weight="medium" color="textSecondary">
-            {rest ? formatDuration(rest) : 'Off'}
+            {rest ? formatDuration(rest) : t('Off')}
           </Text>
         </Pressable>
-        <IconButton icon="more" color="textSecondary" onPress={() => setMenu(true)} label="Exercise menu" />
+        <IconButton icon="more" color="textSecondary" onPress={() => setMenu(true)} label={t('Exercise menu')} />
       </View>
       {showNotes ? (
         <TextInput
           value={ex.notes}
-          onChangeText={(t) => store.setExerciseNotes(ex.id, t)}
-          placeholder="Notes (seat height, grip…)"
+          onChangeText={(tv) => store.setExerciseNotes(ex.id, tv)}
+          placeholder={t('Notes (seat height, grip…)')}
           placeholderTextColor={c.textMuted}
           multiline
           style={[{ color: c.textSecondary, fontSize: font.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs }, notesFont]}
@@ -162,51 +163,51 @@ export function ExerciseCard({
         );
       })}
       <View style={{ paddingHorizontal: spacing.sm, paddingTop: spacing.xs, gap: spacing.xs }}>
-        <Button title="Add set" icon="plus" variant="secondary" small onPress={() => store.addSet(ex.id)} />
+        <Button title={t('Add set')} icon="plus" variant="secondary" small onPress={() => store.addSet(ex.id)} />
         <Text size="xs" color="textMuted" align="center">
-          Tap a set number for warm-up, drop set or failure
+          {t('Tap a set number for warm-up, drop set or failure')}
         </Text>
       </View>
 
       <Sheet visible={menu} onClose={() => setMenu(false)} title={ex.name} subtitle={`Exercise ${index + 1} of ${count}`}>
-        <ListItem icon="file-text" title={showNotes ? 'Hide notes' : 'Add notes'} onPress={() => (setShowNotes(!showNotes), setMenu(false))} chevron={false} />
-        <ListItem icon="flame" title="Add warm-up set" subtitle="About half your working weight" onPress={() => (store.addWarmupSet(ex.id), setMenu(false))} chevron={false} />
+        <ListItem icon="file-text" title={showNotes ? t('Hide notes') : t('Add notes')} onPress={() => (setShowNotes(!showNotes), setMenu(false))} chevron={false} />
+        <ListItem icon="flame" title={t('Add warm-up set')} subtitle={t('About half your working weight')} onPress={() => (store.addWarmupSet(ex.id), setMenu(false))} chevron={false} />
         {canLinkNext ? (
           <ListItem
             icon="link"
-            title={superset ? 'Add next exercise to this superset' : 'Superset with next exercise'}
-            subtitle="Do them back to back; rest after the round"
+            title={superset ? t('Add next exercise to this superset') : t('Superset with next exercise')}
+            subtitle={t('Do them back to back; rest after the round')}
             onPress={() => (store.linkWithNext(ex.id), setMenu(false))}
             chevron={false}
           />
         ) : null}
-        {superset ? <ListItem icon="unlink" title="Remove from superset" onPress={() => (store.unlinkSuperset(ex.id), setMenu(false))} chevron={false} /> : null}
-        <ListItem icon="arrow-up" title="Move up" onPress={() => (store.moveExercise(ex.id, -1), setMenu(false))} chevron={false} />
-        <ListItem icon="arrow-down" title="Move down" onPress={() => (store.moveExercise(ex.id, 1), setMenu(false))} chevron={false} />
-        <ListItem icon="info" title="Exercise info & history" onPress={() => (setMenu(false), router.push({ pathname: '/exercises/[id]', params: { id: ex.exerciseId } }))} />
+        {superset ? <ListItem icon="unlink" title={t('Remove from superset')} onPress={() => (store.unlinkSuperset(ex.id), setMenu(false))} chevron={false} /> : null}
+        <ListItem icon="arrow-up" title={t('Move up')} onPress={() => (store.moveExercise(ex.id, -1), setMenu(false))} chevron={false} />
+        <ListItem icon="arrow-down" title={t('Move down')} onPress={() => (store.moveExercise(ex.id, 1), setMenu(false))} chevron={false} />
+        <ListItem icon="info" title={t('Exercise info & history')} onPress={() => (setMenu(false), router.push({ pathname: '/exercises/[id]', params: { id: ex.exerciseId } }))} />
         <Divider />
         <ListItem
           icon="trash"
           danger
-          title="Remove exercise"
+          title={t('Remove exercise')}
           chevron={false}
           onPress={async () => {
             setMenu(false);
-            if (!ex.sets.some((s) => s.done) || (await confirm('Remove exercise?', 'Completed sets will be lost.', 'Remove'))) store.removeExercise(ex.id);
+            if (!ex.sets.some((s) => s.done) || (await confirm(t('Remove exercise?'), t('Completed sets will be lost.'), t('Remove')))) store.removeExercise(ex.id);
           }}
         />
       </Sheet>
 
-      <Sheet visible={!!setMenuFor} onClose={() => setSetMenuFor(null)} title="Set type" subtitle="Warm-ups don't count toward volume or records">
-        <ListItem title="Normal" subtitle="A regular working set" onPress={() => setType('normal')} chevron={false} />
-        <ListItem title="Warm-up" subtitle="Lighter prep set" value="W" onPress={() => setType('warmup')} chevron={false} />
-        <ListItem title="Drop set" subtitle="Straight after the previous set, lighter weight" value="D" onPress={() => setType('drop')} chevron={false} />
-        <ListItem title="To failure" subtitle="Last rep you could do with good form" value="F" onPress={() => setType('failure')} chevron={false} />
+      <Sheet visible={!!setMenuFor} onClose={() => setSetMenuFor(null)} title={t('Set type')} subtitle={t('Warm-ups don\'t count toward volume or records')}>
+        <ListItem title={t('Normal')} subtitle={t('A regular working set')} onPress={() => setType('normal')} chevron={false} />
+        <ListItem title={t('Warm-up')} subtitle={t('Lighter prep set')} value="W" onPress={() => setType('warmup')} chevron={false} />
+        <ListItem title={t('Drop set')} subtitle={t('Straight after the previous set, lighter weight')} value="D" onPress={() => setType('drop')} chevron={false} />
+        <ListItem title={t('To failure')} subtitle={t('Last rep you could do with good form')} value="F" onPress={() => setType('failure')} chevron={false} />
         <Divider />
         <ListItem
           icon="trash"
           danger
-          title="Delete set"
+          title={t('Delete set')}
           chevron={false}
           onPress={() => {
             if (setMenuFor) store.removeSet(ex.id, setMenuFor);
@@ -215,12 +216,12 @@ export function ExerciseCard({
         />
       </Sheet>
 
-      <Sheet visible={restPicker} onClose={() => setRestPicker(false)} title="Rest timer" subtitle={`${ex.name} · saved as this exercise's default`}>
+      <Sheet visible={restPicker} onClose={() => setRestPicker(false)} title={t('Rest timer')} subtitle={`${ex.name} · saved as this exercise's default`}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {REST_OPTIONS.map((s) => (
             <Button
               key={s}
-              title={s ? formatDuration(s) : 'Off'}
+              title={s ? formatDuration(s) : t('Off')}
               variant={s === rest ? 'primary' : 'secondary'}
               small
               onPress={() => {

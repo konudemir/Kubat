@@ -17,6 +17,7 @@ import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
 import { parseDecimal, trimNumber, weightFromDisplay, weightToDisplay } from '@/lib/units';
 import { icon, spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type RangeKey = '30' | '90' | '365' | 'all';
 
@@ -43,19 +44,19 @@ export default function WeightScreen() {
 
   const submit = () => {
     const n = parseDecimal(value);
-    if (!n || n <= 0) return toast.error('Enter a weight');
+    if (!n || n <= 0) return toast.error(t('Enter a weight'));
     logWeight(date, weightFromDisplay(n, unit), q.data ?? []);
     haptic.success();
     setValue('');
     // First weigh-in(s): offer the daily reminder once (respects "Not now" / "Don't ask again").
     const st = useSettings.getState();
     if (shouldOfferWeighReminder(st.weighReminderAsk, st.weighReminderAskedOn, st.weighReminder.enabled, today())) setTimeout(() => setOffer(true), 900);
-    toast.success(`Logged ${trimNumber(n, 1)} ${unit} for ${formatDayLabel(date)}`);
+    toast.success(t('Logged {weight} for {day}', { weight: `${trimNumber(n, 1)} ${unit}`, day: formatDayLabel(date) }));
   };
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Weight' }} />
+      <Stack.Screen options={{ title: t('Weight') }} />
       <Screen onRefresh={() => q.refetch()} refreshing={q.isRefetching}>
         {daily.length ? (
           <Card style={{ gap: spacing.xs }}>
@@ -78,25 +79,25 @@ export default function WeightScreen() {
         <Card style={{ gap: spacing.md }}>
           <Row>
             <View style={{ flex: 1 }}>
-              <Input value={value} onChangeText={setValue} keyboardType="decimal-pad" placeholder="Weight" suffix={unit} onSubmitEditing={submit} />
+              <Input value={value} onChangeText={setValue} keyboardType="decimal-pad" placeholder={t('Weight')} suffix={unit} onSubmitEditing={submit} />
             </View>
             <Button title={formatDayLabel(date)} variant="secondary" icon="calendar" onPress={() => setPick(true)} />
           </Row>
-          <Button title="Log weight" icon="plus" onPress={submit} />
+          <Button title={t('Log weight')} icon="plus" onPress={submit} />
           <WeighInTip compact />
         </Card>
         <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
-          <DailyReminderRow kind="weighReminder" icon="bell" title="Daily weigh-in reminder" />
+          <DailyReminderRow kind="weighReminder" icon="bell" title={t('Daily weigh-in reminder')} />
         </Card>
         <Row gap={spacing.md}>
           <Card style={{ flex: 1 }}>
-            <Label>7 days</Label>
+            <Label>{t('7 days')}</Label>
             <Text size="lg" weight="bold">
               {fmtChange(week)}
             </Text>
           </Card>
           <Card style={{ flex: 1 }}>
-            <Label>30 days</Label>
+            <Label>{t('30 days')}</Label>
             <Text size="lg" weight="bold">
               {fmtChange(month)}
             </Text>
@@ -110,7 +111,7 @@ export default function WeightScreen() {
               { value: '30', label: '1M' },
               { value: '90', label: '3M' },
               { value: '365', label: '1Y' },
-              { value: 'all', label: 'All' },
+              { value: 'all', label: t('All') },
             ]}
           />
           <LineChart
@@ -122,12 +123,12 @@ export default function WeightScreen() {
             formatY={(v) => trimNumber(v, 1)}
             formatX={(x) => formatShortDate(new Date(x))}
           />
-          <Legend items={[{ label: 'Weigh-ins', color: 'textMuted' }, { label: '7-day average', color: 'text' }]} />
+          <Legend items={[{ label: t('Weigh-ins'), color: 'textMuted' }, { label: t('7-day average'), color: 'text' }]} />
         </Card>
         {q.isLoading ? (
           <SkeletonList />
         ) : daily.length === 0 ? (
-          <EmptyState icon="weight" title="No weigh-ins yet" message="Log your weight a few times a week to see the trend." />
+          <EmptyState icon="weight" title={t('No weigh-ins yet')} message={t('Log your weight a few times a week to see the trend.')} />
         ) : (
           <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
             {[...(q.data ?? [])].reverse().slice(0, 60).map((w) => (
@@ -141,7 +142,7 @@ export default function WeightScreen() {
                     icon="trash"
                     color="textSecondary"
                     size={18}
-                    onPress={async () => (await confirm('Delete weigh-in?')) && deleteWeight(w.id)}
+                    onPress={async () => (await confirm(t('Delete weigh-in?'))) && deleteWeight(w.id)}
                   />
                 }
               />

@@ -19,6 +19,7 @@ import { toast } from '@/lib/toast';
 import { useSettings } from '@/lib/settings';
 import { PastWorkoutTiming } from '@/features/workouts/components/PastWorkoutTiming';
 import { font, spacing, useTheme } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /**
  * Live workout. Pinned header (minimize · time · volume · sets · Finish),
@@ -40,8 +41,8 @@ export default function ActiveWorkoutScreen() {
   if (!workout) {
     return (
       <Screen>
-        <Stack.Screen options={{ title: 'Workout' }} />
-        <EmptyState icon="dumbbell" title="No workout in progress" action="Back" onAction={() => router.back()} />
+        <Stack.Screen options={{ title: t('Workout') }} />
+        <EmptyState icon="dumbbell" title={t('No workout in progress')} action={t('Back')} onAction={() => router.back()} />
       </Screen>
     );
   }
@@ -56,10 +57,10 @@ export default function ActiveWorkoutScreen() {
 
   const finish = async () => {
     const done = workout.exercises.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0);
-    if (editing && done === 0) return toast.error('Keep at least one completed set, or delete the workout from its page');
+    if (editing && done === 0) return toast.error(t('Keep at least one completed set, or delete the workout from its page'));
     const pending = workout.exercises.reduce((n, e) => n + e.sets.filter((s) => !s.done).length, 0);
     if (done === 0) {
-      if (await confirm('No completed sets', 'Discard this workout?', 'Discard')) {
+      if (await confirm(t('No completed sets'), t('Discard this workout?'), t('Discard'))) {
         store.discard();
         void cancelRestDone();
         router.back();
@@ -74,7 +75,7 @@ export default function ActiveWorkoutScreen() {
       void cancelRestDone();
       haptic.success();
       if (editing) {
-        toast.success('Workout updated');
+        toast.success(t('Workout updated'));
         router.back();
       } else router.replace({ pathname: '/workout/summary', params: { data: JSON.stringify(summary) } });
     } catch (e) {
@@ -84,7 +85,7 @@ export default function ActiveWorkoutScreen() {
   };
 
   const discard = async () => {
-    if (editing ? await confirm('Discard changes?', 'The saved workout stays as it was.', 'Discard') : await confirm('Discard workout?', 'All sets in this workout will be lost.', 'Discard')) {
+    if (editing ? await confirm(t('Discard changes?'), t('The saved workout stays as it was.'), t('Discard')) : await confirm(t('Discard workout?'), t('All sets in this workout will be lost.'), t('Discard'))) {
       store.discard();
       void cancelRestDone();
       router.back();
@@ -94,7 +95,7 @@ export default function ActiveWorkoutScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Stack.Screen options={{ headerShown: false, animation: 'slide_from_bottom' }} />
-      <WorkoutHeader workout={workout} onMinimize={() => router.back()} onFinish={() => void finish()} saving={saving} finishLabel={editing ? 'Save' : 'Finish'} />
+      <WorkoutHeader workout={workout} onMinimize={() => router.back()} onFinish={() => void finish()} saving={saving} finishLabel={editing ? t('Save') : t('Finish')} />
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -106,22 +107,22 @@ export default function ActiveWorkoutScreen() {
               value={workout.name}
               onChangeText={store.rename}
               style={[{ color: c.text, fontSize: font.lg, paddingVertical: 0 }, titleFont]}
-              placeholder="Workout name"
+              placeholder={t('Workout name')}
               placeholderTextColor={c.textMuted}
-              accessibilityLabel="Workout name"
+              accessibilityLabel={t('Workout name')}
             />
             <TextInput
               value={workout.notes}
               onChangeText={store.setNotes}
-              placeholder="Add a note"
+              placeholder={t('Add a note')}
               placeholderTextColor={c.textMuted}
               multiline
               style={[{ color: c.textSecondary, fontSize: font.sm, paddingVertical: 0 }, regular]}
-              accessibilityLabel="Workout notes"
+              accessibilityLabel={t('Workout notes')}
             />
           </View>
           {workout.exercises.length === 0 ? (
-            <EmptyState icon="plus-circle" title="No exercises yet" message="Add one to start logging sets." />
+            <EmptyState icon="plus-circle" title={t('No exercises yet')} message={t('Add one to start logging sets.')} />
           ) : (
             workout.exercises.map((ex, i) => (
               <ExerciseCard
@@ -135,14 +136,14 @@ export default function ActiveWorkoutScreen() {
               />
             ))
           )}
-          <Button title="Add exercise" icon="plus" large variant={workout.exercises.length ? 'secondary' : 'primary'} onPress={addExercise} />
-          <Button title={editing ? 'Discard changes' : 'Discard workout'} variant="ghost" onPress={() => void discard()} />
+          <Button title={t('Add exercise')} icon="plus" large variant={workout.exercises.length ? 'secondary' : 'primary'} onPress={addExercise} />
+          <Button title={editing ? t('Discard changes') : t('Discard workout')} variant="ghost" onPress={() => void discard()} />
           <Text size="xs" color="textMuted" align="center">
             {editing
-              ? 'Editing a saved workout. Change anything, then Save. Unticked sets are removed.'
+              ? t('Editing a saved workout. Change anything, then Save. Unticked sets are removed.')
               : workout.durationOverride
                 ? `Logging a past workout (${Math.round(workout.durationOverride / 60)} min). Tick the sets you did, then Finish.`
-                : 'Saved on your phone as you go.'}
+                : t('Saved on your phone as you go.')}
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>

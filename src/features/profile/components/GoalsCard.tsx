@@ -9,6 +9,7 @@ import { groupNumber, trimNumber, waterToDisplay } from '@/lib/units';
 import { control, radius, spacing, useTheme, type ColorTokens } from '@/theme';
 import { customizedFields } from '@/features/onboarding/logic/plan';
 import { useRecommendedPlan } from '../useRecommendedPlan';
+import { t } from '@/lib/i18n';
 
 function Goal({ label, value, unit, color }: { label: string; value: string; unit: string; color: keyof ColorTokens }) {
   const { c } = useTheme();
@@ -32,20 +33,20 @@ export function GoalsCard({ enterIndex }: { enterIndex?: number }) {
     <Card enterIndex={enterIndex} onPress={() => router.push('/goals')} style={{ gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
         <View style={{ flex: 1 }}>
-          <Text weight="semibold">Goals</Text>
+          <Text weight="semibold">{t('Goals')}</Text>
           <Text size="xs" color="textSecondary">
-            {rec ? (custom.length ? `Custom · recommended ${groupNumber(rec.calories)} kcal` : 'Recommended for you') : 'Set your own targets'}
+            {rec ? (custom.length ? `Custom · recommended ${groupNumber(rec.calories)} kcal` : t('Recommended for you')) : t('Set your own targets')}
           </Text>
         </View>
-        <Button title="Edit" small variant="secondary" onPress={() => router.push('/goals')} />
+        <Button title={t('Edit')} small variant="secondary" onPress={() => router.push('/goals')} />
       </View>
       <View>
-        <Goal label="Calories" value={groupNumber(goals.calories)} unit="kcal" color="calories" />
-        <Goal label="Protein" value={String(Math.round(goals.protein_g))} unit={`g · ${pct.protein}%`} color="protein" />
-        <Goal label="Carbs" value={String(Math.round(goals.carbs_g))} unit={`g · ${pct.carbs}%`} color="carbs" />
-        <Goal label="Fat" value={String(Math.round(goals.fat_g))} unit={`g · ${pct.fat}%`} color="fat" />
-        <Goal label="Water" value={trimNumber(waterToDisplay(goals.waterMl, waterUnit), 0)} unit={waterUnit === 'ml' ? 'ml' : 'fl oz'} color="water" />
-        <Goal label="Workouts" value={String(goals.workoutsPerWeek)} unit="per week" color="workouts" />
+        <Goal label={t('Calories')} value={groupNumber(goals.calories)} unit="kcal" color="calories" />
+        <Goal label={t('Protein')} value={String(Math.round(goals.protein_g))} unit={`g · ${pct.protein}%`} color="protein" />
+        <Goal label={t('Carbs')} value={String(Math.round(goals.carbs_g))} unit={`g · ${pct.carbs}%`} color="carbs" />
+        <Goal label={t('Fat')} value={String(Math.round(goals.fat_g))} unit={`g · ${pct.fat}%`} color="fat" />
+        <Goal label={t('Water')} value={trimNumber(waterToDisplay(goals.waterMl, waterUnit), 0)} unit={waterUnit === 'ml' ? 'ml' : 'fl oz'} color="water" />
+        <Goal label={t('Workouts')} value={String(goals.workoutsPerWeek)} unit="per week" color="workouts" />
       </View>
     </Card>
   );

@@ -8,6 +8,7 @@ import { toast } from '@/lib/toast';
 import { spacing } from '@/theme';
 import { prepareExport, saveExportToFolder, shareExport, SHARE_TEXT_LIMIT, type PreparedExport } from './api';
 import { exportSummary, formatBytes } from './logic';
+import { t } from '@/lib/i18n';
 
 /** "Export my data": builds one JSON file with everything, then Share or Save as file. */
 export function ExportSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -47,10 +48,10 @@ export function ExportSheet({ visible, onClose }: { visible: boolean; onClose: (
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} title="Export my data" subtitle="One JSON file with everything you logged">
+    <Sheet visible={visible} onClose={onClose} title={t('Export my data')} subtitle={t('One JSON file with everything you logged')}>
       {state.kind === 'loading' ? (
         <View style={{ gap: spacing.sm }}>
-          <Text color="textSecondary">Collecting your data…</Text>
+          <Text color="textSecondary">{t('Collecting your data…')}</Text>
           <ShimmerCard lines={2} height={72} />
         </View>
       ) : null}
@@ -66,15 +67,15 @@ export function ExportSheet({ visible, onClose }: { visible: boolean; onClose: (
             </Text>
           </View>
           {state.data.json.length <= SHARE_TEXT_LIMIT ? (
-            <Button title="Share" icon="share" large onPress={() => void share(state.data)} />
+            <Button title={t('Share')} icon="share" large onPress={() => void share(state.data)} />
           ) : (
             <Text size="sm" color="textSecondary">
-              Too large to share as text. Save it as a file instead.
+              {t('Too large to share as text. Save it as a file instead.')}
             </Text>
           )}
-          <Button title="Save as file" icon="download" variant="secondary" onPress={() => void saveFile(state.data)} />
+          <Button title={t('Save as file')} icon="download" variant="secondary" onPress={() => void saveFile(state.data)} />
           <Text size="xs" color="textMuted">
-            Includes your profile, workouts, sets, templates, meals, foods, saved meals, water, weigh-ins, measurements and runs. Values are metric.
+            {t('Includes your profile, workouts, sets, templates, meals, foods, saved meals, water, weigh-ins, measurements and runs. Values are metric.')}
           </Text>
         </View>
       ) : null}

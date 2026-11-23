@@ -13,6 +13,7 @@ import { addDays, formatDateTime, formatDuration, formatDurationShort, formatSho
 import { useSettings } from '@/lib/settings';
 import { distanceToDisplay, metersPerUnit } from '@/lib/units';
 import { spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 export default function RunsHome() {
   const unit = useSettings((s) => s.units.distance);
@@ -42,12 +43,12 @@ export default function RunsHome() {
 
   return (
     <Screen onRefresh={() => runs.refetch()} refreshing={runs.isRefetching}>
-      <Stack.Screen options={{ title: 'Runs' }} />
+      <Stack.Screen options={{ title: t('Runs') }} />
       {run.status !== 'idle' ? (
         <Card tone="workouts" onPress={() => router.push('/run/active')} style={{ gap: spacing.xs }}>
           <Row>
             <Text weight="semibold" color="workouts">
-              {run.status === 'paused' ? 'Paused' : 'Recording'} {run.activity}
+              {run.status === 'paused' ? t('Paused') : t('Recording')} {run.activity}
             </Text>
             <Spacer />
             <Text weight="bold" tabular>
@@ -58,7 +59,7 @@ export default function RunsHome() {
             {distanceToDisplay(run.distance, unit).toFixed(2)} {unit}
           </Text>
           <Text size="sm" color="textSecondary">
-            Tap to open
+            {t('Tap to open')}
           </Text>
         </Card>
       ) : (
@@ -67,8 +68,8 @@ export default function RunsHome() {
             value={run.activity}
             onChange={run.setActivity}
             options={[
-              { value: 'run', label: 'Run' },
-              { value: 'walk', label: 'Walk' },
+              { value: 'run', label: t('Run') },
+              { value: 'walk', label: t('Walk') },
             ]}
           />
           <Button title={`Start ${run.activity}`} icon="play" large onPress={start} />
@@ -77,7 +78,7 @@ export default function RunsHome() {
 
       <Card style={{ gap: spacing.sm }}>
         <Row>
-          <Label>This week</Label>
+          <Label>{t('This week')}</Label>
           <Spacer />
           <Text weight="bold" size="lg">
             {distanceToDisplay(thisWeek.meters, unit).toFixed(1)} {unit}
@@ -90,18 +91,18 @@ export default function RunsHome() {
         />
       </Card>
 
-      <Label>History</Label>
+      <Label>{t('History')}</Label>
       {runs.isLoading ? (
         <SkeletonList />
       ) : !runs.data?.length ? (
-        <EmptyState icon="map" title="No runs yet" message="Your runs and walks with route maps will show up here." />
+        <EmptyState icon="map" title={t('No runs yet')} message={t('Your runs and walks with route maps will show up here.')} />
       ) : (
         runs.data.map((r) => (
           <Card key={r.id} onPress={() => router.push({ pathname: '/run/[id]', params: { id: r.id } })}>
             <Row gap={spacing.md}>
               <MiniRoute polyline={r.polyline} />
               <View style={{ flex: 1 }}>
-                <Text weight="bold">{r.title || (r.activity_type === 'walk' ? 'Walk' : 'Run')}</Text>
+                <Text weight="bold">{r.title || (r.activity_type === 'walk' ? t('Walk') : t('Run'))}</Text>
                 <Text size="sm" color="textSecondary">
                   {formatDateTime(r.started_at)}
                 </Text>

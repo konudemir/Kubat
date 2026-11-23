@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { fromDay, monthName, today } from '@/lib/dates';
+import { fromDay, monthNameLong, today } from '@/lib/dates';
 import { spacing, type ColorTokens } from '@/theme';
 import { Button, IconButton } from './Button';
 import { MonthGrid } from './MonthGrid';
 import { Sheet } from './Sheet';
 import { Text } from './Text';
+import { t } from '@/lib/i18n';
 
 /**
  * The one shared date picker (bottom sheet + MonthGrid). `marked` days get an
@@ -19,7 +20,7 @@ export function CalendarSheet({
   onClose,
   marked,
   dots,
-  title = 'Pick a date',
+  title,
   maxDay,
 }: {
   visible: boolean;
@@ -43,15 +44,15 @@ export function CalendarSheet({
     const d = new Date(ym.y, ym.m + n, 1);
     setYm({ y: d.getFullYear(), m: d.getMonth() });
   };
-  const t = today();
+  const tv = today();
   return (
-    <Sheet visible={visible} onClose={onClose} title={title}>
+    <Sheet visible={visible} onClose={onClose} title={title ?? t('Pick a date')}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <IconButton icon="chevron-left" onPress={() => shift(-1)} label="Previous month" />
+        <IconButton icon="chevron-left" onPress={() => shift(-1)} label={t('Previous month')} />
         <Text weight="bold" size="lg">
-          {monthName(ym.m)} {ym.y}
+          {monthNameLong(ym.m)} {ym.y}
         </Text>
-        <IconButton icon="chevron-right" onPress={() => shift(1)} label="Next month" />
+        <IconButton icon="chevron-right" onPress={() => shift(1)} label={t('Next month')} />
       </View>
       <MonthGrid
         year={ym.y}
@@ -66,11 +67,11 @@ export function CalendarSheet({
         }}
       />
       <Button
-        title="Today"
+        title={t('Today')}
         small
         variant="secondary"
         onPress={() => {
-          onSelect(t);
+          onSelect(tv);
           onClose();
         }}
         style={{ alignSelf: 'center', marginBottom: spacing.sm }}

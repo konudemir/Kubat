@@ -12,8 +12,9 @@ import { useGoals } from '@/features/goals/useGoals';
 import type { WaterLogRow } from '@/lib/db-types';
 import { formatShortDate } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
-import { formatWater, trimNumber, waterToDisplay, weightToDisplay, type WaterUnit, type WeightUnit } from '@/lib/units';
+import { fixedNumber, formatWater, trimNumber, waterToDisplay, weightToDisplay, type WaterUnit, type WeightUnit } from '@/lib/units';
 import { control, icon, radius, spacing, useTheme } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** Card title row: label on the left, optional detail on the right. */
 function CardTitle({ title, right }: { title: string; right?: React.ReactNode }) {
@@ -61,17 +62,17 @@ export function WaterTodayCard({ day, logs, goalMl, unit, enterIndex }: { day: s
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
         <WaterGlass fraction={goalMl > 0 ? total / goalMl : 0} />
         <View style={{ flex: 1 }}>
-          <CardTitle title="Water" right={last ? <IconButton icon="undo" color="textSecondary" onPress={() => deleteWater(last.id)} label="Undo last water" /> : undefined} />
+          <CardTitle title={t('Water')} right={last ? <IconButton icon="undo" color="textSecondary" onPress={() => deleteWater(last.id)} label={t('Undo last water')} /> : undefined} />
           <Num value={trimNumber(waterToDisplay(total, unit), 0)} unit={`/ ${trimNumber(waterToDisplay(goalMl, unit), 0)} ${unitLabel}`} size="xl" />
           <Text size="xs" color={total >= goalMl ? 'success' : 'textSecondary'}>
-            {total >= goalMl ? 'Goal reached' : `${formatWater(Math.max(0, goalMl - total), unit)} to go`}
+            {total >= goalMl ? t('Goal reached') : t('{amount} to go', { amount: formatWater(Math.max(0, goalMl - total), unit) })}
           </Text>
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        <WaterButton iconSize={icon.sm} label={formatWater(presets.small, unit)} a11y={`Add small glass ${formatWater(presets.small, unit)}`} onPress={() => add(presets.small)} />
-        <WaterButton iconSize={icon.lg} label={formatWater(presets.large, unit)} a11y={`Add large glass ${formatWater(presets.large, unit)}`} onPress={() => add(presets.large)} />
-        <WaterButton iconSize={icon.md} custom label="Custom" a11y="Add a custom amount of water" onPress={() => setCustom(true)} />
+        <WaterButton iconSize={icon.sm} label={formatWater(presets.small, unit)} a11y={t('Add small glass {amount}', { amount: formatWater(presets.small, unit) })} onPress={() => add(presets.small)} />
+        <WaterButton iconSize={icon.lg} label={formatWater(presets.large, unit)} a11y={t('Add large glass {amount}', { amount: formatWater(presets.large, unit) })} onPress={() => add(presets.large)} />
+        <WaterButton iconSize={icon.md} custom label={t('Custom')} a11y={t('Add a custom amount of water')} onPress={() => setCustom(true)} />
       </View>
       <CustomWaterSheet visible={custom} onClose={() => setCustom(false)} unit={unit} onAdd={add} />
     </Card>
@@ -98,12 +99,12 @@ export function WeightTodayCard({
   const left = latest && goal !== 'maintain' ? toGoalWeight(latest.weight_kg, goalKg) : null;
   return (
     <Card enterIndex={enterIndex} onPress={() => router.push('/diet/weight')} style={{ gap: spacing.sm }}>
-      <CardTitle title="Weight" right={<Icon name="chevron-right" size={icon.sm} tone="textMuted" />} />
+      <CardTitle title={t('Weight')} right={<Icon name="chevron-right" size={icon.sm} tone="textMuted" />} />
       {latest ? (
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md }}>
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs }}>
-              <Odometer value={weightToDisplay(latest.weight_kg, unit).toFixed(1)} size="xl" />
+              <Odometer value={fixedNumber(weightToDisplay(latest.weight_kg, unit), 1)} size="xl" />
               <Text size="md" weight="medium" color="textSecondary" style={{ paddingBottom: spacing.xs }}>
                 {unit}
               </Text>
@@ -111,12 +112,12 @@ export function WeightTodayCard({
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
               {ch !== null ? <TrendArrow delta={ch} good={goal === 'gain' ? 'up' : goal === 'lose' ? 'down' : 'none'} /> : null}
               <Text size="xs" color={ch === null ? 'textMuted' : 'textSecondary'}>
-                {ch === null ? `Logged ${formatShortDate(latest.date + 'T12:00:00')}` : `${ch > 0 ? '+' : ''}${trimNumber(ch, 1)} ${unit} vs last week`}
+                {ch === null ? t('Logged {date}', { date: formatShortDate(latest.date + 'T12:00:00') }) : t('{change} vs last week', { change: `${ch > 0 ? '+' : ''}${trimNumber(ch, 1)} ${unit}` })}
               </Text>
             </View>
             {left !== null ? (
               <Text size="xs" color="textSecondary">
-                {left < 0.1 ? 'Goal weight reached' : `${trimNumber(weightToDisplay(left, unit), 1)} ${unit} to your goal`}
+                {left < 0.1 ? t('Goal weight reached') : t('{amount} to your goal', { amount: `${trimNumber(weightToDisplay(left, unit), 1)} ${unit}` })}
               </Text>
             ) : null}
           </View>
@@ -124,7 +125,7 @@ export function WeightTodayCard({
         </View>
       ) : (
         <Text size="sm" color="textSecondary">
-          No weigh-ins yet. Tap to log your weight.
+          {t('No weigh-ins yet. Tap to log your weight.')}
         </Text>
       )}
     </Card>

@@ -7,6 +7,7 @@ import { parseDecimal, trimNumber, weightFromDisplay, weightToDisplay, type Dist
 import { icon, motion, radius, spacing, touch, useTheme } from '@/theme';
 import { columnsFor, distanceFromText, distanceText, durationEditText, formatClock, parseDuration, timeInputUnit, type SetValues } from '../logic/tracking';
 import type { ActiveSet, Tracking } from '../types';
+import { t } from '@/lib/i18n';
 
 const TYPE_LABEL = { normal: '', warmup: 'W', drop: 'D', failure: 'F' } as const;
 
@@ -18,18 +19,18 @@ export type PrevSet = SetValues | undefined;
 type Units = { weight: WeightUnit; distance: DistanceUnit };
 
 /** Column titles for an exercise's tracking type. */
-function headers(t: Tracking, u: Units): [string | null, string] {
-  const cols = columnsFor(t);
+function headers(tv: Tracking, u: Units): [string | null, string] {
+  const cols = columnsFor(tv);
   const left = cols.left === 'weight' ? u.weight : cols.left === 'added' ? `+${u.weight}` : cols.left === 'distance' ? u.distance : null;
-  return [left, cols.right === 'reps' ? 'Reps' : 'Time'];
+  return [left, cols.right === 'reps' ? t('Reps') : t('Time')];
 }
 
 export function SetHeader({ tracking = 'weight_reps', units }: { tracking?: Tracking; units: Units }) {
   const [left, right] = headers(tracking, units);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm }}>
-      <Caps style={{ width: SET_COLS.set, textAlign: 'center' }}>Set</Caps>
-      <Caps style={{ flex: 1 }}>Previous</Caps>
+      <Caps style={{ width: SET_COLS.set, textAlign: 'center' }}>{t('Set')}</Caps>
+      <Caps style={{ flex: 1 }}>{t('Previous')}</Caps>
       <Caps style={{ width: SET_COLS.weight, textAlign: 'center' }}>{left ?? ''}</Caps>
       <Caps style={{ width: SET_COLS.reps, textAlign: 'center' }}>{right}</Caps>
       <View style={{ width: SET_COLS.check, alignItems: 'center' }}>
@@ -40,9 +41,9 @@ export function SetHeader({ tracking = 'weight_reps', units }: { tracking?: Trac
 }
 
 /** Compact PREVIOUS text: "60 × 8", "+5 × 10", "1:30", "5.00 · 30:00". */
-function prevLabel(t: Tracking, p: SetValues, u: Units): string {
+function prevLabel(tv: Tracking, p: SetValues, u: Units): string {
   const w = (kg: number) => trimNumber(weightToDisplay(kg, u.weight), 1);
-  switch (t) {
+  switch (tv) {
     case 'bodyweight':
       return `${p.weight_kg ? `+${w(p.weight_kg)} ` : ''}× ${p.reps ?? 0}`;
     case 'duration':
@@ -138,8 +139,8 @@ export function SetRow({
         done={set.done}
         accessibilityLabel={`Distance in ${units.distance}`}
         placeholder={prev?.distance_m ? distanceText(prev.distance_m, units.distance) : units.distance}
-        onChangeText={(t) => {
-          const n = parseDecimal(t);
+        onChangeText={(tv) => {
+          const n = parseDecimal(tv);
           onChange({ distanceM: n === null ? null : distanceFromText(n, units.distance) });
         }}
       />
@@ -150,9 +151,9 @@ export function SetRow({
         done={set.done}
         accessibilityLabel={cols.left === 'added' ? `Added weight in ${unit}` : `Weight in ${unit}`}
         placeholder={prev?.weight_kg ? trimNumber(weightToDisplay(prev.weight_kg, unit), 1) : cols.left === 'added' ? '+0' : '0'}
-        onChangeText={(t) => {
-          setW(t);
-          const n = parseDecimal(t);
+        onChangeText={(tv) => {
+          setW(tv);
+          const n = parseDecimal(tv);
           onChange({ weightKg: n === null ? null : weightFromDisplay(n, unit) });
         }}
       />
@@ -165,9 +166,9 @@ export function SetRow({
         value={durationEditText(set.durationSec, plain)}
         display={formatClock(set.durationSec)}
         done={set.done}
-        accessibilityLabel={plain === 'min' ? 'Time in minutes' : 'Time in seconds'}
+        accessibilityLabel={plain === 'min' ? t('Time in minutes') : t('Time in seconds')}
         placeholder={prev?.duration_seconds ? formatClock(prev.duration_seconds) : plain}
-        onChangeText={(t) => onChange({ durationSec: parseDuration(t, plain) })}
+        onChangeText={(tv) => onChange({ durationSec: parseDuration(tv, plain) })}
       />
     ) : (
       <NumberCell
@@ -175,11 +176,11 @@ export function SetRow({
         decimal={false}
         value={r}
         done={set.done}
-        accessibilityLabel="Reps"
+        accessibilityLabel={t('Reps')}
         placeholder={prev?.reps ? String(prev.reps) : '0'}
-        onChangeText={(t) => {
-          setR(t);
-          const n = parseInt(t, 10);
+        onChangeText={(tv) => {
+          setR(tv);
+          const n = parseInt(tv, 10);
           onChange({ reps: Number.isFinite(n) ? n : null });
         }}
       />
@@ -204,14 +205,14 @@ export function SetRow({
       <Pressable
         style={({ pressed }) => ({ flex: 1, minHeight: touch.min, justifyContent: 'center', opacity: pressed ? motion.pressedOpacity : 1 })}
         onPress={copyPrev}
-        accessibilityLabel={prev ? `Previous ${prevText}. Tap to copy` : 'No previous set'}>
+        accessibilityLabel={prev ? `Previous ${prevText}. Tap to copy` : t('No previous set')}>
         <Text size="sm" color="textSecondary" numberOfLines={1}>
           {prevText}
         </Text>
       </Pressable>
       {leftCell}
       {rightCell}
-      <Pressable onPress={toggle} accessibilityRole="checkbox" accessibilityState={{ checked: set.done }} accessibilityLabel="Complete set" hitSlop={spacing.xs}>
+      <Pressable onPress={toggle} accessibilityRole="checkbox" accessibilityState={{ checked: set.done }} accessibilityLabel={t('Complete set')} hitSlop={spacing.xs}>
         <Animated.View style={[{ width: SET_COLS.check, height: touch.min, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' }, checkStyle]}>
           <Icon name="check" size={icon.md} color={set.done ? c.onAccent : c.textMuted} strokeWidth={2.5} />
         </Animated.View>

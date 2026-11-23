@@ -59,7 +59,7 @@ export function useCustomExercises() {
   return useRows({
     table: 'exercises',
     key: ['all'],
-    fetch: () => fetchAll<ExerciseRow>((f, t) => supabase.from('exercises').select('*').order('name').range(f, t)),
+    fetch: () => fetchAll<ExerciseRow>((f, tv) => supabase.from('exercises').select('*').order('name').range(f, tv)),
     match: () => true,
     sort: (a, b) => a.name.localeCompare(b.name),
   });

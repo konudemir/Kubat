@@ -11,7 +11,7 @@ export function useEntries(start: string, end: string = start) {
   return useRows({
     table: 'meal_entries',
     key: ['range', start, end],
-    fetch: () => fetchAll<MealEntryRow>((f, t) => supabase.from('meal_entries').select('*').gte('date', start).lte('date', end).order('logged_at').range(f, t)),
+    fetch: () => fetchAll<MealEntryRow>((f, tv) => supabase.from('meal_entries').select('*').gte('date', start).lte('date', end).order('logged_at').range(f, tv)),
     match: (r) => r.date >= start && r.date <= end,
     sort: byLogged,
   });
@@ -22,7 +22,7 @@ export function useEntryItems(start: string, end: string = start) {
   return useRows({
     table: 'meal_entry_items',
     key: ['range', start, end],
-    fetch: () => fetchAll<MealEntryItemRow>((f, t) => supabase.from('meal_entry_items').select('*').gte('date', start).lte('date', end).order('position').range(f, t)),
+    fetch: () => fetchAll<MealEntryItemRow>((f, tv) => supabase.from('meal_entry_items').select('*').gte('date', start).lte('date', end).order('position').range(f, tv)),
     match: (r) => r.date >= start && r.date <= end,
     sort: byPosition,
   });
@@ -55,15 +55,15 @@ export function useItemsForEntries(ids: string[]) {
 
 /** Recent window for the "Recent" quick-add list. */
 export function recentRange(): [string, string] {
-  const t = today();
-  return [addDays(t, -21), t];
+  const tv = today();
+  return [addDays(tv, -21), tv];
 }
 
 export function useFoods() {
   return useRows({
     table: 'foods',
     key: ['all'],
-    fetch: () => fetchAll<FoodRow>((f, t) => supabase.from('foods').select('*').order('name').range(f, t)),
+    fetch: () => fetchAll<FoodRow>((f, tv) => supabase.from('foods').select('*').order('name').range(f, tv)),
     match: () => true,
     sort: (a, b) => Number(b.is_favorite) - Number(a.is_favorite) || a.name.localeCompare(b.name),
   });
@@ -73,7 +73,7 @@ export function useSavedMeals() {
   return useRows({
     table: 'saved_meals',
     key: ['all'],
-    fetch: () => fetchAll<SavedMealRow>((f, t) => supabase.from('saved_meals').select('*').order('name').range(f, t)),
+    fetch: () => fetchAll<SavedMealRow>((f, tv) => supabase.from('saved_meals').select('*').order('name').range(f, tv)),
     match: () => true,
     sort: (a, b) => Number(b.is_favorite) - Number(a.is_favorite) || (b.last_used_at ?? '').localeCompare(a.last_used_at ?? '') || a.name.localeCompare(b.name),
   });
@@ -83,7 +83,7 @@ export function useSavedMealItems() {
   return useRows({
     table: 'saved_meal_items',
     key: ['all'],
-    fetch: () => fetchAll<SavedMealItemRow>((f, t) => supabase.from('saved_meal_items').select('*').order('position').range(f, t)),
+    fetch: () => fetchAll<SavedMealItemRow>((f, tv) => supabase.from('saved_meal_items').select('*').order('position').range(f, tv)),
     match: () => true,
     sort: byPosition,
   });
@@ -93,7 +93,7 @@ export function useWater(start: string, end: string = start) {
   return useRows({
     table: 'water_logs',
     key: ['range', start, end],
-    fetch: () => fetchAll<WaterLogRow>((f, t) => supabase.from('water_logs').select('*').gte('date', start).lte('date', end).order('logged_at').range(f, t)),
+    fetch: () => fetchAll<WaterLogRow>((f, tv) => supabase.from('water_logs').select('*').gte('date', start).lte('date', end).order('logged_at').range(f, tv)),
     match: (r) => r.date >= start && r.date <= end,
     sort: (a, b) => a.logged_at.localeCompare(b.logged_at),
   });
@@ -103,7 +103,7 @@ export function useWeighIns() {
   return useRows({
     table: 'weigh_ins',
     key: ['all'],
-    fetch: () => fetchAll<WeighInRow>((f, t) => supabase.from('weigh_ins').select('*').order('date').range(f, t)),
+    fetch: () => fetchAll<WeighInRow>((f, tv) => supabase.from('weigh_ins').select('*').order('date').range(f, tv)),
     match: () => true,
     sort: (a, b) => a.date.localeCompare(b.date) || a.created_at.localeCompare(b.created_at),
   });

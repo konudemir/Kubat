@@ -1,18 +1,14 @@
-import { getLocales } from 'expo-localization';
+import { currentLang } from '@/lib/i18n/lang';
 
 import type { LegalLang } from './types';
 import { STRINGS, type LegalStringKey } from './strings';
 
 /**
- * Language of the legal screens and documents. The app UI is English; legal
- * texts follow the phone language: Turkish phones get Turkish, everyone else English.
+ * Language of the legal screens and documents = the app language
+ * (Profile → Preferences → Language; default follows the phone).
  */
 export function legalLang(): LegalLang {
-  try {
-    return getLocales()[0]?.languageCode === 'tr' ? 'tr' : 'en';
-  } catch {
-    return 'en';
-  }
+  return currentLang();
 }
 
 /** Translate a legal-screen string (with {name} placeholders). */

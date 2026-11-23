@@ -28,7 +28,7 @@ type RunState = {
   resume: () => void;
   addLocations: (locs: IncomingLocation[]) => void;
   setActivity: (a: ActivityType) => void;
-  markNotified: (t: number) => void;
+  markNotified: (tv: number) => void;
   reset: () => void;
 };
 
@@ -92,7 +92,7 @@ export const useRunStore = create<RunState>()(
         set({ points, distance, rejected });
       },
       setActivity: (activity) => set({ activity }),
-      markNotified: (t) => set({ lastNotificationAt: t }),
+      markNotified: (tv) => set({ lastNotificationAt: tv }),
       reset: () => set({ ...initial }),
     }),
     { name: 'kubat-active-run', storage: persistence.storage, version: 1 },

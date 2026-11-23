@@ -8,6 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { motion, radius, spacing, useTheme } from '@/theme';
 import { IconButton } from './Button';
 import { Text } from './Text';
+import { t } from '@/lib/i18n';
 
 const DISMISS_DRAG = 90;
 const DISMISS_VELOCITY = 900;
@@ -81,7 +82,7 @@ export function Sheet({ visible, onClose, title, subtitle, children, scroll = tr
       <GestureHandlerRootView style={{ flex: 1 }} pointerEvents={visible ? 'auto' : 'none'}>
         <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end' }}>
           <Animated.View style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.overlay }, backdropStyle]}>
-            <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" />
+            <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={t('Close')} />
           </Animated.View>
           <Animated.View
             onLayout={(e) => {
@@ -116,7 +117,7 @@ export function Sheet({ visible, onClose, title, subtitle, children, scroll = tr
                         </Text>
                       ) : null}
                     </View>
-                    {hideClose ? null : <IconButton icon="x" onPress={onClose} label="Close" color="textSecondary" />}
+                    {hideClose ? null : <IconButton icon="x" onPress={onClose} label={t('Close')} color="textSecondary" />}
                   </View>
                 ) : null}
               </View>

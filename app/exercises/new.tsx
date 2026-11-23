@@ -9,6 +9,7 @@ import { TRACKINGS } from '@/features/workouts/logic/tracking';
 import type { Tracking } from '@/features/workouts/types';
 import { toast } from '@/lib/toast';
 import { spacing } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** Create a custom exercise (no images). */
 export default function NewExercise() {
@@ -19,7 +20,7 @@ export default function NewExercise() {
   const [tracking, setTracking] = useState<Tracking>('weight_reps');
 
   const submit = () => {
-    if (!name.trim()) return toast.error('Name is required');
+    if (!name.trim()) return toast.error(t('Name is required'));
     saveCustomExercise({
       name,
       equipment,
@@ -28,35 +29,35 @@ export default function NewExercise() {
       instructions: instructions.split('\n').map((s) => s.trim()).filter(Boolean),
       tracking,
     });
-    toast.success('Exercise created');
+    toast.success(t('Exercise created'));
     router.back();
   };
 
   return (
     <>
-      <Stack.Screen options={{ title: 'New exercise' }} />
+      <Stack.Screen options={{ title: t('New exercise') }} />
       <Screen>
-        <Input label="Name" value={name} onChangeText={setName} placeholder="e.g. Machine chest press" />
-        <Label>How sets are logged</Label>
+        <Input label={t('Name')} value={name} onChangeText={setName} placeholder={t('e.g. Machine chest press')} />
+        <Label>{t('How sets are logged')}</Label>
         <View style={{ gap: spacing.xs }}>
-          {TRACKINGS.map((t) => (
-            <ListItem key={t.value} title={t.label} subtitle={t.hint} chevron={false} right={tracking === t.value ? <Icon name="check" tone="text" /> : undefined} onPress={() => setTracking(t.value)} />
+          {TRACKINGS.map((tv) => (
+            <ListItem key={tv.value} title={tv.label} subtitle={tv.hint} chevron={false} right={tracking === tv.value ? <Icon name="check" tone="text" /> : undefined} onPress={() => setTracking(tv.value)} />
           ))}
         </View>
-        <Label>Equipment</Label>
+        <Label>{t('Equipment')}</Label>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {EQUIPMENT.map((e) => (
             <Chip key={e} label={titleCase(e)} selected={equipment === e} onPress={() => setEquipment(e)} />
           ))}
         </View>
-        <Label>Muscles</Label>
+        <Label>{t('Muscles')}</Label>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {MUSCLES.map((m) => (
             <Chip key={m} label={titleCase(m)} selected={muscles.includes(m)} onPress={() => setMuscles((l) => (l.includes(m) ? l.filter((x) => x !== m) : [...l, m]))} />
           ))}
         </View>
-        <Input label="Instructions (one per line)" value={instructions} onChangeText={setInstructions} multiline style={{ minHeight: 90, textAlignVertical: 'top' }} />
-        <Button title="Create exercise" icon="check" large onPress={submit} />
+        <Input label={t('Instructions (one per line)')} value={instructions} onChangeText={setInstructions} multiline style={{ minHeight: 90, textAlignVertical: 'top' }} />
+        <Button title={t('Create exercise')} icon="check" large onPress={submit} />
       </Screen>
     </>
   );

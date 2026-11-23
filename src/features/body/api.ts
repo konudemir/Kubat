@@ -12,7 +12,7 @@ export function useMeasurements() {
   return useRows({
     table: 'body_measurements',
     key: ['all'],
-    fetch: () => fetchAll<BodyMeasurementRow>((f, t) => supabase.from('body_measurements').select('*').order('date').range(f, t)),
+    fetch: () => fetchAll<BodyMeasurementRow>((f, tv) => supabase.from('body_measurements').select('*').order('date').range(f, tv)),
     match: () => true,
     sort: (a, b) => a.date.localeCompare(b.date) || a.created_at.localeCompare(b.created_at),
   });

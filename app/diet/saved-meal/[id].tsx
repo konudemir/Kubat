@@ -9,11 +9,13 @@ import { MealItemsEditor } from '@/features/diet/components/MealItemsEditor';
 import { MultiplierPicker } from '@/features/diet/components/MultiplierPicker';
 import { useDietDay } from '@/features/diet/state/day';
 import { emptyDraftItem, fromDraftItem, toDraftItem, type DraftItem } from '@/features/diet/state/draft';
-import { MEAL_SLOTS, SLOT_LABEL, slotForTime, type MealSlot } from '@/features/diet/types';
+import { MEAL_SLOTS, slotLabel, slotForTime, type MealSlot } from '@/features/diet/types';
 import { confirm } from '@/lib/confirm';
 import { formatDayLabel } from '@/lib/dates';
 import { toast } from '@/lib/toast';
 import { spacing } from '@/theme';
+import { t } from '@/lib/i18n';
+import { trimNumber } from '@/lib/units';
 
 /** Build / edit a saved meal and log it with a portion multiplier. */
 export default function SavedMealScreen() {
@@ -40,7 +42,7 @@ export default function SavedMealScreen() {
   const persist = () => {
     const list = items.map(fromDraftItem);
     if (!name.trim()) {
-      toast.error('Give the meal a name');
+      toast.error(t('Give the meal a name'));
       return null;
     }
     return saveSavedMeal({ ...(meal ?? {}), name }, list, oldItems);
@@ -50,7 +52,7 @@ export default function SavedMealScreen() {
     <>
       <Stack.Screen
         options={{
-          title: isNew ? 'New saved meal' : 'Saved meal',
+          title: isNew ? t('New saved meal') : t('Saved meal'),
           headerRight: () =>
             meal ? (
               <View style={{ flexDirection: 'row' }}>
@@ -59,7 +61,7 @@ export default function SavedMealScreen() {
                   icon="trash"
                   color="danger"
                   onPress={async () => {
-                    if (await confirm('Delete saved meal?', meal.name)) {
+                    if (await confirm(t('Delete saved meal?'), meal.name, t('Delete'))) {
                       deleteSavedMeal(meal, allItems.data ?? []);
                       router.back();
                     }
@@ -71,19 +73,19 @@ export default function SavedMealScreen() {
       />
       <Screen>
         {!loaded ? (
-          <Text color="textSecondary">Loading…</Text>
+          <Text color="textSecondary">{t('Loading…')}</Text>
         ) : (
           <>
-            <Input label="Name" value={name} onChangeText={setName} placeholder="e.g. Protein oats" />
-            <Label>Items</Label>
+            <Input label={t('Name')} value={name} onChangeText={setName} placeholder={t('e.g. Protein oats')} />
+            <Label>{t('Items')}</Label>
             <MealItemsEditor items={items} onChange={setItems} />
             <Button
-              title="Save meal"
+              title={t('Save meal')}
               icon="save"
               variant="secondary"
               onPress={() => {
                 if (persist()) {
-                  toast.success('Saved');
+                  toast.success(t('Saved'));
                   if (isNew) router.back();
                 }
               }}
@@ -93,16 +95,16 @@ export default function SavedMealScreen() {
                 <Label>Log to {formatDayLabel(day)}</Label>
                 <ChipRow>
                   {MEAL_SLOTS.map((s) => (
-                    <Chip key={s} label={SLOT_LABEL[s]} selected={slot === s} onPress={() => setSlot(s)} />
+                    <Chip key={s} label={slotLabel(s)} selected={slot === s} onPress={() => setSlot(s)} />
                   ))}
                 </ChipRow>
                 <MultiplierPicker value={mult} onChange={setMult} />
                 <Button
-                  title={`Log ${mult}×`}
+                  title={t('Log {mult}×', { mult: trimNumber(mult, 2) })}
                   large
                   onPress={() => {
                     logSavedMeal(meal, allItems.data ?? [], mult, day, slot);
-                    toast.success(`Logged ${meal.name}`);
+                    toast.success(t('Logged {name}', { name: meal.name }));
                     router.back();
                   }}
                 />
