@@ -9,7 +9,7 @@ export type ConfirmRequest = { title: string; message: string; confirmText: stri
 export const useConfirm = create<{ current: ConfirmRequest | null }>(() => ({ current: null }));
 
 /** Words that make the confirm button red. */
-const DESTRUCTIVE = /delete|discard|remove|withdraw|sign out|erase|clear/i;
+const DESTRUCTIVE = /delete|discard|remove|withdraw|sign out|erase|clear|\bsil\b|vazgeç|kaldır|geri al|çıkış yap|temizle/i;
 
 /** true for actions that lose data (red button), false for neutral ones like "Replace" or "Finish". */
 export function isDestructive(confirmText: string): boolean {

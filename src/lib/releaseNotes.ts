@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-23.3',
+    title: 'Simpler meal logging, livelier exercise pictures',
+    notes: [
+      'Diet is one list of meals now: no more breakfast, lunch, dinner and snacks. One big Log meal button',
+      'Logging a meal starts with a clear choice: an AI chat, your foods, just calories, or entering it yourself',
+      'The AI way has numbered steps: copy the prompt, paste it in the AI app and describe your meal, copy its answer, paste it here',
+      'Exercise pictures are bigger, look like a real body and move smoothly through the whole rep',
+      'A workout left open for more than 6 hours is cleaned up when you open Kubat: empty ones are removed, otherwise Kubat asks to save or discard it',
+    ],
+  },
+  {
     label: '2026-11-23.2',
     title: 'Kubat in Turkish, and swipe between tabs',
     notes: [

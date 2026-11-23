@@ -18,7 +18,7 @@ import { sumMacros } from '@/features/diet/logic/totals';
 import { dailyWeights } from '@/features/diet/logic/weight';
 import { useDietDay } from '@/features/diet/state/day';
 import { useMealDraft } from '@/features/diet/state/draft';
-import { MEAL_SLOTS, type MealSlot } from '@/features/diet/types';
+import { slotForTime, type MealSlot } from '@/features/diet/types';
 import type { MealEntryRow } from '@/lib/db-types';
 import { addDays, formatDayLabel } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
@@ -78,22 +78,19 @@ export default function DietToday() {
             ) : (
               <Animated.View key={day} entering={(dir > 0 ? SlideInRight : SlideInLeft).duration(motion.base)} style={{ gap: spacing.md }}>
                 <DaySummary total={total} targets={settings.targets} />
+                <Button title={t('Log meal')} icon="plus" large onPress={() => add(slotForTime())} />
                 {entries.length === 0 ? (
                   <Text size="sm" color="textSecondary" align="center">
                     {day === now ? t('No meals logged today') : day === addDays(now, -1) ? t('No meals logged yesterday') : t('No meals logged on {day}', { day: formatDayLabel(day) })}
                   </Text>
                 ) : null}
-                {MEAL_SLOTS.map((slot) => (
-                  <MealSlotSection
-                    key={slot}
-                    slot={slot}
-                    entries={entries.filter((e) => e.slot === slot)}
-                    items={items}
-                    onAdd={() => add(slot)}
-                    onOpenEntry={(e) => router.push({ pathname: '/diet/review', params: { entryId: e.id, date: e.date } })}
-                    onEntryActions={setActionsFor}
-                  />
-                ))}
+                <MealSlotSection
+                  entries={entries}
+                  items={items}
+                  onAdd={() => add(slotForTime())}
+                  onOpenEntry={(e) => router.push({ pathname: '/diet/review', params: { entryId: e.id, date: e.date } })}
+                  onEntryActions={setActionsFor}
+                />
                 {entries.length === 0 && (prevEntries.data?.length ?? 0) > 0 ? (
                   <Button title={t('Same as {day}', { day: formatDayLabel(addDays(day, -1)).toLocaleLowerCase(localeTag()) })} icon="copy" variant="secondary" onPress={copyYesterday} />
                 ) : null}

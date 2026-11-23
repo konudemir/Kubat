@@ -26,3 +26,21 @@ describe('exercise figures', () => {
     expect(s.shoulder[1]).toBeLessThan(s.hip[1]);
   });
 });
+
+describe('smooth animation between frames', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { blendFrames, framePoints, skeleton, VIEW_W, VIEW_H } = require('../skeleton') as typeof import('../skeleton');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { EXERCISE_FIGURES } = require('../poses') as typeof import('../poses');
+  it('starts and ends exactly on the two poses and stays inside the view in between', () => {
+    for (const [id, [a, b]] of Object.entries(EXERCISE_FIGURES)) {
+      const near = (p: number[], q: number[]) => Math.abs(p[0] - q[0]) < 0.5 && Math.abs(p[1] - q[1]) < 0.5;
+      expect(near(skeleton(blendFrames(a, b, 0).pose).hand, skeleton(a.pose).hand)).toBe(true);
+      expect(near(skeleton(blendFrames(a, b, 1).pose).hand, skeleton(b.pose).hand)).toBe(true);
+      for (const tt of [0.25, 0.5, 0.75]) {
+        const out = framePoints(blendFrames(a, b, tt)).filter(([x, y]) => x < -2 || x > VIEW_W + 2 || y < -2 || y > VIEW_H + 2);
+        if (out.length) throw new Error(`${id} at ${tt}: ${JSON.stringify(out[0])}`);
+      }
+    }
+  });
+});

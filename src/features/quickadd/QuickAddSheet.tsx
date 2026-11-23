@@ -8,7 +8,7 @@ import { recentRange, useEntries, useEntryItems, useWater } from '@/features/die
 import { useMealDraft } from '@/features/diet/state/draft';
 import { setCreatineTaken, useCreatineLogs } from '@/features/creatine/api';
 import { CreatineSetupSheet } from '@/features/creatine/CreatineSetupSheet';
-import { slotForTime, slotLabel } from '@/features/diet/types';
+import { slotForTime } from '@/features/diet/types';
 import { useTemplateExercises, useTemplates } from '@/features/workouts/api/queries';
 import { resumeOrStartWorkout, startWorkout } from '@/features/workouts/start';
 import { useActiveWorkout } from '@/features/workouts/state/active';
@@ -113,7 +113,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
     const mine = (recentItems.data ?? []).filter((i) => i.meal_entry_id === lastMeal.id);
     copyMeal(lastMeal, recentItems.data ?? [], tv, slot);
     haptic.success();
-    toast.success(t('Logged {meal} · {kcal} kcal to {slot}', { meal: lastMeal.title || t('meal'), kcal: Math.round(mine.reduce((s, i) => s + Number(i.calories), 0)), slot: slotLabel(slot) }));
+    toast.success(t('Logged {meal} · {kcal} kcal', { meal: lastMeal.title || t('meal'), kcal: Math.round(mine.reduce((s, i) => s + Number(i.calories), 0)) }));
     close();
   };
 
@@ -132,7 +132,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
         <>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             <Tile icon="dumbbell" title={active ? t('Resume workout|tile') : t('Start workout|tile')} subtitle={active ? active.name : t('Empty session')} onPress={() => go(resumeOrStartWorkout)} />
-            <Tile icon="utensils" title={t('Log meal')} subtitle={slotLabel(slotForTime())} onPress={logMeal} />
+            <Tile icon="utensils" title={t('Log meal')} subtitle={t('AI, my foods or by hand')} onPress={logMeal} />
           </View>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             <Tile icon="weight" title={t('Weigh-in')} subtitle={t('Log today\'s weight')} onPress={() => go(() => router.push('/diet/weight'))} />

@@ -6,7 +6,7 @@ import { copyMeal } from '@/features/diet/api/mutations';
 import { recentRange, useEntries, useEntryItems } from '@/features/diet/api/queries';
 import { sumMacros } from '@/features/diet/logic/totals';
 import { useMealDraft } from '@/features/diet/state/draft';
-import { slotLabel, slotForTime, type MealSlot } from '@/features/diet/types';
+import { slotForTime, type MealSlot } from '@/features/diet/types';
 import { usePremium } from '@/features/premium/api';
 import type { MealEntryItemRow, MealEntryRow } from '@/lib/db-types';
 import { formatDayLabel, today } from '@/lib/dates';
@@ -17,14 +17,14 @@ import { pickRepeatMeal } from '../logic/today';
 import { t } from '@/lib/i18n';
 
 /**
- * The main action on Today: log the meal that fits the time of day.
- * Shows what's already logged in that meal (tap to edit) and every way to
- * add to it: search, AI prompt (copy/paste), Log with AI (premium), repeat.
+ * The main action on Today: log a meal. Shows the day's logged meals
+ * (tap to edit) and every way to
+ * add one: Log meal (AI steps + every other way), my foods, Log with AI (premium), repeat.
  */
 export function LogMealCard({ day, entries, items }: { day: string; entries: MealEntryRow[]; items: MealEntryItemRow[] }) {
   const premium = usePremium();
   const slot: MealSlot = slotForTime();
-  const mine = entries.filter((e) => e.slot === slot);
+  const mine = [...entries].sort((a, b) => a.logged_at.localeCompare(b.logged_at));
   const mineItems = items.filter((i) => mine.some((e) => e.id === i.meal_entry_id));
   const total = sumMacros(mineItems.map((i) => ({ ...i, calories: Number(i.calories) })));
 
@@ -50,9 +50,9 @@ export function LogMealCard({ day, entries, items }: { day: string; entries: Mea
     <Card style={{ gap: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm }}>
         <View style={{ flex: 1 }}>
-          <Label>{day === today() ? t('Log meal') : `${t('Log meal')} · ${formatDayLabel(day)}`}</Label>
+          <Label>{day === today() ? t('Today') : formatDayLabel(day)}</Label>
           <Text size="xl" weight="bold" numberOfLines={1}>
-            {slotLabel(slot)}
+            {t('Meals')}
           </Text>
         </View>
         <Text size="sm" color="textSecondary" style={{ paddingBottom: spacing.xs }}>
@@ -89,9 +89,9 @@ export function LogMealCard({ day, entries, items }: { day: string; entries: Mea
         </View>
       ) : null}
 
-      <Button title={t('Search food')} icon="search" large onPress={() => open('search')} />
+      <Button title={t('Log meal')} icon="plus" large onPress={() => open('ai')} />
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        <Button title={t('AI prompt')} icon="copy" variant="secondary" small onPress={() => open('ai')} style={{ flex: 1 }} />
+        <Button title={t('Pick from my foods')} icon="search" variant="secondary" small onPress={() => open('search')} style={{ flex: 1 }} />
         {premium ? <Button title={t('Log with AI')} icon="sparkles" variant="secondary" small onPress={() => open('ai')} style={{ flex: 1 }} /> : null}
       </View>
       {repeat ? (

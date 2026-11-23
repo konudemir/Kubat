@@ -108,6 +108,10 @@ describe('no hard-coded English in screens', () => {
         const txt = m[1].trim();
         if (txt && !/[;=()'`*+?]|&&|\|\|/.test(txt) && !ALLOWED.test(txt.replace(/[·\s]+$/, '').trim())) found.push(`${f.path}: >${txt}`);
       }
+      // JSX text with HTML entities (&apos; &quot;) is never translated text
+      f.text.split('\n').forEach((l, i) => {
+        if (/^\s*[A-Za-z][^<>{}=]*&(apos|quot);/.test(l)) found.push(`${f.path}:${i + 1}: ${l.trim()}`);
+      });
       // labels in object literals: { label: 'Text' }
       for (const m of f.text.matchAll(/\b(label|title|subtitle|sub|hint|message): '([^']*[A-Za-z]{2}[^']*)'/g)) if (!ALLOWED.test(m[2].trim())) found.push(`${f.path}: ${m[0]}`);
       // a line of plain words between JSX tags

@@ -263,4 +263,8 @@ export const WORKOUTS: Record<string, string> = {
   "{n} workout days": "{n} antrenman günü",
   "Start workout|tile": "Antrenman",
   "Resume workout|tile": "Devam et",
+  "An empty workout from more than 6 hours ago was discarded": "6 saatten eski boş bir antrenman silindi",
+  "Unfinished workout": "Bitmemiş antrenman",
+  "“{name}” was started more than 6 hours ago. Save the sets you completed?": "“{name}” 6 saatten uzun süre önce başlatıldı. Tamamladığın setler kaydedilsin mi?",
+  "Save workout": "Antrenmanı kaydet",
 };

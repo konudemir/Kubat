@@ -27,3 +27,12 @@ describe('confirm (in-app sheet)', () => {
     expect(isDestructive('Finish')).toBe(false);
   });
 });
+
+describe('isDestructive in Turkish', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { isDestructive } = require('../confirm') as typeof import('../confirm');
+  it('marks Turkish delete/discard words red', () => {
+    for (const w of ['Sil', 'Her şeyi sil', 'Vazgeç', 'Kaldır', 'Geri al', 'Çıkış yap']) expect(isDestructive(w)).toBe(true);
+    for (const w of ['Kaydet', 'Değiştir', 'Bitir', 'Antrenmanı kaydet']) expect(isDestructive(w)).toBe(false);
+  });
+});

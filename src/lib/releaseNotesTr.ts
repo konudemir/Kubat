@@ -5,6 +5,16 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-23.3': {
+    title: "Daha basit öğün kaydı, daha canlı egzersiz resimleri",
+    notes: [
+      "Beslenme artık tek bir öğün listesi: kahvaltı, öğle, akşam ve ara öğün ayrımı yok. Tek büyük bir Öğün kaydet düğmesi",
+      "Öğün kaydı net bir seçimle başlar: yapay zekâ sohbeti, besinlerin, sadece kalori veya kendin girmek",
+      "Yapay zekâ yolunun numaralı adımları var: istemi kopyala, yapay zekâ uygulamasına yapıştırıp öğününü anlat, cevabını kopyala, buraya yapıştır",
+      "Egzersiz resimleri daha büyük, gerçek bir vücut gibi görünüyor ve tekrarın tamamında akıcı şekilde hareket ediyor",
+      "6 saatten uzun süre açık kalan bir antrenman, Kubat'ı açtığında temizlenir: boşsa silinir, değilse kaydetmek mi silmek mi istediğin sorulur",
+    ],
+  },
   '2026-11-23.2': {
     title: "Kubat artık Türkçe, sekmeler arasında kaydır",
     notes: [

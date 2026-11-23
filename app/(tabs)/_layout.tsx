@@ -6,6 +6,7 @@ import { useStarterTemplates } from '@/features/workouts/useStarterTemplates';
 import { useAutoTargets } from '@/features/tdee/useAutoTargets';
 import { useReminderSync } from '@/features/reminders/useReminderSync';
 import { PartialDaysHost } from '@/features/diet/components/PartialDaysSheet';
+import { StaleWorkoutHost } from '@/features/workouts/StaleWorkoutHost';
 import { t as tr } from '@/lib/i18n';
 import { Dimensions, Easing } from 'react-native';
 
@@ -40,6 +41,7 @@ export default function TabLayout() {
       ))}
     </Tabs>
     <PartialDaysHost />
+    <StaleWorkoutHost />
     </>
   );
 }

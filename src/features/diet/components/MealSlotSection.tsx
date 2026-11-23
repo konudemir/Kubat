@@ -10,43 +10,43 @@ import { control, icon, motion, spacing, useTheme } from '@/theme';
 import { deleteMeal, restoreMeal } from '../api/mutations';
 import { sumMacros } from '../logic/totals';
 import { isFresh, useJustLogged } from '../state/justLogged';
-import { slotLabel, type MealSlot } from '../types';
 import { t } from '@/lib/i18n';
 
 /**
- * One meal of the day: "Breakfast · 520 kcal  +", then its entries as plain
- * rows (name, macros, kcal right-aligned). Swipe left to delete (Undo).
+ * The day's meals in one card: "Meals · 1,520 kcal  +", then each logged meal
+ * as a plain row (name, macros, kcal right-aligned), in the order they were
+ * logged. Swipe left to delete (Undo). (No breakfast/lunch/dinner split in the
+ * UI; entries still store a slot from the time of day.)
  */
 export function MealSlotSection({
-  slot,
-  entries,
+  entries: unsorted,
   items,
   onAdd,
   onOpenEntry,
   onEntryActions,
 }: {
   enterIndex?: number;
-  slot: MealSlot;
   entries: MealEntryRow[];
   items: MealEntryItemRow[];
   onAdd: () => void;
   onOpenEntry: (e: MealEntryRow) => void;
   onEntryActions: (e: MealEntryRow) => void;
 }) {
+  const entries = [...unsorted].sort((a, b) => a.logged_at.localeCompare(b.logged_at));
   const slotItems = items.filter((i) => entries.some((e) => e.id === i.meal_entry_id));
   const total = sumMacros(slotItems.map((i) => ({ ...i, calories: Number(i.calories) })));
   return (
     <Card padded={false} animateLayout>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingLeft: spacing.lg, paddingRight: spacing.xs, minHeight: control.lg }}>
         <Text weight="semibold" style={{ flex: 1 }}>
-          {slotLabel(slot)}
+          {t('Meals')}
         </Text>
         {entries.length ? (
           <Text size="sm" color="textSecondary">
             {groupNumber(total.calories)} kcal
           </Text>
         ) : null}
-        <IconButton icon="plus" color="accent" onPress={onAdd} label={t('Add to {slot}', { slot: slotLabel(slot) })} />
+        <IconButton icon="plus" color="accent" onPress={onAdd} label={t('Log meal')} />
       </View>
       {entries.map((e) => (
         <Animated.View key={e.id} exiting={FadeOut.duration(motion.fast)} layout={LinearTransition.duration(motion.base)}>

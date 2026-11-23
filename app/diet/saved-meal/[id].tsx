@@ -2,14 +2,14 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, Chip, ChipRow, IconButton, Input, Label, Screen, Text } from '@/components';
+import { Button, Card, IconButton, Input, Label, Screen, Text } from '@/components';
 import { deleteSavedMeal, logSavedMeal, saveSavedMeal, setSavedMealFavorite, toMealItem } from '@/features/diet/api/mutations';
 import { useSavedMealItems, useSavedMeals } from '@/features/diet/api/queries';
 import { MealItemsEditor } from '@/features/diet/components/MealItemsEditor';
 import { MultiplierPicker } from '@/features/diet/components/MultiplierPicker';
 import { useDietDay } from '@/features/diet/state/day';
 import { emptyDraftItem, fromDraftItem, toDraftItem, type DraftItem } from '@/features/diet/state/draft';
-import { MEAL_SLOTS, slotLabel, slotForTime, type MealSlot } from '@/features/diet/types';
+import { slotForTime, type MealSlot } from '@/features/diet/types';
 import { confirm } from '@/lib/confirm';
 import { formatDayLabel } from '@/lib/dates';
 import { toast } from '@/lib/toast';
@@ -30,7 +30,7 @@ export default function SavedMealScreen() {
   const [items, setItems] = useState<DraftItem[]>(isNew ? [emptyDraftItem()] : []);
   const [loaded, setLoaded] = useState(isNew);
   const [mult, setMult] = useState(1);
-  const [slot, setSlot] = useState<MealSlot>(slotForTime());
+  const slot: MealSlot = slotForTime();
 
   useEffect(() => {
     if (loaded || !meal || allItems.isLoading) return;
@@ -93,11 +93,6 @@ export default function SavedMealScreen() {
             {!isNew && meal ? (
               <Card style={{ gap: spacing.md }}>
                 <Label>{t('Log to {day}', { day: formatDayLabel(day) })}</Label>
-                <ChipRow>
-                  {MEAL_SLOTS.map((s) => (
-                    <Chip key={s} label={slotLabel(s)} selected={slot === s} onPress={() => setSlot(s)} />
-                  ))}
-                </ChipRow>
                 <MultiplierPicker value={mult} onChange={setMult} />
                 <Button
                   title={t('Log {mult}×', { mult: trimNumber(mult, 2) })}

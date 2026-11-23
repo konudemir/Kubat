@@ -129,10 +129,17 @@ export function skeleton(pose: Pose): Skeleton {
 
 /** Shapes to draw for one frame (pure; rendered by ExerciseFigure, checked by tests). */
 export type Shape =
-  | { type: 'line'; from: Pt; to: Pt; width: number; tone: 'body' | 'far' | 'gear' | 'cable' }
-  | { type: 'circle'; at: Pt; r: number; tone: 'body' | 'gear' | 'hub'; fill: boolean };
+  | { type: 'line'; from: Pt; to: Pt; width: number; tone: 'body' | 'far' | 'gear' | 'cable' | 'gap' }
+  | { type: 'circle'; at: Pt; r: number; tone: 'body' | 'far' | 'gear' | 'hub'; fill: boolean };
 
 export const STROKE = { body: 6, gear: 5, bar: 3, cable: 1.5 } as const;
+
+/**
+ * Body part thickness (a solid "mannequin" instead of a stick figure): each
+ * segment is a round-capped capsule, thicker near the body. A thin outline in
+ * the background color ("gap") separates near limbs from the torso.
+ */
+export const BODY_W = { torso: 14, upperArm: 7.5, forearm: 6, thigh: 10.5, shin: 8, foot: 5, hand: 3.4, head: 7.6, gap: 1.8 } as const;
 
 export function frameShapes(frame: Frame): Shape[] {
   const s = skeleton(frame.pose);
@@ -190,14 +197,121 @@ export function frameShapes(frame: Frame): Shape[] {
       }
     }
   }
-  const body: Shape[] = s.segments.map((seg) => ({ type: 'line', from: seg.from, to: seg.to, width: STROKE.body, tone: seg.far ? 'far' : 'body' }));
-  return [
-    { type: 'line', from: [8, GROUND + 3], to: [VIEW_W - 8, GROUND + 3], width: 1.5, tone: 'cable' },
-    ...gear,
-    ...body,
-    { type: 'circle', at: s.head, r: LEN.head, tone: 'body', fill: true },
-    ...front,
-  ];
+  return [{ type: 'line', from: [8, GROUND + 3], to: [VIEW_W - 8, GROUND + 3], width: 1.5, tone: 'cable' }, ...gear, ...bodyShapes(s), ...front];
+}
+
+/** The mannequin: far limbs (lighter), torso + neck + head, then near limbs with a thin separating outline. */
+function bodyShapes(s: Skeleton): Shape[] {
+  const out: Shape[] = [];
+  const limb = (from: Pt, to: Pt, width: number, tone: 'body' | 'far', gap = false) => {
+    if (gap) out.push({ type: 'line', from, to, width: width + BODY_W.gap * 2, tone: 'gap' });
+    out.push({ type: 'line', from, to, width, tone });
+  };
+  // far side (behind the torso)
+  limb(s.hip, s.farKnee, BODY_W.thigh, 'far');
+  limb(s.farKnee, s.farAnkle, BODY_W.shin, 'far');
+  limb(s.farAnkle, s.farToe, BODY_W.foot, 'far');
+  limb(s.shoulder, s.farElbow, BODY_W.upperArm, 'far');
+  limb(s.farElbow, s.farHand, BODY_W.forearm, 'far');
+  out.push({ type: 'circle', at: s.farHand, r: BODY_W.hand, tone: 'far', fill: true });
+  // torso: chest wider than the waist (two overlapping capsules), neck, head
+  const mid = r1([(s.hip[0] + s.shoulder[0]) / 2, (s.hip[1] + s.shoulder[1]) / 2]);
+  const chest = r1([s.shoulder[0] + (s.hip[0] - s.shoulder[0]) * 0.18, s.shoulder[1] + (s.hip[1] - s.shoulder[1]) * 0.18]);
+  limb(s.hip, mid, BODY_W.torso - 2, 'body');
+  limb(mid, chest, BODY_W.torso + 1, 'body');
+  limb(s.shoulder, s.head, 5, 'body');
+  out.push({ type: 'circle', at: s.head, r: BODY_W.head, tone: 'body', fill: true });
+  // near side (in front), outlined so the arm/leg reads over the torso
+  limb(s.hip, s.knee, BODY_W.thigh, 'body');
+  limb(s.knee, s.ankle, BODY_W.shin, 'body');
+  limb(s.ankle, s.toe, BODY_W.foot, 'body');
+  limb(s.shoulder, s.elbow, BODY_W.upperArm, 'body', true);
+  limb(s.elbow, s.hand, BODY_W.forearm, 'body', true);
+  out.push({ type: 'circle', at: s.hand, r: BODY_W.hand, tone: 'body', fill: true });
+  return out;
+}
+
+/** Blend two poses (t = 0..1): angles take the short way round; hip height is resolved first so grounded poses stay grounded. */
+export function blendPose(a: Pose, b: Pose, t: number): Pose {
+  const n = (x: number, y: number) => x + (y - x) * t;
+  const ang = (x: number, y: number) => {
+    let d = ((y - x + 540) % 360) - 180;
+    if (d === -180) d = 180;
+    return x + d * t;
+  };
+  const pair = (x: [number, number], y: [number, number]): [number, number] => [ang(x[0], y[0]), ang(x[1], y[1])];
+  const ha = skeleton(a).hip;
+  const hb = skeleton(b).hip;
+  const fa = a.foot ?? a.leg[1] - 90;
+  const fb = b.foot ?? b.leg[1] - 90;
+  const ffa = a.farFoot ?? a.foot ?? (a.farLeg ?? a.leg)[1] - 90;
+  const ffb = b.farFoot ?? b.foot ?? (b.farLeg ?? b.leg)[1] - 90;
+  const out: Pose = {
+    x: n(ha[0], hb[0]),
+    y: a.y === undefined && b.y === undefined ? undefined : n(ha[1], hb[1]),
+    torso: ang(a.torso, b.torso),
+    arm: pair(a.arm, b.arm),
+    leg: pair(a.leg, b.leg),
+    farArm: pair(a.farArm ?? a.arm, b.farArm ?? b.arm),
+    farLeg: pair(a.farLeg ?? a.leg, b.farLeg ?? b.leg),
+    foot: ang(fa, fb),
+    farFoot: ang(ffa, ffb),
+  };
+  // Never let a foot sink through the floor halfway through a move.
+  if (out.y !== undefined) {
+    const low = (k: Skeleton) => Math.max(k.ankle[1], k.toe[1], k.farAnkle[1], k.farToe[1]);
+    const limit = Math.max(GROUND - 1.5, low(skeleton(a)), low(skeleton(b)));
+    const lowest = low(skeleton(out));
+    if (lowest > limit) out.y -= lowest - limit;
+  }
+  return out;
+}
+
+/** Blend two frames: pose (blendPose) and props — matching props move with it, different ones switch halfway. */
+export function blendFrames(a: Frame, b: Frame, t: number): Frame {
+  const pa = a.props ?? [];
+  const pb = b.props ?? [];
+  const same = pa.length === pb.length && pa.every((p, i) => p.kind === pb[i].kind);
+  const mix = (x: unknown, y: unknown): unknown =>
+    typeof x === 'number' && typeof y === 'number' ? x + (y - x) * t : Array.isArray(x) && Array.isArray(y) ? x.map((v, i) => mix(v, y[i])) : t < 0.5 ? x : y;
+  const props = same
+    ? pa.map((p, i) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, mix(v, (pb[i] as Record<string, unknown>)[k])])) as Prop)
+    : t < 0.5
+      ? pa
+      : pb;
+  return { pose: blendPose(a.pose, b.pose, t), props };
+}
+
+/**
+ * Crop (viewBox) that fits the figure and its equipment for all given frames,
+ * padded and widened to the 4:3 picture shape, so the figure fills the frame
+ * instead of floating small in the middle. Never larger than the full view.
+ */
+export function figureBox(frames: Frame[], pad = 10): [number, number, number, number] {
+  const pts = frames.flatMap((f) => frameShapes(f).slice(1).flatMap((sh) => (sh.type === 'line' ? [sh.from, sh.to].map((p) => [p, sh.width / 2] as const) : [[sh.at, sh.r] as const])));
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [[x, y], r] of pts) {
+    x0 = Math.min(x0, x - r);
+    y0 = Math.min(y0, y - r);
+    x1 = Math.max(x1, x + r);
+    y1 = Math.max(y1, y + r);
+  }
+  y1 = Math.max(y1, GROUND + 4);
+  [x0, y0, x1, y1] = [x0 - pad, y0 - pad, x1 + pad, y1 + pad / 2];
+  let w = x1 - x0;
+  let h = y1 - y0;
+  const ratio = VIEW_W / VIEW_H;
+  if (w / h > ratio) {
+    const nh = w / ratio;
+    y0 -= nh - h; // grow upward: keep the floor at the bottom
+    h = nh;
+  } else {
+    const nw = h * ratio;
+    x0 -= (nw - w) / 2;
+    w = nw;
+  }
+  if (w > VIEW_W) return [0, 0, VIEW_W, VIEW_H];
+  return [Math.round(x0 * 10) / 10, Math.round(y0 * 10) / 10, Math.round(w * 10) / 10, Math.round(h * 10) / 10];
 }
 
 /** Every point of a frame (for bounds checks). */

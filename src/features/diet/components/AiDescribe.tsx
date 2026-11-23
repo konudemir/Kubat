@@ -3,10 +3,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
-import { Button, Card, Input, ListItem, Rows, Sheet, ShimmerCard, Text } from '@/components';
+import { Button, Card, Icon, Input, ListItem, Rows, Sheet, ShimmerCard, Text } from '@/components';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { toast } from '@/lib/toast';
-import { control, font, radius, spacing, useTheme } from '@/theme';
+import { control, font, icon, radius, spacing, useTheme } from '@/theme';
 import { aiAppName, aiAppUrl, AI_APPS, type AiApp } from '../logic/aiApps';
 import { buildMealPrompt } from '../logic/prompt';
 import { parseMealJson } from '../logic/parse';
@@ -126,7 +126,7 @@ export function AiDescribe() {
       />
       {premium ? (
         <Card style={{ gap: spacing.md }}>
-          <Text weight="semibold">{t('Describe your meal')}</Text>
+          <Text weight="semibold">{t('Fastest: describe it here (Premium)')}</Text>
           <Input
             value={draft.description}
             onChangeText={(tv) => draft.set({ description: tv })}
@@ -141,17 +141,22 @@ export function AiDescribe() {
             </Text>
           ) : null}
           <Text size="xs" color="textSecondary">
-            Describe several meals at once if you like. You can tick &quot;Save as regular meal&quot; for each on the next screen.
+            {t('Describe several meals at once if you like. You can tick “Save as regular meal” for each on the next screen.')}
           </Text>
         </Card>
       ) : null}
-      <Card style={{ gap: spacing.md }}>
-        <Text weight="semibold">{premium ? t('Or use any AI chat') : t('Log with an AI chat')}</Text>
-        <Text size="sm" color="textSecondary">
-          {t('Describe your meal in the chat. The AI estimates it, asks which meals to save as regular meals, then gives you a final answer to copy back here.')}
-        </Text>
-        <Button title={copied ? t('Copy prompt again') : t('Copy AI prompt')} icon="copy" variant={premium ? 'secondary' : 'primary'} onPress={() => void copyPrompt()} large={!premium} />
-        <Button title={t('Open in AI')} icon="arrow-right-circle" variant="secondary" onPress={() => setPicker(true)} />
+      <Card style={{ gap: spacing.lg }}>
+        <Text weight="semibold">{premium ? t('Or step by step with any AI chat') : t('Step by step')}</Text>
+        <Step n={1} done={copied} title={t('Copy the prompt')} body={t('It tells the AI exactly how to answer so Kubat can read it.')}>
+          <Button title={copied ? t('Copied — copy again') : t('Copy AI prompt')} icon={copied ? 'check' : 'copy'} variant={copied ? 'secondary' : 'primary'} onPress={() => void copyPrompt()} large />
+        </Step>
+        <Step n={2} title={t('Open your AI chat and paste it')} body={t('Then describe what you ate, with amounts if you know them.')}>
+          <Button title={t('Open the AI app')} icon="arrow-right-circle" variant="secondary" onPress={() => setPicker(true)} />
+        </Step>
+        <Step n={3} title={t('Answer its question, then copy its final answer')} body={t('It asks which meals to save as regular meals. Its last reply is a block of text starting with {"meals" — copy all of it.')} />
+        <Step n={4} last title={t('Come back here and paste it')} body={t('Kubat often picks it up from the clipboard by itself. If not, tap Paste.')}>
+          <Button title={t('Paste the AI answer')} icon="clipboard" onPress={pasteAnswer} large disabled={reading} />
+        </Step>
         <Text size="xs" color="textMuted">
           {lt(legalLang(), 'aiPasteNote')}
         </Text>
@@ -163,16 +168,15 @@ export function AiDescribe() {
           ))}
         </Rows>
         <Text size="xs" color="textMuted">
-          Opens the app if it&apos;s installed, otherwise the website.
+          {t('Opens the app if it’s installed, otherwise the website.')}
         </Text>
       </Sheet>
       <Card style={{ gap: spacing.md }}>
-        <Text weight="semibold">{t('Paste the AI answer')}</Text>
-        <Button title={t('Paste from clipboard')} icon="clipboard" variant="secondary" onPress={pasteAnswer} />
+        <Text weight="semibold">{t('Or paste / type the answer here')}</Text>
         <Input
           value={draft.pasted}
           onChangeText={(tv) => draft.set({ pasted: tv })}
-          placeholder={t('…or paste / type the JSON here')}
+          placeholder={t('The AI’s answer ({"meals": …})')}
           multiline
           style={{ minHeight: control.lg + spacing.xl, textAlignVertical: 'top', fontSize: font.sm }}
         />
@@ -196,6 +200,30 @@ export function AiDescribe() {
           </View>
         ) : null}
       </Card>
+    </View>
+  );
+}
+
+/** One numbered step: number bubble (check when done), title, explanation, optional action; a line links it to the next step. */
+function Step({ n, title, body, done, last, children }: { n: number; title: string; body: string; done?: boolean; last?: boolean; children?: React.ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', gap: spacing.md }}>
+      <View style={{ alignItems: 'center' }}>
+        <View style={{ width: control.sm - spacing.xs, height: control.sm - spacing.xs, borderRadius: radius.pill, backgroundColor: done ? c.success : c.accent, alignItems: 'center', justifyContent: 'center' }}>
+          {done ? <Icon name="check" size={icon.sm} color={c.onAccent} /> : <Text size="sm" weight="bold" color="onAccent">{String(n)}</Text>}
+        </View>
+        {last ? null : <View style={{ flex: 1, width: 2, backgroundColor: c.border, marginTop: spacing.xs }} />}
+      </View>
+      <View style={{ flex: 1, gap: spacing.sm, paddingBottom: last ? 0 : spacing.xs }}>
+        <View style={{ gap: 2 }}>
+          <Text weight="semibold">{title}</Text>
+          <Text size="sm" color="textSecondary">
+            {body}
+          </Text>
+        </View>
+        {children}
+      </View>
     </View>
   );
 }

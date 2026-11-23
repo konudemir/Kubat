@@ -265,6 +265,18 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   blanks from PREVIOUS, success haptic, starts the rest timer; a set beating the historic best e1RM gets a trophy + "New PR" toast.
   `RestDock` = bottom bar (−15/+15/Skip), content reserves `REST_DOCK_SPACE`. Minimize = `router.back()`; `WorkoutMiniBar` shows
   above the tab bar while a workout exists (`useTabBarSpace` and toasts add its height). Summary: time, volume, sets, PRs.
+- **Meals without slots (2026-11-23)**: the UI has no breakfast/lunch/dinner/snacks. Diet and Calendar → Day show one "Meals"
+  card (`MealSlotSection`, entries in logged order) + a big Log meal button; Today's card shows the day's meals. Entries still
+  store `slot` (from `slotForTime()`) so the DB and old data are unchanged; `slotLabel`/`MEAL_SLOTS` remain but are unused in UI.
+- **Add meal page** (`app/diet/add.tsx`): "How do you want to log it?" with `Choice` rows — With an AI chat (default; shows
+  `AiDescribe` with numbered `Step`s: 1 copy prompt, 2 open AI app + describe, 3 copy its final answer, 4 paste here), Pick from
+  my foods (`FoodSearch`), Just calories (`QuickMacrosSheet`), Enter it myself (Review). Premium "describe it here" stays on top.
+- **Forgotten workouts** (`workouts/logic/stale.ts`, tested; `StaleWorkoutHost` in the tab layout): on open/foreground, an active
+  workout started > 6 h ago (not editing, not a backdated log) is discarded if it has no completed set, else Kubat asks to save
+  it (duration = until the last completed set) or discard it.
+- **Exercise pictures (2026-11-23)**: `frameShapes` draws a solid mannequin (`BODY_W` capsule widths, chest wider than waist,
+  near arms outlined over the torso, far limbs lighter); `figureBox` crops the view to the figure so it fills the tile;
+  `ExerciseAnimation` tweens start → end pose and back (`blendFrames`/`blendPose`, eased, ~30 fps) instead of crossfading.
 - **Food logging (MacroFactor-style)**: `app/diet/add.tsx` opens on **Describe with AI** by default (every entry point, + included;
   `?mode=search` = food search, used by Today's "Search food") = slot chips, three entry points (Describe with AI → `AiDescribe`,
   Quick add → `QuickMacrosSheet` logs kcal/macros directly, Manual → Review), then `FoodSearch`: one search over recent meals

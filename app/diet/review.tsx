@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, CalendarSheet, Card, Chip, ChipRow, Input, Label, ListItem, Num, Odometer, Screen, SectionHeader, SkeletonList, Text } from '@/components';
+import { Button, CalendarSheet, Card, Input, Label, ListItem, Num, Odometer, Screen, SectionHeader, SkeletonList, Text } from '@/components';
 import { logMeal, saveSavedMeal, toMealItem, updateMeal } from '@/features/diet/api/mutations';
 import { useEntries, useEntryItems } from '@/features/diet/api/queries';
 import { MealItemsEditor } from '@/features/diet/components/MealItemsEditor';
@@ -13,7 +13,7 @@ import { useDietDay } from '@/features/diet/state/day';
 import { fromDraftItem, useMealDraft } from '@/features/diet/state/draft';
 import { sumMacros } from '@/features/diet/logic/totals';
 import { haptic } from '@/lib/haptics';
-import { MEAL_SLOTS, slotLabel, type MealSlot } from '@/features/diet/types';
+import { type MealSlot } from '@/features/diet/types';
 import { confirm } from '@/lib/confirm';
 import { formatDayLabel } from '@/lib/dates';
 import { toast } from '@/lib/toast';
@@ -72,7 +72,7 @@ export default function ReviewMeal() {
       if (list.length) logMeal({ date: draft.date, slot: draft.slot, title: draft.title, note: draft.note, items: list, source });
       for (const m of extras) logMeal({ date: draft.date, slot: draft.slot, title: m.title, items: m.list, source });
       const n = (list.length ? 1 : 0) + extras.length;
-      toast.success(n > 1 ? t('Logged {n} meals to {slot}', { n, slot: slotLabel(draft.slot) }) : t('Logged to {slot}', { slot: slotLabel(draft.slot) }));
+      toast.success(n > 1 ? t('Logged {n} meals · {day}', { n, day: formatDayLabel(draft.date) }) : t('Meal logged · {day}', { day: formatDayLabel(draft.date) }));
     }
     if (draft.saveAsMeal && list.length) {
       saveRegularMeal(draft.title.trim() || list.map((i) => i.name).slice(0, 3).join(', '), list);
@@ -106,14 +106,9 @@ export default function ReviewMeal() {
         }>
         <MealTotal
           items={[...draft.items, ...draft.extraMeals.flatMap((m) => m.items)].map(fromDraftItem)}
-          slot={draft.extraMeals.length ? t('{n} meals · {slot}', { n: draft.extraMeals.length + 1, slot: slotLabel(draft.slot) }) : slotLabel(draft.slot)}
+          slot={draft.extraMeals.length ? t('{n} meals · {slot}', { n: draft.extraMeals.length + 1, slot: formatDayLabel(draft.date) }) : formatDayLabel(draft.date)}
         />
         <Input label={t('Meal name')} value={draft.title} onChangeText={(tv) => draft.set({ title: tv })} placeholder={t('e.g. Chicken rice bowl')} />
-        <ChipRow>
-          {MEAL_SLOTS.map((s) => (
-            <Chip key={s} label={slotLabel(s)} selected={draft.slot === s} onPress={() => draft.set({ slot: s })} />
-          ))}
-        </ChipRow>
         <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
           <ListItem icon="calendar" title={t('Date')} value={formatDayLabel(draft.date)} onPress={() => setPickDate(true)} />
         </Card>

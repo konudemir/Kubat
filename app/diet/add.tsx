@@ -2,20 +2,19 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { Chip, ChipRow, Icon, PressableScale, Screen, Text, type IconName } from '@/components';
+import { Icon, PressableScale, Screen, Text, type IconName } from '@/components';
 import { logMeal } from '@/features/diet/api/mutations';
 import { AiDescribe } from '@/features/diet/components/AiDescribe';
 import { FoodSearch } from '@/features/diet/components/FoodSearch';
 import { QuickMacrosSheet } from '@/features/diet/components/QuickMacrosSheet';
 import { useMealDraft } from '@/features/diet/state/draft';
-import { MEAL_SLOTS, slotLabel } from '@/features/diet/types';
 import { formatDayLabel, today } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import { control, icon, radius, spacing, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
-/** Log food: search first; AI (describe / copy-paste), quick add and manual entry as entry points. */
+/** Log food: first a clear choice of how (AI chat with numbered steps, my foods, just calories, by hand), then that way. */
 export default function AddMeal() {
   const draft = useMealDraft();
   const params = useLocalSearchParams<{ mode?: string }>();
@@ -35,17 +34,24 @@ export default function AddMeal() {
 
   return (
     <>
-      <Stack.Screen options={{ title: `${slotLabel(draft.slot)} · ${formatDayLabel(day)}` }} />
+      <Stack.Screen options={{ title: t('Log meal · {day}', { day: formatDayLabel(day) }) }} />
       <Screen>
-        <ChipRow>
-          {MEAL_SLOTS.map((s) => (
-            <Chip key={s} label={slotLabel(s)} selected={draft.slot === s} onPress={() => draft.set({ slot: s })} />
-          ))}
-        </ChipRow>
-        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <Action icon="sparkles" label={t('Describe with AI|tile')} active={mode === 'ai'} onPress={() => setMode(mode === 'ai' ? 'search' : 'ai')} />
-          <Action icon="zap" label={t('Quick add')} onPress={() => setQuick(true)} />
-          <Action icon="pencil" label={t('Manual')} onPress={manual} />
+        <Text size="lg" weight="semibold">
+          {t('How do you want to log it?')}
+        </Text>
+        <View style={{ gap: spacing.sm }}>
+          <Choice
+            icon="sparkles"
+            title={t('With an AI chat')}
+            sub={t('Describe what you ate to ChatGPT, Claude or Gemini. It does the numbers.')}
+            active={mode === 'ai'}
+            onPress={() => setMode('ai')}
+          />
+          <Choice icon="search" title={t('Pick from my foods')} sub={t('Recent meals, favorites, saved meals and foods')} active={mode === 'search'} onPress={() => setMode('search')} />
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            <Choice compact icon="zap" title={t('Just calories')} sub={t('Type kcal and macros')} onPress={() => setQuick(true)} />
+            <Choice compact icon="pencil" title={t('Enter it myself')} sub={t('Each food and its numbers')} onPress={manual} />
+          </View>
         </View>
         {mode === 'ai' ? <AiDescribe /> : <FoodSearch day={day} slot={draft.slot} />}
       </Screen>
@@ -64,19 +70,35 @@ export default function AddMeal() {
   );
 }
 
-function Action({ icon: name, label, onPress, active }: { icon: IconName; label: string; onPress: () => void; active?: boolean }) {
+/** One way to log: big row with an icon, a title and what it does. Selected = inverted. */
+function Choice({ icon: name, title, sub, onPress, active, compact }: { icon: IconName; title: string; sub: string; onPress: () => void; active?: boolean; compact?: boolean }) {
   const { c } = useTheme();
   return (
     <PressableScale
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={title}
       accessibilityState={{ selected: !!active }}
-      style={{ flex: 1, minHeight: control.lg + spacing.sm, borderRadius: radius.md, backgroundColor: active ? c.text : c.surface, alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs }}>
-      <Icon name={name} size={icon.md} color={active ? c.bg : c.text} />
-      <Text size="xs" weight="semibold" color={active ? 'bg' : 'text'} numberOfLines={1} align="center">
-        {label}
-      </Text>
+      style={{
+        flex: compact ? 1 : undefined,
+        flexDirection: compact ? 'column' : 'row',
+        alignItems: compact ? 'flex-start' : 'center',
+        gap: compact ? spacing.xs : spacing.md,
+        minHeight: control.lg + spacing.sm,
+        borderRadius: radius.md,
+        backgroundColor: active ? c.text : c.surface,
+        padding: spacing.md,
+      }}>
+      <Icon name={name} size={icon.md} color={active ? c.bg : c.accent} />
+      <View style={{ flex: compact ? undefined : 1, gap: 2 }}>
+        <Text weight="semibold" color={active ? 'bg' : 'text'}>
+          {title}
+        </Text>
+        <Text size="xs" color={active ? 'bg' : 'textSecondary'}>
+          {sub}
+        </Text>
+      </View>
+      {!compact ? <Icon name={active ? 'check' : 'chevron-right'} size={icon.sm} color={active ? c.bg : c.textMuted} /> : null}
     </PressableScale>
   );
 }

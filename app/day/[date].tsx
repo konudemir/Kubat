@@ -12,7 +12,7 @@ import { MealSlotSection } from '@/features/diet/components/MealSlotSection';
 import { sumMacros } from '@/features/diet/logic/totals';
 import { useDietDay } from '@/features/diet/state/day';
 import { useMealDraft } from '@/features/diet/state/draft';
-import { MEAL_SLOTS, type MealSlot } from '@/features/diet/types';
+import { slotForTime, type MealSlot } from '@/features/diet/types';
 import { WaterTodayCard } from '@/features/today/components/TodayCards';
 import type { MealEntryRow } from '@/lib/db-types';
 import { today } from '@/lib/dates';
@@ -52,17 +52,13 @@ export default function DayDetail() {
           ) : (
             <>
               <DaySummary total={total} targets={settings.targets} />
-              {MEAL_SLOTS.map((slot) => (
-                <MealSlotSection
-                  key={slot}
-                  slot={slot}
-                  entries={(entries.data ?? []).filter((e) => e.slot === slot)}
-                  items={items.data ?? []}
-                  onAdd={() => add(slot)}
-                  onOpenEntry={(e) => router.push({ pathname: '/diet/review', params: { entryId: e.id, date: e.date } })}
-                  onEntryActions={setActionsFor}
-                />
-              ))}
+              <MealSlotSection
+                entries={(entries.data ?? [])}
+                items={items.data ?? []}
+                onAdd={() => add(slotForTime())}
+                onOpenEntry={(e) => router.push({ pathname: '/diet/review', params: { entryId: e.id, date: e.date } })}
+                onEntryActions={setActionsFor}
+              />
             </>
           )}
         </View>
