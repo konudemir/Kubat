@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 /**
- * Generates the app icon, adaptive icon, splash and notification PNGs:
- * navy (#0B1220) background with a bold cyan (#22D3EE) "K" monogram.
+ * Generates the app icon, adaptive icon, splash and notification PNGs.
+ * Icon: navy (#0B1220) background with a bold cyan (#22D3EE) "K" monogram
+ * (to be replaced by the chosen logo — see docs/logo-concepts.html).
+ * Splash: transparent mark in the light palette — terracotta (#B0431F) on the
+ * clay splash background (#F1E6DA, set in app.config.ts).
  * Pure Node (zlib only) — no design tools or native deps.
  *
  *   node scripts/generate-icons.mjs
@@ -13,6 +16,7 @@ import { join } from 'node:path';
 const NAVY = [0x0b, 0x12, 0x20];
 const CYAN = [0x22, 0xd3, 0xee];
 const WHITE = [0xff, 0xff, 0xff];
+const TERRACOTTA = [0xb0, 0x43, 0x1f];
 const OUT = join(process.cwd(), 'assets', 'images');
 
 // ---- PNG encoding -------------------------------------------------------
@@ -135,7 +139,7 @@ const jobs = [
   // Adaptive icon: Android masks to a circle/squircle; keep K inside the 66% safe zone.
   ['adaptive-icon.png', 1024, { bg: null, fg: CYAN, kHeight: 0.38 }],
   ['adaptive-icon-monochrome.png', 1024, { bg: null, fg: WHITE, kHeight: 0.38 }],
-  ['splash-icon.png', 1024, { bg: null, fg: CYAN, kHeight: 0.62 }],
+  ['splash-icon.png', 1024, { bg: null, fg: TERRACOTTA, kHeight: 0.62 }],
   ['notification-icon.png', 96, { bg: null, fg: WHITE, kHeight: 0.62 }],
   ['favicon.png', 48, { bg: NAVY, fg: CYAN, kHeight: 0.6, radius: 0.2 }],
 ];

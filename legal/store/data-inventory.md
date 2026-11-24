@@ -35,15 +35,15 @@ Health = treated as special-category (health) data. All server tables: `id`, `us
 |---|---|---|
 | weigh_ins | date, weight_kg, note | yes; **note has no UI (always null)** |
 | body_measurements | date, waist/chest/hips/arms/thighs/neck_cm, body_fat_pct, note | yes; **note has no UI (always null)** |
-| meal_entries / meal_entry_items | date, slot, title, note, source, is_favorite, logged_at; item name, amount, kcal, macros, fiber, sugar, estimated vitamins & minerals (micros) | yes |
-| foods, saved_meals, saved_meal_items | name, serving/amount, kcal, macros, fiber, sugar, micros (saved meal items), favorite, last used | yes |
+| meal_entries / meal_entry_items | date, slot, title, note, source, is_favorite, logged_at; item name, amount, kcal, macros, fiber, sugar | yes |
+| foods, saved_meals, saved_meal_items | name, serving/amount, kcal, macros, fiber, sugar, favorite, last used | yes |
 | water_logs | date, amount_ml, logged_at | yes |
 | creatine_logs | date, dose_g (one row per day creatine was taken) | yes (health); start date marks weight charts and adjusts the maintenance estimate |
 | diet_day_flags | date, status full / partial / skipped (answer to "Was this a full day of eating?") | yes; excludes partial days from averages and the maintenance estimate |
 | exercises (custom only) | name, equipment, category, muscles, instructions, notes, tracking type | yes |
 | workout_templates, template_exercises | name, notes, position, archived_at, sets, rest, superset group | yes |
 | workouts, workout_exercises, sets | times, totals, PR flags, weights, reps, duration, distance, set type, superset group, notes | yes |
-| runs | route polyline, GPS points, splits, pace, elevation | **feature off** (`FEATURES.runs = false`): no new rows are created; old rows stay until deletion |
+| runs | route polyline, GPS points, splits, pace, elevation | **feature removed** (2026-11-24): no code writes it any more; old rows stay (export + deletion) until the table is dropped |
 
 ## Legal / abuse prevention
 
@@ -55,12 +55,12 @@ Health = treated as special-category (health) data. All server tables: `id`, `us
 ## Not collected
 
 No analytics, crash reporting, advertising IDs, contacts, photos, microphone, push tokens (notifications are local
-only) or location (unless runs are turned on). No third-party tracking SDKs (checked in `package.json`).
+only) or location (Runs/GPS was removed; the APK has no location permissions). No third-party tracking SDKs (checked in `package.json`).
 
 ## Removal decisions
 
 - `weigh_ins.note`, `body_measurements.note`: unused and always null. **Not dropped yet** — dropping a column breaks
   upserts from app builds that still send it (the offline queue would reject those writes). Drop them in a later
   migration once every device runs a build that no longer sends them (remove from the write code first).
-- `runs.*`: kept so the feature can be turned back on; nothing is collected while it is off. Before publishing with
-  runs off, remove the location permissions from the APK (see the report: next APK).
+- `runs.*`: the Runs feature and all location permissions were removed on 2026-11-24. The table only holds old rows
+  (still exported and deleted); drop it with a migration once they are no longer wanted.

@@ -15,8 +15,7 @@
     },
     "types": [
       "jest",
-      "node",
-      "geojson"
+      "node"
     ]
   },
   "include": [

@@ -1,4 +1,3 @@
-import type { Micros } from './logic/micros';
 import { t, tk } from '@/lib/i18n';
 
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snacks';
@@ -26,8 +25,6 @@ export type Macros = {
 export type MealItem = Macros & {
   name: string;
   amount: string;
-  /** AI-estimated vitamins & minerals (logic/micros.ts); null/undefined when unknown. */
-  micros?: Micros | null;
 };
 
 /** Default slot for the current time of day. */

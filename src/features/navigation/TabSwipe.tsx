@@ -6,7 +6,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { haptic } from '@/lib/haptics';
 import { motion } from '@/theme';
-import { swipeTarget, tabIndexOf, TAB_ORDER } from './tabs';
+import { swipeIntent, swipeTarget, tabIndexOf, TAB_ORDER } from './tabs';
 
 /**
  * The tab-swipe gesture of the current tab screen. Horizontal gestures inside
@@ -23,12 +23,18 @@ export function useTabSwipeGesture(): GestureType | null {
 /**
  * Swipe left/right anywhere on a tab screen to move to the next/previous tab.
  * The content follows the finger a little; the tab change itself slides
- * (tab layout's scene interpolator). Vertical scrolling is untouched.
+ * (tab layout's scene interpolator). Vertical scrolling is untouched: the
+ * gesture activates by hand only when the movement is clearly sideways
+ * (`swipeIntent`) and fails as soon as it looks vertical. Rows that handle
+ * their own swipe (SwipeToDelete) block it, so a swipe that starts on them
+ * acts on the row.
  */
 export function TabSwipe({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const index = tabIndexOf(pathname);
   const x = useSharedValue(0);
+  const startX = useSharedValue(0);
+  const startY = useSharedValue(0);
   const last = TAB_ORDER.length - 1;
 
   const go = (to: number) => {
@@ -40,8 +46,23 @@ export function TabSwipe({ children }: { children: React.ReactNode }) {
     () =>
       Gesture.Pan()
         .enabled(index >= 0)
-        .activeOffsetX([-24, 24])
-        .failOffsetY([-14, 14])
+        .manualActivation(true)
+        .onTouchesDown((e) => {
+          const p = e.allTouches[0];
+          if (!p) return;
+          startX.set(p.absoluteX);
+          startY.set(p.absoluteY);
+        })
+        .onTouchesMove((e, manager) => {
+          const p = e.allTouches[0];
+          if (!p || e.numberOfTouches > 1) {
+            manager.fail();
+            return;
+          }
+          const intent = swipeIntent(p.absoluteX - startX.value, p.absoluteY - startY.value);
+          if (intent === 'activate') manager.activate();
+          else if (intent === 'fail') manager.fail();
+        })
         .onUpdate((e) => {
           const atEdge = (index === 0 && e.translationX > 0) || (index === last && e.translationX < 0);
           x.set(e.translationX * (atEdge ? 0.08 : 0.22));

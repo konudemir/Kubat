@@ -9,6 +9,22 @@ export function tabIndexOf(pathname: string): number {
 }
 
 /**
+ * Decide early whether a touch on a tab screen is a sideways tab swipe
+ * (`activate`), a vertical scroll (`fail`, the screen scrolls and the tab
+ * never changes) or not clear yet (`wait`). dx/dy = absolute distance from
+ * the touch-down point. Diagonal thumb swipes still count when they are
+ * clearly more sideways than vertical. Pure + worklet (runs on the UI thread; tested).
+ */
+export function swipeIntent(dx: number, dy: number): 'activate' | 'fail' | 'wait' {
+  'worklet';
+  const ax = Math.abs(dx);
+  const ay = Math.abs(dy);
+  if (ay >= 10 && ay >= ax * 0.75) return 'fail';
+  if (ax >= 18 && ax >= ay * 1.6) return 'activate';
+  return 'wait';
+}
+
+/**
  * Which tab a horizontal swipe ends on: left (negative dx) = next tab,
  * right = previous. Needs a clear swipe (distance or speed in the same
  * direction); stays put at the first/last tab. Pure (tested).

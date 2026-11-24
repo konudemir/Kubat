@@ -7,6 +7,7 @@ import { Text } from './Text';
 
 export type CardTone = 'default' | 'accent' | 'calories' | 'water' | 'workouts';
 const TONE_BG = { accent: 'accentSoft', calories: 'caloriesSoft', water: 'waterSoft', workouts: 'workoutsSoft' } as const;
+const TONE_EDGE = { default: 'border', accent: 'border', calories: 'caloriesEdge', water: 'border', workouts: 'border' } as const;
 
 type Props = {
   children: React.ReactNode;
@@ -23,16 +24,19 @@ type Props = {
   /** Animate size changes (rows added/removed inside). */
   animateLayout?: boolean;
   haptics?: boolean;
+  /** Thin 1 px outline (a darker shade of the card color) for a card that would blend into the background. */
+  outlined?: boolean;
 };
 
-/** Surface card: elevation 1, radius lg, 16 padding, no border, no shadow. */
-export function Card({ children, onPress, onLongPress, style, raised, padded = true, tone = 'default', enterIndex, haptics, animateLayout }: Props) {
+/** Surface card: elevation 1, radius lg, 16 padding, no shadow; no border unless `outlined`. */
+export function Card({ children, onPress, onLongPress, style, raised, padded = true, tone = 'default', enterIndex, haptics, animateLayout, outlined }: Props) {
   const { c } = useTheme();
   const base: ViewStyle = {
     backgroundColor: tone !== 'default' ? c[TONE_BG[tone]] : raised ? c.surfaceRaised : c.surface,
     borderRadius: radius.lg,
     padding: padded ? spacing.lg : 0,
     overflow: 'hidden',
+    ...(outlined ? { borderWidth: 1, borderColor: c[TONE_EDGE[tone]] } : null),
   };
   const body =
     !onPress && !onLongPress ? (

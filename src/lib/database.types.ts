@@ -331,7 +331,6 @@ export type Database = {
           sugar_g: number | null
           updated_at: string
           user_id: string
-          micros: Json | null
         }
         Insert: {
           amount?: string
@@ -349,7 +348,6 @@ export type Database = {
           sugar_g?: number | null
           updated_at?: string
           user_id?: string
-          micros?: Json | null
         }
         Update: {
           amount?: string
@@ -367,7 +365,6 @@ export type Database = {
           sugar_g?: number | null
           updated_at?: string
           user_id?: string
-          micros?: Json | null
         }
         Relationships: [
           {
@@ -566,7 +563,6 @@ export type Database = {
           sugar_g: number | null
           updated_at: string
           user_id: string
-          micros: Json | null
         }
         Insert: {
           amount?: string
@@ -583,7 +579,6 @@ export type Database = {
           sugar_g?: number | null
           updated_at?: string
           user_id?: string
-          micros?: Json | null
         }
         Update: {
           amount?: string
@@ -600,7 +595,6 @@ export type Database = {
           sugar_g?: number | null
           updated_at?: string
           user_id?: string
-          micros?: Json | null
         }
         Relationships: [
           {

@@ -4,10 +4,9 @@ import Animated, { FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, 
 
 import { Card, Divider, Icon, IconButton, SwipeToDelete, Text } from '@/components';
 import type { MealEntryItemRow, MealEntryRow } from '@/lib/db-types';
-import { toast } from '@/lib/toast';
 import { groupNumber } from '@/lib/units';
 import { control, icon, motion, spacing, useTheme } from '@/theme';
-import { deleteMeal, restoreMeal } from '../api/mutations';
+import { deleteMealWithUndo } from '../api/mutations';
 import { sumMacros } from '../logic/totals';
 import { isFresh, useJustLogged } from '../state/justLogged';
 import { t } from '@/lib/i18n';
@@ -53,12 +52,7 @@ export function MealSlotSection({
           <View style={{ paddingLeft: spacing.lg }}>
             <Divider />
           </View>
-          <SwipeToDelete
-            onDelete={() => {
-              const mine = items.filter((i) => i.meal_entry_id === e.id);
-              deleteMeal(e, items);
-              toast.info(t('Deleted {name}', { name: e.title || t('meal') }), { label: t('Undo'), onPress: () => restoreMeal(e, mine) });
-            }}>
+          <SwipeToDelete onDelete={() => deleteMealWithUndo(e, items)}>
             <EntryRow entry={e} items={items.filter((i) => i.meal_entry_id === e.id)} onPress={() => onOpenEntry(e)} onLongPress={() => onEntryActions(e)} />
           </SwipeToDelete>
         </Animated.View>

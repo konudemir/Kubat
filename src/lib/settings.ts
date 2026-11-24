@@ -81,7 +81,6 @@ export type SettingsState = {
   weighReminderAskedOn: string | null;
   creatineReminder: DailyReminder;
   waterReminder: WaterReminder;
-  keepAwakeOnRun: boolean;
   clipboardAccess: ClipboardAccess;
   /** Privacy Notice version last shown on this device (an updated notice is shown once). Device-only. */
   privacyNoticeSeen: string | null;
@@ -121,7 +120,6 @@ const defaults = () => ({
   weighReminderAskedOn: null as string | null,
   creatineReminder: { enabled: false, hour: 9, minute: 0 } as DailyReminder,
   waterReminder: { enabled: false, startHour: 9, endHour: 21, everyHours: 2 } as WaterReminder,
-  keepAwakeOnRun: true,
   clipboardAccess: 'ask' as ClipboardAccess,
   privacyNoticeSeen: null as string | null,
   hydratedForUser: null as string | null,

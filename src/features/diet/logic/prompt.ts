@@ -8,7 +8,7 @@ import { currentLang, type Lang } from '@/lib/i18n';
 
 /** The exact JSON shape we ask the AI for (the parser also accepts variants). */
 export const MEAL_JSON_SHAPE =
-  '{"meals":[{"name":"","saveAsMeal":false,"items":[{"name":"","amount":"","calories":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0,"sugar_g":0,"micros":{"sodium_mg":0,"potassium_mg":0,"calcium_mg":0,"iron_mg":0,"magnesium_mg":0,"zinc_mg":0,"vitamin_a_ug":0,"vitamin_c_mg":0,"vitamin_d_ug":0,"vitamin_b12_ug":0,"folate_ug":0}}]}]}';
+  '{"meals":[{"name":"","saveAsMeal":false,"items":[{"name":"","amount":"","calories":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0,"sugar_g":0}]}]}';
 
 /** First line of every prompt — lets the clipboard check recognise our own prompt. */
 export const PROMPT_MARKER = 'Kubat food log: estimate the nutrition of what I ate.';
@@ -30,7 +30,6 @@ export function buildMealPrompt(lang: Lang = currentLang()): string {
     '- "amount" is a short string like "150 g", "1 cup (240 ml)" or "2 slices".',
     '- calories in kcal; protein_g, carbs_g, fat_g in grams. Plain numbers only (no units), max 1 decimal.',
     '- Also give "fiber_g" and "sugar_g" (grams) for each item.',
-    '- For each item estimate "micros" from typical food composition data: sodium_mg, potassium_mg, calcium_mg, iron_mg, magnesium_mg, zinc_mg (mg), vitamin_a_ug (µg RAE), vitamin_c_mg (mg), vitamin_d_ug, vitamin_b12_ug, folate_ug (µg). Use 0 when the food has essentially none.',
     '- Give every meal a short name, e.g. "Chicken rice bowl".',
     '',
     'Steps:',
@@ -55,7 +54,6 @@ function buildTurkishPrompt(): string {
     '- "amount" kısa bir metindir, ör. "150 g", "1 su bardağı (240 ml)" veya "2 dilim".',
     '- calories kcal; protein_g, carbs_g, fat_g gram cinsinden. Yalnızca sayı (birim yok), en fazla 1 ondalık, ondalık ayırıcı olarak nokta kullan.',
     '- Her besin için "fiber_g" ve "sugar_g" (gram) da ver.',
-    '- Her besin için tipik besin bileşimi verilerinden "micros" tahmin et: sodium_mg, potassium_mg, calcium_mg, iron_mg, magnesium_mg, zinc_mg (mg), vitamin_a_ug (µg RAE), vitamin_c_mg (mg), vitamin_d_ug, vitamin_b12_ug, folate_ug (µg). Besinde neredeyse hiç yoksa 0 yaz.',
     '- Her öğüne kısa bir Türkçe ad ver, ör. "Tavuklu pilav". Besin adlarını da Türkçe yaz.',
     '',
     'Adımlar:',

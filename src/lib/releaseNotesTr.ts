@@ -5,6 +5,17 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-24.1': {
+    title: "Daha sade Bugün, kaydırarak silme, yeni açılış ekranı",
+    notes: [
+      "Bugün sayfasındaki kalori kartının ince bir çerçevesi var, böylece arka plandan ayrılıyor",
+      "Bugün sayfasında bir öğünü sola kaydırarak silebilirsin, tıpkı Beslenme'deki gibi (Geri al ile)",
+      "Sola veya sağa kaydırınca Bugün, Antrenman, Beslenme ve İlerleme arasında daha güvenilir geçilir; yukarı aşağı kaydırmak sekmeyi asla değiştirmez",
+      "Vitamin ve mineraller kaldırıldı; yapay zekâ istemi artık bunları sormuyor",
+      "Koşu ve GPS kaldırıldı: Kubat artık konumunu istemiyor",
+      "Açılış ekranı artık uygulamanın açık kil renklerini kullanıyor",
+    ],
+  },
   '2026-11-23.4': {
     title: "Kurulum bitince bitmiş kalır",
     notes: [

@@ -160,9 +160,9 @@ describe('buildMealPrompt', () => {
     expect(p).toMatch(/ONLY the final JSON/);
     expect(p).not.toMatch(/Meal:/);
   });
-  it('asks for vitamins & minerals per item', () => {
-    expect(p).toContain('"micros"');
-    expect(p).toMatch(/sodium_mg/);
+  it('no longer asks for vitamins & minerals', () => {
+    expect(p).not.toContain('micros');
+    expect(buildMealPrompt('tr')).not.toContain('micros');
   });
   it('asks which meals to save as regular meals before the JSON', () => {
     expect(p).toMatch(/save as regular meals/);
@@ -214,9 +214,10 @@ describe('meals + saveAsMeal', () => {
     const r = parseMealJson('{"meals":[{"name":"Empty","items":[]},{"name":"Ok","items":[{"name":"x","calories":10}]}]}');
     expect(r.ok && r.meals.map((m) => m.name)).toEqual(['Ok']);
   });
-  it('reads micros per item', () => {
-    const r = parseMealJson('{"meals":[{"name":"A","items":[{"name":"Orange","calories":60,"micros":{"vitamin_c_mg":70,"potassium_mg":"240"}}]}]}');
-    expect(r.ok && r.meals[0].items[0].micros).toEqual({ vitamin_c_mg: 70, potassium_mg: 240 });
+  it('ignores micros in old answers', () => {
+    const r = parseMealJson('{"meals":[{"name":"A","items":[{"name":"Orange","calories":60,"micros":{"vitamin_c_mg":70}}]}]}');
+    expect(r.ok && r.meals[0].items[0]).not.toHaveProperty('micros');
+    expect(r.ok && r.meals[0].items[0].calories).toBe(60);
   });
   it('the JSON template itself parses (zero calories)', () => {
     const r = parseMealJson(MEAL_JSON_SHAPE);

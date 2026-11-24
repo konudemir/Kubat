@@ -13,7 +13,6 @@ import { useTemplateExercises, useTemplates } from '@/features/workouts/api/quer
 import { resumeOrStartWorkout, startWorkout } from '@/features/workouts/start';
 import { useActiveWorkout } from '@/features/workouts/state/active';
 import { today } from '@/lib/dates';
-import { FEATURES } from '@/lib/features';
 import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/lib/settings';
 import { useGoals } from '@/features/goals/useGoals';
@@ -144,7 +143,6 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
           <Rows inset>
             {lastMeal ? <ListItem icon="repeat" title={t('Repeat last meal')} subtitle={lastMeal.title || t('Meal')} onPress={repeatLast} chevron={false} /> : null}
             <ListItem icon="list" title={t('Start from template')} onPress={() => setMode('templates')} />
-            {FEATURES.runs ? <ListItem icon="footprints" title={t('Start run')} onPress={() => go(() => router.push('/run'))} /> : null}
           </Rows>
         </>
       ) : (

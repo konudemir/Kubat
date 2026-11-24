@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 
-import { Button, Card, Divider, Icon, Label, Text } from '@/components';
-import { copyMeal } from '@/features/diet/api/mutations';
+import { Button, Card, Divider, Icon, Label, SwipeToDelete, Text } from '@/components';
+import { copyMeal, deleteMealWithUndo } from '@/features/diet/api/mutations';
 import { recentRange, useEntries, useEntryItems } from '@/features/diet/api/queries';
 import { sumMacros } from '@/features/diet/logic/totals';
 import { useMealDraft } from '@/features/diet/state/draft';
@@ -18,7 +19,7 @@ import { t } from '@/lib/i18n';
 
 /**
  * The main action on Today: log a meal. Shows the day's logged meals
- * (tap to edit) and every way to
+ * (tap to edit, swipe left to delete with Undo — same as Diet) and every way to
  * add one: Log meal (AI steps + every other way), my foods, Log with AI (premium), repeat.
  */
 export function LogMealCard({ day, entries, items }: { day: string; entries: MealEntryRow[]; items: MealEntryItemRow[] }) {
@@ -47,7 +48,7 @@ export function LogMealCard({ day, entries, items }: { day: string; entries: Mea
   };
 
   return (
-    <Card style={{ gap: spacing.md }}>
+    <Card style={{ gap: spacing.md }} animateLayout>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm }}>
         <View style={{ flex: 1 }}>
           <Label>{day === today() ? t('Today') : formatDayLabel(day)}</Label>
@@ -61,29 +62,36 @@ export function LogMealCard({ day, entries, items }: { day: string; entries: Mea
       </View>
 
       {mine.length ? (
-        <View>
+        // Full card width, so the red swipe reveal reaches both edges.
+        <View style={{ marginHorizontal: -spacing.lg }}>
           {mine.map((e, i) => {
             const tot = sumMacros(items.filter((it) => it.meal_entry_id === e.id).map((it) => ({ ...it, calories: Number(it.calories) })));
             return (
-              <View key={e.id}>
-                {i > 0 ? <Divider /> : null}
-                <Pressable
-                  onPress={() => router.push({ pathname: '/diet/review', params: { entryId: e.id, date: e.date } })}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('Edit {name}', { name: e.title || t('meal') })}
-                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: control.md, opacity: pressed ? motion.pressedOpacity : 1 })}>
-                  <Text weight="medium" style={{ flex: 1 }} numberOfLines={1}>
-                    {e.title || t('Meal')}
-                  </Text>
-                  <Text size="sm" weight="semibold">
-                    {groupNumber(tot.calories)}
-                    <Text size="xs" color="textSecondary">
-                      {' kcal'}
+              <Animated.View key={e.id} exiting={FadeOut.duration(motion.fast)} layout={LinearTransition.duration(motion.base)}>
+                {i > 0 ? (
+                  <View style={{ paddingHorizontal: spacing.lg }}>
+                    <Divider />
+                  </View>
+                ) : null}
+                <SwipeToDelete onDelete={() => deleteMealWithUndo(e, items)}>
+                  <Pressable
+                    onPress={() => router.push({ pathname: '/diet/review', params: { entryId: e.id, date: e.date } })}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('Edit {name}', { name: e.title || t('meal') })}
+                    style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: control.md, paddingHorizontal: spacing.lg, opacity: pressed ? motion.pressedOpacity : 1 })}>
+                    <Text weight="medium" style={{ flex: 1 }} numberOfLines={1}>
+                      {e.title || t('Meal')}
                     </Text>
-                  </Text>
-                  <Icon name="pencil" size={icon.sm} tone="textSecondary" />
-                </Pressable>
-              </View>
+                    <Text size="sm" weight="semibold">
+                      {groupNumber(tot.calories)}
+                      <Text size="xs" color="textSecondary">
+                        {' kcal'}
+                      </Text>
+                    </Text>
+                    <Icon name="pencil" size={icon.sm} tone="textSecondary" />
+                  </Pressable>
+                </SwipeToDelete>
+              </Animated.View>
             );
           })}
         </View>

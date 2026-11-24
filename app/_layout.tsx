@@ -1,7 +1,3 @@
-// Background tasks must be defined at module scope, before anything renders
-// (the run task only registers when FEATURES.runs is on).
-import '@/features/runs/task';
-
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, useSegments } from 'expo-router';
 import { useFonts } from 'expo-font';

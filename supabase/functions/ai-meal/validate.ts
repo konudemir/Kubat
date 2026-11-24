@@ -13,33 +13,7 @@ const LIMITS = { calories: 10000, protein_g: 1000, carbs_g: 2000, fat_g: 1000, f
 export const MACRO_KEYS = Object.keys(LIMITS) as (keyof typeof LIMITS)[];
 
 export type Macros = Record<(typeof MACRO_KEYS)[number], number>;
-/** Upper bounds per item for the AI-estimated micronutrients (same keys as the app's logic/micros.ts). */
-const MICRO_LIMITS: Record<string, number> = {
-  sodium_mg: 20000,
-  potassium_mg: 20000,
-  calcium_mg: 10000,
-  iron_mg: 200,
-  magnesium_mg: 5000,
-  zinc_mg: 200,
-  vitamin_a_ug: 30000,
-  vitamin_c_mg: 5000,
-  vitamin_d_ug: 1000,
-  vitamin_b12_ug: 1000,
-  folate_ug: 5000,
-};
-
-export type MealItem = { name: string; amount: string; micros?: Record<string, number> } & Macros;
-
-/** Keep only known, plausible micronutrient values (dropped silently: they are optional extras). */
-function validMicros(v: unknown): Record<string, number> | undefined {
-  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
-  const out: Record<string, number> = {};
-  for (const [k, max] of Object.entries(MICRO_LIMITS)) {
-    const n = num((v as Record<string, unknown>)[k], max);
-    if (n !== null) out[k] = n;
-  }
-  return Object.keys(out).length ? out : undefined;
-}
+export type MealItem = { name: string; amount: string } & Macros;
 export type ValidMeal = { name: string; saveAsMeal: boolean; items: MealItem[] };
 /** `meals` is what the app reads; `items` (all meals flattened) + `total` keep older app builds working. */
 export type Meal = { meals: ValidMeal[]; items: MealItem[]; total: Macros };
@@ -86,8 +60,7 @@ function validItems(items: unknown): MealItem[] | null {
       if (v === null) return null;
       macros[k] = v;
     }
-    const micros = validMicros(o.micros);
-    out.push({ name, amount, ...macros, ...(micros ? { micros } : {}) });
+    out.push({ name, amount, ...macros });
   }
   return out;
 }

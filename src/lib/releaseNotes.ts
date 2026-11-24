@@ -9,6 +9,18 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-24.1',
+    title: 'Cleaner Today, swipe to delete, new opening screen',
+    notes: [
+      'The calories card on Today has a thin outline so it stands out from the background',
+      'Swipe a meal to the left on Today to delete it, just like on Diet (with Undo)',
+      'Swiping left or right moves between Today, Workouts, Diet and Progress more reliably, and scrolling up or down never changes the tab',
+      'Vitamins and minerals were removed, and the AI prompt no longer asks for them',
+      'Runs and GPS were removed: Kubat no longer asks for your location',
+      'The opening screen now uses the light clay colors of the app',
+    ],
+  },
+  {
     label: '2026-11-23.4',
     title: 'Setup stays finished',
     notes: [

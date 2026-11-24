@@ -1,4 +1,4 @@
-import { swipeTarget, tabIndexOf, TAB_ORDER } from '../tabs';
+import { swipeIntent, swipeTarget, tabIndexOf, TAB_ORDER } from '../tabs';
 
 describe('tab swipe', () => {
   it('finds the tab of a path', () => {
@@ -20,5 +20,14 @@ describe('tab swipe', () => {
     expect(swipeTarget(0, 120, 0)).toBeNull();
     expect(swipeTarget(TAB_ORDER.length - 1, -120, 0)).toBeNull();
     expect(swipeTarget(-1, -120, 0)).toBeNull();
+  });
+
+  it('vertical scrolling never becomes a tab swipe; clear sideways swipes do', () => {
+    expect(swipeIntent(2, 30)).toBe('fail'); // scroll
+    expect(swipeIntent(14, 16)).toBe('fail'); // diagonal, mostly vertical
+    expect(swipeIntent(-30, 8)).toBe('activate'); // left with a little drift
+    expect(swipeIntent(40, -20)).toBe('activate'); // right, thumb arc
+    expect(swipeIntent(10, 3)).toBe('wait'); // too short to tell
+    expect(swipeIntent(20, 14)).toBe('wait');
   });
 });

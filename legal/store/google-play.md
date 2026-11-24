@@ -1,7 +1,7 @@
 # Google Play: Data safety form + Health apps declaration — DRAFT – NOT LEGAL ADVICE
 
 A checklist to fill the Play Console forms. Answers reflect the code on 2026-11-21 (build 2026-11-21.13+) with
-`FEATURES.runs = false`. Re-check before every submission. Items marked **[VERIFY]** depend on settings or vendor
+Runs/GPS removed (2026-11-24). Re-check before every submission. Items marked **[VERIFY]** depend on settings or vendor
 terms that cannot be confirmed from the code.
 
 ## Before submitting (blocking)
@@ -9,8 +9,8 @@ terms that cannot be confirmed from the code.
 - [ ] Fill every `[PLACEHOLDER]` in `legal/en/*.md` and `legal/tr/*.md`; get the texts reviewed; bump the versions.
 - [ ] Publish the Privacy Notice at a public URL (Play requires a privacy policy link) — e.g. host `web/` (see `web/README.md`).
 - [ ] Publish the account deletion page (`web/delete-account/`) and put its URL in Play Console → Data safety → Data deletion.
-- [ ] New APK without `ACCESS_BACKGROUND_LOCATION`, `ACCESS_FINE/COARSE_LOCATION`, `FOREGROUND_SERVICE_LOCATION`
-      while runs are off (otherwise Play requires the background-location declaration + video).
+- [x] APK without `ACCESS_BACKGROUND_LOCATION`, `ACCESS_FINE/COARSE_LOCATION`, `FOREGROUND_SERVICE_LOCATION`
+      (Runs/GPS removed 2026-11-24; `blockedPermissions` in app.config.ts). Verify in the built APK's manifest.
 - [ ] New APK with `android.allowBackup: false` (or backup rules excluding app storage) — see the report.
 - [ ] Target audience: 18+ only (Play Console → App content → Target audience). Not designed for children.
 
@@ -29,7 +29,7 @@ Independent security review: **No** (don't claim one).
 | Health and fitness → Health info | Yes | No | Required (core feature) | App functionality | weight, body measurements, body fat, meals/calories/macros, water, goals |
 | Health and fitness → Fitness info | Yes | No | Optional | App functionality | workouts, sets, records |
 | App activity → Other user-generated content | Yes | No | Optional | App functionality | meal descriptions/notes; meal text sent to Anthropic only on "Log with AI" |
-| Location → Precise location | **No** while runs are off | No | — | — | becomes Yes (Optional, App functionality) if runs are turned on |
+| Location → Precise location | **No** | No | — | — | Runs/GPS was removed |
 | Device or other IDs | **[VERIFY]** | No | — | — | expo-updates may send an install-scoped client ID to Expo when checking for updates; if so declare "Device or other IDs → App functionality" |
 | App info and performance (crash logs, diagnostics) | No | — | — | — | no crash reporting SDK |
 | Financial info, Messages, Photos, Audio, Files, Calendar, Contacts, Web history | No | — | — | — | |
