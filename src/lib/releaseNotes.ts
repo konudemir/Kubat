@@ -9,7 +9,7 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    label: '2026-11-24.1',
+    label: '2026-11-24.3',
     title: 'Swiping no longer closes the app',
     notes: [
       'Fixed: swiping on a tab could close Kubat. Swiping left or right between tabs works again',
