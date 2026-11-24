@@ -5,6 +5,14 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-24.1': {
+    title: "Kaydırınca uygulama artık kapanmıyor",
+    notes: [
+      "Düzeltildi: bir sekmede kaydırmak Kubat'ı kapatabiliyordu. Sekmeler arasında sağa sola kaydırmak yeniden çalışıyor",
+      "Yukarı aşağı kaydırma eskisi gibi çalışıyor",
+      "Yeni bir kurulum gerekmiyor: bu güncelleme kendiliğinden gelir",
+    ],
+  },
   '2026-11-23.4': {
     title: "Kurulum bitince bitmiş kalır",
     notes: [

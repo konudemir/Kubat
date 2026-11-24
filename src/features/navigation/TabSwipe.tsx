@@ -2,7 +2,6 @@ import { router, usePathname } from 'expo-router';
 import { createContext, useContext, useMemo } from 'react';
 import { Gesture, GestureDetector, type GestureType } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
 
 import { haptic } from '@/lib/haptics';
 import { motion } from '@/theme';
@@ -39,6 +38,10 @@ export function TabSwipe({ children }: { children: React.ReactNode }) {
   const pan = useMemo(
     () =>
       Gesture.Pan()
+        // Runs on the JS thread: these callbacks call plain JS (swipeTarget,
+        // router). As UI-thread worklets, calling a non-worklet function
+        // crashed the app on every swipe (2026-11-24 fix).
+        .runOnJS(true)
         .enabled(index >= 0)
         .activeOffsetX([-24, 24])
         .failOffsetY([-14, 14])
@@ -48,11 +51,11 @@ export function TabSwipe({ children }: { children: React.ReactNode }) {
         })
         .onEnd((e) => {
           const to = swipeTarget(index, e.translationX, e.velocityX);
-          if (to !== null) scheduleOnRN(go, to);
           x.set(withTiming(0, { duration: motion.base }));
+          if (to !== null) go(to);
         })
         .onFinalize(() => {
-          if (x.value !== 0) x.set(withTiming(0, { duration: motion.base }));
+          x.set(withTiming(0, { duration: motion.base }));
         }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [index],
