@@ -5,6 +5,16 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-24.2': {
+    title: "Boğa Kubat ile tanış, kaydırma düzeldi",
+    notes: [
+      "Düzeltildi: sekme değiştirmek için sola veya sağa kaydırmak uygulamayı kapatıyordu. Artık sekmeler arasında olması gerektiği gibi geçiyor",
+      "Ekranın tam kenarından başlayan kaydırmalar Android'e bırakılır; böylece geri hareketi çalışmaya devam eder",
+      "Geri tuşu diğer sekmelerden Bugün'e götürür; Bugün'de Kubat'tan çıkmak için iki kez geri bas",
+      "Profil → Uygulama'da yeni Çökme kaydı: bir şey ters giderse ayrıntılar telefonuna kaydedilir, düzeltme için kopyalayabilirsin",
+      "Yeni logo: Boğa Kubat; uygulama simgesinde, açılış ekranında ve giriş ekranında",
+    ],
+  },
   '2026-11-24.1': {
     title: "Daha sade Bugün, kaydırarak silme, yeni açılış ekranı",
     notes: [

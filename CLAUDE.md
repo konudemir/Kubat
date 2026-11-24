@@ -33,6 +33,14 @@ Every push to `main` or `claude/**` deploys automatically to their phone. Optimi
 11. **Every user-visible string is English + Turkish** (see "Language" below): wrap it in `t('English text')` and add the
     Turkish to `src/lib/i18n/tr/<area>.ts` in the same change. `src/lib/i18n/__tests__` fails on any raw English in a screen,
     a missing/English-looking Turkish string, or a `t()` evaluated at module load. No Turkish in English, no English in Turkish.
+12. **Commits** (owner's standing rule, 2026-11-24): every commit uses the owner's git identity as the author
+    (`git config user.name "Demir Konu"` / `user.email "182016333+konudemir@users.noreply.github.com"` — set it before the
+    first commit if the session hasn't) and the message ends with exactly this trailer line, and no other co-author/session trailers:
+    `Co-Authored-By: Claude <noreply@anthropic.com>`
+13. **Gesture / animation worklets run on the UI thread**: inside `Gesture.*().onX(...)` (without `.runOnJS(true)`) and
+    `useAnimatedStyle`, only touch shared values, plain numbers and worklets; call JS (navigation, setState, haptics, any plain
+    helper) with `scheduleOnRN(fn, ...args)`. A direct call to a plain function closes the app in release builds (the
+    2026-11-24.1 tab-swipe crash). `features/navigation/__tests__/workletSafety.test.ts` compiles the app like Metro and fails on it.
 
 ## Stack
 
@@ -98,7 +106,7 @@ src/
 app/consent.tsx, privacy.tsx, delete-account.tsx, licenses.tsx, legal/[id].tsx, (auth)/confirm-email.tsx
 legal/                    DRAFT legal texts (en/, tr/: privacy, health-consent, terms) + store/ (Play checklist, data inventory)
 web/                      static site: delete-account/ (Play deletion page), legal/ (generated HTML), config.js
-scripts/                  generate-icons.mjs, secret-scan.js, build-legal.js (npm run legal), build-licenses.js (npm run licenses)
+scripts/                  generate-icons.mjs + brand-svg.mjs (bull logo → all icon/splash PNGs), secret-scan.js, build-legal.js (npm run legal), build-licenses.js (npm run licenses)
 supabase/                 config.toml, migrations/, functions/{ai-meal,delete-account}, tests/ (SQL tests + run.sh)
 .github/workflows/deploy.yml + .github/scripts/
 ```
@@ -130,12 +138,17 @@ supabase/                 config.toml, migrations/, functions/{ai-meal,delete-ac
   DELETE / SİL (`deleteWordMatches`, also accepts SIL); document versions display as "(draft)" / "(taslak)" (`versionLabel`).
 - Visual check in Turkish: `LOCALE=tr-TR` for `scripts/visual/flow.js` (see its README).
 
-## Swipe between tabs (2026-11-23)
+## Swipe between tabs (2026-11-23) + Android back (2026-11-24)
 
 - `features/navigation/TabSwipe.tsx` (inside every `TabScreen`): a horizontal pan anywhere on a tab screen moves to the
   next/previous tab in `TAB_ORDER`. It uses manual activation: `swipeIntent(dx, dy)` (tested) activates only when the move is
   clearly sideways and fails as soon as it looks vertical, so scrolling never changes tabs (`features/navigation/tabs.ts`, `swipeTarget` tested); the content follows the finger a
   little and tabs change with a full sideways slide (`sceneStyleInterpolator` in `app/(tabs)/_layout.tsx`).
+- The gesture worklets only collect numbers; `finish` (JS thread, via `scheduleOnRN`) picks the tab with `swipeTarget` and
+  navigates. Touches that start within `EDGE_ZONE` (24 dp) of the left/right edge are ignored (`inEdgeZone`, Android back gesture).
+  `tabIndexOf` only matches an exact tab path (`/diet`, not `/diet/add`).
+- **Back** (`useTabBack` in the tabs layout, `back.ts` `backAction` tested): another tab → Today; Today → toast "Press back
+  again to exit", a second press within 2 s closes the app. Pushed screens and open sheets keep their own back.
 - Horizontal gestures inside must win over it: use `useTabSwipeGesture()` and `blocksExternalGesture(tabSwipe)` (done for
   SwipeToDelete rows — Diet and Today meal rows (`deleteMealWithUndo`), chart scrubbing, `ChipRow`, and Diet's date bar `DayFling` — on Diet, swiping the date changes the day).
 
@@ -208,7 +221,7 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
     `caloriesSoft` is close to the light `bg` (owner request 2026-11-24). Still no shadows.
     Weight/body data is neutral ink. Selection states are neutral-inverted (ink fill). Semantic success/warning/danger only where
     they mean something. `__tests__/contrast.test.ts` checks AA text on every surface and tint, 3:1 for category colors, both
-    themes. Settings v4 drops the old palette preview and maps System → Light. Splash = light clay `#F1E6DA` with a terracotta mark (also in phone dark mode); notification color terracotta (2026-11-24, app.config.ts).
+    themes. Settings v4 drops the old palette preview and maps System → Light. Splash = light clay `#F1E6DA` with the bull icon tile (also in phone dark mode); notification color terracotta (2026-11-24, app.config.ts).
   - **Type**: Inter, tabular figures on every `<Text>` and `useFontStyle()` input. `<Num value unit>` = big number + smaller muted
     unit on the same baseline ("82.4 kg"); xl/display numbers are bold for contrast. The wordmark size is `brand.wordmark`. `Label` = small muted sentence-case label; `Caps` = table headers only.
     Weights: regular/medium/semibold/bold (no 800).
@@ -400,6 +413,16 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   ~50 min · last done 3 days ago" (tested), small muted Edit/Archive/Delete), collapsible Archived (Restore/Delete). Tap →
   `/workout/routine/[id]`. Header: History, Calendar (`/workout/calendar`: MonthGrid with workouts dots, tap day → sessions).
   Exercise page Progress tab lists PRs.
+- **Crash log** (`src/lib/crash`, logic tested): `installCrashHandler()` (first thing in `app/_layout.tsx`) wraps React Native's
+  global error handler: every uncaught JS error (and worklet errors forwarded to JS) is saved to AsyncStorage `kubat-crashlog`
+  (max 20, newest first; a fatal one is awaited ≤ 1.5 s before the app closes). Profile → App → Crash log (`app/crash-log.tsx`)
+  lists them with Copy all / Clear. Device-only, never sent anywhere; cleared by `clearLocal()`. Native (Java/C++) crashes are
+  not captured. `recordError(e, fatal, source)` logs caught errors too.
+- **Logo — "Kubat the Bull"** (owner's choice, 2026-11-24): geometry in `assets/brand/bull.json` (polished from
+  `bull-original.svg`), colors `brandColors` in tokens.ts = `COLORS` in `scripts/brand-svg.mjs` (test). `npm run icons`
+  (Playwright) renders icon.png (iOS + legacy), adaptive background (gradient) / foreground (head, scale 0.74 = inside the
+  safe zone, tested) / monochrome (silhouette), splash-icon.png (tile at 50 % so Android 12's round mask never clips it),
+  notification + favicon. In-app: `<BullMark>` (sign-in/up, onboarding welcome, Profile footer). Concepts page: docs/logo-concepts.html.
 - **What's new**: `WhatsNewHost` (root layout, signed-in only) compares `BUILD_LABEL` with the persisted last-seen label
   (`kubat-whatsnew`) and shows every entry since then (never seen anything → everything after `NOTES_BASELINE` = 2026-11-20.4).
 
@@ -471,9 +494,6 @@ Native-only items parked until a new APK is acceptable. **Before publishing on G
 - `android.allowBackup: false` (or backup rules excluding app storage) so tokens/health cache aren't in Google backups.
 - Release build hardening review (production profile: AAB, `distribution: store`, versionCode).
 - `expo-sharing`: share the export as a real .json file (today: text share + Save as file).
-- **App icon / logo**: still the old navy "K". Six concepts in `docs/logo-concepts.html` (2026-11-24); when the owner picks one,
-  draw it in `scripts/generate-icons.mjs` (icon, adaptive + monochrome, splash mark), `npm run icons`, and set the adaptive-icon
-  `backgroundColor` in app.config.ts (new APK).
 
 ## TODO
 

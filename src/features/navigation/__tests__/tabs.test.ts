@@ -1,4 +1,4 @@
-import { swipeIntent, swipeTarget, tabIndexOf, TAB_ORDER } from '../tabs';
+import { inEdgeZone, swipeIntent, swipeTarget, tabIndexOf, TAB_ORDER } from '../tabs';
 
 describe('tab swipe', () => {
   it('finds the tab of a path', () => {
@@ -6,6 +6,8 @@ describe('tab swipe', () => {
     expect(tabIndexOf('/diet')).toBe(2);
     expect(tabIndexOf('/progress')).toBe(3);
     expect(tabIndexOf('/profile')).toBe(-1);
+    expect(tabIndexOf('/diet/add')).toBe(-1);
+    expect(tabIndexOf('/')).toBe(-1);
   });
 
   it('left swipe = next tab, right swipe = previous', () => {
@@ -29,5 +31,27 @@ describe('tab swipe', () => {
     expect(swipeIntent(40, -20)).toBe('activate'); // right, thumb arc
     expect(swipeIntent(10, 3)).toBe('wait'); // too short to tell
     expect(swipeIntent(20, 14)).toBe('wait');
+  });
+
+  it('ignores swipes that start in the screen-edge zone (Android back gesture)', () => {
+    expect(inEdgeZone(10, 400)).toBe(true);
+    expect(inEdgeZone(390, 400)).toBe(true);
+    expect(inEdgeZone(24, 400)).toBe(false);
+    expect(inEdgeZone(200, 400)).toBe(false);
+  });
+
+  it('never returns a tab outside the bar (bad input = no navigation)', () => {
+    for (let i = -2; i < TAB_ORDER.length + 2; i++) {
+      for (const dx of [-500, -80, 0, 80, 500]) {
+        const to = swipeTarget(i, dx, 0);
+        if (to !== null) {
+          expect(to).toBeGreaterThanOrEqual(0);
+          expect(to).toBeLessThan(TAB_ORDER.length);
+        }
+      }
+    }
+    expect(swipeTarget(0, NaN, 0)).toBeNull();
+    expect(swipeTarget(1.5, -100, 0)).toBeNull();
+    expect(swipeTarget(TAB_ORDER.length, 100, 0)).toBeNull();
   });
 });

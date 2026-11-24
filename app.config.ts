@@ -50,10 +50,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: BUNDLE_ID,
+    // "Kubat the Bull" (scripts/generate-icons.mjs): gradient background layer + bull head foreground + themed-icon silhouette.
     adaptiveIcon: {
       foregroundImage: './assets/images/adaptive-icon.png',
+      backgroundImage: './assets/images/adaptive-icon-background.png',
       monochromeImage: './assets/images/adaptive-icon-monochrome.png',
-      backgroundColor: '#0B1220',
+      backgroundColor: '#B0431F',
     },
     predictiveBackGestureEnabled: false,
     // No location: Runs/GPS was removed (2026-11-24). blockedPermissions strips them
@@ -74,10 +76,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        // Splash mark: drop the chosen logo into scripts/generate-icons.mjs and run `npm run icons`.
+        // The bull icon tile (50 % of splash-icon.png, so Android 12+'s round splash mask never clips it).
         backgroundColor: LIGHT_BG,
         image: './assets/images/splash-icon.png',
-        imageWidth: 200,
+        imageWidth: 240,
         dark: { backgroundColor: LIGHT_BG, image: './assets/images/splash-icon.png' },
       },
     ],

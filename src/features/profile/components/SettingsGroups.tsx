@@ -11,6 +11,7 @@ import { formatDayLabel, formatDuration, formatTime } from '@/lib/dates';
 import { CreatineSetupSheet } from '@/features/creatine/CreatineSetupSheet';
 import { DailyReminderRow, WaterReminderRow } from '@/features/reminders/components';
 import { useQueue } from '@/lib/queue/store';
+import { useCrashLog } from '@/lib/crash';
 import { flushQueue } from '@/lib/queue/sync';
 import { RELEASE_NOTES } from '@/lib/releaseNotes';
 import { useSettings, type ThemePref } from '@/lib/settings';
@@ -179,6 +180,7 @@ export function AppSection({ enterIndex }: { enterIndex?: number }) {
   const pending = useQueue((s) => s.ops.length);
   const failed = useQueue((s) => s.failed);
   const lastSync = useQueue((s) => s.lastSyncAt);
+  const crashes = useCrashLog((s) => s.entries.length);
   const [notes, setNotes] = useState(false);
   const [tech, setTech] = useState(false);
   const rows: [string, string][] = [
@@ -211,6 +213,13 @@ export function AppSection({ enterIndex }: { enterIndex?: number }) {
         subtitle={failed.length ? tp(failed.length, '{n} change rejected by the server', '{n} changes rejected by the server') : undefined}
         value={pending ? t('{n} pending', { n: pending }) : t('All synced')}
         onPress={() => void flushQueue().then(() => toast.info(t('Sync finished')))}
+      />
+      <ListItem
+        icon="alert"
+        title={t('Crash log')}
+        subtitle={t('Errors saved on this phone, to copy for a fix')}
+        value={crashes ? String(crashes) : t('None')}
+        onPress={() => router.push('/crash-log')}
       />
       <View>
       <ListItem icon="code" title={t('Technical details')} chevron={false} right={<Icon name={tech ? 'chevron-up' : 'chevron-down'} size={icon.sm} tone="textMuted" />} onPress={() => setTech((v) => !v)} />

@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 
 import { FloatingTabBar, TAB_ITEMS } from '@/features/navigation/TabBar';
+import { useTabBack } from '@/features/navigation/useTabBack';
 import { useStarterTemplates } from '@/features/workouts/useStarterTemplates';
 import { useAutoTargets } from '@/features/tdee/useAutoTargets';
 import { useReminderSync } from '@/features/reminders/useReminderSync';
@@ -19,6 +20,7 @@ export default function TabLayout() {
   useStarterTemplates();
   useAutoTargets();
   useReminderSync();
+  useTabBack();
   return (
     <>
     <Tabs

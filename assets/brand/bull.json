@@ -1,0 +1,18 @@
+{
+  "_doc": "Kubat the Bull — one source for the app icon/splash (scripts/generate-icons.mjs) and the in-app mark (src/components/BullMark.tsx). 108x108 units (Android adaptive icon). Polished from the owner's source (assets/brand/bull-original.svg): horns start lower so they leave the head sides without lumps, ears get a soft inner color.",
+  "horns": ["M44 41 C34 41 28 36 27.5 25", "M64 41 C74 41 80 36 80.5 25"],
+  "hornWidth": 7,
+  "ears": [
+    { "cx": 31, "cy": 46, "rx": 7, "ry": 4, "rot": 20 },
+    { "cx": 77, "cy": 46, "rx": 7, "ry": 4, "rot": -20 }
+  ],
+  "earsInner": [
+    { "cx": 30, "cy": 46.4, "rx": 4, "ry": 1.9, "rot": 20 },
+    { "cx": 78, "cy": 46.4, "rx": 4, "ry": 1.9, "rot": -20 }
+  ],
+  "face": "M39 36 H69 C74 36 76 40 75 46 L70 70 C68 78 62 83 54 83 C46 83 40 78 38 70 L33 46 C32 40 34 36 39 36 Z",
+  "muzzle": { "cx": 54, "cy": 71, "rx": 13, "ry": 9 },
+  "nostrils": [{ "cx": 49, "cy": 71, "r": 2.4 }, { "cx": 59, "cy": 71, "r": 2.4 }],
+  "eyes": [{ "cx": 45, "cy": 52, "r": 3.2 }, { "cx": 63, "cy": 52, "r": 3.2 }],
+  "center": [54, 52]
+}

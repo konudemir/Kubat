@@ -66,6 +66,12 @@ export const radius = {
 /** The Kubat wordmark (onboarding / sign-in only — a logo, not part of the type scale). */
 export const brand = { wordmark: 64, wordmarkDot: 14 } as const;
 
+/**
+ * "Kubat the Bull" logo colors — the same in both themes (it is the app icon).
+ * Must match COLORS in scripts/brand-svg.mjs (a test checks); geometry lives in assets/brand/bull.json.
+ */
+export const brandColors = { from: '#C9522A', to: '#8E3418', cream: '#FFF4E6', muzzle: '#F2B48A', ink: '#22160E' } as const;
+
 /* ── Sizes ─────────────────────────────────────────────────────────────── */
 /** Minimum touch targets (dp). Mid-workout controls use `large`. */
 export const touch = {
