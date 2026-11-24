@@ -9,6 +9,15 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-24.4',
+    title: 'Scrolling and tapping work again',
+    notes: [
+      'Fixed: scrolling or touching a tab screen could close Kubat or stop responding',
+      'Swiping left and right between tabs is turned off for now. Use the tab bar at the bottom',
+      'Tabs fade in again instead of sliding',
+    ],
+  },
+  {
     label: '2026-11-24.2',
     title: 'Meet Kubat the Bull, and swiping is fixed',
     notes: [

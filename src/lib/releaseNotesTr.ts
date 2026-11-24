@@ -5,6 +5,14 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-24.4': {
+    title: "Kaydırma ve dokunma yeniden çalışıyor",
+    notes: [
+      "Düzeltildi: bir sekmede kaydırmak veya dokunmak Kubat'ı kapatabiliyor ya da tepkisiz bırakabiliyordu",
+      "Sekmeler arasında sağa sola kaydırma şimdilik kapalı. Alttaki sekme çubuğunu kullan",
+      "Sekmeler kayarak değil, yeniden yumuşakça belirerek açılıyor",
+    ],
+  },
   '2026-11-24.2': {
     title: "Boğa Kubat ile tanış, kaydırma düzeldi",
     notes: [

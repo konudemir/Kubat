@@ -8,7 +8,6 @@ import { control, spacing, useTheme } from '@/theme';
 import { useTabBarSpace } from './Screen';
 import { Text } from './Text';
 import { ProfileAvatar } from './ProfileAvatar';
-import { TabSwipe } from '@/features/navigation/TabSwipe';
 
 type Props = {
   title: string;
@@ -28,7 +27,6 @@ const COMPACT_H = control.lg;
  * Tab root screen with a large title that collapses into a compact top bar
  * on scroll (reanimated). Reserves space for the floating tab bar. The
  * profile avatar (tap → Profile) is always in the top right of both bars.
- * Swiping left/right moves to the next/previous tab (TabSwipe).
  */
 export function TabScreen({ title, subtitle, right, header, children, onRefresh, refreshing = false }: Props) {
   const { c } = useTheme();
@@ -53,7 +51,6 @@ export function TabScreen({ title, subtitle, right, header, children, onRefresh,
     transform: [{ translateY: interpolate(y.value, [-100, 0, 100], [20, 0, -20], Extrapolation.CLAMP) }],
   }));
   return (
-    <TabSwipe>
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Animated.ScrollView
         onScroll={onScroll}
@@ -113,6 +110,5 @@ export function TabScreen({ title, subtitle, right, header, children, onRefresh,
         </View>
       </Animated.View>
     </View>
-    </TabSwipe>
   );
 }
