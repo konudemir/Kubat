@@ -5,6 +5,15 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-24.5': {
+    title: "Kendi İtiş, Çekiş ve Bacak antrenmanların",
+    notes: [
+      "İtiş, Çekiş ve Bacak antrenmanları artık kendi makine programını, ağırlık ve tekrarlarınla birlikte içeriyor",
+      "İtiş: göğüs pres, pec deck, omuz pres, yana açış, triseps pushdown",
+      "Çekiş: lat pulldown, oturarak kürek, arka omuz açış, dambıl curl, çekiç curl. Bacak: bacak uzatma, bacak pres",
+      "Mevcut İtiş, Çekiş ve Bacak antrenmanların bir kez güncellendi; adları aynı kalıyor",
+    ],
+  },
   '2026-11-24.4': {
     title: "Kaydırma ve dokunma yeniden çalışıyor",
     notes: [

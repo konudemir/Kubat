@@ -6,10 +6,20 @@
 import type { TemplateSet } from '../types';
 import { t } from '@/lib/i18n';
 
-export type StarterExercise = { exerciseId: string; name: string; sets: number; reps: number; restSeconds: number };
+/** One target set: [kg, reps]. */
+type Pair = readonly [number, number];
+export type StarterExercise = { exerciseId: string; name: string; sets: readonly Pair[]; restSeconds: number };
 export type StarterTemplate = { key: 'push' | 'pull' | 'legs'; name: string; notes: string; exercises: StarterExercise[] };
 
-const ex = (exerciseId: string, name: string, sets: number, reps: number, restSeconds: number): StarterExercise => ({ exerciseId, name, sets, reps, restSeconds });
+const ex = (exerciseId: string, name: string, sets: readonly Pair[], restSeconds = 90): StarterExercise => ({ exerciseId, name, sets, restSeconds });
+const same = (n: number, kg: number, reps: number): Pair[] => Array.from({ length: n }, () => [kg, reps] as const);
+
+/**
+ * Bump when the starter contents change: accounts that already have the
+ * starters get their exercises replaced once (names are kept).
+ * v2 (2026-11-24): the owner's own machine-based routine.
+ */
+export const STARTER_VERSION = 2;
 
 export const STARTER_TEMPLATES: StarterTemplate[] = [
   {
@@ -17,12 +27,11 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
     get name() { return t('Push'); },
     get notes() { return t('Chest, shoulders, triceps'); },
     exercises: [
-      ex('Barbell_Bench_Press_-_Medium_Grip', 'Bench Press (Barbell)', 4, 8, 150),
-      ex('Incline_Dumbbell_Press', 'Incline Dumbbell Press', 3, 10, 120),
-      ex('Standing_Military_Press', 'Overhead Press (Barbell)', 3, 8, 120),
-      ex('Side_Lateral_Raise', 'Side Lateral Raise', 3, 12, 60),
-      ex('Triceps_Pushdown', 'Triceps Pushdown', 3, 12, 60),
-      ex('Dips_-_Triceps_Version', 'Dips', 3, 10, 90),
+      ex('Machine_Chest_Press', 'Chest Press (Machine)', [[100, 12], [110, 12], [110, 8], [100, 10]], 120),
+      ex('Pec_Deck_Fly', 'Pec Deck Fly', [[70, 12], [80, 10], [80, 10]]),
+      ex('Machine_Shoulder_Press', 'Shoulder Press (Machine)', same(3, 50, 12)),
+      ex('Side_Lateral_Raise', 'Side Lateral Raise', same(3, 20, 12), 60),
+      ex('Triceps_Pushdown', 'Triceps Pushdown', same(3, 120, 12), 60),
     ],
   },
   {
@@ -30,12 +39,11 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
     get name() { return t('Pull'); },
     get notes() { return t('Back, rear delts, biceps'); },
     exercises: [
-      ex('Pullups', 'Pull-Up', 4, 8, 120),
-      ex('Bent_Over_Barbell_Row', 'Bent Over Row (Barbell)', 4, 8, 120),
-      ex('Seated_Cable_Rows', 'Seated Cable Rows', 3, 10, 90),
-      ex('Face_Pull', 'Face Pull', 3, 15, 60),
-      ex('Barbell_Curl', 'Barbell Curl', 3, 10, 60),
-      ex('Hammer_Curls', 'Hammer Curls', 3, 12, 60),
+      ex('Wide-Grip_Lat_Pulldown', 'Lat Pulldown', [[90, 12], [90, 12], [90, 8], [80, 10]], 120),
+      ex('Seated_Cable_Rows', 'Seated Cable Rows', same(4, 70, 10)),
+      ex('Rear_Delt_Fly', 'Rear Delt Fly (Dumbbell)', same(3, 40, 10), 60),
+      ex('Dumbbell_Curl', 'Dumbbell Curl', [[20, 12], [30, 12], [30, 10]], 60),
+      ex('Hammer_Curls', 'Hammer Curls', [[20, 10], [30, 8], [30, 8]], 60),
     ],
   },
   {
@@ -43,19 +51,15 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
     get name() { return t('Legs'); },
     get notes() { return t('Quads, hamstrings, glutes, calves'); },
     exercises: [
-      ex('Barbell_Squat', 'Squat (Barbell)', 4, 6, 180),
-      ex('Romanian_Deadlift', 'Romanian Deadlift', 3, 8, 150),
-      ex('Leg_Press', 'Leg Press', 3, 10, 120),
-      ex('Lying_Leg_Curls', 'Lying Leg Curls', 3, 12, 60),
-      ex('Leg_Extensions', 'Leg Extensions', 3, 12, 60),
-      ex('Standing_Calf_Raises', 'Standing Calf Raises', 4, 12, 60),
+      ex('Leg_Extensions', 'Leg Extensions', [...same(4, 80, 15), ...same(2, 90, 12)]),
+      ex('Leg_Press', 'Leg Press', [...same(3, 110, 12), ...same(3, 120, 12)], 120),
     ],
   },
 ];
 
-/** Target sets for the template editor / active workout (weight left empty: the user fills it in). */
+/** Target sets for the template editor / active workout. */
 export function starterSets(e: StarterExercise): TemplateSet[] {
-  return Array.from({ length: e.sets }, () => ({ reps: e.reps, weight_kg: null }));
+  return e.sets.map(([kg, reps]) => ({ reps, weight_kg: kg }));
 }
 
 /** Deterministic UUID-shaped id from a string (FNV-1a, 4 rounds). Not cryptographic — just stable. */

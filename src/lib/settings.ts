@@ -54,6 +54,8 @@ export type SettingsState = {
   onboardingDone: boolean;
   /** User id the default Push/Pull/Legs templates were seeded for (once per account per device). */
   starterTemplatesFor: string | null;
+  /** `${userId}:${STARTER_VERSION}` once the starter templates were upgraded to that version. */
+  starterTemplatesVersion: string | null;
   /** No profile row existed when this user first signed in on this device (brand-new account). */
   isNewAccount: boolean;
   body: BodyProfile;
@@ -101,6 +103,7 @@ function initialUnits(): Units {
 const defaults = () => ({
   onboardingDone: false,
   starterTemplatesFor: null as string | null,
+  starterTemplatesVersion: null as string | null,
   isNewAccount: false,
   body: EMPTY_BODY,
   name: '',

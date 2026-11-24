@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-24.5',
+    title: 'Your own Push, Pull and Legs',
+    notes: [
+      'The Push, Pull and Legs workouts now hold your own machine routine, with your weights and reps filled in',
+      'Push: chest press, pec deck, shoulder press, lateral raise, triceps pushdown',
+      'Pull: lat pulldown, seated row, rear delt fly, dumbbell curl, hammer curl. Legs: leg extension, leg press',
+      'Your existing Push, Pull and Legs workouts were updated once; their names stay the same',
+    ],
+  },
+  {
     label: '2026-11-24.4',
     title: 'Scrolling and tapping work again',
     notes: [
