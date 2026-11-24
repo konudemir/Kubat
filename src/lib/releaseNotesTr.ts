@@ -5,6 +5,15 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-24.6': {
+    title: "21 yeni salon egzersizi",
+    notes: [
+      "Yeni makineler: arka kol açma, tek taraflı kürek, arka omuz açış, oturarak bacak pres, eğimli göğüs pres, yana açış, pazu bükme, mekik, bacak açma ve kapama, destekli barfiks",
+      "Ayrıca yeni: ters eğimli bench, Smith makinesinde bench ve çömelme, dambıl pullover, dik kürek, omuz silkme, EZ bar pazu, konsantrasyon pazu, baldır pres, kabloyla arkaya bacak tekme, altıgen bar ölü kaldırış",
+      "Dambıl Pazu Bükme artık Pazu Bükme (Dambıl) adını taşıyor",
+      "İtiş, Çekiş ve Bacak antrenmanların artık tam bu makineleri kullanıyor",
+    ],
+  },
   '2026-11-24.5': {
     title: "Kendi İtiş, Çekiş ve Bacak antrenmanların",
     notes: [

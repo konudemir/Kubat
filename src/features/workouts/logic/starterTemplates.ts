@@ -17,9 +17,9 @@ const same = (n: number, kg: number, reps: number): Pair[] => Array.from({ lengt
 /**
  * Bump when the starter contents change: accounts that already have the
  * starters get their exercises replaced once (names are kept).
- * v2 (2026-11-24): the owner's own machine-based routine.
+ * v2 (2026-11-24): the owner's own machine-based routine. v3: exact machines.
  */
-export const STARTER_VERSION = 2;
+export const STARTER_VERSION = 3;
 
 export const STARTER_TEMPLATES: StarterTemplate[] = [
   {
@@ -31,7 +31,7 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
       ex('Pec_Deck_Fly', 'Pec Deck Fly', [[70, 12], [80, 10], [80, 10]]),
       ex('Machine_Shoulder_Press', 'Shoulder Press (Machine)', same(3, 50, 12)),
       ex('Side_Lateral_Raise', 'Side Lateral Raise', same(3, 20, 12), 60),
-      ex('Triceps_Pushdown', 'Triceps Pushdown', same(3, 120, 12), 60),
+      ex('Machine_Triceps_Extension', 'Triceps Extension (Machine)', same(3, 120, 12), 60),
     ],
   },
   {
@@ -40,9 +40,9 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
     get notes() { return t('Back, rear delts, biceps'); },
     exercises: [
       ex('Wide-Grip_Lat_Pulldown', 'Lat Pulldown', [[90, 12], [90, 12], [90, 8], [80, 10]], 120),
-      ex('Seated_Cable_Rows', 'Seated Cable Rows', same(4, 70, 10)),
-      ex('Rear_Delt_Fly', 'Rear Delt Fly (Dumbbell)', same(3, 40, 10), 60),
-      ex('Dumbbell_Curl', 'Dumbbell Curl', [[20, 12], [30, 12], [30, 10]], 60),
+      ex('Iso-Lateral_Row', 'Iso-Lateral Row (Machine)', same(4, 70, 10)),
+      ex('Reverse_Fly_Machine', 'Reverse Fly (Machine)', same(3, 40, 10), 60),
+      ex('Dumbbell_Curl', 'Bicep Curl (Dumbbell)', [[20, 12], [30, 12], [30, 10]], 60),
       ex('Hammer_Curls', 'Hammer Curls', [[20, 10], [30, 8], [30, 8]], 60),
     ],
   },
@@ -52,7 +52,7 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
     get notes() { return t('Quads, hamstrings, glutes, calves'); },
     exercises: [
       ex('Leg_Extensions', 'Leg Extensions', [...same(4, 80, 15), ...same(2, 90, 12)]),
-      ex('Leg_Press', 'Leg Press', [...same(3, 110, 12), ...same(3, 120, 12)], 120),
+      ex('Seated_Leg_Press', 'Seated Leg Press (Machine)', [...same(3, 110, 12), ...same(3, 120, 12)], 120),
     ],
   },
 ];

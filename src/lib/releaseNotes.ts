@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-24.6',
+    title: '21 more gym exercises',
+    notes: [
+      'New machines: triceps extension, iso-lateral row, reverse fly, seated leg press, incline chest press, lateral raise, bicep curl, ab crunch, hip abduction and adduction, assisted pull-up',
+      'Also new: decline bench, Smith machine bench and squat, dumbbell pullover, upright row, shrugs, EZ bar curl, concentration curl, calf press, cable glute kickback, trap bar deadlift',
+      'Dumbbell Curl is now called Bicep Curl (Dumbbell)',
+      'Your Push, Pull and Legs workouts now use these exact machines',
+    ],
+  },
+  {
     label: '2026-11-24.5',
     title: 'Your own Push, Pull and Legs',
     notes: [

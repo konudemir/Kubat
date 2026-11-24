@@ -5,6 +5,7 @@
  */
 import type { Frame, Pose, Prop } from './skeleton';
 import { CARDIO_FIGURES } from './extra/cardio';
+import { GYM_FIGURES } from './extra/gym';
 import { LOWER_FIGURES } from './extra/lower';
 import { UPPER_FIGURES } from './extra/upper';
 
@@ -133,4 +134,4 @@ const CORE_FIGURES: Record<string, [Frame, Frame]> = {
 };
 
 /** Every bundled exercise's figure: core set + the extended library (extra/*.ts). */
-export const EXERCISE_FIGURES: Record<string, [Frame, Frame]> = { ...CORE_FIGURES, ...UPPER_FIGURES, ...LOWER_FIGURES, ...CARDIO_FIGURES };
+export const EXERCISE_FIGURES: Record<string, [Frame, Frame]> = { ...CORE_FIGURES, ...UPPER_FIGURES, ...LOWER_FIGURES, ...CARDIO_FIGURES, ...GYM_FIGURES };

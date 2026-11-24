@@ -78,7 +78,7 @@ src/
     diet/                 api/{queries,mutations}, components/, logic/{prompt,parse,totals,weight}, state/{draft,day}
     workouts/             api/, components/, logic/{strength,restNotifications,tracking,superset}, state/{active,restPrefs,picker},
                           data/ (exercises.ts core 29 + coaching.ts tips/mistakes, extendedUpper/extendedLower.ts, make.ts x() helper,
-                          taxonomy.ts MUSCLES/EQUIPMENT, index.ts ALL_BUILTIN_EXERCISES = 92; library test)
+                          taxonomy.ts MUSCLES/EQUIPMENT, index.ts ALL_BUILTIN_EXERCISES = 113; library test)
     reminders/            logic.ts (planReminders/diffSchedule/shouldOfferWeighReminder, tested), copy.ts, sync.ts, useReminderSync.ts,
                           components.tsx (DailyReminderRow, WaterReminderRow, WeighReminderOffer)
     checkin/              logic.ts (buildCheckin, defaultCheckinWeek, tested) → app/checkin.tsx (Weekly check-in)
@@ -309,9 +309,9 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **Edit a finished workout**: `/workout/[id]` → Edit → `workoutToEditable()` loads it into the active store with `editing`
   (same ids, so saving upserts the same rows and removes deleted sets/exercises; PastWorkoutTiming edits date/start/duration).
 - **Workouts**: Epley e1RM; PR = best working set beating historic best e1RM (not on first-ever session). Rest timer: in-app countdown + scheduled local notification (works backgrounded). Per-exercise default rest stored in `useRestPrefs` → `profiles.exercise_rest`.
-- **Exercise library**: 92 bundled exercises (`ALL_BUILTIN_EXERCISES` in `features/workouts/data/index.ts`): the core 29 in `exercises.ts`
+- **Exercise library**: 113 bundled exercises (`ALL_BUILTIN_EXERCISES` in `features/workouts/data/index.ts`): the core 29 in `exercises.ts`
   (ids kept from the old dataset because they are stored in workouts; tips/mistakes in `coaching.ts`) + `extendedUpper.ts` /
-  `extendedLower.ts` built with `x()` (`make.ts`). Every exercise: 3+ steps, 2+ tips, 1+ mistake, `tracking`, `level`, valid
+  `extendedLower.ts` / `extendedGym.ts` (gym machines, 2026-11-24; figures `figures/extra/gym.ts`, Turkish `tr/exercises5.ts`) built with `x()` (`make.ts`). Every exercise: 3+ steps, 2+ tips, 1+ mistake, `tracking`, `level`, valid
   muscles/equipment (`taxonomy.ts`), a figure (library test). Extended figures in `figures/extra/*.ts` use `body()` (`build.ts`):
   give hip/shoulder positions + hand/foot targets and it solves elbows/knees by IK. Not drawn (side view can't show them):
   shrugs, hip abduction/adduction, wrist curl, farmer's carry. Pictures are **drawn in code** (`workouts/figures`: side-view stick figure posed by absolute angles, 0 = up, 90 = forward;

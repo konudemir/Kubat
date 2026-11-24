@@ -86,7 +86,7 @@ export const EXTENDED_UPPER = [
     ['Seat so low the handles start below the shoulders', 'Arching off the pad']),
 
   // ---- arms
-  x('Dumbbell_Curl', 'Dumbbell Curl', 'dumbbell', 'beginner', ['biceps'], ['forearms'],
+  x('Dumbbell_Curl', 'Bicep Curl (Dumbbell)', 'dumbbell', 'beginner', ['biceps'], ['forearms'],
     ['Stand with a dumbbell in each hand, palms facing forward.', 'Curl the dumbbells up, keeping your elbows by your sides.', 'Squeeze at the top.', 'Lower all the way down slowly.'],
     ['Turn your pinky up slightly at the top for a stronger squeeze', 'Curl both together or alternate'],
     ['Swinging with your hips', 'Moving your elbows forward']),
