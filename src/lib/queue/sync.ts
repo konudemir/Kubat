@@ -6,6 +6,7 @@ import { queryClient } from '../query';
 import { supabase } from '../supabase';
 import type { TableName } from '../db-types';
 import { isNetworkErrorLike, SyncError } from './errors';
+import { stripDroppedColumns } from './sanitize';
 import { useQueue } from './store';
 import type { QueueOp } from './types';
 
@@ -20,7 +21,7 @@ async function send(op: QueueOp): Promise<void> {
   };
   const { error } =
     op.kind === 'upsert'
-      ? await from.upsert(op.rows, { onConflict: 'id' })
+      ? await from.upsert(stripDroppedColumns(op.table, op.rows), { onConflict: 'id' })
       : await from.delete().in('id', op.ids);
   if (error) {
     throw new SyncError(error.message ?? String(error), isNetworkErrorLike(error), error.code);

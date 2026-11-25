@@ -1,7 +1,3 @@
-// Background tasks must be defined at module scope, before anything renders
-// (the run task only registers when FEATURES.runs is on).
-import '@/features/runs/task';
-
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, useSegments } from 'expo-router';
 import { useFonts } from 'expo-font';
@@ -24,6 +20,7 @@ import { isSupabaseConfigured } from '@/lib/env';
 import { t, useLang, useLangPref } from '@/lib/i18n';
 import { startLangPersistence } from '@/lib/i18n/persist';
 import { persistDehydrateOptions, QUERY_CACHE_BUSTER, queryClient, queryPersister } from '@/lib/query';
+import { installCrashHandler } from '@/lib/crash';
 import { startSyncLoop } from '@/lib/queue/sync';
 import { startSessionListener, useSession } from '@/lib/session';
 import { useSettings } from '@/lib/settings';
@@ -31,6 +28,8 @@ import { useUpdateChecks } from '@/lib/updates';
 import { AppThemeProvider, font, motion, spacing, useTheme, weight } from '@/theme';
 import { FONT_FAMILY, INTER_FONTS, useFontsReady } from '@/theme/fonts';
 
+// First: save any uncaught error to the on-device crash log (Profile → App → Crash log).
+installCrashHandler();
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 startLangPersistence();
 startSessionListener();

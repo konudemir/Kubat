@@ -54,6 +54,8 @@ export type SettingsState = {
   onboardingDone: boolean;
   /** User id the default Push/Pull/Legs templates were seeded for (once per account per device). */
   starterTemplatesFor: string | null;
+  /** `${userId}:${STARTER_VERSION}` once the starter templates were upgraded to that version. */
+  starterTemplatesVersion: string | null;
   /** No profile row existed when this user first signed in on this device (brand-new account). */
   isNewAccount: boolean;
   body: BodyProfile;
@@ -81,7 +83,6 @@ export type SettingsState = {
   weighReminderAskedOn: string | null;
   creatineReminder: DailyReminder;
   waterReminder: WaterReminder;
-  keepAwakeOnRun: boolean;
   clipboardAccess: ClipboardAccess;
   /** Privacy Notice version last shown on this device (an updated notice is shown once). Device-only. */
   privacyNoticeSeen: string | null;
@@ -102,6 +103,7 @@ function initialUnits(): Units {
 const defaults = () => ({
   onboardingDone: false,
   starterTemplatesFor: null as string | null,
+  starterTemplatesVersion: null as string | null,
   isNewAccount: false,
   body: EMPTY_BODY,
   name: '',
@@ -121,7 +123,6 @@ const defaults = () => ({
   weighReminderAskedOn: null as string | null,
   creatineReminder: { enabled: false, hour: 9, minute: 0 } as DailyReminder,
   waterReminder: { enabled: false, startHour: 9, endHour: 21, everyHours: 2 } as WaterReminder,
-  keepAwakeOnRun: true,
   clipboardAccess: 'ask' as ClipboardAccess,
   privacyNoticeSeen: null as string | null,
   hydratedForUser: null as string | null,

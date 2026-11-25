@@ -44,7 +44,7 @@ The workflow copies the two `EXPO_PUBLIC_*` values into the EAS **preview** envi
 2. Open that expo.dev build link **on your phone** (signed in to expo.dev or via the link's QR/Install button). Wait until the build shows *Finished* (~10–20 min).
 3. Tap **Install** → download the `.apk` → open it. Allow "Install unknown apps" for your browser if Android asks.
 4. Open Kubat → sign up / sign in.
-5. For runs: allow location **"Allow all the time"** and notifications when asked.
+5. Allow notifications when asked (rest timer and reminders).
 
 ## 5. Premium: built-in AI meal logging (optional, any time later)
 
@@ -73,6 +73,5 @@ The workflow copies the two `EXPO_PUBLIC_*` values into the EAS **preview** envi
 | Workflow failed at *Checks* | Nothing was deployed. Open the failing step log; ask Claude to fix it (paste the error). |
 | Workflow failed at *Database* | A migration failed; the app wasn't updated. Fix with a **new** migration (never edit an applied one). |
 | "Kubat isn't configured" screen | `EXPO_PUBLIC_SUPABASE_URL` / `_ANON_KEY` secrets missing or empty — fix secrets, re-run the workflow. |
-| Run stops recording with screen off | Location permission must be "Allow all the time"; also disable battery optimization for Kubat (Android Settings → Apps → Kubat → Battery → Unrestricted). |
 | Rest-timer notification missing | Allow notifications for Kubat in Android settings. |
 | Changes show "waiting to sync" | You're offline or the server rejected something — Profile → Sync shows details; *Sync now* retries. |

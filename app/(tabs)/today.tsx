@@ -15,7 +15,6 @@ import { computeStreak, displayName, foodLoggedDays, greeting, initials, weekDay
 import { useWorkouts } from '@/features/workouts/api/queries';
 import { addDays, dowLong, formatDayLabel, fromDay, monthNameLong } from '@/lib/dates';
 import { useToday } from '@/lib/useToday';
-import { FEATURES } from '@/lib/features';
 import { useSession } from '@/lib/session';
 import { useSettings } from '@/lib/settings';
 import { icon, motion, spacing } from '@/theme';
@@ -124,13 +123,6 @@ export default function Today() {
             <ListItem icon="clipboard-check" title={t('Weekly check-in')} subtitle={t('Weight trend, food, training and habits for the week')} onPress={() => router.push('/checkin')} />
           </Card>
         </Enter>
-        {FEATURES.runs ? (
-          <Enter index={4}>
-            <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
-              <ListItem icon="footprints" title={t('Runs & walks')} subtitle={t('GPS tracking, routes and splits')} onPress={() => router.push('/run')} />
-            </Card>
-          </Enter>
-        ) : null}
       </TabScreen>
     </>
   );

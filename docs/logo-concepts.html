@@ -1,0 +1,165 @@
+<title>Kubat Logo Concepts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one column of concept sheets; each sheet = big tile + small-size strip (light, dark, themed). */
+:root {
+  /* Kubat "Desert Clay" (light) — same values as src/theme/tokens.ts */
+  --clay: #F1E6DA;      /* app background */
+  --cream: #FFFAF4;     /* cards */
+  --ink: #22160E;       /* text */
+  --ink-2: #5C4A3D;     /* secondary text */
+  --terracotta: #B0431F;/* accent + calories */
+  --line: #E1D6CB;
+  /* "Ember Night" (dark) for the dark-background previews */
+  --night: #15110E;
+  --night-fg: #F7F1EB;
+  --amber: #FF9F43;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* page chrome tokens */
+  --page: var(--clay);
+  --card: var(--cream);
+  --text: var(--ink);
+  --muted: var(--ink-2);
+  --rule: var(--line);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --page: #15110E; --card: #1F1915; --text: #F7F1EB; --muted: #B5A89D; --rule: #3A332D; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --page: #15110E; --card: #1F1915; --text: #F7F1EB; --muted: #B5A89D; --rule: #3A332D; color-scheme: dark; }
+
+body { background: var(--page); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 32px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 24px; }
+header h1 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; font-weight: 700; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); max-width: 65ch; }
+.sheet { background: var(--card); border-radius: 22px; padding: 20px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 640px) { .sheet { grid-template-columns: minmax(0, 1fr); } }
+.big { width: 220px; max-width: 100%; aspect-ratio: 1; border-radius: 48px; background: var(--clay); display: block; }
+.info { min-width: 0; display: grid; gap: 14px; }
+.info h2 { margin: 0; font-size: 20px; font-weight: 600; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.tag { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.info p { margin: 0; color: var(--muted); max-width: 60ch; }
+.strips { display: grid; gap: 8px; }
+.strip { border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.strip.light { background: #E9DCCF; }
+.strip.dark { background: #0E0B09; }
+.strip.mono { background: #DCE3D8; }
+.strip span { font-size: 12px; font-weight: 500; min-width: 64px; }
+.strip.light span, .strip.mono span { color: #5C4A3D; }
+.strip.dark span { color: #B5A89D; }
+.icon { display: block; border-radius: 50%; }
+.sq { border-radius: 24%; }
+footer { color: var(--muted); font-size: 13px; }
+.chosen { background: var(--card); border-radius: 22px; padding: 20px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; border: 2px solid var(--terracotta); }
+.chosen-mark { width: 120px; height: 120px; border-radius: 26px; flex: none; }
+.chosen h2 { margin: 0 0 4px; font-size: 22px; }
+.chosen p { margin: 0; color: var(--muted); max-width: 60ch; }
+.chosen .tag { color: var(--terracotta); }
+.ruled-out { opacity: .55; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Kubat logo concepts</h1>
+    <p><strong>Decided on 2026-11-24.</strong> The six concepts below were ruled out; they stay here for reference.</p>
+    <p>Six options in the light palette (clay, ink and terracotta). Each one is shown large, then as a launcher icon at 64, 48, 32 and 24 px with Android's round mask, on a light and a dark wallpaper, and as a one-color Android 13 themed icon. All marks stay inside the adaptive-icon safe zone (the middle 66 of 108 units). </p>
+  </header>
+  <section class="chosen" aria-labelledby="chosen-title">
+    <svg class="chosen-mark" role="img" aria-label="Kubat the Bull" viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bullg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9522A"/><stop offset="1" stop-color="#8E3418"/></linearGradient></defs><rect width="108" height="108" rx="0" fill="url(#bullg)"/><g transform="translate(54 56) scale(1) translate(-54 -52)"><path d="M44 41 C34 41 28 36 27.5 25" fill="none" stroke="#FFF4E6" stroke-width="7" stroke-linecap="round"/><path d="M64 41 C74 41 80 36 80.5 25" fill="none" stroke="#FFF4E6" stroke-width="7" stroke-linecap="round"/><ellipse cx="31" cy="46" rx="7" ry="4" fill="#FFF4E6" transform="rotate(20 31 46)"/><ellipse cx="77" cy="46" rx="7" ry="4" fill="#FFF4E6" transform="rotate(-20 77 46)"/><ellipse cx="30" cy="46.4" rx="4" ry="1.9" fill="#F2B48A" transform="rotate(20 30 46.4)"/><ellipse cx="78" cy="46.4" rx="4" ry="1.9" fill="#F2B48A" transform="rotate(-20 78 46.4)"/><path d="M39 36 H69 C74 36 76 40 75 46 L70 70 C68 78 62 83 54 83 C46 83 40 78 38 70 L33 46 C32 40 34 36 39 36 Z" fill="#FFF4E6"/><ellipse cx="54" cy="71" rx="13" ry="9" fill="#F2B48A" transform="rotate(0 54 71)"/><circle cx="49" cy="71" r="2.4" fill="#22160E"/><circle cx="59" cy="71" r="2.4" fill="#22160E"/><circle cx="45" cy="52" r="3.2" fill="#22160E"/><circle cx="63" cy="52" r="3.2" fill="#22160E"/></g></svg>
+    <div>
+      <span class="tag">Chosen</span>
+      <h2 id="chosen-title">Chosen: Kubat the Bull</h2>
+      <p>A friendly front-facing bull head ("Kubat" means sturdy, strong) on a terracotta gradient. Used for the app icon (adaptive, themed and iOS), the splash screen and the sign-in, onboarding and Profile screens. Source: assets/brand/bull.json; regenerate with npm run icons.</p>
+    </div>
+  </section>
+  <main id="sheets" class="ruled-out" style="display:grid;gap:16px"></main>
+  <footer>Colors come from Kubat's theme tokens. Dark previews use the Ember Night palette (amber accent). Only the chosen bull is used in the app.</footer>
+</div>
+
+<script>
+// Each mark is drawn in a 108×108 box (Android adaptive icon units) using three
+// roles: B = tile background, F = main ink, A = accent.
+const MARKS = [
+  {
+    name: 'Ember kettlebell', tag: 'Fitness + calories',
+    note: 'A kettlebell with a flame cut out of its body: training and the energy you eat and burn. Solid, chunky shape that stays readable at 24 px.',
+    svg: (B, F, A) => `
+      <path d="M41 46 V39 a13 13 0 0 1 26 0 V46" fill="none" stroke="${F}" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="54" cy="63" r="20" fill="${F}"/>
+      <path d="M54 50 C59 56 63 60 63 66 A9 9 0 0 1 45 66 C45 62 47 59 50 57 C50 60 52 62 54 62 C52 58 52 54 54 50 Z" fill="${A}"/>`,
+  },
+  {
+    name: 'Plate', tag: 'Food + weights',
+    note: 'One ring that reads both as a dinner plate and a weight plate, with a fork standing in it. The clearest "fitness and food" story of the six.',
+    svg: (B, F, A) => `
+      <circle cx="54" cy="54" r="28" fill="none" stroke="${F}" stroke-width="7"/>
+      <g fill="${A}">
+        <rect x="45" y="34" width="4" height="15" rx="2"/>
+        <rect x="52" y="34" width="4" height="15" rx="2"/>
+        <rect x="59" y="34" width="4" height="15" rx="2"/>
+        <path d="M45 46 H63 V49 A9 9 0 0 1 54 58 A9 9 0 0 1 45 49 Z"/>
+        <rect x="51.5" y="55" width="5" height="21" rx="2.5"/>
+      </g>`,
+  },
+  {
+    name: 'Rising K', tag: 'Geometric K',
+    note: 'A K made of three rounded strokes that do not touch. The upper arm is the accent and points up and to the right, like a progress line.',
+    svg: (B, F, A) => `
+      <rect x="31" y="28" width="12" height="52" rx="6" fill="${F}"/>
+      <path d="M52 57 L74 33" stroke="${A}" stroke-width="12" stroke-linecap="round"/>
+      <path d="M58 64 L74 80" stroke="${F}" stroke-width="12" stroke-linecap="round"/>`,
+  },
+  {
+    name: 'Ember', tag: 'Abstract flame',
+    note: 'A plain flame with a soft inner core: the daily streak and the calorie fire. Very simple, works in one color and at any size.',
+    svg: (B, F, A) => `
+      <path d="M54 24 C64 37 76 46 76 62 A22 22 0 0 1 32 62 C32 51 39 45 44 37 C46 44 49 48 54 50 C51 42 51 32 54 24 Z" fill="${A}"/>
+      <path d="M54 54 C60 61 64 64 64 70 A10 10 0 0 1 44 70 C44 65 48 61 54 54 Z" fill="${B}"/>`,
+  },
+  {
+    name: 'Daily ring', tag: 'Progress ring',
+    note: 'The calorie ring from the Today screen, almost closed, with a dot where today ends. Ties the icon directly to what you see when the app opens.',
+    svg: (B, F, A) => `
+      <circle cx="54" cy="54" r="24" fill="none" stroke="${F}" stroke-opacity=".16" stroke-width="10"/>
+      <path d="M54 30 A24 24 0 1 1 33.2 42" fill="none" stroke="${A}" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="54" cy="54" r="7" fill="${F}"/>`,
+  },
+  {
+    name: 'Summit', tag: 'Abstract mark',
+    note: 'Two peaks and a rising sun: steady progress toward a goal weight or a new PR. Calm and landscape-like, the least literal option.',
+    svg: (B, F, A) => `
+      <circle cx="70" cy="36" r="7" fill="${A}"/>
+      <path d="M28 76 L48 42 L60 60 L66 52 L80 76 Z" fill="${F}" stroke="${F}" stroke-width="6" stroke-linejoin="round"/>`,
+  },
+];
+
+const PAL = {
+  light: { B: '#F1E6DA', F: '#22160E', A: '#B0431F' },
+  dark: { B: '#15110E', F: '#F7F1EB', A: '#FF9F43' },
+  mono: { B: '#E3ECDF', F: '#2F4A32', A: '#2F4A32' }, // Android themed icon (one tint)
+};
+
+const tile = (m, p, size, cls) =>
+  `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 108 108" role="img" aria-label="${m.name}"><rect width="108" height="108" fill="${p.B}"/>${m.svg(p.B, p.F, p.A)}</svg>`;
+
+const sizes = [64, 48, 32, 24];
+const strip = (m, kind, label) => {
+  const p = PAL[kind];
+  return `<div class="strip ${kind}"><span>${label}</span>${sizes.map((s) => tile(m, p, s, 'icon')).join('')}</div>`;
+};
+
+document.getElementById('sheets').innerHTML = MARKS.map((m, i) => `
+  <section class="sheet" aria-labelledby="c${i}">
+    <svg class="big" viewBox="0 0 108 108" role="img" aria-label="${m.name}, large"><rect width="108" height="108" fill="${PAL.light.B}"/>${m.svg(PAL.light.B, PAL.light.F, PAL.light.A)}</svg>
+    <div class="info">
+      <h2 id="c${i}">${i + 1}. ${m.name} <span class="tag">${m.tag}</span></h2>
+      <p>${m.note}</p>
+      <div class="strips">
+        ${strip(m, 'light', 'Light')}
+        ${strip(m, 'dark', 'Dark')}
+        ${strip(m, 'mono', 'Themed')}
+      </div>
+    </div>
+  </section>`).join('');
+</script>

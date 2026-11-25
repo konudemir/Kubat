@@ -1,5 +1,4 @@
 import type { Macros } from '../types';
-import { scaleMicros, type Micros } from './micros';
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -32,11 +31,10 @@ export function sumMacros(items: readonly Partial<Macros>[]): Macros {
 }
 
 /** Scale macros by a portion multiplier (0.5x, 1.5x...). */
-export function scaleMacros<T extends Macros & { micros?: Micros | null }>(item: T, factor: number): T {
+export function scaleMacros<T extends Macros>(item: T, factor: number): T {
   const f = Number.isFinite(factor) && factor > 0 ? factor : 1;
   return {
     ...item,
-    ...(item.micros !== undefined ? { micros: scaleMicros(item.micros, f) } : {}),
     calories: r1(item.calories * f),
     protein_g: r1(item.protein_g * f),
     carbs_g: r1(item.carbs_g * f),

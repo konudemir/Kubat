@@ -27,6 +27,58 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     ],
   },
   {
+    label: '2026-11-24.6',
+    title: '21 more gym exercises',
+    notes: [
+      'New machines: triceps extension, iso-lateral row, reverse fly, seated leg press, incline chest press, lateral raise, bicep curl, ab crunch, hip abduction and adduction, assisted pull-up',
+      'Also new: decline bench, Smith machine bench and squat, dumbbell pullover, upright row, shrugs, EZ bar curl, concentration curl, calf press, cable glute kickback, trap bar deadlift',
+      'Dumbbell Curl is now called Bicep Curl (Dumbbell)',
+      'Your Push, Pull and Legs workouts now use these exact machines',
+    ],
+  },
+  {
+    label: '2026-11-24.5',
+    title: 'Your own Push, Pull and Legs',
+    notes: [
+      'The Push, Pull and Legs workouts now hold your own machine routine, with your weights and reps filled in',
+      'Push: chest press, pec deck, shoulder press, lateral raise, triceps pushdown',
+      'Pull: lat pulldown, seated row, rear delt fly, dumbbell curl, hammer curl. Legs: leg extension, leg press',
+      'Your existing Push, Pull and Legs workouts were updated once; their names stay the same',
+    ],
+  },
+  {
+    label: '2026-11-24.4',
+    title: 'Scrolling and tapping work again',
+    notes: [
+      'Fixed: scrolling or touching a tab screen could close Kubat or stop responding',
+      'Swiping left and right between tabs is turned off for now. Use the tab bar at the bottom',
+      'Tabs fade in again instead of sliding',
+    ],
+  },
+  {
+    label: '2026-11-24.2',
+    title: 'Meet Kubat the Bull, and swiping is fixed',
+    notes: [
+      'Fixed: swiping left or right to change tabs closed the app. It now moves between tabs as it should',
+      'Swipes that start right at the screen edge are left to Android, so the back gesture keeps working',
+      'Back now goes to Today from the other tabs; on Today, press back twice to leave Kubat',
+      'New Crash log in Profile → App: if something goes wrong, the details are saved on your phone so you can copy them for a fix',
+      'New logo: Kubat the Bull, on the app icon, the opening screen and the sign-in screen',
+    ],
+  },
+  {
+    label: '2026-11-24.1',
+    title: 'Cleaner Today, swipe to delete, new opening screen',
+    notes: [
+      'The calories card on Today has a thin outline so it stands out from the background',
+      'Swipe a meal to the left on Today to delete it, just like on Diet (with Undo)',
+      'Swiping left or right moves between Today, Workouts, Diet and Progress more reliably, and scrolling up or down never changes the tab',
+      'Vitamins and minerals were removed, and the AI prompt no longer asks for them',
+      'Runs and GPS were removed: Kubat no longer asks for your location',
+      'The opening screen now uses the light clay colors of the app',
+    ],
+  },
+  {
     label: '2026-11-23.4',
     title: 'Setup stays finished',
     notes: [

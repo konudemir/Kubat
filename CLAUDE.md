@@ -2,7 +2,7 @@
 
 Kubat is the owner's **personal all-in-one fitness app** (Android first, iOS-compatible):
 **Today** (home dashboard), **Workouts** (Strong-style), **Diet** (Fuel Log AI-prompt flow + extras), **Progress** (charts),
-**Profile/Settings** (pushed from the avatar), **Runs** (Strava-style GPS — currently hidden behind `FEATURES.runs`).
+**Profile/Settings** (pushed from the avatar). Runs/GPS was **removed** on 2026-11-24 (code, routes, location permissions, map/location deps; the `runs` table and old rows remain).
 The owner updates it almost exclusively by prompting Claude Code **from a phone, with no computer**.
 Every push to `main` or `claude/**` deploys automatically to their phone. Optimize for: *it keeps launching*, *updates arrive*, *the next session understands the code*.
 
@@ -33,13 +33,20 @@ Every push to `main` or `claude/**` deploys automatically to their phone. Optimi
 11. **Every user-visible string is English + Turkish** (see "Language" below): wrap it in `t('English text')` and add the
     Turkish to `src/lib/i18n/tr/<area>.ts` in the same change. `src/lib/i18n/__tests__` fails on any raw English in a screen,
     a missing/English-looking Turkish string, or a `t()` evaluated at module load. No Turkish in English, no English in Turkish.
+12. **Commits** (owner's standing rule, 2026-11-24): every commit uses the owner's git identity as the author
+    (`git config user.name "Demir Konu"` / `user.email "182016333+konudemir@users.noreply.github.com"` — set it before the
+    first commit if the session hasn't) and the message ends with exactly this trailer line, and no other co-author/session trailers:
+    `Co-Authored-By: Claude <noreply@anthropic.com>`
+13. **Gesture / animation worklets run on the UI thread**: inside `Gesture.*().onX(...)` (without `.runOnJS(true)`) and
+    `useAnimatedStyle`, only touch shared values, plain numbers and worklets; call JS (navigation, setState, haptics, any plain
+    helper) with `scheduleOnRN(fn, ...args)`. A direct call to a plain function closes the app in release builds (the
+    2026-11-24.1 tab-swipe crash). `features/navigation/__tests__/workletSafety.test.ts` compiles the app like Metro and fails on it.
 
 ## Stack
 
 Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6 strict) · Expo Router (file-based, JS bottom tabs from `expo-router/js-tabs`) ·
 Supabase (auth email+password, Postgres + RLS) · TanStack Query (+ AsyncStorage persistence) · Zustand (persisted local state) ·
 expo-updates (runtimeVersion policy **fingerprint**) · EAS Build (APK, internal) + EAS Update (channel `preview`) ·
-expo-location + expo-task-manager (background GPS, Android foreground service) · @maplibre/maplibre-react-native v11 (OpenFreeMap `liberty` style, no key) ·
 react-native-svg (charts/rings) · expo-notifications (rest timer) · expo-haptics · expo-keep-awake · expo-clipboard · expo-image · expo-crypto (UUIDs).
 
 ## Folder map
@@ -58,25 +65,23 @@ app/                      Routes only (Expo Router). Thin screens that compose f
   exercises/              index (library, ?pick=1 mode), [id] (about/history/progress), new
   diet/                   add (AI prompt + quick add), review (edit before save), weight, weekly, foods, saved-meals, saved-meal/[id]
   body/                   log (log measurements for a date), [key] (one measurement: trend + history)
-  run/                    index (runs home), permissions, active (live map), [id] — only reachable when FEATURES.runs
 src/
   components/             Shared UI kit (Icon [Lucide], Text/Num/Label/Caps, Button, Card/SectionHeader, ListItem/Rows/Divider,
                           PressableScale, Input/NumberCell, Sheet, TabScreen, Charts, Progress, Odometer, TrendArrow, Shimmer,
                           SwipeToDelete, MetricTile, Avatar, MonthGrid, CalendarSheet, States (EmptyState, Skeleton, SkeletonRows), Toasts, UpdateBanner)
   theme/                  tokens.ts (ONLY place for colors + all tokens; contrast test in __tests__), fonts.ts (Inter), index.tsx (useTheme)
   lib/                    supabase client, db access layer, offline queue, session, settings, units, dates, updates, version,
-                          releaseNotes (+ releaseNotesTr), features (flags), haptics, chart (pure chart math), toast,
+                          releaseNotes (+ releaseNotesTr), haptics, chart (pure chart math), toast,
                           i18n/ (t/tp/tk, language store + persist, tr/*.ts Turkish strings, guard tests)
   features/
     auth/                 api.ts, AuthShell
     diet/                 api/{queries,mutations}, components/, logic/{prompt,parse,totals,weight}, state/{draft,day}
     workouts/             api/, components/, logic/{strength,restNotifications,tracking,superset}, state/{active,restPrefs,picker},
                           data/ (exercises.ts core 29 + coaching.ts tips/mistakes, extendedUpper/extendedLower.ts, make.ts x() helper,
-                          taxonomy.ts MUSCLES/EQUIPMENT, index.ts ALL_BUILTIN_EXERCISES = 92; library test)
+                          taxonomy.ts MUSCLES/EQUIPMENT, index.ts ALL_BUILTIN_EXERCISES = 113; library test)
     reminders/            logic.ts (planReminders/diffSchedule/shouldOfferWeighReminder, tested), copy.ts, sync.ts, useReminderSync.ts,
                           components.tsx (DailyReminderRow, WaterReminderRow, WeighReminderOffer)
     checkin/              logic.ts (buildCheckin, defaultCheckinWeek, tested) → app/checkin.tsx (Weekly check-in)
-    runs/                 api.ts, components/, logic/geo.ts, state/run.ts, tracking.ts, task.ts, config.ts
     profile/              sync.ts (settings <-> profiles row), account.ts, components/ (ProfileHero, StatsRow, GoalsCard, SettingsGroups, SettingsSections)
     body/                 body measurements: api.ts, logic/measurements.ts (series/summary/merge), components/ (BodyCard, MeasurementsChart), types.ts
     today/                Today dashboard: logic/today.ts (greeting, streak, week strip, template suggestion), components/
@@ -101,7 +106,7 @@ src/
 app/consent.tsx, privacy.tsx, delete-account.tsx, licenses.tsx, legal/[id].tsx, (auth)/confirm-email.tsx
 legal/                    DRAFT legal texts (en/, tr/: privacy, health-consent, terms) + store/ (Play checklist, data inventory)
 web/                      static site: delete-account/ (Play deletion page), legal/ (generated HTML), config.js
-scripts/                  generate-icons.mjs, secret-scan.js, build-legal.js (npm run legal), build-licenses.js (npm run licenses)
+scripts/                  generate-icons.mjs + brand-svg.mjs (bull logo → all icon/splash PNGs), secret-scan.js, build-legal.js (npm run legal), build-licenses.js (npm run licenses)
 supabase/                 config.toml, migrations/, functions/{ai-meal,delete-account}, tests/ (SQL tests + run.sh)
 .github/workflows/deploy.yml + .github/scripts/
 ```
@@ -133,13 +138,19 @@ supabase/                 config.toml, migrations/, functions/{ai-meal,delete-ac
   DELETE / SİL (`deleteWordMatches`, also accepts SIL); document versions display as "(draft)" / "(taslak)" (`versionLabel`).
 - Visual check in Turkish: `LOCALE=tr-TR` for `scripts/visual/flow.js` (see its README).
 
-## Swipe between tabs (2026-11-23)
+## Swipe between tabs (2026-11-23) + Android back (2026-11-24)
 
 - `features/navigation/TabSwipe.tsx` (inside every `TabScreen`): a horizontal pan anywhere on a tab screen moves to the
-  next/previous tab in `TAB_ORDER` (`features/navigation/tabs.ts`, `swipeTarget` tested); the content follows the finger a
+  next/previous tab in `TAB_ORDER`. It uses manual activation: `swipeIntent(dx, dy)` (tested) activates only when the move is
+  clearly sideways and fails as soon as it looks vertical, so scrolling never changes tabs (`features/navigation/tabs.ts`, `swipeTarget` tested); the content follows the finger a
   little and tabs change with a full sideways slide (`sceneStyleInterpolator` in `app/(tabs)/_layout.tsx`).
+- The gesture worklets only collect numbers; `finish` (JS thread, via `scheduleOnRN`) picks the tab with `swipeTarget` and
+  navigates. Touches that start within `EDGE_ZONE` (24 dp) of the left/right edge are ignored (`inEdgeZone`, Android back gesture).
+  `tabIndexOf` only matches an exact tab path (`/diet`, not `/diet/add`).
+- **Back** (`useTabBack` in the tabs layout, `back.ts` `backAction` tested): another tab → Today; Today → toast "Press back
+  again to exit", a second press within 2 s closes the app. Pushed screens and open sheets keep their own back.
 - Horizontal gestures inside must win over it: use `useTabSwipeGesture()` and `blocksExternalGesture(tabSwipe)` (done for
-  SwipeToDelete rows, chart scrubbing, `ChipRow`, and Diet's date bar `DayFling` — on Diet, swiping the date changes the day).
+  SwipeToDelete rows — Diet and Today meal rows (`deleteMealWithUndo`), chart scrubbing, `ChipRow`, and Diet's date bar `DayFling` — on Diet, swiping the date changes the day).
 
 ## Data layer (important)
 
@@ -149,7 +160,8 @@ supabase/                 config.toml, migrations/, functions/{ai-meal,delete-ac
   - Writes are **upserts of full rows** (all NOT NULL columns) — always spread the existing row: `save('foods', { ...food, is_favorite: true })`.
   - When deleting a parent, also `remove()` its children explicitly so local caches update instantly (server cascades anyway).
 - IDs are client-generated UUIDs (`newId()` in `src/lib/id.ts`).
-- In-progress **workout** (`features/workouts/state/active.ts`) and **run** (`features/runs/state/run.ts`) are local-first Zustand stores persisted to AsyncStorage; they survive app kill. They're written to Supabase only when finished.
+- In-progress **workout** (`features/workouts/state/active.ts`) is a local-first Zustand store persisted to AsyncStorage; it survives app kill and is written to Supabase only when finished.
+- **Dropped columns**: `lib/queue/sanitize.ts` (`stripDroppedColumns`, tested) removes columns that no longer exist on the server (today: `micros`) from queued upserts right before sending, so old queued ops / rows spread from old cache still sync. Add an entry there whenever a migration drops a column the app used to send.
 - Settings live in `src/lib/settings.ts` (persisted) and mirror to the `profiles` row (`features/profile/sync.ts`).
 
 ## Data model (Postgres, all with `id uuid`, `user_id`, `created_at`, `updated_at`, RLS own-rows)
@@ -168,7 +180,7 @@ supabase/                 config.toml, migrations/, functions/{ai-meal,delete-ac
 | body_measurements | `date` (one per date by convention), `waist_cm`, `chest_cm`, `hips_cm`, `arms_cm`, `thighs_cm`, `neck_cm`, `body_fat_pct` — all nullable |
 | creatine_logs | one row per day taken: `date`, `dose_g`; id = `stableUuid(uid:creatine:date)` (tap again = delete) |
 | diet_day_flags | answer to "Was <date> a full day of eating?": `date`, `status` full/partial/skipped; id = `stableUuid(uid:dayflag:date)` |
-| runs | `polyline` (Google encoded, precision 5), `splits` jsonb (per km), `points` jsonb `[[t_ms, lat, lng, alt, seg], …]` |
+| runs | legacy (feature removed 2026-11-24): `polyline`, `splits`, `points`. No code writes it; still exported/deleted |
 | consents | **append-only** (select + insert only, no update/delete grants): `type` terms/privacy/health_consent/ai_notice, `action` accepted/acknowledged/withdrawn, `document_version`, `locale`, `app_version`, `created_at` = server time. Written by direct insert (never the queue) and by the sign-up trigger |
 | ai_usage | per user per UTC day `requests` (ai-meal rate limit). Users can only read; written by `ai_usage_take()` (service role) |
 
@@ -187,15 +199,12 @@ and then deletes the auth user. Trigger `on_auth_user_created_legal` refuses sig
 
 In the app (`src/lib/updates.ts`): on launch and on every return to foreground it checks/fetches updates and shows **"Update ready — tap to restart"**. Profile shows build label, update id, message, created-at, channel, runtime version and a *Check for updates* button. expo-updates also loads downloaded updates on the next cold start, so "close & reopen twice" always works.
 
-## Navigation, feature flags & design system
+## Navigation & design system
 
 - **Tabs**: Today · Workouts · [ + ] · Diet · Progress (`app/(tabs)/_layout.tsx`, `TAB_ITEMS` in `features/navigation/TabBar.tsx`).
   The bar is a custom `tabBar` for `expo-router/js-tabs`, absolutely positioned (floating) — **every tab screen must use
   `<TabScreen>` or `<Screen tabs>`** so content gets bottom padding (`useTabBarSpace()`). The center + is not a route; it opens `QuickAddSheet`.
   Default tab = Today (`unstable_settings.initialRouteName` + `app/index.tsx`). Profile = `app/profile.tsx`, pushed from the avatar.
-- **Feature flags**: `src/lib/features.ts`. `FEATURES.runs = false` hides Runs completely (no UI entry, no permission prompts, the
-  background location task is not defined, `stopTracking` skipped on sign-out). Code, routes (`app/run/*`), tables and data stay.
-  Turn it back on with one line → entry points appear on Today (card) and in the quick-add sheet ("Start run").
 - **Design system** (Part 4 overhaul, 2026-11-21 — "calm, data-first"):
   - **Tokens** (`theme/tokens.ts`): spacing 4/8/12/16/24/32 (`xs…xxl`); type scale 12/14/16/20/28/40 (`xs, sm, md, lg, xl, display`)
     with per-size line height, tracking and `maxFontScale` (caps system font scaling so numbers don't truncate); radii
@@ -208,9 +217,11 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
     **Category colors, used the same everywhere** (rings, bars, charts, calendar dots, tags): calories = mint/lime, protein =
     raspberry, carbs = honey, fat = violet (light) / teal (dark), water = blue, workouts = ember (also runs/route). Key cards use a
     soft category tint (`Card tone="calories" | "water" | "workouts"` → `…Soft`): calorie card, water card, Workouts "This week".
+    `Card outlined` adds a 1 px edge (`caloriesEdge` for the calories tone, else `border`) — used by `CalorieHero` because
+    `caloriesSoft` is close to the light `bg` (owner request 2026-11-24). Still no shadows.
     Weight/body data is neutral ink. Selection states are neutral-inverted (ink fill). Semantic success/warning/danger only where
     they mean something. `__tests__/contrast.test.ts` checks AA text on every surface and tint, 3:1 for category colors, both
-    themes. Settings v4 drops the old palette preview and maps System → Light. Splash/native colors live in app.config.ts (needs a new APK — not done).
+    themes. Settings v4 drops the old palette preview and maps System → Light. Splash = light clay `#F1E6DA` with the bull icon tile (also in phone dark mode); notification color terracotta (2026-11-24, app.config.ts).
   - **Type**: Inter, tabular figures on every `<Text>` and `useFontStyle()` input. `<Num value unit>` = big number + smaller muted
     unit on the same baseline ("82.4 kg"); xl/display numbers are bold for contrast. The wordmark size is `brand.wordmark`. `Label` = small muted sentence-case label; `Caps` = table headers only.
     Weights: regular/medium/semibold/bold (no 800).
@@ -298,9 +309,9 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **Edit a finished workout**: `/workout/[id]` → Edit → `workoutToEditable()` loads it into the active store with `editing`
   (same ids, so saving upserts the same rows and removes deleted sets/exercises; PastWorkoutTiming edits date/start/duration).
 - **Workouts**: Epley e1RM; PR = best working set beating historic best e1RM (not on first-ever session). Rest timer: in-app countdown + scheduled local notification (works backgrounded). Per-exercise default rest stored in `useRestPrefs` → `profiles.exercise_rest`.
-- **Exercise library**: 92 bundled exercises (`ALL_BUILTIN_EXERCISES` in `features/workouts/data/index.ts`): the core 29 in `exercises.ts`
+- **Exercise library**: 113 bundled exercises (`ALL_BUILTIN_EXERCISES` in `features/workouts/data/index.ts`): the core 29 in `exercises.ts`
   (ids kept from the old dataset because they are stored in workouts; tips/mistakes in `coaching.ts`) + `extendedUpper.ts` /
-  `extendedLower.ts` built with `x()` (`make.ts`). Every exercise: 3+ steps, 2+ tips, 1+ mistake, `tracking`, `level`, valid
+  `extendedLower.ts` / `extendedGym.ts` (gym machines, 2026-11-24; figures `figures/extra/gym.ts`, Turkish `tr/exercises5.ts`) built with `x()` (`make.ts`). Every exercise: 3+ steps, 2+ tips, 1+ mistake, `tracking`, `level`, valid
   muscles/equipment (`taxonomy.ts`), a figure (library test). Extended figures in `figures/extra/*.ts` use `body()` (`build.ts`):
   give hip/shoulder positions + hand/foot targets and it solves elbows/knees by IK. Not drawn (side view can't show them):
   shrugs, hip abduction/adduction, wrist curl, farmer's carry. Pictures are **drawn in code** (`workouts/figures`: side-view stick figure posed by absolute angles, 0 = up, 90 = forward;
@@ -308,7 +319,6 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `exercises.ts` (own words for instructions) + start/end poses in `poses.ts` (tests: every exercise has a figure, every point inside
   the 200×150 view). **Never add third-party exercise images or copied instruction text** (the free-exercise-db photos/text had
   unclear provenance and were removed on 2026-11-21).
-- **Runs**: one GPS path for foreground+background (`task.ts` → `useRunStore.addLocations`), filters bad fixes (accuracy > 25 m, impossible speed, jitter < 2 m). Pauses start a new segment (no distance across gaps). Foreground-service notification text refreshes every 60 s (`config.ts`). Map style URL in `runs/config.ts`.
 - **Units default** from device region (`defaultUnitsForRegion`): US → imperial, GB → km+mi…, else metric.
 - **Today**: greeting with name (`settings.name`, else from e-mail), week strip (dots = any log), calorie hero (tap → Diet for that day),
   **Log meal card** (`LogMealCard`, the primary action: meal for the time of day via `slotForTime`, its logged entries → tap to edit,
@@ -381,9 +391,8 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `partial`, closing = `skipped`. `partial` days are excluded from weeklySummary, nutritionSummary, calendar monthSummary /
   markers ('partial' = grey dot) and TDEE; low days count for TDEE only when `full`. `dailyCalories` returns `kcal: null` for
   empty days → `BarChart` draws a muted dash (no 0 bars); partial days are dashed outlines.
-- **Vitamins & minerals** (`diet/logic/micros.ts`, tested): the AI prompt and the ai-meal schema ask for `micros` per item (EU NRV
-  references, sodium as a limit); stored in `meal_entry_items.micros` / `saved_meal_items.micros` (jsonb). Diet `MicrosCard` shows
-  the day's % of reference. Rough AI estimates; no food DB.
+- **Vitamins & minerals: removed (2026-11-24)** — UI, prompt + ai-meal schema, parser, columns (migration `drop_micros`). The
+  parser and ai-meal validator ignore a `micros` key in old answers; the queue sanitizer strips it from old writes.
 - **Weekly check-in** (`app/checkin.tsx`, Today row): week's avg weight + change, avg kcal/protein vs goals, days logged,
   workouts vs goal, maintenance (`buildCheckin`). Any past week via arrows.
 - **Sync & cache**: rejected writes show `SyncIssueBanner` (root layout: Retry → `retryFailed`, Details → Profile, Dismiss →
@@ -404,6 +413,16 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   ~50 min · last done 3 days ago" (tested), small muted Edit/Archive/Delete), collapsible Archived (Restore/Delete). Tap →
   `/workout/routine/[id]`. Header: History, Calendar (`/workout/calendar`: MonthGrid with workouts dots, tap day → sessions).
   Exercise page Progress tab lists PRs.
+- **Crash log** (`src/lib/crash`, logic tested): `installCrashHandler()` (first thing in `app/_layout.tsx`) wraps React Native's
+  global error handler: every uncaught JS error (and worklet errors forwarded to JS) is saved to AsyncStorage `kubat-crashlog`
+  (max 20, newest first; a fatal one is awaited ≤ 1.5 s before the app closes). Profile → App → Crash log (`app/crash-log.tsx`)
+  lists them with Copy all / Clear. Device-only, never sent anywhere; cleared by `clearLocal()`. Native (Java/C++) crashes are
+  not captured. `recordError(e, fatal, source)` logs caught errors too.
+- **Logo — "Kubat the Bull"** (owner's choice, 2026-11-24): geometry in `assets/brand/bull.json` (polished from
+  `bull-original.svg`), colors `brandColors` in tokens.ts = `COLORS` in `scripts/brand-svg.mjs` (test). `npm run icons`
+  (Playwright) renders icon.png (iOS + legacy), adaptive background (gradient) / foreground (head, scale 0.74 = inside the
+  safe zone, tested) / monochrome (silhouette), splash-icon.png (tile at 50 % so Android 12's round mask never clips it),
+  notification + favicon. In-app: `<BullMark>` (sign-in/up, onboarding welcome, Profile footer). Concepts page: docs/logo-concepts.html.
 - **What's new**: `WhatsNewHost` (root layout, signed-in only) compares `BUILD_LABEL` with the persisted last-seen label
   (`kubat-whatsnew`) and shows every entry since then (never seen anything → everything after `NOTES_BASELINE` = 2026-11-20.4).
 
@@ -470,15 +489,11 @@ calories, meals, workouts: **special-category data** (GDPR Art. 9 / KVKK Art. 6)
 
 ## Needs next APK
 
-Native-only items parked until a new APK is acceptable. **Before publishing on Google Play** the first four are required:
+Native-only items parked until a new APK is acceptable. **Before publishing on Google Play** the first three are required:
 - `expo-secure-store` (chunked adapter) for the Supabase session (today: plain AsyncStorage).
 - `android.allowBackup: false` (or backup rules excluding app storage) so tokens/health cache aren't in Google backups.
-- Remove `ACCESS_BACKGROUND_LOCATION`, `ACCESS_FINE/COARSE_LOCATION`, `FOREGROUND_SERVICE_LOCATION` (+ the expo-location
-  plugin's background flags) while `FEATURES.runs` is off; otherwise Play needs a background-location declaration + video.
 - Release build hardening review (production profile: AAB, `distribution: store`, versionCode).
 - `expo-sharing`: share the export as a real .json file (today: text share + Save as file).
-- Splash / window background / notification color in `app.config.ts` are still the old navy (`#0B1220`, `#22D3EE`) → switch to
-  Desert Clay / Ember Night (light splash `#F1E6DA`, dark `#15110E`, notification accent `#B0431F`) with the next APK.
 
 ## TODO
 

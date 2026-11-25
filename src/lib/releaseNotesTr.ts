@@ -21,6 +21,53 @@ export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes
       "Kubat sadece gerçekten bir şey değiştiyse sorar; soruyu kapatırsan şablon olduğu gibi kalır",
     ],
   },
+  '2026-11-24.6': {
+    title: "21 yeni salon egzersizi",
+    notes: [
+      "Yeni makineler: arka kol açma, tek taraflı kürek, arka omuz açış, oturarak bacak pres, eğimli göğüs pres, yana açış, pazu bükme, mekik, bacak açma ve kapama, destekli barfiks",
+      "Ayrıca yeni: ters eğimli bench, Smith makinesinde bench ve çömelme, dambıl pullover, dik kürek, omuz silkme, EZ bar pazu, konsantrasyon pazu, baldır pres, kabloyla arkaya bacak tekme, altıgen bar ölü kaldırış",
+      "Dambıl Pazu Bükme artık Pazu Bükme (Dambıl) adını taşıyor",
+      "İtiş, Çekiş ve Bacak antrenmanların artık tam bu makineleri kullanıyor",
+    ],
+  },
+  '2026-11-24.5': {
+    title: "Kendi İtiş, Çekiş ve Bacak antrenmanların",
+    notes: [
+      "İtiş, Çekiş ve Bacak antrenmanları artık kendi makine programını, ağırlık ve tekrarlarınla birlikte içeriyor",
+      "İtiş: göğüs pres, pec deck, omuz pres, yana açış, triseps pushdown",
+      "Çekiş: lat pulldown, oturarak kürek, arka omuz açış, dambıl curl, çekiç curl. Bacak: bacak uzatma, bacak pres",
+      "Mevcut İtiş, Çekiş ve Bacak antrenmanların bir kez güncellendi; adları aynı kalıyor",
+    ],
+  },
+  '2026-11-24.4': {
+    title: "Kaydırma ve dokunma yeniden çalışıyor",
+    notes: [
+      "Düzeltildi: bir sekmede kaydırmak veya dokunmak Kubat'ı kapatabiliyor ya da tepkisiz bırakabiliyordu",
+      "Sekmeler arasında sağa sola kaydırma şimdilik kapalı. Alttaki sekme çubuğunu kullan",
+      "Sekmeler kayarak değil, yeniden yumuşakça belirerek açılıyor",
+    ],
+  },
+  '2026-11-24.2': {
+    title: "Boğa Kubat ile tanış, kaydırma düzeldi",
+    notes: [
+      "Düzeltildi: sekme değiştirmek için sola veya sağa kaydırmak uygulamayı kapatıyordu. Artık sekmeler arasında olması gerektiği gibi geçiyor",
+      "Ekranın tam kenarından başlayan kaydırmalar Android'e bırakılır; böylece geri hareketi çalışmaya devam eder",
+      "Geri tuşu diğer sekmelerden Bugün'e götürür; Bugün'de Kubat'tan çıkmak için iki kez geri bas",
+      "Profil → Uygulama'da yeni Çökme kaydı: bir şey ters giderse ayrıntılar telefonuna kaydedilir, düzeltme için kopyalayabilirsin",
+      "Yeni logo: Boğa Kubat; uygulama simgesinde, açılış ekranında ve giriş ekranında",
+    ],
+  },
+  '2026-11-24.1': {
+    title: "Daha sade Bugün, kaydırarak silme, yeni açılış ekranı",
+    notes: [
+      "Bugün sayfasındaki kalori kartının ince bir çerçevesi var, böylece arka plandan ayrılıyor",
+      "Bugün sayfasında bir öğünü sola kaydırarak silebilirsin, tıpkı Beslenme'deki gibi (Geri al ile)",
+      "Sola veya sağa kaydırınca Bugün, Antrenman, Beslenme ve İlerleme arasında daha güvenilir geçilir; yukarı aşağı kaydırmak sekmeyi asla değiştirmez",
+      "Vitamin ve mineraller kaldırıldı; yapay zekâ istemi artık bunları sormuyor",
+      "Koşu ve GPS kaldırıldı: Kubat artık konumunu istemiyor",
+      "Açılış ekranı artık uygulamanın açık kil renklerini kullanıyor",
+    ],
+  },
   '2026-11-23.4': {
     title: "Kurulum bitince bitmiş kalır",
     notes: [

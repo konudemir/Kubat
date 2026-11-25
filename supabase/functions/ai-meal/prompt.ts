@@ -6,7 +6,6 @@ export const SYSTEM_PROMPT = [
   'Include cooking oil, butter and sauces when the dish usually has them.',
   '"amount" is a short string like "150 g", "1 cup (240 ml)" or "2 slices".',
   'calories in kcal; protein_g, carbs_g, fat_g, fiber_g, sugar_g in grams, max 1 decimal.',
-  '"micros" per item, estimated from typical food composition data: sodium_mg, potassium_mg, calcium_mg, iron_mg, magnesium_mg, zinc_mg, vitamin_c_mg in mg; vitamin_a_ug (RAE), vitamin_d_ug, vitamin_b12_ug, folate_ug in µg. 0 when the food has essentially none.',
   '"saveAsMeal" is always false (the user decides in the app which meals to save).',
   'If the text is not food, return an empty meals list.',
 ].join('\n');
@@ -20,14 +19,6 @@ const macros = {
   sugar_g: { type: 'number' },
 };
 const macroKeys = Object.keys(macros);
-
-export const MICRO_KEYS = ['sodium_mg', 'potassium_mg', 'calcium_mg', 'iron_mg', 'magnesium_mg', 'zinc_mg', 'vitamin_a_ug', 'vitamin_c_mg', 'vitamin_d_ug', 'vitamin_b12_ug', 'folate_ug'];
-const micros = {
-  type: 'object',
-  additionalProperties: false,
-  required: MICRO_KEYS,
-  properties: Object.fromEntries(MICRO_KEYS.map((k) => [k, { type: 'number' }])),
-};
 
 export const MEAL_SCHEMA = {
   type: 'object',
@@ -48,8 +39,8 @@ export const MEAL_SCHEMA = {
             items: {
               type: 'object',
               additionalProperties: false,
-              required: ['name', 'amount', ...macroKeys, 'micros'],
-              properties: { name: { type: 'string' }, amount: { type: 'string' }, ...macros, micros },
+              required: ['name', 'amount', ...macroKeys],
+              properties: { name: { type: 'string' }, amount: { type: 'string' }, ...macros },
             },
           },
         },

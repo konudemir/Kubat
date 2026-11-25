@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Stack } from 'expo-router';
+import { View } from 'react-native';
 
-import { Button, Input, Screen, Sheet, Text } from '@/components';
+import { BullMark, Button, Input, Screen, Sheet, Text } from '@/components';
 import { BodyCard } from '@/features/body/components/BodyCard';
 import { useWeighIns } from '@/features/diet/api/queries';
 import { dailyWeights, weightChange } from '@/features/diet/logic/weight';
@@ -21,6 +22,7 @@ import { useQueue } from '@/lib/queue/store';
 import { useSession } from '@/lib/session';
 import { useSettings } from '@/lib/settings';
 import { groupNumber, trimNumber, weightToDisplay } from '@/lib/units';
+import { spacing } from '@/theme';
 import { BUILD_LABEL } from '@/lib/version';
 import { t, tp } from '@/lib/i18n';
 
@@ -83,9 +85,12 @@ export default function Profile() {
         <DataSection />
         <AboutSection />
         <DangerSection onSignOut={() => void signOut()} />
-        <Text size="xs" color="textMuted" align="center">
-          Kubat · {BUILD_LABEL}
-        </Text>
+        <View style={{ alignItems: 'center', gap: spacing.xs }}>
+          <BullMark size={36} />
+          <Text size="xs" color="textMuted" align="center">
+            Kubat · {BUILD_LABEL}
+          </Text>
+        </View>
       </Screen>
       <Sheet visible={editName !== null} onClose={() => setEditName(null)} title={t('Your name')}>
         <Input value={editName ?? ''} onChangeText={setEditName} placeholder={t('What should we call you?')} autoFocus autoCapitalize="words" returnKeyType="done" onSubmitEditing={saveName} maxLength={40} />

@@ -66,6 +66,12 @@ export const radius = {
 /** The Kubat wordmark (onboarding / sign-in only — a logo, not part of the type scale). */
 export const brand = { wordmark: 64, wordmarkDot: 14 } as const;
 
+/**
+ * "Kubat the Bull" logo colors — the same in both themes (it is the app icon).
+ * Must match COLORS in scripts/brand-svg.mjs (a test checks); geometry lives in assets/brand/bull.json.
+ */
+export const brandColors = { from: '#C9522A', to: '#8E3418', cream: '#FFF4E6', muzzle: '#F2B48A', ink: '#22160E' } as const;
+
 /* ── Sizes ─────────────────────────────────────────────────────────────── */
 /** Minimum touch targets (dp). Mid-workout controls use `large`. */
 export const touch = {
@@ -155,6 +161,8 @@ export type ColorTokens = {
   caloriesSoft: string;
   waterSoft: string;
   workoutsSoft: string;
+  /** 1 px outline of the calories card (a slightly darker shade of caloriesSoft) so it stands off the background. */
+  caloriesEdge: string;
   routeLine: string;
   tabBar: string;
   tabActive: string;
@@ -193,6 +201,7 @@ export const lightColors: ColorTokens = {
   caloriesSoft: '#F6E4DA',
   waterSoft: '#E6E8EB',
   workoutsSoft: '#EAE5EE',
+  caloriesEdge: '#E4C8B7',
   routeLine: '#5148C4',
   tabBar: '#FFFAF4',
   tabActive: '#22160E',
@@ -230,6 +239,7 @@ export const darkColors: ColorTokens = {
   caloriesSoft: '#4C341E',
   waterSoft: '#2E3744',
   workoutsSoft: '#3D3044',
+  caloriesEdge: '#664831',
   routeLine: '#B58CFF',
   tabBar: '#2A2420',
   tabActive: '#F7F1EB',

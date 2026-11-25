@@ -3,22 +3,20 @@ import { useEffect, useState } from 'react';
 
 import { useActiveWorkout } from '@/features/workouts/state/active';
 import { useRestPrefs } from '@/features/workouts/state/restPrefs';
-import { useRunStore } from '@/features/runs/state/run';
-import { stopTracking } from '@/features/runs/tracking';
 import { useMealDraft } from '@/features/diet/state/draft';
 import { useOnboarding } from '@/features/onboarding/state';
-import { FEATURES } from '@/lib/features';
 import { ownerDecision, useLocalOwner } from '@/lib/localOwner';
 import { queryClient, queryPersister } from '@/lib/query';
 import { useQueue } from '@/lib/queue/store';
 import { flushQueue } from '@/lib/queue/sync';
 import { useSettings } from '@/lib/settings';
 import { cancelAllReminders } from '@/features/reminders/sync';
+import { clearCrashLog } from '@/lib/crash';
 import { supabase } from '@/lib/supabase';
 
 /**
  * Clear ALL local per-user state: query cache (memory + persisted), offline
- * queue (pending + rejected), in-progress workout/run, drafts, onboarding
+ * queue (pending + rejected), in-progress workout, drafts, onboarding
  * answers, per-exercise rest and every synced setting. Device-only preferences
  * (theme, units, clipboard permission) are kept.
  */
@@ -28,16 +26,15 @@ export async function clearLocal() {
   await queryPersister.removeClient();
   useQueue.getState().clearAll();
   useActiveWorkout.getState().discard();
-  if (FEATURES.runs) await stopTracking().catch(() => {});
-  useRunStore.getState().reset();
   useMealDraft.getState().reset('', 'breakfast');
   useOnboarding.setState(useOnboarding.getInitialState());
   useRestPrefs.setState({ byExercise: {} });
-  const { theme, units, clipboardAccess, keepAwakeOnRun } = useSettings.getState();
+  const { theme, units, clipboardAccess } = useSettings.getState();
   useSettings.getState().reset();
-  useSettings.getState().set({ theme, units, clipboardAccess, keepAwakeOnRun });
+  useSettings.getState().set({ theme, units, clipboardAccess });
   useLocalOwner.setState({ owner: null });
   await cancelAllReminders();
+  await clearCrashLog();
 }
 
 export async function signOutEverywhere() {

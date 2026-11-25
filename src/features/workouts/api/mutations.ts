@@ -5,7 +5,7 @@ import { newId } from '@/lib/id';
 import { queryClient } from '@/lib/query';
 import { currentUserId } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
-import { missingStarters, stableUuid, starterSets } from '../logic/starterTemplates';
+import { missingStarters, stableUuid, starterSets, STARTER_TEMPLATES, STARTER_VERSION, type StarterTemplate } from '../logic/starterTemplates';
 import { exerciseDisplayName, trackingFor } from '../exercises';
 import { totalVolume } from '../logic/strength';
 import { bestScore, prIndexFor, setLabel } from '../logic/tracking';
@@ -343,29 +343,50 @@ export function deleteCustomExercise(id: string) {
 }
 
 /** Create the missing default Push/Pull/Legs templates with stable ids (safe to repeat on any device). */
+function starterExerciseRows(userId: string, tplId: string, tv: StarterTemplate) {
+  return tv.exercises.map((e, i) => ({
+    id: stableUuid(`${userId}:tpl:${tv.key}:v${STARTER_VERSION}:${i}`),
+    user_id: userId,
+    template_id: tplId,
+    exercise_id: e.exerciseId,
+    exercise_name: e.name,
+    position: i,
+    sets: starterSets(e),
+    rest_seconds: e.restSeconds,
+    notes: null,
+    superset_group: null,
+    created_at: now(),
+    updated_at: now(),
+  }));
+}
+
+/**
+ * Replace the exercises of the account's existing starter templates (found by
+ * their stable ids) with the current STARTER_TEMPLATES contents. Names, notes
+ * and positions of the templates are kept. Returns how many were upgraded.
+ */
+export function upgradeStarterTemplates(userId: string, templates: readonly TemplateRow[], exercises: readonly { id: string; template_id: string }[]): number {
+  let n = 0;
+  for (const tv of STARTER_TEMPLATES) {
+    const tplId = stableUuid(`${userId}:tpl:${tv.key}`);
+    const tpl = templates.find((x) => x.id === tplId);
+    if (!tpl) continue;
+    const old = exercises.filter((e) => e.template_id === tplId).map((e) => e.id);
+    if (old.length) remove('template_exercises', old);
+    save('template_exercises', starterExerciseRows(userId, tplId, tv));
+    save('workout_templates', { ...tpl, updated_at: now() });
+    n++;
+  }
+  return n;
+}
+
 export function seedStarterTemplates(userId: string, existing: readonly TemplateRow[]): number {
   const missing = missingStarters(existing, userId);
   let pos = existing.reduce((m, tv) => Math.max(m, tv.position + 1), 0);
   for (const tv of missing) {
     const tplId = stableUuid(`${userId}:tpl:${tv.key}`);
     save('workout_templates', { id: tplId, user_id: userId, name: tv.name, notes: tv.notes, position: pos++, last_used_at: null, archived_at: null, created_at: now(), updated_at: now() });
-    save(
-      'template_exercises',
-      tv.exercises.map((e, i) => ({
-        id: stableUuid(`${userId}:tpl:${tv.key}:${i}`),
-        user_id: userId,
-        template_id: tplId,
-        exercise_id: e.exerciseId,
-        exercise_name: e.name,
-        position: i,
-        sets: starterSets(e),
-        rest_seconds: e.restSeconds,
-        notes: null,
-        superset_group: null,
-        created_at: now(),
-        updated_at: now(),
-      })),
-    );
+    save('template_exercises', starterExerciseRows(userId, tplId, tv));
   }
   return missing.length;
 }

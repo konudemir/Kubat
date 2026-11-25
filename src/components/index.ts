@@ -16,6 +16,7 @@ export * from './AnimatedNumber';
 export * from './PressableScale';
 export * from './TabScreen';
 export * from './Avatar';
+export * from './BullMark';
 export * from './MetricTile';
 export * from './MonthGrid';
 export * from './Odometer';

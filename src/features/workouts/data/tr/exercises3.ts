@@ -81,7 +81,7 @@ export const EXERCISES_TR_3: Record<string, ExerciseTr> = {
     mistakes: ["Koltuğu tutacaklar omuzun altında başlayacak kadar alçak ayarlamak", "Pedden ayrılıp beli bükmek"],
   },
   "Dumbbell_Curl": {
-    name: "Dambıl Pazu Bükme",
+    name: "Pazu Bükme (Dambıl)",
     steps: ["Her elinde bir dambıl, avuç içleri öne bakacak şekilde dur.", "Dirseklerini yanlarında tutarak dambılları yukarı bük.", "Üstte sık.", "Yavaşça tamamen aşağı indir."],
     tips: ["Daha güçlü sıkmak için üstte serçe parmağını hafifçe yukarı çevir", "İkisini birlikte veya sırayla bük"],
     mistakes: ["Kalçayla savurmak", "Dirsekleri öne kaydırmak"],

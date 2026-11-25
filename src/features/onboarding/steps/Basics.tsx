@@ -1,7 +1,7 @@
 import { TextInput, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { Text, useFontStyle } from '@/components';
+import { BullMark, Text, useFontStyle } from '@/components';
 import { font, radius, spacing, useTheme } from '@/theme';
 import { ChoiceCard, enterUp, Wordmark } from '../components/Bits';
 import type { Activity, Goal } from '../logic/plan';
@@ -21,7 +21,10 @@ export function StepTitle({ title, sub }: { title: string; sub?: string }) {
 export function WelcomeStep() {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xl }}>
-      <Wordmark />
+      <Animated.View entering={FadeIn.duration(400)} style={{ alignItems: 'center', gap: spacing.md }}>
+        <BullMark size={88} />
+        <Wordmark />
+      </Animated.View>
       <Animated.View entering={FadeIn.delay(900).duration(500)} style={{ alignItems: 'center', gap: spacing.sm }}>
         <Text size="lg" weight="bold" align="center">
           {t('Train. Eat. Progress.')}

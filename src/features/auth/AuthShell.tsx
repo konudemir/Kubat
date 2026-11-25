@@ -1,7 +1,7 @@
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Text } from '@/components';
+import { BullMark, Text } from '@/components';
 import { Wordmark } from '@/features/onboarding/components/Bits';
 import { spacing, useTheme } from '@/theme';
 
@@ -15,6 +15,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: spacing.xl, paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
         <View style={{ alignItems: 'center', gap: spacing.sm, marginBottom: spacing.lg }}>
+          <BullMark size={72} />
           <Wordmark />
           <Text size="xl" weight="bold" style={{ marginTop: spacing.md }}>
             {title}

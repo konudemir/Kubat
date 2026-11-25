@@ -4,7 +4,6 @@ import { persist } from 'zustand/middleware';
 import { today } from '@/lib/dates';
 import { zustandStorage } from '@/lib/storage';
 import type { MealItem, MealSlot } from '../types';
-import type { Micros } from '../logic/micros';
 import { t } from '@/lib/i18n';
 
 /** Editable item: numbers kept as strings while typing. */
@@ -18,8 +17,6 @@ export type DraftItem = {
   fat_g: string;
   fiber_g: string;
   sugar_g: string;
-  /** AI-estimated vitamins & minerals, carried through unchanged (not edited on Review). */
-  micros?: Micros | null;
 };
 
 /** An additional meal from a multi-meal AI answer (the first meal uses title/items/saveAsMeal). */
@@ -66,7 +63,6 @@ export function toDraftItem(i: MealItem): DraftItem {
     fat_g: str(i.fat_g),
     fiber_g: str(i.fiber_g),
     sugar_g: str(i.sugar_g),
-    micros: i.micros ?? null,
   };
 }
 
@@ -90,7 +86,6 @@ export function fromDraftItem(d: DraftItem): MealItem {
     fat_g: num(d.fat_g),
     fiber_g: optNum(d.fiber_g),
     sugar_g: optNum(d.sugar_g),
-    micros: d.micros ?? null,
   };
 }
 

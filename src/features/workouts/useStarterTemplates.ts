@@ -2,8 +2,9 @@ import { useEffect } from 'react';
 
 import { useSession } from '@/lib/session';
 import { useSettings } from '@/lib/settings';
-import { seedStarterTemplates } from './api/mutations';
-import { useTemplates } from './api/queries';
+import { seedStarterTemplates, upgradeStarterTemplates } from './api/mutations';
+import { useTemplateExercises, useTemplates } from './api/queries';
+import { STARTER_VERSION } from './logic/starterTemplates';
 
 /**
  * Give every user the default Push / Pull / Legs templates once.
@@ -18,6 +19,17 @@ export function useStarterTemplates() {
   useEffect(() => {
     if (!userId || seededFor === userId || !fetchedFromServer || !q.data) return;
     seedStarterTemplates(userId, q.data);
-    useSettings.getState().set({ starterTemplatesFor: userId });
+    useSettings.getState().set({ starterTemplatesFor: userId, starterTemplatesVersion: `${userId}:${STARTER_VERSION}` });
   }, [userId, seededFor, fetchedFromServer, q.data]);
+
+  // Accounts that already had the starters get the new contents once.
+  const upgradedTo = useSettings((s) => s.starterTemplatesVersion);
+  const ex = useTemplateExercises();
+  const exFetched = ex.isSuccess && !ex.isFetching && ex.dataUpdatedAt > 0;
+  useEffect(() => {
+    const tag = userId ? `${userId}:${STARTER_VERSION}` : null;
+    if (!userId || seededFor !== userId || upgradedTo === tag || !fetchedFromServer || !exFetched || !q.data || !ex.data) return;
+    upgradeStarterTemplates(userId, q.data, ex.data);
+    useSettings.getState().set({ starterTemplatesVersion: tag });
+  }, [userId, seededFor, upgradedTo, fetchedFromServer, exFetched, q.data, ex.data]);
 }

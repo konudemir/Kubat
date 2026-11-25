@@ -12,7 +12,7 @@ export function CalorieHero({ total, targets, onPress, enterIndex }: { total: Ma
   const left = Math.round(targets.calories - total.calories);
   const over = left < 0;
   return (
-    <Card tone="calories" onPress={onPress} enterIndex={enterIndex} style={{ gap: spacing.md }}>
+    <Card tone="calories" outlined onPress={onPress} enterIndex={enterIndex} style={{ gap: spacing.md }}>
       <View>
         <Label>{over ? t('Calories over') : t('Calories left')}</Label>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs }}>

@@ -11,6 +11,9 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  */
 const EAS_PROJECT_ID = '6400c0bb-1a54-4a28-8673-a7610e393cfa';
 const BUNDLE_ID = 'com.demirkonu.kubat';
+// Splash / window color = the app's light ("Desert Clay") background, `bg` in src/theme/tokens.ts.
+// The splash is light even when the phone is in dark mode (light is Kubat's default theme).
+const LIGHT_BG = '#F1E6DA';
 
 // Warn (don't fail) when building without Supabase env — the app shows a
 // "not configured" screen instead of crashing.
@@ -31,7 +34,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   icon: './assets/images/icon.png',
   scheme: 'kubat',
   userInterfaceStyle: 'automatic',
-  backgroundColor: '#0B1220',
+  backgroundColor: LIGHT_BG,
   runtimeVersion: { policy: 'fingerprint' },
   updates: {
     url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
@@ -42,31 +45,27 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundleIdentifier: BUNDLE_ID,
     supportsTablet: false,
     infoPlist: {
-      NSLocationWhenInUseUsageDescription:
-        'Kubat uses your location to record the route, distance and pace of your runs and walks.',
-      NSLocationAlwaysAndWhenInUseUsageDescription:
-        'Kubat keeps recording your run when the screen is off or the app is in the background.',
-      UIBackgroundModes: ['location', 'fetch'],
       ITSAppUsesNonExemptEncryption: false,
     },
   },
   android: {
     package: BUNDLE_ID,
+    // "Kubat the Bull" (scripts/generate-icons.mjs): gradient background layer + bull head foreground + themed-icon silhouette.
     adaptiveIcon: {
       foregroundImage: './assets/images/adaptive-icon.png',
+      backgroundImage: './assets/images/adaptive-icon-background.png',
       monochromeImage: './assets/images/adaptive-icon-monochrome.png',
-      backgroundColor: '#0B1220',
+      backgroundColor: '#B0431F',
     },
     predictiveBackGestureEnabled: false,
-    permissions: [
-      'ACCESS_COARSE_LOCATION',
-      'ACCESS_FINE_LOCATION',
-      'ACCESS_BACKGROUND_LOCATION',
-      'FOREGROUND_SERVICE',
-      'FOREGROUND_SERVICE_LOCATION',
-      'POST_NOTIFICATIONS',
-      'VIBRATE',
-      'WAKE_LOCK',
+    // No location: Runs/GPS was removed (2026-11-24). blockedPermissions strips them
+    // even if a library's manifest would merge them in.
+    permissions: ['POST_NOTIFICATIONS', 'VIBRATE', 'WAKE_LOCK'],
+    blockedPermissions: [
+      'android.permission.ACCESS_COARSE_LOCATION',
+      'android.permission.ACCESS_FINE_LOCATION',
+      'android.permission.ACCESS_BACKGROUND_LOCATION',
+      'android.permission.FOREGROUND_SERVICE_LOCATION',
     ],
   },
   web: {
@@ -77,33 +76,22 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#0B1220',
+        // The bull icon tile (50 % of splash-icon.png, so Android 12+'s round splash mask never clips it).
+        backgroundColor: LIGHT_BG,
         image: './assets/images/splash-icon.png',
-        imageWidth: 200,
-        dark: { backgroundColor: '#0B1220', image: './assets/images/splash-icon.png' },
-      },
-    ],
-    [
-      'expo-location',
-      {
-        locationAlwaysAndWhenInUsePermission:
-          'Kubat keeps recording your run when the screen is off or the app is in the background.',
-        locationWhenInUsePermission:
-          'Kubat uses your location to record the route, distance and pace of your runs and walks.',
-        isAndroidBackgroundLocationEnabled: true,
-        isAndroidForegroundServiceEnabled: true,
+        imageWidth: 240,
+        dark: { backgroundColor: LIGHT_BG, image: './assets/images/splash-icon.png' },
       },
     ],
     [
       'expo-notifications',
       {
-        color: '#22D3EE',
+        color: '#B0431F',
         icon: './assets/images/notification-icon.png',
       },
     ],
     'expo-localization',
     'expo-image',
-    '@maplibre/maplibre-react-native',
     'expo-updates',
     'expo-font',
   ],

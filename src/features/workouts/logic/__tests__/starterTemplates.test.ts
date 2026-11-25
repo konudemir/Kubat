@@ -6,16 +6,19 @@ describe('starter templates', () => {
     expect(STARTER_TEMPLATES.map((t) => t.name)).toEqual(['Push', 'Pull', 'Legs']);
     const byId = new Map(BUILTIN_EXERCISES.map((e) => [e.id, e.name]));
     for (const t of STARTER_TEMPLATES) {
-      expect(t.exercises.length).toBeGreaterThanOrEqual(5);
+      expect(t.exercises.length).toBeGreaterThanOrEqual(2);
       for (const e of t.exercises) expect(byId.get(e.exerciseId)).toBe(e.name);
     }
   });
-  it('builds target sets with reps and empty weight', () => {
-    expect(starterSets({ exerciseId: 'x', name: 'x', sets: 3, reps: 10, restSeconds: 60 })).toEqual([
-      { reps: 10, weight_kg: null },
-      { reps: 10, weight_kg: null },
-      { reps: 10, weight_kg: null },
+  it('builds target sets with weight and reps', () => {
+    expect(starterSets({ exerciseId: 'x', name: 'x', sets: [[100, 12], [110, 8]], restSeconds: 60 })).toEqual([
+      { reps: 12, weight_kg: 100 },
+      { reps: 8, weight_kg: 110 },
     ]);
+  });
+  it('has the owner routine (push starts with machine chest press 100 x 12)', () => {
+    expect(starterSets(STARTER_TEMPLATES[0].exercises[0])[0]).toEqual({ reps: 12, weight_kg: 100 });
+    expect(STARTER_TEMPLATES[2].exercises.map((e) => e.sets.length)).toEqual([6, 6]);
   });
   it('makes stable, valid, distinct uuids', () => {
     const a = stableUuid('u1:tpl:push');
