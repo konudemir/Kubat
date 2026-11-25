@@ -2,6 +2,7 @@
 #
 #   checks ─┬─► database (supabase db push) ──► app (fingerprint → maybe APK build → OTA update)
 #   db-tests ┘   (migrations + RLS/deletion/consent SQL tests on a throwaway Postgres)
+#   visual       (parallel, not a gate: web build + headless Chromium opens every main screen, screenshots as artifact)
 #
 # A failing check stops everything, so a broken update never reaches the phone.
 # See CLAUDE.md "Deploy" for the full explanation.
@@ -70,6 +71,44 @@ jobs:
 
       - name: Bundle smoke test (expo export android)
         run: npx expo export --platform android --output-dir dist
+
+  visual:
+    name: Visual smoke test (web build in headless Chromium)
+    # Not a gate: web is only an approximation of the phone, so a failure here shows a red job
+    # (and the screenshots) without stopping the deploy. Add it to `needs` of `database` to make it blocking.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Fake project: every Supabase request is answered by scripts/visual/mock.js.
+      EXPO_PUBLIC_SUPABASE_URL: https://abcdefghijklmnop.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: x
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright (not an app dependency)
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Web build
+        run: npx expo export --platform web --output-dir /tmp/kubat-web
+      - name: Open every main screen (fails on a crash or a missing screen)
+        run: |
+          node scripts/visual/serve.js /tmp/kubat-web 8081 &
+          sleep 2
+          mkdir -p /tmp/shots
+          STRICT=1 SCHEME=light node scripts/visual/flow.js /tmp/shots "$(cat scripts/visual/smoke.json)"
+      - name: Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: /tmp/shots
+          retention-days: 7
 
   db-tests:
     name: SQL tests (RLS isolation, deletion, consents)

@@ -199,6 +199,9 @@ and then deletes the auth user. Trigger `on_auth_user_created_legal` refuses sig
 
 `.github/workflows/deploy.yml`, on push to `main` / `claude/**` (+ manual dispatch):
 1. **checks** — secret scan (tree + history), `npm ci`, `tsc`, `expo lint`, `jest`, `expo-doctor` (3 tries), `expo export --platform android`.
+   **visual** (parallel, not a gate) — web build + `STRICT=1 node scripts/visual/flow.js` with `scripts/visual/smoke.json` (opens every
+   main screen against the mock Supabase; fails on a page crash or a missing `expect` text); screenshots uploaded as an artifact.
+   Add new screens/texts to `smoke.json`.
    **db-tests** (parallel) — all migrations on a throwaway Postgres 17 + `supabase/tests/*.test.sql` (RLS isolation, deletion, consents).
 2. **database** (needs checks + db-tests) — Supabase CLI 3.2.0 (pinned; v3 needs `--remote`) `link` + `db push --remote --include-all --yes` (applies new migrations), deploys the `ai-meal` and `delete-account` functions. Prints `supabase gen types` output to the log.
 3. **app** — syncs `EXPO_PUBLIC_SUPABASE_*` secrets into the EAS `preview` environment; computes the runtime fingerprint (`expo-updates runtimeversion:resolve`); if **no Android preview build exists for that fingerprint** → `eas build --profile preview --no-wait` (summary says **NEW APK REQUIRED** + link); then always `eas update --channel preview --environment preview`.
