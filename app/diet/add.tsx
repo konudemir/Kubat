@@ -47,6 +47,7 @@ export default function AddMeal() {
             active={mode === 'ai'}
             onPress={() => setMode('ai')}
           />
+          <Choice icon="barcode" title={t('Scan a barcode')} sub={t('Packaged food: the label’s numbers, from Open Food Facts')} onPress={() => router.push('/diet/scan')} />
           <Choice icon="search" title={t('Pick from my foods')} sub={t('Recent meals, favorites, saved meals and foods')} active={mode === 'search'} onPress={() => setMode('search')} />
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             <Choice compact icon="zap" title={t('Just calories')} sub={t('Type kcal and macros')} onPress={() => setQuick(true)} />

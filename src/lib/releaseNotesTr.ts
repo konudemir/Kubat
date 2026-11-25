@@ -5,6 +5,16 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-25.4': {
+    title: "Barkod okuyucu ve daha güvenli giriş (yeni APK)",
+    notes: [
+      "Barkod okut: Beslenme → Öğün kaydet → Barkod okut, paketli gıdayı Open Food Facts'ten okur; miktarı seç ve öğününe ekle",
+      "Girişin artık normal uygulama depolaması yerine telefonun güvenli deposunda tutuluyor; oturumun açık kalır",
+      "Kubat verileri artık Google telefon yedeklerine kopyalanmıyor",
+      "Verilerimi dışa aktar → Paylaş artık boyutu ne olursa olsun gerçek bir .json dosyası gönderir",
+      "Bu güncelleme yeni APK gerektirir: bir kez kur, sonra güncellemeler her zamanki gibi gelir",
+    ],
+  },
   '2026-11-25.3': {
     title: "Salon araçları, oruç sayacı, özetler ve içe aktarma",
     notes: [

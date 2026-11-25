@@ -6,7 +6,7 @@ import { haptic } from '@/lib/haptics';
 import { useSession } from '@/lib/session';
 import { toast } from '@/lib/toast';
 import { spacing } from '@/theme';
-import { prepareExport, saveExportToFolder, shareExport, SHARE_TEXT_LIMIT, type PreparedExport } from './api';
+import { prepareExport, saveExportToFolder, shareExport, type PreparedExport } from './api';
 import { exportSummary, formatBytes } from './logic';
 import { t } from '@/lib/i18n';
 
@@ -66,16 +66,10 @@ export function ExportSheet({ visible, onClose }: { visible: boolean; onClose: (
               {exportSummary(state.data.doc.counts)} · {formatBytes(state.data.json.length)}
             </Text>
           </View>
-          {state.data.json.length <= SHARE_TEXT_LIMIT ? (
-            <Button title={t('Share')} icon="share" large onPress={() => void share(state.data)} />
-          ) : (
-            <Text size="sm" color="textSecondary">
-              {t('Too large to share as text. Save it as a file instead.')}
-            </Text>
-          )}
+          <Button title={t('Share')} icon="share" large onPress={() => void share(state.data)} />
           <Button title={t('Save as file')} icon="download" variant="secondary" onPress={() => void saveFile(state.data)} />
           <Text size="xs" color="textMuted">
-            {t('Includes your profile, workouts, sets, templates, meals, foods, saved meals, water, weigh-ins, measurements and runs. Values are metric.')}
+            {t('Includes your profile, workouts, sets, templates, meals, foods, saved meals, water, weigh-ins, measurements, fasts and old runs. Values are metric.')}
           </Text>
         </View>
       ) : null}

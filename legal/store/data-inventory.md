@@ -57,6 +57,9 @@ Health = treated as special-category (health) data. All server tables: `id`, `us
 
 No analytics, crash reporting, advertising IDs, contacts, photos, microphone, push tokens (notifications are local
 only) or location (Runs/GPS was removed; the APK has no location permissions). No third-party tracking SDKs (checked in `package.json`).
+The camera (since 2026-11-25.4) is used only live for the barcode scanner: no pictures are stored or uploaded; the barcode
+number alone is sent to Open Food Facts to look the product up, and nothing from the lookup is stored unless the user logs the food.
+The login session is kept in the Android Keystore (expo-secure-store); app backups are off (`allowBackup: false`).
 
 ## Removal decisions
 

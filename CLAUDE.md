@@ -47,7 +47,8 @@ Every push to `main` or `claude/**` deploys automatically to their phone. Optimi
 Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6 strict) · Expo Router (file-based, JS bottom tabs from `expo-router/js-tabs`) ·
 Supabase (auth email+password, Postgres + RLS) · TanStack Query (+ AsyncStorage persistence) · Zustand (persisted local state) ·
 expo-updates (runtimeVersion policy **fingerprint**) · EAS Build (APK, internal) + EAS Update (channel `preview`) ·
-react-native-svg (charts/rings) · expo-notifications (rest timer) · expo-haptics · expo-keep-awake · expo-clipboard · expo-image · expo-crypto (UUIDs).
+react-native-svg (charts/rings) · expo-notifications (rest timer) · expo-haptics · expo-keep-awake · expo-clipboard · expo-image · expo-crypto (UUIDs) ·
+expo-secure-store (login session) · expo-camera (barcode scanner) · expo-sharing (export file) — the last three since APK 2026-11-25.4.
 
 ## Folder map
 
@@ -63,15 +64,17 @@ app/                      Routes only (Expo Router). Thin screens that compose f
   workout/                active, summary, history, calendar (month of workout days), [id], template/[id] (editor),
                           routine/[id] (a saved workout's page: exercises + sets, sticky Start Workout)
   exercises/              index (library, ?pick=1 mode), [id] (about/history/progress), new
-  diet/                   add (AI prompt + quick add), review (edit before save), weight, weekly, foods, saved-meals, saved-meal/[id]
+  diet/                   add (AI prompt + quick add), review (edit before save), scan (barcode), weight, weekly, foods, saved-meals, saved-meal/[id]
+  recap.tsx               Month / year recap (from Progress)
   body/                   log (log measurements for a date), [key] (one measurement: trend + history)
 src/
   components/             Shared UI kit (Icon [Lucide], Text/Num/Label/Caps, Button, Card/SectionHeader, ListItem/Rows/Divider,
                           PressableScale, Input/NumberCell, Sheet, TabScreen, Charts, Progress, Odometer, TrendArrow, Shimmer,
-                          SwipeToDelete, MetricTile, Avatar, MonthGrid, CalendarSheet, States (EmptyState, Skeleton, SkeletonRows), Toasts, UpdateBanner)
+                          SwipeToDelete, MetricTile, Avatar, MonthGrid, CalendarSheet, States (EmptyState, Skeleton, SkeletonRows), Toasts, UpdateBanner;
+                          Charts.tsx = LineChart/Sparkline/Legend, BarChart.tsx, chartHooks.ts)
   theme/                  tokens.ts (ONLY place for colors + all tokens; contrast test in __tests__), fonts.ts (Inter), index.tsx (useTheme)
   lib/                    supabase client, db access layer, offline queue, session, settings, units, dates, updates, version,
-                          releaseNotes (+ releaseNotesTr), haptics, chart (pure chart math), toast,
+                          releaseNotes (+ releaseNotesTr), haptics, chart (pure chart math), toast, secureStorage + chunkedStore (auth session),
                           i18n/ (t/tp/tk, language store + persist, tr/*.ts Turkish strings, guard tests)
   features/
     auth/                 api.ts, AuthShell
@@ -89,6 +92,9 @@ src/
     navigation/           TabBar.tsx (floating bar + center +), WorkoutMiniBar.tsx (minimized workout above the tabs),
                           tabs.ts (TAB_ORDER, swipeTarget), TabSwipe.tsx (swipe between tabs)
     export/               logic.ts (buildExport, tested), api.ts (fetch/share/save), ExportSheet.tsx
+    import/               logic/{csv,workouts,backup}.ts (tested), api.ts (pick file, save via queue), ImportSheet.tsx
+    fasting/              logic.ts (tested), api.ts (fasts table + goal notification), FastingCard, FastingToggleRow
+    recap/                logic.ts (periodRange, buildRecap, tested) → app/recap.tsx
     premium/              api.ts (usePremium, requestAiMeal), logic.ts (aiErrorMessage)
     quickadd/             QuickAddSheet.tsx (+ button: start workout, log meal, weigh-in, creatine (above water), water, repeat last meal, templates)
     calendar/             logic/calendar.ts (markers, month summary, local-day placement, tested), useCalendarData.ts,
@@ -182,6 +188,7 @@ supabase/                 config.toml, migrations/, functions/{ai-meal,delete-ac
 | diet_day_flags | answer to "Was <date> a full day of eating?": `date`, `status` full/partial/skipped; id = `stableUuid(uid:dayflag:date)` |
 | runs | legacy (feature removed 2026-11-24): `polyline`, `splits`, `points`. No code writes it; still exported/deleted |
 | consents | **append-only** (select + insert only, no update/delete grants): `type` terms/privacy/health_consent/ai_notice, `action` accepted/acknowledged/withdrawn, `document_version`, `locale`, `app_version`, `created_at` = server time. Written by direct insert (never the queue) and by the sign-up trigger |
+| fasts | fasting timer: `started_at`, `ended_at` (null = running), `target_hours` (1–72) |
 | ai_usage | per user per UTC day `requests` (ai-meal rate limit). Users can only read; written by `ai_usage_take()` (service role) |
 
 RPC `delete_my_data()` deletes all of the caller's rows in every user table except `consents`/`ai_usage` (keeps the login).
@@ -250,8 +257,33 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   400 ms (Android focus), and only uses text that passes `logic/clipboard.ts` `clipboardMealAnswer` (tested: rejects our prompt,
   the zero template, non-JSON). Then the normal parse → Review.
 - **Export**: Profile → Your data → Export my data (`features/export`). `buildExport` (pure, tested) = every table + pending queue
-  ops overlaid. Share = RN `Share` text (≤ 400 KB, Android IPC limit); Save as file = `Directory.pickDirectoryAsync()` from the
-  already-linked expo-file-system. True file sharing needs expo-sharing (new APK). No import yet.
+  ops overlaid. Share = the .json written to `Paths.cache` + `expo-sharing` (any size); Save as file = `Directory.pickDirectoryAsync()`.
+- **Import** (2026-11-25, Profile → Your data → Import data, `features/import`): `File.pickFileAsync` (expo-file-system, no new
+  module) → a Kubat export (`parseBackup`: format/version check, drops profiles/consents/ai_usage/runs and `user_id`; upserted
+  through `save()` in `batchesOf` same-column groups of ≤ 500) or a Strong / Hevy CSV (`parseWorkoutCsv`: `;`/`,` CSV, Strong
+  weights in the unit picked in the sheet, Hevy kg/lb + km/mi columns, set types W/D/F). `workoutImportRows` gives stable ids
+  (`stableUuid(uid:import:start:name)`), so importing twice adds nothing; exercises match built-ins/custom ones by `nameKey`
+  (sorted words without brackets: "Bench Press (Barbell)" = "Barbell Bench Press"), others become custom exercises. PRs are
+  not recomputed for imported sets.
+- **Barcode scanner** (2026-11-25.4, needs that APK): Add meal → Scan a barcode → `app/diet/scan.tsx` (`CameraView`, EAN/UPC;
+  or type the number) → `lookupBarcode` (`world.openfoodfacts.org/api/v2/product/<code>`, only the code is sent, User-Agent
+  "Kubat/1.0") → `productToFood` (per 100 g, kJ fallback, TR/EN name, tested) → `ScannedFoodCard` (serving / 100 g / custom)
+  → appended to the meal draft → Review. Credited in licences (ODbL); Privacy Notice 2026-11-25 mentions it.
+- **Gym tools** (2026-11-25): plate calculator (`PlateCalculatorSheet` from the exercise menu in a live workout, `logic/plates.ts`
+  greedy per side, bar + plates per unit in `usePlatePrefs`, device-only, kept on sign-out); exercise Progress tab
+  `PercentagesCard` (% of 1RM / rep maxes from the best e1RM, `logic/percentages.ts`, rounded 2.5 kg / 5 lb); Progress → Strength
+  `MuscleVolumeCard` (working sets per muscle per week, primary 1 / secondary ½, `progress/logic/muscles.ts`, from `useSetsBetween`).
+- **Fasting timer** (2026-11-25): `settings.fastingTimer` (Preferences switch, device-only) shows `FastingCard` on Diet; a running
+  fast always shows. Start (goal 13/16/18/20 h, last meal now / 1–3 h ago), ring + clock, End / Edit (goal, move start ±30/60 min,
+  discard). One local notification `kubat-fast-goal` at the goal (cancelled on end/delete/sign-out).
+- **Weight extras** (2026-11-25): Weight screen shows the EMA trend (`emaTrend`) for the latest and every weigh-in; Progress →
+  Body draws a dashed projection to `settings.body.goalWeightKg` and a sentence (`goalProjection`: least squares over the last
+  28 days, ≥ 4 weigh-ins over ≥ 7 days; reached / eta / away / flat / >2 years).
+- **Meal amounts scale** (2026-11-25): in `MealItemsEditor`, editing an item's amount ("150 g" → "200 g", same unit) scales its
+  kcal/macros from the value it had when the field got focus (`logic/scale.ts` `withAmount`); ½× / 1.5× / 2× chips (`scaleBy`).
+- **Weekly summary** shows `AdherenceCard` (calories on target / protein ≥ 90 % of goal per day, `logic/adherence.ts`).
+- **Recap** (`app/recap.tsx`, Progress → Month & year recap): workouts, time, volume, PRs, most-trained exercise, days logged,
+  on-target days, avg kcal/protein/water, trend weight change for a calendar month or year.
 - **Premium / Log with AI**: Edge Function `supabase/functions/ai-meal` (Deno, `npm:@anthropic-ai/sdk`, model in `config.ts`
   `AI_MODEL`, structured JSON output) checks the JWT user + `profiles.is_premium`, returns `{text}` or `{error}`
   (`ai_not_configured` when the `ANTHROPIC_API_KEY` secret is missing). Deployed by the *database* job (`--use-api`,
@@ -266,7 +298,7 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   returns `meals` — heavily tested. Draft: first meal = `title/items/saveAsMeal`, the rest `extraMeals` (`loadMeals`); Review shows
   one "Save as regular meal" checkbox per meal (`SaveAsMealCheck`, `ExtraMealCard`); checked meals are logged AND saved to Saved
   meals (same name → updated, not duplicated). "Open in AI" (`logic/aiApps.ts`): ChatGPT `chatgpt.com/?q=`, Claude
-  `claude.ai/new?q=` (both prefill where the app honours it; not officially documented), Gemini has no prefill (copy + open
+  `claude.ai/new?q=` (both prefill; the owner confirmed on the phone, 2026-11-25, that ChatGPT and Claude receive the prompt), Gemini has no prefill (copy + open
   `gemini.google.com/app`). The prompt is always copied too. https links open the installed app (App Links) or the website.
   The premium Edge Function returns the same `meals` shape (saveAsMeal false; the checkbox decides; `validate.ts` checks every
   meal and also returns flattened `items` + `total` for older builds). Draft state is persisted.
@@ -489,19 +521,17 @@ calories, meals, workouts: **special-category data** (GDPR Art. 9 / KVKK Art. 6)
 
 ## Needs next APK
 
-Native-only items parked until a new APK is acceptable. **Before publishing on Google Play** the first three are required:
-- `expo-secure-store` (chunked adapter) for the Supabase session (today: plain AsyncStorage).
-- `android.allowBackup: false` (or backup rules excluding app storage) so tokens/health cache aren't in Google backups.
-- Release build hardening review (production profile: AAB, `distribution: store`, versionCode).
-- `expo-sharing`: share the export as a real .json file (today: text share + Save as file).
+Done with APK 2026-11-25.4: `expo-secure-store` for the Supabase session (`lib/secureStorage.ts`, chunked, migrates the old
+AsyncStorage session on first read), `android.allowBackup: false`, `expo-sharing` export, `expo-camera` barcode scanner
+(CAMERA permission, RECORD_AUDIO blocked), eas.json production = AAB + `distribution: store` + remote autoIncrement versionCode.
+Still open before Google Play: a real release review on a production build (signing, Play App Signing, store listing).
 
 ## TODO
 
 
 - Legal: everything in `docs/security-legal-report.md` part 4 (controller details, lawyer review, VERBİS, DPAs, transfers, SMTP).
-- Drop the unused `weigh_ins.note` / `body_measurements.note` columns once no installed build sends them (stop sending first).
-- Sheets whose parent unmounts them (e.g. `EntryActionsSheet` returns null when closed) skip the exit animation (cosmetic).
-- Verify on the phone whether ChatGPT / Claude apps keep the `?q=` prefill when opened via an https link (else the user pastes).
+- Drop the unused `weigh_ins.note` / `body_measurements.note` columns: since 2026-11-25.3 the queue sanitizer strips them from
+  every write (`lib/queue/sanitize.ts`); add the drop migration once no build older than that is installed.
 - Keyboard handling on Android relies on `KeyboardAvoidingView behavior="padding"` (edge-to-edge doesn't resize the window);
   verify on the phone that inputs in sheets/forms stay visible. If something double-shifts, check `Screen` (header offset).
 

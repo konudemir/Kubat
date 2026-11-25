@@ -1,11 +1,11 @@
 import 'react-native-url-polyfill/auto';
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
 import type { Database } from './database.types';
 import { env, isSupabaseConfigured } from './env';
+import { authStorage } from './secureStorage';
 
 /** fetch with a timeout so a flaky connection never hangs a query forever. */
 function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
@@ -25,7 +25,7 @@ export const supabase = createClient<Database>(
   isSupabaseConfigured ? env.supabaseAnonKey : 'not-configured',
   {
     auth: {
-      storage: AsyncStorage,
+      storage: authStorage,
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,

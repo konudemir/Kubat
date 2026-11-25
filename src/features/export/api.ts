@@ -1,17 +1,12 @@
-import { Directory } from 'expo-file-system';
-import { Platform, Share } from 'react-native';
+import { Directory, File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+import { Platform } from 'react-native';
 
 import { fetchAll } from '@/lib/db';
 import { useQueue } from '@/lib/queue/store';
 import { supabase } from '@/lib/supabase';
 import { BUILD_LABEL } from '@/lib/version';
 import { buildExport, EXPORT_TABLES, exportFileName, serializeExport, type ExportTable, type KubatExport } from './logic';
-
-/**
- * Android hands shared text to other apps through a ~1 MB IPC buffer;
- * above this size only "Save as file" is offered.
- */
-export const SHARE_TEXT_LIMIT = 400_000;
 
 export type PreparedExport = { doc: KubatExport; json: string; fileName: string };
 
@@ -28,10 +23,14 @@ export async function prepareExport(userId: string): Promise<PreparedExport> {
   return { doc, json: serializeExport(doc), fileName: exportFileName(now) };
 }
 
-/** Open the system share sheet with the JSON (web: download the file). */
+/** Write the .json to the cache folder and open the system share sheet with the file (web: download it). */
 export async function shareExport(p: PreparedExport): Promise<void> {
   if (Platform.OS === 'web') return downloadOnWeb(p);
-  await Share.share({ title: p.fileName, message: p.json });
+  const file = new File(Paths.cache, p.fileName);
+  if (file.exists) file.delete();
+  file.create();
+  file.write(p.json);
+  await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: p.fileName, UTI: 'public.json' });
 }
 
 /** Let the user pick a folder and write the .json file there. Returns false if cancelled. */

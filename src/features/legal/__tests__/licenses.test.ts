@@ -12,7 +12,7 @@ describe('open-source licences', () => {
       for (const id of p.license.split(' AND ')) expect(LICENSE_TEXTS[id] ? id : `no text for ${id} (${p.name})`).toBe(id);
     }
   });
-  it('credit the font, icons and the exercise illustrations', () => {
-    expect(LICENSE_EXTRAS.map((e) => e.name)).toEqual(['Inter typeface', 'Lucide icons', 'Kubat exercise illustrations']);
+  it('credit the font, icons, food data and the exercise illustrations', () => {
+    expect(LICENSE_EXTRAS.map((e) => e.name)).toEqual(['Inter typeface', 'Lucide icons', 'Open Food Facts data', 'Kubat exercise illustrations']);
   });
 });

@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-25.4',
+    title: 'Barcode scanner and a safer login (new APK)',
+    notes: [
+      'Scan a barcode: Diet → Log meal → Scan a barcode reads packaged food from Open Food Facts; pick the amount and add it to your meal',
+      'Your login is now kept in the phone’s secure storage instead of normal app storage; you stay signed in',
+      'Kubat’s data is no longer copied into Google’s phone backups',
+      'Export my data → Share now sends a real .json file, whatever its size',
+      'This update needs the new APK: install it once, then updates arrive as usual',
+    ],
+  },
+  {
     label: '2026-11-25.3',
     title: 'Gym tools, fasting timer, recaps and import',
     notes: [

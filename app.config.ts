@@ -58,10 +58,17 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       backgroundColor: '#B0431F',
     },
     predictiveBackGestureEnabled: false,
+    // Health data + the login session must not end up in Google's cloud backups (2026-11-25).
+    allowBackup: false,
     // No location: Runs/GPS was removed (2026-11-24). blockedPermissions strips them
     // even if a library's manifest would merge them in.
-    permissions: ['POST_NOTIFICATIONS', 'VIBRATE', 'WAKE_LOCK'],
+    // CAMERA: only for the barcode scanner (Diet → Add meal → Scan barcode), asked when first used.
+    permissions: ['POST_NOTIFICATIONS', 'VIBRATE', 'WAKE_LOCK', 'CAMERA'],
     blockedPermissions: [
+      'android.permission.RECORD_AUDIO',
+      // expo-camera's plugin adds these; the scanner and the file pickers (Storage Access Framework) don't need them.
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
       'android.permission.ACCESS_COARSE_LOCATION',
       'android.permission.ACCESS_FINE_LOCATION',
       'android.permission.ACCESS_BACKGROUND_LOCATION',
@@ -91,6 +98,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     'expo-localization',
+    // Login session in the Android Keystore (src/lib/secureStorage.ts). Backups are off app-wide (allowBackup).
+    ['expo-secure-store', { configureAndroidBackup: false }],
+    ['expo-camera', { cameraPermission: 'Kubat uses the camera to scan food barcodes.', microphonePermission: false, recordAudioAndroid: false }],
+    'expo-sharing',
     'expo-image',
     'expo-updates',
     'expo-font',

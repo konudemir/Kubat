@@ -65,7 +65,7 @@ describe('Turkish UI strings', () => {
       if (!tr.trim()) bad.push(`empty: ${en}`);
       if (tr === en && !SAME_OK.has(en)) bad.push(`same as English: ${en}`);
       if (placeholders(en).join() !== placeholders(tr).join()) bad.push(`placeholders: ${en}`);
-      const prose = tr.replace(/\{\w+\}/g, '').replace(/ChatGPT|Claude|Gemini|Kubat|Premium|JSON|EXPO_PUBLIC_\w+|SETUP\.md|GitHub|Drive|TDEE|BMI|APK|EZ|Epley|Pallof|Arnold|Scott|Hack|Pec Deck|T-Bar|Smith|RPM/g, '');
+      const prose = tr.replace(/\{\w+\}/g, '').replace(/Open Food Facts|Open Database License|ChatGPT|Claude|Gemini|Kubat|Premium|JSON|EXPO_PUBLIC_\w+|SETUP\.md|GitHub|Drive|TDEE|BMI|APK|EZ|Epley|Pallof|Arnold|Scott|Hack|Pec Deck|T-Bar|Smith|RPM/g, '');
       if (ENGLISH_WORDS.test(prose)) bad.push(`English word in Turkish: ${tr}`);
     }
     expect(bad).toEqual([]);
