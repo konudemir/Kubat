@@ -5,6 +5,15 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-25.5': {
+    title: "Daha kısa ve sakin yapay zekâ sohbetleri",
+    notes: [
+      "Yapay zekâ istemi çok kısa cevaplar ister: her öğün için kalorisiyle bir satır, sonra tek bir soru",
+      "Artık her mesajın sonunda \"Sıra sende\" yok",
+      "Yalnızca son cevap \"Bitti\" ile biter: kodu kopyala ve Kubat'a yapıştır",
+      "Yapay zekâ yalnızca değerleri gerçekten değiştirecekse soru sorar; yoksa normal bir porsiyon varsayar",
+    ],
+  },
   '2026-11-25.4': {
     title: "Barkod okuyucu ve daha güvenli giriş (yeni APK)",
     notes: [

@@ -165,8 +165,14 @@ describe('buildMealPrompt', () => {
     expect(buildMealPrompt('tr')).not.toContain('micros');
   });
   it('asks which meals to save as regular meals before the JSON', () => {
-    expect(p).toMatch(/save as regular meals/);
+    expect(p).toMatch(/Save any as a regular meal\?/);
     expect(p).toContain('"saveAsMeal": true');
+  });
+  it('keeps replies short and says Done only with the final JSON', () => {
+    expect(p).toMatch(/be very short/);
+    expect(p).toMatch(/Only the message with the JSON says Done/);
+    expect(p).not.toMatch(/Your turn/);
+    expect(buildMealPrompt('tr')).not.toMatch(/Sıra sende:/);
   });
 });
 

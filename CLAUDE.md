@@ -295,7 +295,8 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `{"nodeModulesDir":"auto"}` (tsc/eslint ignore `supabase/`).
 
 - **Diet AI flow**: `logic/prompt.ts` builds the prompt — instructions ONLY, no food (the user describes the meal in the AI chat).
-  The AI estimates, asks which meals to save as regular meals, then answers with
+  The AI replies very briefly (owner, 2026-11-25: one line per meal + one save question, no "your turn" lines; only the JSON message
+  ends with "**Done ✅ …**"; at most one clarifying question, only when it changes the total a lot), then answers with
   `{"meals":[{"name","saveAsMeal":bool,"items":[{"name","amount","calories","protein_g","carbs_g","fat_g"}]}]}`.
   `logic/parse.ts` is the robust parser (code fences, prose, string numbers, alt keys, old `{"items"}` shape, recomputes totals) and
   returns `meals` — heavily tested. Draft: first meal = `title/items/saveAsMeal`, the rest `extraMeals` (`loadMeals`); Review shows

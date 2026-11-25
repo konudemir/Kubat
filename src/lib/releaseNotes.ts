@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-25.5',
+    title: 'Shorter, calmer AI chats',
+    notes: [
+      'The AI prompt asks for very short replies: one line per meal with its calories, then one question',
+      'No more "Your turn" at the end of every message',
+      'Only the final answer ends with "Done": copy the code and paste it in Kubat',
+      'The AI only asks a question when it really changes the numbers; otherwise it assumes a normal portion',
+    ],
+  },
+  {
     label: '2026-11-25.4',
     title: 'Barcode scanner and a safer login (new APK)',
     notes: [
