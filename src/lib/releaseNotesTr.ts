@@ -5,6 +5,14 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-25.2': {
+    title: "Yapay zekâ cevabını kopyalamak daha kolay",
+    notes: [
+      "Yapay zekâ son cevabını bir kod kutusuna koyar; metni seçmek yerine Kopyala düğmesine dokunabilirsin",
+      "Her yapay zekâ mesajı, sıradaki adımı açıkça söyleyen bir satırla biter",
+      "Cevap hazır olduğunda yapay zekâ BİTTİ der: kopyala ve Kubat'a yapıştır",
+    ],
+  },
   '2026-11-25.1': {
     title: "Şablonlar antrenmanlarını takip eder",
     notes: [

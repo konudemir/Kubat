@@ -9,6 +9,15 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-25.2',
+    title: 'Easier to copy the AI answer',
+    notes: [
+      'The AI now puts its final answer in a code box, so you can tap its Copy button instead of selecting text',
+      'Every AI message ends with a clear line telling you what to do next',
+      'When the answer is ready, the AI says DONE: copy it and paste it in Kubat',
+    ],
+  },
+  {
     label: '2026-11-25.1',
     title: 'Templates follow your workouts',
     notes: [

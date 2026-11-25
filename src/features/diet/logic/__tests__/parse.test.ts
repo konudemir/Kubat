@@ -157,7 +157,7 @@ describe('buildMealPrompt', () => {
   const p = buildMealPrompt();
   it('holds only instructions + the exact JSON shape (no food)', () => {
     expect(p).toContain(MEAL_JSON_SHAPE);
-    expect(p).toMatch(/ONLY the final JSON/);
+    expect(p).toMatch(/ONE ```json code block/);
     expect(p).not.toMatch(/Meal:/);
   });
   it('asks for vitamins & minerals per item', () => {
