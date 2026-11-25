@@ -9,6 +9,15 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-25.1',
+    title: 'Templates follow your workouts',
+    notes: [
+      'When you finish a workout that differs from its template, Kubat asks what to do: update only the weights and reps, replace the template with this workout, or keep it as it is',
+      'Your Push template now matches the Push workout you just did (one-time update)',
+      'Kubat only asks when something actually changed, and closing the question keeps the template as it is',
+    ],
+  },
+  {
     label: '2026-11-23.4',
     title: 'Setup stays finished',
     notes: [

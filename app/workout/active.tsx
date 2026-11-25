@@ -1,11 +1,14 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, EmptyState, Screen, Text, useFontStyle } from '@/components';
 import { finishWorkout } from '@/features/workouts/api/mutations';
+import { templateChangeFor, updateTemplateFromWorkout } from '@/features/workouts/api/templateSync';
+import { TemplateUpdateSheet } from '@/features/workouts/components/TemplateUpdateSheet';
+import type { TemplateUpdateMode } from '@/features/workouts/logic/templateUpdate';
 import { ExerciseCard } from '@/features/workouts/components/ExerciseCard';
 import { REST_DOCK_SPACE, RestDock } from '@/features/workouts/components/Timers';
 import { WorkoutHeader } from '@/features/workouts/components/WorkoutHeader';
@@ -37,6 +40,8 @@ export default function ActiveWorkoutScreen() {
   const titleFont = useFontStyle('semibold');
   const regular = useFontStyle('regular');
   const units = useSettings((s) => s.units);
+  const [askTemplate, setAskTemplate] = useState(false);
+  const answerRef = useRef<((m: TemplateUpdateMode) => void) | null>(null);
 
   if (!workout) {
     return (
@@ -71,6 +76,15 @@ export default function ActiveWorkoutScreen() {
     setSaving(true);
     try {
       const summary = await finishWorkout(workout, units);
+      if (await templateChangeFor(workout)) {
+        const mode = await new Promise<TemplateUpdateMode>((resolve) => {
+          answerRef.current = resolve;
+          setAskTemplate(true);
+        });
+        setAskTemplate(false);
+        await updateTemplateFromWorkout(workout, mode);
+        if (mode !== 'keep') toast.success(t('Template updated'));
+      }
       store.discard();
       void cancelRestDone();
       haptic.success();
@@ -148,6 +162,7 @@ export default function ActiveWorkoutScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
       <RestDock />
+      <TemplateUpdateSheet name={workout.name} visible={askTemplate} onAnswer={(m) => answerRef.current?.(m)} />
     </View>
   );
 }

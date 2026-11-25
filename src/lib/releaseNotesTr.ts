@@ -5,6 +5,14 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-25.1': {
+    title: "Şablonlar antrenmanlarını takip eder",
+    notes: [
+      "Şablonundan farklı bir antrenmanı bitirdiğinde Kubat ne yapacağını sorar: sadece ağırlık ve tekrarları güncelle, şablonu bu antrenmanla değiştir veya olduğu gibi bırak",
+      "Push şablonun artık az önce yaptığın Push antrenmanıyla aynı (tek seferlik güncelleme)",
+      "Kubat sadece gerçekten bir şey değiştiyse sorar; soruyu kapatırsan şablon olduğu gibi kalır",
+    ],
+  },
   '2026-11-23.4': {
     title: "Kurulum bitince bitmiş kalır",
     notes: [

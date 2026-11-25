@@ -1,5 +1,11 @@
 /** Turkish UI strings (workouts). Key = the English text. */
 export const WORKOUTS: Record<string, string> = {
+  "Update “{name}”?": "“{name}” güncellensin mi?",
+  "This workout was different from the template. What should the template remember?": "Bu antrenman şablondan farklıydı. Şablon neyi hatırlasın?",
+  "Update weights and reps": "Ağırlık ve tekrarları güncelle",
+  "Replace with this workout": "Bu antrenmanla değiştir",
+  "Keep the template as it is": "Şablonu olduğu gibi bırak",
+  "Template updated": "Şablon güncellendi",
   "Delete custom exercise": "Özel egzersizi sil",
   "No history yet": "Henüz geçmiş yok",
   "Complete a set of this exercise to see it here.": "Burada görmek için bu egzersizden bir set tamamla.",
