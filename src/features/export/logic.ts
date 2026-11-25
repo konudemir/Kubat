@@ -23,6 +23,7 @@ export const EXPORT_TABLES = [
   'body_measurements',
   'creatine_logs',
   'diet_day_flags',
+  'fasts',
   'runs',
   'consents',
   'ai_usage',
@@ -102,6 +103,7 @@ export function exportSummary(counts: Record<ExportTable, number>): string {
     [counts.water_logs, tk('{n} water log'), tk('{n} water logs')],
     [counts.weigh_ins, tk('{n} weigh-in'), tk('{n} weigh-ins')],
     [counts.body_measurements, tk('{n} measurement'), tk('{n} measurements')],
+    [counts.fasts, tk('{n} fast'), tk('{n} fasts')],
     [counts.runs, tk('{n} run'), tk('{n} runs')],
   ];
   const shown = parts.filter(([n]) => n > 0).map(([n, one, many]) => tp(n, one, many, { n: groupNumber(n) }));

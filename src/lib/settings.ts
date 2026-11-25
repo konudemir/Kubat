@@ -84,6 +84,10 @@ export type SettingsState = {
   creatineReminder: DailyReminder;
   waterReminder: WaterReminder;
   clipboardAccess: ClipboardAccess;
+  /** Show the fasting timer card on Diet (Profile → Preferences). Device-only. */
+  fastingTimer: boolean;
+  /** Last fasting goal picked (hours). Device-only. */
+  fastingHours: number;
   /** Privacy Notice version last shown on this device (an updated notice is shown once). Device-only. */
   privacyNoticeSeen: string | null;
   /** Set once the profile row was pulled from Supabase for this user. */
@@ -124,6 +128,8 @@ const defaults = () => ({
   creatineReminder: { enabled: false, hour: 9, minute: 0 } as DailyReminder,
   waterReminder: { enabled: false, startHour: 9, endHour: 21, everyHours: 2 } as WaterReminder,
   clipboardAccess: 'ask' as ClipboardAccess,
+  fastingTimer: false,
+  fastingHours: 16,
   privacyNoticeSeen: null as string | null,
   hydratedForUser: null as string | null,
 });

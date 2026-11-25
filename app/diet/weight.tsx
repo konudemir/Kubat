@@ -11,6 +11,7 @@ import { shouldOfferWeighReminder } from '@/features/reminders/logic';
 import { deleteWeight, logWeight } from '@/features/diet/api/mutations';
 import { useWeighIns } from '@/features/diet/api/queries';
 import { dailyWeights, movingAverage, weightChange } from '@/features/diet/logic/weight';
+import { emaTrend } from '@/features/tdee/logic';
 import { confirm } from '@/lib/confirm';
 import { addDays, formatDayLabel, formatShortDate, fromDay, today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
@@ -35,6 +36,8 @@ export default function WeightScreen() {
   const daily = useMemo(() => dailyWeights(q.data ?? []), [q.data]);
   const creatineMarker = useCreatineMarker();
   const ma = useMemo(() => movingAverage(daily), [daily]);
+  const trend = useMemo(() => new Map(emaTrend(daily).map((p) => [p.date, p.weight_kg])), [daily]);
+  const latestTrend = daily.length ? trend.get(daily[daily.length - 1].date) : undefined;
   const from = range === 'all' ? '0000' : addDays(today(), -Number(range));
   const toPts = (list: { date: string; weight_kg: number }[]) =>
     list.filter((p) => p.date >= from).map((p) => ({ x: fromDay(p.date).getTime(), y: weightToDisplay(p.weight_kg, unit) }));
@@ -74,6 +77,11 @@ export default function WeightScreen() {
                 </Text>
               </View>
             </View>
+            {latestTrend !== undefined ? (
+              <Text size="sm" color="textSecondary">
+                {t('Trend weight {weight}: smooths out day-to-day water swings', { weight: `${trimNumber(weightToDisplay(latestTrend, unit), 1)} ${unit}` })}
+              </Text>
+            ) : null}
           </Card>
         ) : null}
         <Card style={{ gap: spacing.md }}>
@@ -135,7 +143,7 @@ export default function WeightScreen() {
               <ListItem
                 key={w.id}
                 title={`${trimNumber(weightToDisplay(Number(w.weight_kg), unit), 1)} ${unit}`}
-                subtitle={formatDayLabel(w.date)}
+                subtitle={trend.has(w.date) ? `${formatDayLabel(w.date)} · ${t('trend {weight}', { weight: trimNumber(weightToDisplay(trend.get(w.date) ?? 0, unit), 1) })}` : formatDayLabel(w.date)}
                 chevron={false}
                 right={
                   <IconButton

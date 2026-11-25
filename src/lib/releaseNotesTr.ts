@@ -5,6 +5,16 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-25.3': {
+    title: "Salon araçları, oruç sayacı, özetler ve içe aktarma",
+    notes: [
+      "Antrenman: her egzersiz menüsünde plaka hesaplayıcı, egzersiz sayfasında 1TM yüzdesi ve tekrar maksimumu tablosu, İlerleme → Güç'te kas başına haftalık set",
+      "Beslenme: isteğe bağlı oruç sayacı (Profil → Tercihler'den aç), haftalık özette tutan hedefler ve bir besinin miktarını değiştirince (150 g → 200 g) kalori ve makroları da değişir",
+      "Kilo: her tartının yanında eğilim kilosu; İlerleme → Vücut, bu hızla hedef kilona ne zaman ulaşacağını gösterir",
+      "Yeni ay ve yıl özeti (İlerleme → Ay ve yıl özeti)",
+      "İçe aktarma: bir Kubat yedeğini geri yükle ya da antrenmanlarını Strong veya Hevy'den getir (Profil → Verilerin → Veri içe aktar)",
+    ],
+  },
   '2026-11-25.2': {
     title: "Yapay zekâ cevabını kopyalamak daha kolay",
     notes: [

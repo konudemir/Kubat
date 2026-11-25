@@ -29,6 +29,9 @@ for (let i = 58; i >= 1; i -= 2 + (i % 3 === 0 ? 1 : 0)) {
 }
 T.profiles = []; T.foods = []; T.saved_meals = []; T.saved_meal_items = []; T.exercises = []; T.runs = []; T.workout_exercises = []; T.body_measurements = [0, 14, 28, 42].map((k, i) => base({ date: day(-k), waist_cm: 86 - (3 - i) * 0.8, chest_cm: 102 + i * 0.3, hips_cm: null, arms_cm: 36 + i * 0.2, thighs_cm: null, neck_cm: 39, body_fat_pct: 21 - i * 0.6, note: null })).reverse();
 T.creatine_logs = []; T.diet_day_flags = [];
+T.fasts = process.env.FASTING ? [base({ started_at: iso(-1, 21), ended_at: iso(0, 13), target_hours: 16 }), base({ started_at: new Date(Date.now() - 10.5 * 3600e3).toISOString(), ended_at: null, target_hours: 16 })] : [];
+// strength sets for muscle volume / recap
+T.workouts.slice(-6).forEach((w, i) => [0, 1, 2].forEach((k) => T.sets.push(base({ workout_id: w.id, workout_exercise_id: id(), exercise_id: exs[(i + k) % 3][0], position: k, weight_kg: 60 + k * 10, reps: 8, done: true, set_type: 'normal', is_pr: false, performed_at: w.started_at }))));
 // PARTIAL=1: two days ago only breakfast was logged (triggers "Was … a full day of eating?").
 if (process.env.PARTIAL) {
   const d = day(-2);

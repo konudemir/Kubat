@@ -8,6 +8,7 @@ import { formatDuration } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
+import { weightToDisplay } from '@/lib/units';
 import { font, icon, motion, radius, spacing, useTheme } from '@/theme';
 import { useExerciseSets } from '../api/queries';
 import { previousForSets, previousSets } from '../logic/strength';
@@ -16,6 +17,7 @@ import { scheduleRestDone } from '../logic/restNotifications';
 import { useActiveWorkout } from '../state/active';
 import { useRestPrefs } from '../state/restPrefs';
 import type { ActiveExercise, SetType } from '../types';
+import { PlateCalculatorSheet } from './PlateCalculatorSheet';
 import { SetHeader, SetRow } from './SetRow';
 import { t } from '@/lib/i18n';
 
@@ -66,6 +68,9 @@ export function ExerciseCard({
   const [setMenuFor, setSetMenuFor] = useState<string | null>(null);
   const [restPicker, setRestPicker] = useState(false);
   const [showNotes, setShowNotes] = useState(!!ex.notes);
+  const [plates, setPlates] = useState(false);
+  const [plateOpen, setPlateOpen] = useState(0);
+  const plateStart = (ex.sets.find((x) => !x.done && x.weightKg) ?? [...ex.sets].reverse().find((x) => x.weightKg))?.weightKg ?? null;
 
   const rest = ex.restSeconds ?? restPref ?? defaultRest;
 
@@ -171,6 +176,9 @@ export function ExerciseCard({
 
       <Sheet visible={menu} onClose={() => setMenu(false)} title={ex.name} subtitle={t('Exercise {n} of {total}', { n: index + 1, total: count })}>
         <ListItem icon="file-text" title={showNotes ? t('Hide notes') : t('Add notes')} onPress={() => (setShowNotes(!showNotes), setMenu(false))} chevron={false} />
+        {tracking === 'weight_reps' ? (
+          <ListItem icon="calculator" title={t('Plate calculator')} subtitle={t('Which plates go on each side')} onPress={() => (setMenu(false), setPlateOpen(plateOpen + 1), setPlates(true))} chevron={false} />
+        ) : null}
         <ListItem icon="flame" title={t('Add warm-up set')} subtitle={t('About half your working weight')} onPress={() => (store.addWarmupSet(ex.id), setMenu(false))} chevron={false} />
         {canLinkNext ? (
           <ListItem
@@ -197,6 +205,10 @@ export function ExerciseCard({
           }}
         />
       </Sheet>
+
+      {plateOpen ? (
+        <PlateCalculatorSheet key={plateOpen} visible={plates} onClose={() => setPlates(false)} unit={units.weight} initial={plateStart === null ? null : weightToDisplay(plateStart, units.weight)} />
+      ) : null}
 
       <Sheet visible={!!setMenuFor} onClose={() => setSetMenuFor(null)} title={t('Set type')} subtitle={t('Warm-ups don\'t count toward volume or records')}>
         <ListItem title={t('Normal')} subtitle={t('A regular working set')} onPress={() => setType('normal')} chevron={false} />

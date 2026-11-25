@@ -3,12 +3,12 @@ import { Switch, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Button, Card, Icon, Label, ListItem, Rows, Segmented, Sheet, Text, type IconName } from '@/components';
-import { ExportSheet } from '@/features/export/ExportSheet';
 import { WhatsNewSheet } from '@/features/whatsnew/WhatsNew';
 import { router } from 'expo-router';
 import { seedOnboarding } from '@/features/onboarding/seed';
 import { formatDayLabel, formatDuration, formatTime } from '@/lib/dates';
 import { CreatineSetupSheet } from '@/features/creatine/CreatineSetupSheet';
+import { FastingToggleRow } from '@/features/fasting/FastingToggleRow';
 import { DailyReminderRow, WaterReminderRow } from '@/features/reminders/components';
 import { useQueue } from '@/lib/queue/store';
 import { useCrashLog } from '@/lib/crash';
@@ -19,22 +19,12 @@ import { toast } from '@/lib/toast';
 import { trimNumber, type DistanceUnit, type WaterUnit, type WeightUnit } from '@/lib/units';
 import { applyUpdate, checkAndFetchUpdate, getUpdateInfo, useUpdateState } from '@/lib/updates';
 import { control, icon, motion, spacing, useTheme } from '@/theme';
+import { Section } from './Section';
 import { WorkoutSection } from './SettingsSections';
 import { HealthDisclaimer } from '@/features/legal/components/HealthDisclaimer';
 import { t, tp, type LangPref, useLangPref } from '@/lib/i18n';
 
-/** Settings group: small label above a card of rows (no icon tiles, no tints). */
-function Section({ title, children, sheets }: { title: string; children: React.ReactNode; enterIndex?: number; sheets?: React.ReactNode }) {
-  return (
-    <View style={{ gap: spacing.sm }}>
-      <Label style={{ paddingHorizontal: spacing.lg }}>{title}</Label>
-      <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
-        <Rows inset>{children}</Rows>
-      </Card>
-      {sheets}
-    </View>
-  );
-}
+export { DataSection } from './DataSection';
 
 /** A row with a control (segmented) — beside the title, or below it when `side` is false. */
 function InlineRow({ icon, title, children, side }: { icon: IconName; title: string; children: React.ReactNode; side?: boolean }) {
@@ -123,6 +113,7 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
         subtitle={creatine.setupDone ? `${trimNumber(creatine.doseG ?? 5, 1)} g · ${t('since {date}', { date: creatine.since ? formatDayLabel(creatine.since) : '—' })}` : t('Not set up')}
         onPress={() => setCreatineOpen(true)}
       />
+      <FastingToggleRow />
       <DailyReminderRow kind="weighReminder" icon="bell" title={t('Weigh-in reminder')} />
       <DailyReminderRow kind="creatineReminder" icon="pill" title={t('Creatine reminder')} />
       <WaterReminderRow />
@@ -246,17 +237,6 @@ export function AppSection({ enterIndex }: { enterIndex?: number }) {
           </Animated.View>
         ) : null}
       </View>
-    </Section>
-  );
-}
-
-/** Export, privacy (consents, documents, withdraw, deletion). */
-export function DataSection({ enterIndex }: { enterIndex?: number }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <Section title={t('Your data')} enterIndex={enterIndex} sheets={<ExportSheet visible={open} onClose={() => setOpen(false)} />}>
-      <ListItem icon="download" title={t('Export my data')} subtitle={t('One JSON file · share or save')} onPress={() => setOpen(true)} />
-      <ListItem icon="shield" title={t('Privacy')} subtitle={t('Consents, documents, withdraw, delete')} onPress={() => router.push('/privacy')} />
     </Section>
   );
 }

@@ -1,7 +1,7 @@
 ---
 id: privacy
 lang: tr
-version: 2026-11-21-draft
+version: 2026-11-25-draft
 title: KVKK Aydınlatma Metni ve Gizlilik Bildirimi
 ---
 > TASLAKTIR – HUKUKİ TAVSİYE DEĞİLDİR. Bu metin bir avukat tarafından incelenmemiştir. [Köşeli parantez] içindeki yerler doldurulmalıdır.
@@ -36,7 +36,8 @@ Sağlık ve fitness verileri (özel nitelikli kişisel veri)
 - Vücut ağırlığı, vücut ölçüleri (bel, göğüs, kalça, kol, bacak, boyun) ve vücut yağ oranı.
 - Kaydettiğiniz öğünler ve besinler, kalori ve makro değerleri, kayıtlı öğünler, su tüketimi.
 - Antrenmanlar: egzersizler, setler, ağırlıklar, tekrarlar, kişisel rekorlar, şablonlar ve notlar.
-- Koşu ve yürüyüşler (GPS rotası, mesafe, tempo) — yalnızca uygulamada koşu özelliği açıksa ve koşu başlatırsanız. Bu özellik şu anda kapalıdır.
+- Oruç sayacını kullanırsanız oruç zamanları (başlangıç, bitiş ve hedef) ve kaydederseniz kreatin aldığınız günler.
+- Uygulamanın önceki bir sürümüyle kaydettiğiniz koşu ve yürüyüşler (GPS rotası, mesafe, tempo). Bu özellik kaldırılmıştır; yeni koşu kaydedilmez.
 
 Bu gruptaki tüm verileri, birlikte sağlık durumunuz hakkında bilgi verebileceği için sağlık verisi olarak kabul ediyoruz.
 
@@ -69,6 +70,8 @@ Aşağıdaki hizmet sağlayıcıları verileri bizim talimatlarımızla işler:
 - Expo (650 Industries, Inc.) — uygulama güncellemelerini dağıtır. Uygulama güncelleme kontrol ettiğinde Expo; IP adresi, uygulama sürümü ve platform gibi teknik verileri alır. Yer: [DOĞRULANACAK].
 - Google (Google Play) — uygulama dağıtımı; Play hesabınız için Google'ın kendi gizlilik politikası geçerlidir.
 - [WEB SİLME SAYFASI BARINDIRILIYORSA: BARINDIRMA SAĞLAYICISI] — sayfayı açtığınızda IP adresinizi alır.
+
+Bir gıda barkodu okutursanız, uygulama ürünü herkese açık Open Food Facts veritabanında (openfoodfacts.org) arar. Yalnızca barkod numarası ve her internet isteğinin taşıdığı teknik veriler (ör. IP adresiniz) gönderilir; hesap veya sağlık verileriniz asla gönderilmez. Open Food Facts bizim veri işleyenimiz değildir; kendi gizlilik politikası geçerlidir. Open Food Facts ürün verileri Open Database License ile sunulmaktadır.
 
 Kopyala-yapıştır yapay zekâ akışını kullanırsanız, istemi kendi seçtiğiniz bir yapay zekâ hizmetine (ör. ChatGPT veya Claude) kendiniz yapıştırırsınız. Bu hizmet bizim veri işleyenimiz değildir; kendi koşulları ve gizlilik politikası geçerlidir.
 

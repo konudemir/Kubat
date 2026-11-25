@@ -22,7 +22,6 @@ import ArrowUpIcon from 'lucide-react-native/icons/arrow-up';
 import BikeIcon from 'lucide-react-native/icons/bike';
 import BookmarkIcon from 'lucide-react-native/icons/bookmark';
 import CalendarIcon from 'lucide-react-native/icons/calendar';
-import ChartColumnIcon from 'lucide-react-native/icons/chart-column';
 import ChartLineIcon from 'lucide-react-native/icons/chart-line';
 import CheckIcon from 'lucide-react-native/icons/check';
 import CheckCheckIcon from 'lucide-react-native/icons/check-check';
@@ -98,11 +97,24 @@ import VenusIcon from 'lucide-react-native/icons/venus';
 import WeightIcon from 'lucide-react-native/icons/weight';
 import XIcon from 'lucide-react-native/icons/x';
 import ZapIcon from 'lucide-react-native/icons/zap';
+import CalculatorIcon from 'lucide-react-native/icons/calculator';
+import ScanBarcodeIcon from 'lucide-react-native/icons/scan-barcode';
+import HourglassIcon from 'lucide-react-native/icons/hourglass';
+import UploadIcon from 'lucide-react-native/icons/upload';
+import CalendarRangeIcon from 'lucide-react-native/icons/calendar-range';
+import PercentIcon from 'lucide-react-native/icons/percent';
+import ChartColumnIcon from 'lucide-react-native/icons/chart-column';
 
 import { icon as iconToken, useTheme, type ColorTokens } from '@/theme';
 
 const ICONS = {
   'plus': PlusIcon,
+  'calculator': CalculatorIcon,
+  'barcode': ScanBarcodeIcon,
+  'hourglass': HourglassIcon,
+  'upload': UploadIcon,
+  'calendar-range': CalendarRangeIcon,
+  'percent': PercentIcon,
   'trash': Trash2Icon,
   'weight': WeightIcon,
   'chevron-right': ChevronRightIcon,

@@ -26,13 +26,16 @@ Independent security review: **No** (don't claim one).
 | Personal info → Email address | Yes | No | Required | Account management, App functionality | sign-in, confirmation/reset codes |
 | Personal info → Name | Yes | No | Optional | App functionality | display name |
 | Personal info → Other info | Yes | No | Required | App functionality, Account management | year of birth (age gate), sex, height |
-| Health and fitness → Health info | Yes | No | Required (core feature) | App functionality | weight, body measurements, body fat, meals/calories/macros, water, goals |
+| Health and fitness → Health info | Yes | No | Required (core feature) | App functionality | weight, body measurements, body fat, meals/calories/macros, water, goals, fasting times, creatine days |
 | Health and fitness → Fitness info | Yes | No | Optional | App functionality | workouts, sets, records |
 | App activity → Other user-generated content | Yes | No | Optional | App functionality | meal descriptions/notes; meal text sent to Anthropic only on "Log with AI" |
 | Location → Precise location | **No** | No | — | — | Runs/GPS was removed |
 | Device or other IDs | **[VERIFY]** | No | — | — | expo-updates may send an install-scoped client ID to Expo when checking for updates; if so declare "Device or other IDs → App functionality" |
 | App info and performance (crash logs, diagnostics) | No | — | — | — | no crash reporting SDK |
-| Financial info, Messages, Photos, Audio, Files, Calendar, Contacts, Web history | No | — | — | — | |
+| Financial info, Messages, Photos, Audio, Files, Calendar, Contacts, Web history | No | — | — | — | the barcode scanner uses the camera on the device only; no photos are stored or sent. Import reads a file the user picks, on the device |
+
+Barcode lookups send only the barcode number to the public Open Food Facts database (openfoodfacts.org); no user data,
+so nothing to declare as "shared" (**[VERIFY]**).
 
 \* Play does not count transfers to service providers processing on your behalf (Supabase, Anthropic, Expo) as
 "sharing". **[VERIFY]** that each has a data processing agreement in place (see the report).

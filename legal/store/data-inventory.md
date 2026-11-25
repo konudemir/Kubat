@@ -40,6 +40,7 @@ Health = treated as special-category (health) data. All server tables: `id`, `us
 | water_logs | date, amount_ml, logged_at | yes |
 | creatine_logs | date, dose_g (one row per day creatine was taken) | yes (health); start date marks weight charts and adjusts the maintenance estimate |
 | diet_day_flags | date, status full / partial / skipped (answer to "Was this a full day of eating?") | yes; excludes partial days from averages and the maintenance estimate |
+| fasts | started_at, ended_at, target_hours (fasting timer; ended_at empty = fast in progress) | yes (health) |
 | exercises (custom only) | name, equipment, category, muscles, instructions, notes, tracking type | yes |
 | workout_templates, template_exercises | name, notes, position, archived_at, sets, rest, superset group | yes |
 | workouts, workout_exercises, sets | times, totals, PR flags, weights, reps, duration, distance, set type, superset group, notes | yes |

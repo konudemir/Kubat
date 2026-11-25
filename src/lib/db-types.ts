@@ -20,6 +20,7 @@ export type WeighInRow = Row<'weigh_ins'>;
 export type RunRow = Row<'runs'>;
 export type BodyMeasurementRow = Row<'body_measurements'>;
 export type CreatineLogRow = Row<'creatine_logs'>;
+export type FastRow = Row<'fasts'>;
 export type DietDayFlagRow = Row<'diet_day_flags'>;
 export type AiUsageRow = Row<'ai_usage'>; // server-written (ai-meal rate limit); the app never writes it
 export type ConsentRow = Row<'consents'>; // append-only; written by direct insert, never through save()

@@ -13,6 +13,7 @@ import { EntryActionsSheet } from '@/features/diet/components/EntryActionsSheet'
 import { MealSlotSection } from '@/features/diet/components/MealSlotSection';
 import { WaterTodayCard } from '@/features/today/components/TodayCards';
 import { CreatineCard } from '@/features/creatine/CreatineCard';
+import { FastingCard } from '@/features/fasting/FastingCard';
 import { sumMacros } from '@/features/diet/logic/totals';
 import { dailyWeights } from '@/features/diet/logic/weight';
 import { useDietDay } from '@/features/diet/state/day';
@@ -95,6 +96,7 @@ export default function DietToday() {
                 ) : null}
               </Animated.View>
             )}
+            <FastingCard />
             <CreatineCard day={day} />
             <WaterTodayCard day={day} logs={waterQ.data ?? []} goalMl={settings.waterGoalMl} unit={settings.units.water} />
             <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>

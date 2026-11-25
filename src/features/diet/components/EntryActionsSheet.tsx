@@ -10,18 +10,25 @@ import { copyMeal, deleteMeal, saveSavedMeal, setEntryFavorite, toMealItem } fro
 import { t } from '@/lib/i18n';
 
 /** Actions for a logged meal: edit, favorite, copy, save as meal, delete. */
-export function EntryActionsSheet({ entry, items, onClose }: { entry: MealEntryRow | null; items: MealEntryItemRow[]; onClose: () => void }) {
+export function EntryActionsSheet({ entry: current, items, onClose }: { entry: MealEntryRow | null; items: MealEntryItemRow[]; onClose: () => void }) {
   const [pickDate, setPickDate] = useState(false);
+  // Keep showing the last entry while the sheet slides out (closing sets `current` to null).
+  const [entry, setEntry] = useState(current);
+  if (current && current !== entry) {
+    setEntry(current);
+    setPickDate(false);
+  }
   if (!entry) return null;
   const mine = items.filter((i) => i.meal_entry_id === entry.id);
   const copyTo = (d: string) => {
     copyMeal(entry, mine, d);
     toast.success(t('Copied to {day}', { day: formatDayLabel(d) }));
+    setPickDate(false);
     onClose();
   };
   return (
     <>
-      <Sheet visible={!pickDate} onClose={onClose} title={entry.title || t('Meal')}>
+      <Sheet visible={!!current && !pickDate} onClose={onClose} title={entry.title || t('Meal')}>
         <ListItem icon="pencil" title={t('Edit')} onPress={() => (onClose(), router.push({ pathname: '/diet/review', params: { entryId: entry.id, date: entry.date } }))} />
         <ListItem
           icon={entry.is_favorite ? 'star' : 'star'}
@@ -54,7 +61,7 @@ export function EntryActionsSheet({ entry, items, onClose }: { entry: MealEntryR
           }}
         />
       </Sheet>
-      <CalendarSheet visible={pickDate} value={entry.date} onSelect={copyTo} onClose={() => (setPickDate(false), onClose())} title={t('Copy to date')} />
+      <CalendarSheet visible={!!current && pickDate} value={entry.date} onSelect={copyTo} onClose={() => (setPickDate(false), onClose())} title={t('Copy to date')} />
     </>
   );
 }

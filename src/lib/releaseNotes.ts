@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-25.3',
+    title: 'Gym tools, fasting timer, recaps and import',
+    notes: [
+      'Workouts: a plate calculator in each exercise menu, a % of 1RM and rep-max table on the exercise page, and weekly sets per muscle on Progress → Strength',
+      'Diet: an optional fasting timer (turn it on in Profile → Preferences), goals-hit dots in the weekly summary, and when you change a food’s amount (150 g → 200 g) its calories and macros follow',
+      'Weight: a trend weight next to every weigh-in, and Progress → Body shows when you reach your goal weight at your current pace',
+      'New month and year recap (Progress → Month & year recap)',
+      'Import: restore a Kubat backup or bring your workouts from Strong or Hevy (Profile → Your data → Import data)',
+    ],
+  },
+  {
     label: '2026-11-25.2',
     title: 'Easier to copy the AI answer',
     notes: [

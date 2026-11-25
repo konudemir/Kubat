@@ -1,18 +1,21 @@
+import { useRef } from 'react';
 import { TextInput, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition, ZoomOut } from 'react-native-reanimated';
 
-import { AnimatedNumber, Button, IconButton, Text, useFontStyle } from '@/components';
+import { AnimatedNumber, Button, Chip, IconButton, Text, useFontStyle } from '@/components';
 import { font, radius, spacing, useTheme } from '@/theme';
+import { parseAmount, scaleBy, withAmount } from '../logic/scale';
 import { sumMacros } from '../logic/totals';
 import { emptyDraftItem, fromDraftItem, type DraftItem } from '../state/draft';
 import { t } from '@/lib/i18n';
-import { groupNumber } from '@/lib/units';
+import { groupNumber, trimNumber } from '@/lib/units';
 
 type Field = keyof Omit<DraftItem, 'key'>;
 
 /** Editable list of meal items (review screen, saved meals). `stagger`: items pop in one by one (fresh AI parse). */
 export function MealItemsEditor({ items, onChange, stagger }: { items: DraftItem[]; onChange: (items: DraftItem[]) => void; stagger?: boolean }) {
   const update = (key: string, field: Field, value: string) => onChange(items.map((i) => (i.key === key ? { ...i, [field]: value } : i)));
+  const replace = (next: DraftItem) => onChange(items.map((i) => (i.key === next.key ? next : i)));
   const total = sumMacros(items.map(fromDraftItem));
   return (
     <View style={{ gap: spacing.md }}>
@@ -22,7 +25,7 @@ export function MealItemsEditor({ items, onChange, stagger }: { items: DraftItem
           entering={FadeInDown.delay(stagger ? 120 + i * 110 : 0).springify().damping(13).mass(0.8)}
           exiting={ZoomOut.duration(180)}
           layout={LinearTransition.springify().damping(18)}>
-          <ItemCard item={it} onField={(f, v) => update(it.key, f, v)} onDelete={() => onChange(items.filter((x) => x.key !== it.key))} />
+          <ItemCard item={it} onField={(f, v) => update(it.key, f, v)} onItem={replace} onDelete={() => onChange(items.filter((x) => x.key !== it.key))} />
         </Animated.View>
       ))}
       <Button title={t('Add item')} icon="plus" variant="secondary" onPress={() => onChange([...items, emptyDraftItem()])} />
@@ -31,7 +34,11 @@ export function MealItemsEditor({ items, onChange, stagger }: { items: DraftItem
   );
 }
 
-function ItemCard({ item, onField, onDelete }: { item: DraftItem; onField: (f: Field, v: string) => void; onDelete: () => void }) {
+const FACTORS = [0.5, 1.5, 2];
+
+function ItemCard({ item, onField, onItem, onDelete }: { item: DraftItem; onField: (f: Field, v: string) => void; onItem: (i: DraftItem) => void; onDelete: () => void }) {
+  // The item as it was when the amount field got focus: numbers scale from it, so typing "2", "20", "200" never compounds rounding.
+  const base = useRef<DraftItem | null>(null);
   const { c } = useTheme();
   const ff = useFontStyle('semibold');
   const regular = useFontStyle('regular');
@@ -51,11 +58,23 @@ function ItemCard({ item, onField, onDelete }: { item: DraftItem; onField: (f: F
       </View>
       <TextInput
         value={item.amount}
-        onChangeText={(v) => onField('amount', v)}
+        onFocus={() => (base.current = item)}
+        onBlur={() => (base.current = null)}
+        onChangeText={(v) => onItem(withAmount(base.current ?? item, v))}
         placeholder={t('Amount (e.g. 150 g)')}
         placeholderTextColor={c.textMuted}
         style={[{ color: c.textSecondary, fontSize: font.sm, paddingVertical: spacing.xs }, regular]}
       />
+      {parseAmount(item.amount) ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <Text size="xs" color="textMuted" style={{ flex: 1 }}>
+            {t('Change the amount and the numbers follow')}
+          </Text>
+          {FACTORS.map((f) => (
+            <Chip key={f} small label={`${f === 0.5 ? '½' : trimNumber(f, 1)}×`} onPress={() => onItem(scaleBy(item, f))} />
+          ))}
+        </View>
+      ) : null}
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <NumField label={t('kcal')} color="calories" value={item.calories} onChange={(v) => onField('calories', v)} />
         <NumField label={t('Protein')} color="protein" value={item.protein_g} onChange={(v) => onField('protein_g', v)} />

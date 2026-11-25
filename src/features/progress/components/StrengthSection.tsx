@@ -14,6 +14,7 @@ import { trimNumber, weightToDisplay } from '@/lib/units';
 import { spacing } from '@/theme';
 import { latestPRs, volumeByDay, weeklyWorkouts } from '../logic/aggregate';
 import { WorkoutHeatmap } from './Heatmap';
+import { MuscleVolumeCard } from './MuscleVolumeCard';
 import { t } from '@/lib/i18n';
 
 const compact = (n: number) => (n >= 10000 ? `${trimNumber(n / 1000, 0)}k` : n >= 1000 ? `${trimNumber(n / 1000, 1)}k` : String(Math.round(n)));
@@ -71,6 +72,7 @@ export function StrengthSection({ start, end }: { start: string; end: string }) 
           emptyText={t('Train for two weeks to see a trend')}
         />
       </Card>
+      <MuscleVolumeCard start={start} end={end} />
       <Card style={{ gap: spacing.sm }}>
         <Text weight="semibold">{t('Recent PRs')}</Text>
         {recent.length === 0 ? (

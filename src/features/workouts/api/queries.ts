@@ -1,4 +1,5 @@
 import { fetchAll, unwrap, useRows } from '@/lib/db';
+import { addDays, fromDay } from '@/lib/dates';
 import type { SetRow, TemplateExerciseRow, TemplateRow, WorkoutExerciseRow, WorkoutRow } from '@/lib/db-types';
 import { supabase } from '@/lib/supabase';
 
@@ -78,5 +79,31 @@ export function usePRSets() {
     fetch: async () => unwrap(await supabase.from('sets').select('*').eq('is_pr', true).order('performed_at', { ascending: false }).limit(100)),
     match: (r) => r.is_pr,
     sort: (a, b) => b.performed_at.localeCompare(a.performed_at),
+  });
+}
+
+/** Completed sets performed between two local days (inclusive): Progress → muscle volume, recap. */
+export function useSetsBetween(start: string, end: string) {
+  const from = fromDay(start).getTime();
+  const to = fromDay(addDays(end, 1)).getTime();
+  return useRows({
+    table: 'sets',
+    key: ['range', start, end],
+    fetch: () =>
+      fetchAll<SetRow>((f, tv) =>
+        supabase
+          .from('sets')
+          .select('*')
+          .eq('done', true)
+          .gte('performed_at', new Date(from).toISOString())
+          .lt('performed_at', new Date(to).toISOString())
+          .order('performed_at')
+          .range(f, tv),
+      ),
+    match: (r) => {
+      const ms = new Date(r.performed_at).getTime();
+      return r.done && ms >= from && ms < to;
+    },
+    sort: (a, b) => a.performed_at.localeCompare(b.performed_at) || a.position - b.position,
   });
 }

@@ -4,6 +4,8 @@ import { View } from 'react-native';
 
 import { BarChart, Card, IconButton, Label, MacroBar, Row, Screen, Text } from '@/components';
 import { useDayFlags } from '@/features/diet/api/dayFlags';
+import { AdherenceCard } from '@/features/diet/components/AdherenceCard';
+import { weekAdherence } from '@/features/diet/logic/adherence';
 import { useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
 import { isOnTarget, totalsByDay, weeklySummary } from '@/features/diet/logic/totals';
 import { dailyWeights, movingAverage } from '@/features/diet/logic/weight';
@@ -28,6 +30,7 @@ export default function WeeklySummary() {
   const byDay = useMemo(() => totalsByDay(items.data ?? []), [items.data]);
   const { partial } = useDayFlags();
   const summary = weeklySummary(byDay, days, goals.calories, goals.onTarget, partial);
+  const adherence = weekAdherence(byDay, days, goals, goals.onTarget, partial);
   const waterTotal = (water.data ?? []).reduce((s, w) => s + Number(w.amount_ml), 0);
   const waterDays = new Set((water.data ?? []).map((w) => w.date)).size || 1;
 
@@ -75,6 +78,7 @@ export default function WeeklySummary() {
             unit={weightDelta === null ? '' : settings.units.weight}
           />
         </Row>
+        <AdherenceCard a={adherence} days={days} />
         <Card style={{ gap: spacing.md }}>
           <Label>{t('Average macros ({n} logged days)', { n: summary.loggedDays })}</Label>
           <MacroBar label={t('Protein')} value={summary.avg.protein_g} target={goals.protein_g} color="protein" />

@@ -45,6 +45,7 @@ begin
   insert into public.runs (user_id, started_at) values (u, now());
   insert into public.creatine_logs (user_id, date, dose_g) values (u, current_date, 5);
   insert into public.diet_day_flags (user_id, date, status) values (u, current_date - 1, 'partial');
+  insert into public.fasts (user_id, started_at, ended_at, target_hours) values (u, now() - interval '17 hours', now(), 16);
   insert into public.ai_usage (user_id, day, requests) values (u, current_date, 1);
   if to_regclass('public.consents') is not null then
     execute 'insert into public.consents (user_id, type, action, document_version, app_version) values ($1, ''terms'', ''accepted'', ''test'', ''test'')' using u;

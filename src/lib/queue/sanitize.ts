@@ -8,6 +8,9 @@ const DROPPED_COLUMNS: Record<string, readonly string[]> = {
   // Vitamins & minerals removed 2026-11-24 (migration 20261124100000_drop_micros).
   meal_entry_items: ['micros'],
   saved_meal_items: ['micros'],
+  // `note` has no UI (always null) and will be dropped once no installed build sends it (2026-11-25: stop sending).
+  weigh_ins: ['note'],
+  body_measurements: ['note'],
 };
 
 export function stripDroppedColumns<R>(table: string, rows: readonly R[]): R[] {

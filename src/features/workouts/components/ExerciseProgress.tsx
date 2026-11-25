@@ -8,6 +8,7 @@ import { spacing } from '@/theme';
 import { bestSet, e1rmTimeline, estimate1RM } from '../logic/strength';
 import { formatClock, setLabel, setScore, type SetValues } from '../logic/tracking';
 import type { Tracking } from '../types';
+import { PercentagesCard } from './PercentagesCard';
 import { t } from '@/lib/i18n';
 
 export type HistoryRow = SetValues & { id: string; workout_id: string; performed_at: string; position: number; is_pr: boolean; weight_kg: number; reps: number; set_type: string };
@@ -41,6 +42,7 @@ export function ExerciseProgress({ tracking, history, units }: { tracking: Track
           <Stat label={t('Est. 1RM')} value={top ? `${w(estimate1RM(top.weight_kg, top.reps))} ${unit}` : '—'} />
           <Stat label={t('Heaviest')} value={heaviest ? `${w(heaviest)} ${unit}` : '—'} />
         </Row>
+        {top ? <PercentagesCard oneRmKg={estimate1RM(top.weight_kg, top.reps)} unit={unit} /> : null}
         <Records prs={prs} label={label} empty={t('No PRs yet. A PR is a working set that beats your best estimated 1RM.')} extra={(s) => `1RM ${w(estimate1RM(s.weight_kg, s.reps))}`} />
         <Card style={{ gap: spacing.sm }}>
           <Label>{t('Estimated 1RM per workout')}</Label>

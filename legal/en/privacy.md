@@ -1,7 +1,7 @@
 ---
 id: privacy
 lang: en
-version: 2026-11-21-draft
+version: 2026-11-25-draft
 title: Privacy Notice
 ---
 > DRAFT – NOT LEGAL ADVICE. This text has not been reviewed by a lawyer. Items in [brackets] are placeholders.
@@ -36,7 +36,8 @@ Health and fitness data (special category data)
 - Body weight, body measurements (waist, chest, hips, arms, thighs, neck) and body fat percentage.
 - Meals and foods you log, with calories and macronutrients, saved meals and foods, water intake.
 - Workouts: exercises, sets, weights, repetitions, personal records, templates and notes.
-- Runs and walks (GPS route, distance, pace) — only if the runs feature is turned on in the app and you start a run. It is currently turned off.
+- Fasting times (start, end and goal) if you use the fasting timer, and the days you took creatine if you log it.
+- Runs and walks (GPS route, distance, pace) recorded with an earlier version of the app. This feature has been removed; no new runs are recorded.
 
 We treat all of the data in this group as health data, because together it can reveal information about your health.
 
@@ -69,6 +70,8 @@ We use the following service providers. They process data on our instructions:
 - Expo (650 Industries, Inc.) — delivers app updates. When the app checks for updates, Expo receives technical data such as your IP address, app version and platform. Location: [CONFIRM].
 - Google (Google Play) — app distribution; Google's own privacy policy applies to your Play account.
 - [IF THE WEB DELETION PAGE IS HOSTED: HOSTING PROVIDER, e.g. GitHub Pages / Cloudflare Pages] — receives your IP address when you open the page.
+
+If you scan a food barcode, the app looks the product up in the public Open Food Facts database (openfoodfacts.org). Only the barcode number is sent, plus the technical data every internet request carries (such as your IP address); never your account or health data. Open Food Facts is not our processor; its own privacy policy applies. Product data from Open Food Facts is available under the Open Database License.
 
 If you use the copy-and-paste AI flow, you paste the prompt into an AI service you choose yourself (for example ChatGPT or Claude). That service is not our processor; its own terms and privacy policy apply.
 

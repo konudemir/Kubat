@@ -11,6 +11,7 @@ import { useQueue } from '@/lib/queue/store';
 import { flushQueue } from '@/lib/queue/sync';
 import { useSettings } from '@/lib/settings';
 import { cancelAllReminders } from '@/features/reminders/sync';
+import { cancelFastGoal } from '@/features/fasting/api';
 import { clearCrashLog } from '@/lib/crash';
 import { supabase } from '@/lib/supabase';
 
@@ -34,6 +35,7 @@ export async function clearLocal() {
   useSettings.getState().set({ theme, units, clipboardAccess });
   useLocalOwner.setState({ owner: null });
   await cancelAllReminders();
+  await cancelFastGoal();
   await clearCrashLog();
 }
 
