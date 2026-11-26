@@ -380,8 +380,11 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `components/Bits.tsx` (eased timing, no overshoot). Rulers: ticks swell near the center (RN Animated, native driver),
   edge fades, majors on round values (`logic/ruler.ts`), haptic only every 5 steps (throttled) + once when settled.
   Body step: `GlideToggle` (sex), `MeasureCard` (border/value light up while its ruler moves), live age · BMI pill.
-- **Calendar**: markers = workout (workouts/ember), diet (success within the Goals on-target range, warning outside), weigh-in/measurement
-  (neutral grey). Workouts land on the LOCAL day of `started_at`. Shared picker: `components/CalendarSheet` (+ `MonthGrid`, swipe
+- **Calendar** (goal rings, 2026-11-26): every day from sign-up (`user.created_at`) to today gets a `DayRing`
+  (`components/DayRing.tsx`, `MonthGrid ring` prop): top half = workout, bottom-left = calories ≤ goal, bottom-right = protein
+  ≥ 80 % of goal (`features/calendar/logic/ring.ts`, tested). Hit = solid thick arc; close = thin arc at 0.15–0.45 opacity
+  (calories up to +25 % over, protein from 40 % of goal); partial days = empty diet arcs; small grey dot = weigh-in/measurement.
+  Legend `RingLegend`; month tile "Diet goals" = days both hit. Old `buildMarkers`/`markerDots` remain (tests) but the UI uses rings Workouts land on the LOCAL day of `started_at`. Shared picker: `components/CalendarSheet` (+ `MonthGrid`, swipe
   to change month); `DayPickerSheet` adds markers and is used by Diet's DateNav and Workout history. Entry points: Today header
   date + calendar button, week-strip long-press (→ day), History calendar button.
   Logging a past workout: `logPastWorkout(startedAt, minutes, template?)` opens the normal editor with a backdated `startedAt`

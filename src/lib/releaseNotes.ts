@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-26.1',
+    title: 'A calendar you can read at a glance',
+    notes: [
+      'Every day since you joined now has a ring in the calendar',
+      'Top half fills when you worked out, bottom left when calories stayed under your goal, bottom right when protein reached 80 % of your goal',
+      'A solid, thick arc means the goal was hit; a thin, faded arc means you were close',
+      'The month summary now shows days where you hit both calories and protein',
+      'The date picker on Diet and Workout history uses the same rings',
+    ],
+  },
+  {
     label: '2026-11-25.5',
     title: 'Shorter, calmer AI chats',
     notes: [

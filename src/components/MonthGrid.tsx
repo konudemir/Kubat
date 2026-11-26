@@ -5,6 +5,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { haptic } from '@/lib/haptics';
 import { monthGrid, today, weekdayInitials } from '@/lib/dates';
 import { radius, spacing, touch, useTheme, type ColorTokens } from '@/theme';
+import { DayRing, type RingSpec } from './DayRing';
 import { Text } from './Text';
 
 
@@ -18,13 +19,15 @@ type Props = {
   onShift?: (n: 1 | -1) => void;
   /** Colored dots under a day (max 3 shown). */
   dots?: (day: string) => (keyof ColorTokens)[];
+  /** Goal ring around a day (calendar). With rings, selection/today become an inner disc. */
+  ring?: (day: string) => RingSpec | null;
   /** Disable days after this one (e.g. future). */
   maxDay?: string;
   cellHeight?: number;
 };
 
 /** Month grid (Monday first) with selection, today ring, marker dots and swipe-to-change-month. */
-export function MonthGrid({ year, month, selected, onSelect, onLongPress, onShift, dots, maxDay, cellHeight = 48 }: Props) {
+export function MonthGrid({ year, month, selected, onSelect, onLongPress, onShift, dots, ring, maxDay, cellHeight = 48 }: Props) {
   const { c } = useTheme();
   const weeks = monthGrid(year, month);
   const tv = today();
@@ -55,6 +58,9 @@ export function MonthGrid({ year, month, selected, onSelect, onLongPress, onShif
               const isToday = day === tv;
               const disabled = !day || (maxDay ? day > maxDay : false);
               const ds = day && dots ? dots(day).slice(0, 3) : [];
+              const rs = day && ring ? ring(day) : null;
+              const size = touch.min - spacing.xs;
+              const inner = ring ? size - spacing.md : size;
               return (
                 <Pressable
                   key={j}
@@ -67,20 +73,27 @@ export function MonthGrid({ year, month, selected, onSelect, onLongPress, onShif
                   onLongPress={day && onLongPress ? () => onLongPress(day) : undefined}
                   style={{ flex: 1, height: cellHeight, alignItems: 'center', justifyContent: 'center', opacity: day && disabled ? 0.35 : 1 }}>
                   {day ? (
-                    <View
-                      style={{
-                        width: touch.min - spacing.xs,
-                        height: touch.min - spacing.xs,
-                        borderRadius: radius.pill,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: sel ? c.text : isToday ? c.surfaceRaised : c.transparent,
-                      }}>
-                      <Text weight={sel || isToday ? 'bold' : 'medium'} color={sel ? 'bg' : 'text'}>
-                        {Number(day.slice(8))}
-                      </Text>
+                    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+                      {rs ? (
+                        <View style={{ position: 'absolute' }}>
+                          <DayRing spec={rs} size={size} />
+                        </View>
+                      ) : null}
+                      <View
+                        style={{
+                          width: inner,
+                          height: inner,
+                          borderRadius: radius.pill,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          backgroundColor: sel ? c.text : isToday ? c.surfaceRaised : c.transparent,
+                        }}>
+                        <Text size={ring ? 'sm' : 'md'} weight={sel || isToday ? 'bold' : 'medium'} color={sel ? 'bg' : 'text'}>
+                          {Number(day.slice(8))}
+                        </Text>
+                      </View>
                       {ds.length ? (
-                        <View style={{ position: 'absolute', bottom: spacing.xs, flexDirection: 'row', gap: spacing.xs / 2 }}>
+                        <View style={{ position: 'absolute', bottom: ring ? spacing.xs + spacing.xs / 2 : spacing.xs, flexDirection: 'row', gap: spacing.xs / 2 }}>
                           {ds.map((k, n) => (
                             <View key={n} style={{ width: spacing.xs + 1, height: spacing.xs + 1, borderRadius: radius.pill, backgroundColor: sel ? c.bg : c[k] }} />
                           ))}

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { fromDay, monthNameLong, today } from '@/lib/dates';
 import { spacing, type ColorTokens } from '@/theme';
 import { Button, IconButton } from './Button';
+import type { RingSpec } from './DayRing';
 import { MonthGrid } from './MonthGrid';
 import { Sheet } from './Sheet';
 import { Text } from './Text';
@@ -20,6 +21,7 @@ export function CalendarSheet({
   onClose,
   marked,
   dots,
+  ring,
   title,
   maxDay,
 }: {
@@ -29,6 +31,7 @@ export function CalendarSheet({
   onClose: () => void;
   marked?: Set<string>;
   dots?: (day: string) => (keyof ColorTokens)[];
+  ring?: (day: string) => RingSpec | null;
   title?: string;
   maxDay?: string;
 }) {
@@ -60,6 +63,7 @@ export function CalendarSheet({
         selected={value}
         maxDay={maxDay}
         onShift={shift}
+        ring={ring}
         dots={dots ?? (marked ? (d) => (marked.has(d) ? ['accent'] : []) : undefined)}
         onSelect={(d) => {
           onSelect(d);

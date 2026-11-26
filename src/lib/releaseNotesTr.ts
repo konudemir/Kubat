@@ -5,6 +5,16 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-26.1': {
+    title: "Bir bakışta okunan takvim",
+    notes: [
+      "Katıldığın günden beri her günün takvimde bir halkası var",
+      "Antrenman yaptıysan üst yarı, kalori hedefinin altında kaldıysan sol alt, protein hedefinin %80'ine ulaştıysan sağ alt dolar",
+      "Dolu ve kalın yay hedefin tuttuğunu, ince ve soluk yay yaklaştığını gösterir",
+      "Ay özeti artık hem kalori hem protein hedefini tuttuğun günleri gösterir",
+      "Beslenme ve Antrenman geçmişindeki tarih seçici de aynı halkaları kullanır",
+    ],
+  },
   '2026-11-25.5': {
     title: "Daha kısa ve sakin yapay zekâ sohbetleri",
     notes: [

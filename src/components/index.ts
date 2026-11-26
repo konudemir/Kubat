@@ -19,6 +19,7 @@ export * from './Avatar';
 export * from './BullMark';
 export * from './MetricTile';
 export * from './MonthGrid';
+export * from './DayRing';
 export * from './Odometer';
 export * from './SwipeToDelete';
 export * from './Shimmer';

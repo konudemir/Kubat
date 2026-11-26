@@ -8,7 +8,7 @@
   ["goto", "/progress"], ["expect", "Weight trend"], ["shot", "progress"],
   ["click", "Strength"], ["expect", "Sets per muscle per week"], ["shot", "progress-strength"],
   ["goto", "/recap"], ["expect", "Training"], ["shot", "recap"],
-  ["goto", "/calendar"], ["shot", "calendar"],
+  ["goto", "/calendar"], ["expect", "Calories under goal"], ["shot", "calendar"],
   ["goto", "/checkin"], ["shot", "checkin"],
   ["goto", "/profile"], ["expect", "Import data"], ["shot", "profile"]
 ]
