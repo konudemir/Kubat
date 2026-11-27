@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { CalendarSheet, Divider, ListItem, Sheet } from '@/components';
+import { Divider, ListItem, Sheet } from '@/components';
 import { confirm } from '@/lib/confirm';
 import type { MealEntryItemRow, MealEntryRow } from '@/lib/db-types';
 import { addDays, formatDayLabel, today } from '@/lib/dates';
 import { toast } from '@/lib/toast';
 import { copyMeal, deleteMeal, saveSavedMeal, setEntryFavorite, toMealItem } from '../api/mutations';
 import { t } from '@/lib/i18n';
+import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
 
 /** Actions for a logged meal: edit, favorite, copy, save as meal, delete. */
 export function EntryActionsSheet({ entry: current, items, onClose }: { entry: MealEntryRow | null; items: MealEntryItemRow[]; onClose: () => void }) {
@@ -61,7 +62,7 @@ export function EntryActionsSheet({ entry: current, items, onClose }: { entry: M
           }}
         />
       </Sheet>
-      <CalendarSheet visible={!!current && pickDate} value={entry.date} onSelect={copyTo} onClose={() => (setPickDate(false), onClose())} title={t('Copy to date')} />
+      <DayPickerSheet visible={!!current && pickDate} value={entry.date} onSelect={copyTo} onClose={() => (setPickDate(false), onClose())} title={t('Copy to date')} />
     </>
   );
 }

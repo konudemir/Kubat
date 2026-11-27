@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, CalendarSheet, Card, Input, Label, ListItem, Segmented, Sheet, Text } from '@/components';
+import { Button, Card, Input, Label, ListItem, Segmented, Sheet, Text } from '@/components';
 import { formatDayLabel, today } from '@/lib/dates';
 import { useSettings, type CreatineFrequency, type CreatineSetup } from '@/lib/settings';
 import { parseDecimal, trimNumber } from '@/lib/units';
 import { spacing } from '@/theme';
 import { t } from '@/lib/i18n';
+import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
 
 export const DEFAULT_CREATINE_DOSE_G = 5;
 const FREQ: { value: CreatineFrequency; label: string }[] = [
@@ -71,7 +72,7 @@ export function CreatineSetupSheet({ visible, onClose, onSaved }: { visible: boo
           <Button title={t('Save')} icon="check" large onPress={save} />
         </View>
       </Sheet>
-      <CalendarSheet visible={pick} value={since} maxDay={today()} title={before === 'yes' ? t('Taking it since') : t('Starting on')} onSelect={setSince} onClose={() => setPick(false)} />
+      <DayPickerSheet visible={pick} value={since} maxDay={today()} title={before === 'yes' ? t('Taking it since') : t('Starting on')} onSelect={setSince} onClose={() => setPick(false)} />
     </>
   );
 }

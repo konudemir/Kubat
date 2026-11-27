@@ -1,3 +1,4 @@
+import { RING_ARCS } from '@/components/ringArcs';
 import { arcOpacity, buildRings, caloriesArc, proteinArc, ringSummary, showsRing } from '../ring';
 
 const local = (y: number, mo: number, d: number, h = 12) => new Date(y, mo - 1, d, h).toISOString();
@@ -78,5 +79,14 @@ describe('showsRing', () => {
     expect(showsRing('2026-11-27', '2026-11-26', '2026-11-05', false)).toBe(false);
     expect(showsRing('2026-10-01', '2026-11-26', '2026-11-05', true)).toBe(true);
     expect(showsRing('2026-11-10', '2026-11-26', null, false)).toBe(false);
+  });
+});
+
+describe('DayRing geometry', () => {
+  it('splits the ring in three equal thirds (workout / calories / protein)', () => {
+    const spans = Object.values(RING_ARCS).map(([a, b]) => b - a);
+    expect(new Set(spans).size).toBe(1);
+    const gaps = RING_ARCS.right[0] - RING_ARCS.top[1];
+    expect(spans[0] + gaps).toBe(120);
   });
 });

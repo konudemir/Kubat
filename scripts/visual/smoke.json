@@ -10,5 +10,7 @@
   ["goto", "/recap"], ["expect", "Training"], ["shot", "recap"],
   ["goto", "/calendar"], ["expect", "Calories under goal"], ["shot", "calendar"],
   ["goto", "/checkin"], ["shot", "checkin"],
+  ["goto", "/workout/calendar"], ["expect", "Calories under goal"], ["shot", "workout-calendar"],
+  ["goto", "/diet/weight"], ["click", "Today"], ["expect", "Pick a date"], ["shot", "date-picker"],
   ["goto", "/profile"], ["expect", "Import data"], ["shot", "profile"]
 ]

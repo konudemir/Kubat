@@ -1,20 +1,14 @@
 import Svg, { Path } from 'react-native-svg';
 
 import { useTheme, type ColorTokens } from '@/theme';
+import { RING_ARCS } from './ringArcs';
 
 /** One arc of a day ring: `hit` = solid + thick; otherwise thin with `opacity` (0 = empty track). */
 export type RingArc = { color: keyof ColorTokens; opacity: number; hit: boolean } | null;
-/** Three arcs: top half, bottom-left quarter, bottom-right quarter. */
+/** Three equal arcs (a third each): top = workout, bottom-left = calories, bottom-right = protein. */
 export type RingSpec = { top: RingArc; left: RingArc; right: RingArc };
 
-/** Half the gap between arcs, in degrees. */
-const GAP = 7;
-/** Arcs in degrees, 0 = 12 o'clock, clockwise. */
-const ARCS = {
-  top: [-90 + GAP, 90 - GAP],
-  right: [90 + GAP, 180 - GAP],
-  left: [180 + GAP, 270 - GAP],
-} as const;
+
 
 function arcPath(cx: number, r: number, from: number, to: number): string {
   const pt = (deg: number) => {
@@ -40,7 +34,7 @@ export function DayRing({ spec, size, stroke }: { spec: RingSpec; size: number; 
     <Svg width={size} height={size} pointerEvents="none">
       {keys.map((k) => {
         const a = spec[k];
-        const [from, to] = ARCS[k];
+        const [from, to] = RING_ARCS[k];
         const d = arcPath(cx, r, from, to);
         return [
           <Path key={`${k}t`} d={d} stroke={c.border} strokeWidth={thin} fill="none" />,

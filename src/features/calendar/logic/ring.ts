@@ -1,10 +1,10 @@
 /**
  * Calendar "goal ring" per day (pure, tested). Days are LOCAL 'YYYY-MM-DD'.
  *
- * Every day from sign-up to today gets a ring split in three arcs:
- *   top half          = workout done
- *   bottom-left       = calories at or under the goal
- *   bottom-right      = protein at or over 80 % of the goal
+ * Every day from sign-up to today gets a ring split in three equal arcs (a third each):
+ *   top          = workout done
+ *   bottom-left  = calories at or under the goal
+ *   bottom-right = protein at or over 80 % of the goal
  * An arc is either HIT (solid, thick) or CLOSE (thin and faded; the closer,
  * the stronger the tint). A miss that isn't close stays an empty track.
  */

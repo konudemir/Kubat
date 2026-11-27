@@ -1,9 +1,11 @@
 import { router, Stack } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Button, Card, EmptyState, Icon, IconButton, MonthGrid, Screen, Text } from '@/components';
 import { localDayOf, monthBounds, shiftMonth, workoutsOnDay } from '@/features/calendar/logic/calendar';
+import { RingLegend } from '@/features/calendar/components/RingLegend';
+import { useCalendarData } from '@/features/calendar/useCalendarData';
 import { useWorkouts } from '@/features/workouts/api/queries';
 import { formatDayLabel, formatDurationShort, formatTime, monthNameLong, today } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
@@ -21,8 +23,8 @@ export default function WorkoutCalendar() {
   const shift = (n: number) => setYm(shiftMonth(ym.y, ym.m, n));
   const [start, end] = monthBounds(ym.y, ym.m);
   const isCurrent = ym.y === now.getFullYear() && ym.m === now.getMonth();
-
-  const days = useMemo(() => new Set((q.data ?? []).map((w) => localDayOf(w.started_at))), [q.data]);
+  // Same goal rings as every other calendar (workout / calories / protein thirds + body dot).
+  const { ring, bodyDot } = useCalendarData(start, end);
   const inMonth = (q.data ?? []).filter((w) => {
     const d = localDayOf(w.started_at);
     return d >= start && d <= end;
@@ -62,7 +64,8 @@ export default function WorkoutCalendar() {
             </View>
             <IconButton icon="chevron-right" onPress={() => shift(1)} label={t('Next month')} />
           </View>
-          <MonthGrid year={ym.y} month={ym.m} selected={selected} onShift={shift} cellHeight={52} dots={(d) => (days.has(d) ? ['workouts'] : [])} onSelect={setSelected} />
+          <RingLegend />
+          <MonthGrid year={ym.y} month={ym.m} selected={selected} onShift={shift} cellHeight={52} ring={ring} dots={bodyDot} onSelect={setSelected} />
           <Text size="xs" color="textMuted" align="center">
             {t('Tap a day to see its workouts · swipe to change month')}
           </Text>

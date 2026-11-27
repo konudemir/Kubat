@@ -9,6 +9,15 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-27.2',
+    title: 'Fair rings on every calendar',
+    notes: [
+      'The day ring is now three equal parts: workout, calories and protein each get a third',
+      'Every date picker in the app shows the rings, so you see how each day went while picking it',
+      'The workout calendar uses the same rings instead of plain dots',
+    ],
+  },
+  {
     label: '2026-11-27.1',
     title: 'Kubat in your browser',
     notes: [

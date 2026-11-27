@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, CalendarSheet, Card, Input, Label, ListItem, Num, Odometer, Screen, SectionHeader, SkeletonList, Text } from '@/components';
+import { Button, Card, Input, Label, ListItem, Num, Odometer, Screen, SectionHeader, SkeletonList, Text } from '@/components';
 import { logMeal, saveSavedMeal, toMealItem, updateMeal } from '@/features/diet/api/mutations';
 import { useEntries, useEntryItems } from '@/features/diet/api/queries';
 import { MealItemsEditor } from '@/features/diet/components/MealItemsEditor';
@@ -20,6 +20,7 @@ import { toast } from '@/lib/toast';
 import { spacing, useTheme } from '@/theme';
 import { groupNumber } from '@/lib/units';
 import { t } from '@/lib/i18n';
+import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
 
 /**
  * Review / edit a meal before saving. Two modes:
@@ -140,7 +141,7 @@ export default function ReviewMeal() {
           />
         ) : null}
       </Screen>
-      <CalendarSheet visible={pickDate} value={draft.date} onSelect={(d) => draft.set({ date: d })} onClose={() => setPickDate(false)} />
+      <DayPickerSheet visible={pickDate} value={draft.date} onSelect={(d) => draft.set({ date: d })} onClose={() => setPickDate(false)} />
     </>
   );
 }

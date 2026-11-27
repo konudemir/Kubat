@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { CalendarSheet, Card, ListItem, NumberCell, Rows, Text } from '@/components';
+import { Card, ListItem, NumberCell, Rows, Text } from '@/components';
 import { formatDayLabel, toDay, today } from '@/lib/dates';
 import { spacing } from '@/theme';
 import { useActiveWorkout } from '../state/active';
 import { t } from '@/lib/i18n';
+import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
 
 /** Date, start time and duration of a past or edited workout (they decide which day its sets land on). */
 export function PastWorkoutTiming() {
@@ -49,7 +50,7 @@ export function PastWorkoutTiming() {
           />
         </View>
       </Rows>
-      <CalendarSheet
+      <DayPickerSheet
         visible={pick}
         value={toDay(start)}
         maxDay={today()}

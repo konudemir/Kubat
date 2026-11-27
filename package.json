@@ -95,6 +95,20 @@
           "zustand"
         ]
       }
+    },
+    "install": {
+      "exclude": [
+        "expo",
+        "expo-crypto",
+        "expo-dev-client",
+        "expo-image",
+        "expo-notifications",
+        "expo-router",
+        "expo-sharing",
+        "expo-splash-screen",
+        "expo-updates",
+        "jest-expo"
+      ]
     }
   }
 }

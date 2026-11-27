@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, CalendarSheet, Card, EmptyState, IconButton, Input, Label, Legend, LineChart, ListItem, Odometer, Row, Screen, Segmented, SkeletonList, Text, TrendArrow } from '@/components';
+import { Button, Card, EmptyState, IconButton, Input, Label, Legend, LineChart, ListItem, Odometer, Row, Screen, Segmented, SkeletonList, Text, TrendArrow } from '@/components';
 import { haptic } from '@/lib/haptics';
 import { useCreatineMarker } from '@/features/creatine/useCreatineMarker';
 import { WeighInTip } from '@/features/body/components/WeighInTip';
@@ -19,6 +19,7 @@ import { toast } from '@/lib/toast';
 import { parseDecimal, trimNumber, weightFromDisplay, weightToDisplay } from '@/lib/units';
 import { icon, spacing } from '@/theme';
 import { t } from '@/lib/i18n';
+import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
 
 type RangeKey = '30' | '90' | '365' | 'all';
 
@@ -160,7 +161,7 @@ export default function WeightScreen() {
           </Card>
         )}
       </Screen>
-      <CalendarSheet visible={pick} value={date} onSelect={setDate} onClose={() => setPick(false)} marked={new Set(daily.map((d) => d.date))} />
+      <DayPickerSheet visible={pick} value={date} onSelect={setDate} onClose={() => setPick(false)} />
       <WeighReminderOffer visible={offer} onClose={() => setOffer(false)} />
     </>
   );

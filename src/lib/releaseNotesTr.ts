@@ -5,6 +5,14 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-27.2': {
+    title: "Her takvimde eşit halkalar",
+    notes: [
+      "Gün halkası artık üç eşit parça: antrenman, kalori ve protein üçte birer pay alır",
+      "Uygulamadaki her tarih seçici halkaları gösterir, böylece seçerken o günün nasıl geçtiğini görürsün",
+      "Antrenman takvimi de düz noktalar yerine aynı halkaları kullanır",
+    ],
+  },
   '2026-11-27.1': {
     title: "Kubat artık tarayıcında",
     notes: [

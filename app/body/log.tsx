@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, CalendarSheet, Card, Input, Label, Screen, Text } from '@/components';
+import { Button, Card, Input, Label, Screen, Text } from '@/components';
 import { saveMeasurements, useMeasurements } from '@/features/body/api';
 import { hasAnyValue } from '@/features/body/logic/measurements';
 import { MEASURES, type MeasureKey } from '@/features/body/types';
@@ -13,6 +13,7 @@ import { toast } from '@/lib/toast';
 import { lengthFromDisplay, lengthToDisplay, lengthUnitFor, parseDecimal, trimNumber } from '@/lib/units';
 import { spacing } from '@/theme';
 import { localeTag, t } from '@/lib/i18n';
+import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
 
 /** Log body measurements for a date (all optional). Pre-fills that date's existing values. */
 export default function LogMeasurements() {
@@ -88,7 +89,7 @@ export default function LogMeasurements() {
           </View>
         </Card>
       </Screen>
-      <CalendarSheet
+      <DayPickerSheet
         visible={pick}
         value={date}
         onSelect={(d) => {
@@ -96,7 +97,6 @@ export default function LogMeasurements() {
           setText({});
         }}
         onClose={() => setPick(false)}
-        marked={new Set((q.data ?? []).map((r) => r.date))}
       />
     </>
   );
