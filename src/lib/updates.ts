@@ -7,11 +7,12 @@
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import { useEffect } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { create } from 'zustand';
 
 import { env } from './env';
 import { BUILD_LABEL } from './version';
+import { checkWebUpdate, reloadWebApp } from './webUpdate';
 import { t } from '@/lib/i18n';
 
 type UpdateState = {
@@ -21,15 +22,19 @@ type UpdateState = {
 };
 
 export const useUpdateState = create<UpdateState>()(() => ({
-  status: Updates.isEnabled ? 'idle' : 'disabled',
+  status: Updates.isEnabled || WEB ? 'idle' : 'disabled',
   lastCheckedAt: null,
   error: null,
 }));
+
+/** The web app updates by reloading the page (webUpdate.ts), not through expo-updates. */
+const WEB = Platform.OS === 'web';
 
 let inFlight: Promise<void> | null = null;
 
 /** Check for an update and download it if available. Safe to call often. */
 export function checkAndFetchUpdate(): Promise<void> {
+  if (WEB && !__DEV__) return checkWeb();
   if (!Updates.isEnabled || __DEV__) {
     useUpdateState.setState({ status: 'disabled' });
     return Promise.resolve();
@@ -57,7 +62,25 @@ export function checkAndFetchUpdate(): Promise<void> {
   return inFlight;
 }
 
+function checkWeb(): Promise<void> {
+  if (useUpdateState.getState().status === 'ready') return Promise.resolve();
+  if (inFlight) return inFlight;
+  inFlight = (async () => {
+    try {
+      useUpdateState.setState({ status: 'checking', error: null });
+      useUpdateState.setState({ status: await checkWebUpdate() });
+    } catch (e) {
+      useUpdateState.setState({ status: 'error', error: e instanceof Error ? e.message : String(e) });
+    } finally {
+      useUpdateState.setState({ lastCheckedAt: Date.now() });
+      inFlight = null;
+    }
+  })();
+  return inFlight;
+}
+
 export async function applyUpdate() {
+  if (WEB) return reloadWebApp();
   try {
     await Updates.reloadAsync();
   } catch {
@@ -93,10 +116,10 @@ export function getUpdateInfo(): UpdateInfo {
   return {
     buildLabel: BUILD_LABEL,
     appVersion: Constants.expoConfig?.version ?? '?',
-    updateId: Updates.updateId ? Updates.updateId.slice(0, 8) : 'embedded',
-    updateMessage: env.updateMessage || (Updates.isEmbeddedLaunch ? t('(built into APK)') : '—'),
+    updateId: WEB ? 'web' : Updates.updateId ? Updates.updateId.slice(0, 8) : 'embedded',
+    updateMessage: env.updateMessage || (Updates.isEmbeddedLaunch && !WEB ? t('(built into APK)') : '—'),
     createdAt: created ? created.toLocaleString() : '—',
-    channel: Updates.channel ?? '—',
+    channel: WEB ? 'web' : (Updates.channel ?? '—'),
     runtimeVersion: Updates.runtimeVersion ? Updates.runtimeVersion.slice(0, 12) : '—',
     isEmbedded: Updates.isEmbeddedLaunch,
     commit: env.commitSha || '—',

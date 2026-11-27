@@ -112,6 +112,7 @@ export const TOOLS: Record<string, string> = {
   "Allow camera": "Kameraya izin ver",
   "Scan barcode": "Barkod okut",
   "Point the camera at the barcode on the package, or type the number.": "Kamerayı paketin üzerindeki barkoda tut ya da numarayı yaz.",
+  "Type the number under the barcode on the package.": "Paketteki barkodun altındaki numarayı yaz.",
   "Barcode number": "Barkod numarası",
   "Look up": "Ara",
   "Looking up {code}…": "{code} aranıyor…",

@@ -5,6 +5,15 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-27.1': {
+    title: "Kubat artık tarayıcında",
+    notes: [
+      "Kubat artık web uygulaması olarak da çalışıyor: aynı hesapla giriş yap, her şey orada",
+      "Dizüstü ya da masaüstü bilgisayarda alttaki çubuğun yerini kenar menüsü alır, sayfalar ortada tek sütunda durur",
+      "Hatırlatıcılar, barkod kamerası ve panodan okuma telefon uygulamasında kalır; web'de barkod numarasını yazar, yapay zekâ cevabını yapıştırırsın",
+      "Açık web sekmeleri yeni sürüm hazır olunca haber verir: yenilemek için tıkla",
+    ],
+  },
   '2026-11-26.1': {
     title: "Bir bakışta okunan takvim",
     notes: [

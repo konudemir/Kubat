@@ -30,6 +30,7 @@ export const COMMON: Record<string, string> = {
   "Dismiss": "Kapat",
   "Couldn’t load": "Yüklenemedi",
   "Update ready · tap to restart": "Güncelleme hazır · yeniden başlatmak için dokun",
+  "Update ready · click to reload": "Güncelleme hazır · yenilemek için tıkla",
   "Cancel": "İptal",
   "Open profile": "Profili aç",
   "Close": "Kapat",
@@ -138,4 +139,5 @@ export const COMMON: Record<string, string> = {
   "servings": "porsiyon",
   "{n} of {total} days": "{total} günün {n} tanesi",
   "{n} of {total}": "{n} / {total}",
+  "Main navigation": "Ana gezinme",
 };

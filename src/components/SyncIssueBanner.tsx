@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { flushQueue } from '@/lib/queue/sync';
 import { useQueue } from '@/lib/queue/store';
 import { haptic } from '@/lib/haptics';
-import { icon, motion, radius, spacing, tabBar, useTheme } from '@/theme';
+import { icon, layout, motion, radius, spacing, tabBar, useTheme, useWide } from '@/theme';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -41,6 +41,7 @@ const WHAT: Record<string, string> = {
 export function SyncIssueBanner() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const wide = useWide();
   const failed = useQueue((s) => s.failed);
   const seen = useQueue((s) => s.failedSeen);
   const fresh = failed.length - seen;
@@ -54,7 +55,9 @@ export function SyncIssueBanner() {
         position: 'absolute',
         left: spacing.lg,
         right: spacing.lg,
-        bottom: insets.bottom + tabBar.inset + tabBar.height + spacing.md,
+        bottom: wide ? insets.bottom + spacing.xl : insets.bottom + tabBar.inset + tabBar.height + spacing.md,
+        // Desktop web: a centered card instead of edge to edge.
+        ...(wide ? { left: '50%', right: undefined, width: layout.sheetMaxWidth, marginLeft: -layout.sheetMaxWidth / 2 } : null),
         backgroundColor: c.dangerSoft,
         borderRadius: radius.md,
         padding: spacing.md,

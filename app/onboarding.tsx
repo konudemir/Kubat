@@ -25,13 +25,14 @@ import { today } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/lib/settings';
 import { BUILD_LABEL } from '@/lib/version';
-import { radius, spacing, useTheme } from '@/theme';
+import { centeredColumn, layout, radius, spacing, useTheme, useWide } from '@/theme';
 import { t } from '@/lib/i18n';
 
 /** One question per screen setup flow (~60 s). Answers persist per step. */
 export default function Onboarding() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const wide = useWide();
   const d = useOnboarding();
   const units = useSettings((s) => s.units);
   const weigh = useWeighIns();
@@ -178,11 +179,13 @@ export default function Onboarding() {
   else if (step === 'plan') content = <PlanStep name={d.name.trim().split(' ')[0]} plan={plan} explanation={explainPlan(plan, d.goal ?? 'maintain', fmtW)} waterUnit={units.water} />;
 
   const skippable = step === 'name' || step === 'target';
+  // Desktop web: one narrow centered column (top bar, step, buttons).
+  const column = centeredColumn(wide, layout.formMaxWidth);
   return (
     <GestureDetector gesture={swipe}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.bg }}>
         <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
-        <View style={{ paddingTop: insets.top + spacing.sm, paddingHorizontal: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: insets.top + 56 }}>
+        <View style={[{ paddingTop: insets.top + spacing.sm, paddingHorizontal: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: insets.top + 56 }, column]}>
           <View style={{ width: 44 }}>{idx > 0 ? <IconButton icon="chevron-left" onPress={back} label={t('Back')} /> : null}</View>
           <View style={{ flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
             <Animated.View style={[{ height: 6, borderRadius: radius.pill, backgroundColor: c.accent }, bar]} />
@@ -202,11 +205,11 @@ export default function Onboarding() {
           entering={(dir > 0 ? FadeInRight : FadeInLeft).duration(340).delay(60).easing(EASE)}
           exiting={(dir > 0 ? FadeOutLeft : FadeOutRight).duration(180)}
           style={{ flex: 1 }}>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, padding: spacing.xl, paddingTop: spacing.lg }} showsVerticalScrollIndicator={false}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[{ flexGrow: 1, padding: spacing.xl, paddingTop: spacing.lg }, column]} showsVerticalScrollIndicator={false}>
             {content}
           </ScrollView>
         </Animated.View>
-        <View style={{ paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: insets.bottom + spacing.lg, gap: spacing.sm }}>
+        <View style={[{ paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: insets.bottom + spacing.lg, gap: spacing.sm }, column]}>
           {step === 'plan' ? (
             <>
               <Button title={t('Let’s go')} large onPress={finish} />

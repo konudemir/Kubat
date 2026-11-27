@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useActiveWorkout } from '@/features/workouts/state/active';
 import { useToasts } from '@/lib/toast';
-import { control, icon as iconSize, motion, radius, spacing, tabBar, useTheme } from '@/theme';
+import { control, icon as iconSize, motion, radius, spacing, tabBar, useTheme, useWide } from '@/theme';
 import { Text } from './Text';
 
 /** Renders toasts (mount once in the root layout): pill cards above the floating tab bar. */
@@ -14,11 +14,13 @@ export function ToastHost() {
   const insets = useSafeAreaInsets();
   const { toasts, dismiss } = useToasts();
   const workout = useActiveWorkout((st) => !!st.workout);
+  // Wide (desktop web): no bottom bar, the sidebar holds the workout bar.
+  const wide = useWide();
   if (!toasts.length) return null;
   return (
     <View
       pointerEvents="box-none"
-      style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + tabBar.inset + tabBar.height + spacing.md + (workout ? tabBar.workoutBar + spacing.sm : 0), alignItems: 'center', gap: spacing.sm }}>
+      style={{ position: 'absolute', left: 0, right: 0, bottom: wide ? insets.bottom + spacing.xl : insets.bottom + tabBar.inset + tabBar.height + spacing.md + (workout ? tabBar.workoutBar + spacing.sm : 0), alignItems: 'center', gap: spacing.sm }}>
       {toasts.map((tv) => {
         const tint = tv.kind === 'error' ? c.danger : tv.kind === 'success' ? c.success : c.bg;
         const icon = tv.kind === 'error' ? 'alert' : tv.kind === 'success' ? 'check-circle' : 'info';

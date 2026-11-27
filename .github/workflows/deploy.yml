@@ -1,8 +1,9 @@
 # Kubat deploy pipeline — runs on every push to main and claude/** (phone sessions).
 #
-#   checks ─┬─► database (supabase db push) ──► app (fingerprint → maybe APK build → OTA update)
-#   db-tests ┘   (migrations + RLS/deletion/consent SQL tests on a throwaway Postgres)
-#   visual       (parallel, not a gate: web build + headless Chromium opens every main screen, screenshots as artifact)
+#   checks ─┬─► database (supabase db push) ─┬─► app (fingerprint → maybe APK build → OTA update)
+#   db-tests ┘   (migrations + RLS/…)        └─► web (main only: Expo web build + web/ pages → Cloudflare Pages)
+#   visual       (parallel, not a gate: web build + headless Chromium opens every main screen at phone AND desktop
+#                 width, screenshots as artifact)
 #
 # A failing check stops everything, so a broken update never reaches the phone.
 # See CLAUDE.md "Deploy" for the full explanation.
@@ -96,12 +97,17 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Web build
         run: npx expo export --platform web --output-dir /tmp/kubat-web
-      - name: Open every main screen (fails on a crash or a missing screen)
+      - name: Open every main screen at phone width (fails on a crash or a missing screen)
         run: |
           node scripts/visual/serve.js /tmp/kubat-web 8081 &
           sleep 2
           mkdir -p /tmp/shots
           STRICT=1 SCHEME=light node scripts/visual/flow.js /tmp/shots "$(cat scripts/visual/smoke.json)"
+      - name: Desktop width (sidebar layout, every main screen again)
+        run: |
+          mkdir -p /tmp/shots/desktop
+          STRICT=1 SCHEME=light VW=1280 VH=800 node scripts/visual/flow.js /tmp/shots/desktop "$(cat scripts/visual/smoke.json)"
+          STRICT=1 SCHEME=dark VW=1280 VH=800 node scripts/visual/flow.js /tmp/shots/desktop "$(cat scripts/visual/smoke-desktop.json)"
       - name: Screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -288,5 +294,77 @@ jobs:
               echo "Native code/config changed, so the installed APK can't load this update."
               echo "Wait for the build to finish (~10–20 min), open the link on your phone and install it."
               echo "Build start: ${BUILD_OUTCOME}. OTA update for the new runtime: ${UPDATE_OUTCOME} ${UPDATE_URL}"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  web:
+    name: Web app (Cloudflare Pages)
+    # Production web app = main only, after the checks and the database migrations (the web build
+    # talks to the same Supabase project, so it must never run ahead of the schema).
+    needs: [checks, database]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Cloudflare Pages project name → https://<name>.pages.dev (override with the repo variable CF_PAGES_PROJECT).
+      CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT || 'kubat' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Commit info
+        id: commit
+        run: |
+          MSG="$(git log -1 --pretty=%s | cut -c1-200)"
+          {
+            echo "message<<__EOF__"
+            echo "$MSG"
+            echo "__EOF__"
+            echo "sha=$(git rev-parse --short HEAD)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build the site (Expo web export + web/ legal and delete-account pages)
+        env:
+          EXPO_PUBLIC_UPDATE_MESSAGE: ${{ steps.commit.outputs.message }}
+          EXPO_PUBLIC_COMMIT_SHA: ${{ steps.commit.outputs.sha }}
+          KUBAT_CONTACT_EMAIL: ${{ vars.KUBAT_CONTACT_EMAIL }}
+        run: |
+          npx expo export --platform web --output-dir dist
+          node scripts/build-web-site.js dist
+
+      - name: Deploy to Cloudflare Pages
+        id: deploy
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        env:
+          COMMIT_MESSAGE: ${{ steps.commit.outputs.message }}
+        run: |
+          # First run creates the project (fails harmlessly once it exists). Wrangler pinned: bump deliberately.
+          npx --yes wrangler@4.156.2 pages project create "$CF_PAGES_PROJECT" --production-branch main >/dev/null 2>&1 || true
+          npx --yes wrangler@4.156.2 pages deploy dist --project-name "$CF_PAGES_PROJECT" --branch main \
+            --commit-hash "$GITHUB_SHA" --commit-message "$COMMIT_MESSAGE" --commit-dirty=true
+
+      - name: Job summary
+        if: always()
+        env:
+          DEPLOY_OUTCOME: ${{ steps.deploy.outcome }}
+        run: |
+          {
+            echo "## 🌐 Kubat web"
+            if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+              echo "### ⏭️ Skipped — add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets (SETUP.md → Web app)"
+            elif [ "$DEPLOY_OUTCOME" = "success" ]; then
+              echo "### ✅ Deployed to Cloudflare Pages project \`${CF_PAGES_PROJECT}\` (https://${CF_PAGES_PROJECT}.pages.dev unless Cloudflare gave it another subdomain — see the log)"
+              echo "Open tabs show *Update ready · click to reload* the next time they come to the front."
+            else
+              echo "### ❌ Web deploy FAILED — see the job log"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

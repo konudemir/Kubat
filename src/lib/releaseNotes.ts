@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-27.1',
+    title: 'Kubat in your browser',
+    notes: [
+      'Kubat now also runs as a web app: sign in with the same account and everything is there',
+      'On a laptop or desktop, a sidebar replaces the bottom bar and pages sit in a centered column',
+      'Reminders, the barcode camera and reading the clipboard stay in the phone app; on the web you type the barcode number and paste the AI answer',
+      'Open web tabs tell you when a new version is ready: click to reload',
+    ],
+  },
+  {
     label: '2026-11-26.1',
     title: 'A calendar you can read at a glance',
     notes: [

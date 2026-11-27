@@ -30,6 +30,9 @@ export function setupNotifications() {
 }
 
 export async function ensureNotificationPermission(): Promise<boolean> {
+  // Web: browsers can't schedule local notifications, so never ask for the permission
+  // (the in-app rest countdown and fasting ring still work).
+  if (Platform.OS === 'web') return false;
   try {
     const cur = await Notifications.getPermissionsAsync();
     if (cur.granted) return true;

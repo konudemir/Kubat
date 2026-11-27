@@ -4,12 +4,17 @@ import { KeyboardAvoidingView, RefreshControl, ScrollView, View, type StyleProp,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useActiveWorkout } from '@/features/workouts/state/active';
-import { spacing, tabBar, useTheme } from '@/theme';
+import { centeredColumn, spacing, tabBar, useTheme, useWide } from '@/theme';
 
-/** Bottom padding that keeps content clear of the floating tab bar (and the minimized workout above it). */
+/**
+ * Bottom padding that keeps content clear of the floating tab bar (and the minimized workout above it).
+ * Wide (desktop web) layout: the sidebar holds both, so only normal padding.
+ */
 export function useTabBarSpace(): number {
   const insets = useSafeAreaInsets();
   const workout = useActiveWorkout((s) => !!s.workout);
+  const wide = useWide();
+  if (wide) return insets.bottom + spacing.xxl;
   return insets.bottom + tabBar.inset + tabBar.height + spacing.xl + (workout ? tabBar.workoutBar + spacing.sm : 0);
 }
 
@@ -36,6 +41,8 @@ export function Screen({ children, scroll = true, onRefresh, refreshing = false,
   // Android edge-to-edge doesn't resize the window for the keyboard: pad for it
   // (offset = header height, since the KAV frame is relative to the screen body).
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
+  // Desktop web: one centered column instead of edge-to-edge content.
+  const column = centeredColumn(useWide());
   const pad: ViewStyle = {
     padding: padded ? spacing.lg : 0,
     paddingTop: (padded ? spacing.lg : 0) + (safeTop ? insets.top : 0),
@@ -47,7 +54,7 @@ export function Screen({ children, scroll = true, onRefresh, refreshing = false,
         <ScrollView
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          contentContainerStyle={[pad, { paddingBottom: tabs ? tabSpace : insets.bottom + spacing.xxl }, contentStyle]}
+          contentContainerStyle={[pad, { paddingBottom: tabs ? tabSpace : insets.bottom + spacing.xxl }, column, contentStyle]}
           refreshControl={
             onRefresh ? (
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.accent} colors={[c.accent]} progressBackgroundColor={c.surface} />
@@ -56,9 +63,9 @@ export function Screen({ children, scroll = true, onRefresh, refreshing = false,
           {children}
         </ScrollView>
       ) : (
-        <View style={[{ flex: 1 }, pad, contentStyle]}>{children}</View>
+        <View style={[{ flex: 1 }, pad, column, contentStyle]}>{children}</View>
       )}
-      {footer ? <View style={{ paddingBottom: insets.bottom, backgroundColor: c.bg }}>{footer}</View> : null}
+      {footer ? <View style={{ paddingBottom: insets.bottom, backgroundColor: c.bg }}><View style={column}>{footer}</View></View> : null}
     </KeyboardAvoidingView>
   );
 }

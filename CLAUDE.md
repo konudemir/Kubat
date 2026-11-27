@@ -1,6 +1,6 @@
 # CLAUDE.md — Kubat
 
-Kubat is the owner's **personal all-in-one fitness app** (Android first, iOS-compatible):
+Kubat is the owner's **personal all-in-one fitness app** (Android first, plus a **web app** on Cloudflare Pages since 2026-11-27, iOS-compatible):
 **Today** (home dashboard), **Workouts** (Strong-style), **Diet** (Fuel Log AI-prompt flow + extras), **Progress** (charts),
 **Profile/Settings** (pushed from the avatar). Runs/GPS was **removed** on 2026-11-24 (code, routes, location permissions, map/location deps; the `runs` table and old rows remain).
 The owner updates it almost exclusively by prompting Claude Code **from a phone, with no computer**.
@@ -41,6 +41,14 @@ Every push to `main` or `claude/**` deploys automatically to their phone. Optimi
     `useAnimatedStyle`, only touch shared values, plain numbers and worklets; call JS (navigation, setState, haptics, any plain
     helper) with `scheduleOnRN(fn, ...args)`. A direct call to a plain function closes the app in release builds (the
     2026-11-24.1 tab-swipe crash). `features/navigation/__tests__/workletSafety.test.ts` compiles the app like Metro and fails on it.
+14. **Every change must work on both Android and the web app** (owner's rule, 2026-11-27), at phone width AND desktop width.
+    - Phone-only APIs (notifications, camera, file pickers, share sheet, secure store, clipboard reads, haptics, back button,
+      expo-updates) need a web fallback or must be hidden on web (`Platform.OS === 'web'`) — see "Web app" below for the
+      existing ones. Never let a native-only call crash, or prompt for a permission it can't use, in a browser.
+    - Screens use `<Screen>` / `<TabScreen>` / `Sheet` so they get the centered desktop column for free; a screen with its own
+      layout uses `centeredColumn(useWide())` from `@/theme`. No layout that only works at 360–430 px.
+    - Check it: `scripts/visual/flow.js` at phone width AND with `VW=1280 VH=800` (CI's *visual* job runs both, plus
+      `smoke-desktop.json`). Add new screens/texts to `smoke.json`, desktop-only checks to `smoke-desktop.json`.
 
 ## Stack
 
@@ -72,7 +80,8 @@ src/
                           PressableScale, Input/NumberCell, Sheet, TabScreen, Charts, Progress, Odometer, TrendArrow, Shimmer,
                           SwipeToDelete, MetricTile, Avatar, MonthGrid, CalendarSheet, States (EmptyState, Skeleton, SkeletonRows), Toasts, UpdateBanner;
                           Charts.tsx = LineChart/Sparkline/Legend, BarChart.tsx, chartHooks.ts)
-  theme/                  tokens.ts (ONLY place for colors + all tokens; contrast test in __tests__), fonts.ts (Inter), index.tsx (useTheme)
+  theme/                  tokens.ts (ONLY place for colors + all tokens; contrast test in __tests__), fonts.ts (Inter), index.tsx (useTheme),
+                          layout.ts (useWide / isWideWidth / centeredColumn — desktop web layout, tested)
   lib/                    supabase client, db access layer, offline queue, session, settings, units, dates, updates, version,
                           releaseNotes (+ releaseNotesTr), haptics, chart (pure chart math), toast, secureStorage + chunkedStore (auth session),
                           i18n/ (t/tp/tk, language store + persist, tr/*.ts Turkish strings, guard tests)
@@ -89,7 +98,7 @@ src/
     body/                 body measurements: api.ts, logic/measurements.ts (series/summary/merge), components/ (BodyCard, MeasurementsChart), types.ts
     today/                Today dashboard: logic/today.ts (greeting, streak, week strip, template suggestion), components/
     progress/             logic/aggregate.ts (ranges, weekly buckets, nutrition summary, heatmap), components/ (Body/Strength/Nutrition, Heatmap)
-    navigation/           TabBar.tsx (floating bar + center +), WorkoutMiniBar.tsx (minimized workout above the tabs),
+    navigation/           TabBar.tsx (floating bar + center +), SidebarNav.tsx (wide/desktop web: sidebar instead of the bar), WorkoutMiniBar.tsx (minimized workout above the tabs),
                           tabs.ts (TAB_ORDER, swipeTarget), TabSwipe.tsx (swipe between tabs)
     export/               logic.ts (buildExport, tested), api.ts (fetch/share/save), ExportSheet.tsx
     import/               logic/{csv,workouts,backup}.ts (tested), api.ts (pick file, save via queue), ImportSheet.tsx
@@ -111,8 +120,10 @@ src/
                           poses.ts (core figures + merges extra/{upper,lower,cardio}.ts), extra/kit.ts helpers, ExerciseFigure.tsx
 app/consent.tsx, privacy.tsx, delete-account.tsx, licenses.tsx, legal/[id].tsx, (auth)/confirm-email.tsx
 legal/                    DRAFT legal texts (en/, tr/: privacy, health-consent, terms) + store/ (Play checklist, data inventory)
-web/                      static site: delete-account/ (Play deletion page), legal/ (generated HTML), config.js
-scripts/                  generate-icons.mjs + brand-svg.mjs (bull logo → all icon/splash PNGs), secret-scan.js, build-legal.js (npm run legal), build-licenses.js (npm run licenses)
+web/                      static pages deployed with the web app: delete-account/ (Play deletion page), legal/ (generated HTML),
+                          index.html (→ /about), config.js (template; filled at deploy)
+scripts/                  generate-icons.mjs + brand-svg.mjs (bull logo → all icon/splash PNGs), secret-scan.js, build-legal.js (npm run legal), build-licenses.js (npm run licenses),
+                          build-web-site.js (merges web/ into the Expo web export for Cloudflare Pages, tested), visual/ (Playwright smoke test)
 supabase/                 config.toml, migrations/, functions/{ai-meal,delete-account}, tests/ (SQL tests + run.sh)
 .github/workflows/deploy.yml + .github/scripts/
 ```
@@ -204,10 +215,34 @@ and then deletes the auth user. Trigger `on_auth_user_created_legal` refuses sig
    Add new screens/texts to `smoke.json`.
    **db-tests** (parallel) — all migrations on a throwaway Postgres 17 + `supabase/tests/*.test.sql` (RLS isolation, deletion, consents).
 2. **database** (needs checks + db-tests) — Supabase CLI 3.2.0 (pinned; v3 needs `--remote`) `link` + `db push --remote --include-all --yes` (applies new migrations), deploys the `ai-meal` and `delete-account` functions. Prints `supabase gen types` output to the log.
-3. **app** — syncs `EXPO_PUBLIC_SUPABASE_*` secrets into the EAS `preview` environment; computes the runtime fingerprint (`expo-updates runtimeversion:resolve`); if **no Android preview build exists for that fingerprint** → `eas build --profile preview --no-wait` (summary says **NEW APK REQUIRED** + link); then always `eas update --channel preview --environment preview`.
+3. **web** (main only, needs checks + database) — `expo export --platform web` + `node scripts/build-web-site.js dist`
+   (adds web/ pages, `_headers`, fills web/config.js), then `wrangler pages deploy` to the Cloudflare Pages project
+   `kubat` (`vars.CF_PAGES_PROJECT`). Skipped (not failed) until the `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` secrets exist. SETUP.md §6.
+4. **app** — syncs `EXPO_PUBLIC_SUPABASE_*` secrets into the EAS `preview` environment; computes the runtime fingerprint (`expo-updates runtimeversion:resolve`); if **no Android preview build exists for that fingerprint** → `eas build --profile preview --no-wait` (summary says **NEW APK REQUIRED** + link); then always `eas update --channel preview --environment preview`.
    The commit subject and short SHA are embedded as `EXPO_PUBLIC_UPDATE_MESSAGE` / `EXPO_PUBLIC_COMMIT_SHA` (shown in Profile).
 
+Web app: no OTA — `lib/webUpdate.ts` compares the hashed entry script of a fresh `/` with the running one on launch/foreground
+and shows "Update ready · click to reload" (`applyUpdate` reloads the page).
 In the app (`src/lib/updates.ts`): on launch and on every return to foreground it checks/fetches updates and shows **"Update ready — tap to restart"**. Profile shows build label, update id, message, created-at, channel, runtime version and a *Check for updates* button. expo-updates also loads downloaded updates on the next cold start, so "close & reopen twice" always works.
+
+## Web app (2026-11-27)
+
+- Same code, `react-native-web` via the Expo web export (single-page app). Hosted on Cloudflare Pages (deploy job **web**).
+  Site: `/` = the app (every unknown path falls back to index.html — so never add a `404.html`), `/about` (web/index.html),
+  `/legal/{en,tr}/*.html`, `/delete-account/` (static Play deletion page — a hard reload of the in-app `/delete-account`
+  route shows it too). `_headers`: hashed bundles immutable, the shell `no-cache`, nosniff/frame-deny.
+- **Desktop layout** (window ≥ `layout.wideMinWidth` 900 px, `useWide()`): the tabs layout sets `tabBarPosition: 'left'` and
+  renders `SidebarNav` (brand, Quick add, the 4 tabs, minimized workout, Profile) instead of `FloatingTabBar`;
+  `useTabBarSpace` drops the bar space; `Screen`/`TabScreen`/live workout center at `contentMaxWidth` 760, sheets/banners/
+  rest dock at `sheetMaxWidth` 560 / the column, auth + onboarding at `formMaxWidth` 480. Toasts sit at the bottom.
+  Phones never reach 900 dp, so Android is unchanged.
+- **Auth**: session in localStorage (`authStorage` = AsyncStorage on web); every auth flow uses 6-digit codes, so only the
+  Supabase Site URL / Redirect URLs need the web address (SETUP.md §6). Edge Functions send CORS headers.
+- **Web fallbacks (phone-only features)**: reminders + weigh-in reminder offer hidden (`REMINDERS_SUPPORTED`), Profile shows
+  "Reminders work in the Android app"; `ensureNotificationPermission` → false (rest countdown + fasting ring still work, no
+  notification); barcode screen = typed number only; clipboard auto-read (`ClipboardWatcher`) off + its Profile toggle hidden
+  (paste by hand / Paste button); import uses an `<input type=file>`; export downloads the .json; Android back / exit toast /
+  haptics are no-ops; secure store → localStorage; crash log + live workout say "this browser".
 
 ## Navigation & design system
 
@@ -572,6 +607,7 @@ Found and fixed during the full-app pass (visual harness in light/dark at 390×8
 
 - *New screen*: add `app/<area>/<name>.tsx`; use `<Stack.Screen options={{ title }} />` inside it; build UI from `@/components`.
 - *New tab*: add `app/(tabs)/<name>.tsx` using `<TabScreen>`, then add it to `TAB_ITEMS` (keep 4 tabs + the center +).
+- *Desktop-width check*: same as below with `VW=1280 VH=800` (sidebar layout); `smoke-desktop.json` drives the sidebar.
 - *Visual check without a phone*: `EXPO_PUBLIC_SUPABASE_URL=https://abcdefghijklmnop.supabase.co EXPO_PUBLIC_SUPABASE_ANON_KEY=x npx expo export --platform web`,
   serve the folder (SPA fallback), and drive it with the pre-installed Playwright: put a fake session JSON in localStorage
   `sb-abcdefghijklmnop-auth-token` and mock `/rest/v1/*` with fixture rows (see `scripts/visual/`).

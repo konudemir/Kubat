@@ -5,7 +5,7 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { motion, radius, spacing, useTheme } from '@/theme';
+import { centeredColumn, layout, motion, radius, spacing, useTheme, useWide } from '@/theme';
 import { IconButton } from './Button';
 import { Text } from './Text';
 import { t } from '@/lib/i18n';
@@ -34,6 +34,8 @@ export function Sheet({ visible, onClose, title, subtitle, children, scroll = tr
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
   const reduce = useReducedMotion();
+  // Desktop web: a centered panel instead of a full-width sheet.
+  const column = centeredColumn(useWide(), layout.sheetMaxWidth);
   const [mounted, setMounted] = useState(visible);
   if (visible && !mounted) setMounted(true);
 
@@ -96,6 +98,7 @@ export function Sheet({ visible, onClose, title, subtitle, children, scroll = tr
                 borderTopRightRadius: radius.lg,
                 paddingBottom: insets.bottom + spacing.md,
               },
+              column,
               sheetStyle,
             ]}>
             <GestureDetector gesture={pan}>

@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 
 import { Button, Sheet, Text } from '@/components';
 import { useSettings } from '@/lib/settings';
@@ -21,7 +21,12 @@ const READ_DELAY_MS = 400;
  * clipboard (after asking once) and hand a valid meal answer to `onAnswer`.
  * Anything that isn't valid meal JSON is ignored silently.
  */
-export function ClipboardWatcher({ onAnswer }: { onAnswer: (text: string) => void }) {
+export function ClipboardWatcher(props: { onAnswer: (text: string) => void }) {
+  // Web: browsers only allow clipboard reads right after a click, so the answer is pasted by hand (Paste button / Ctrl+V).
+  return Platform.OS === 'web' ? null : <NativeClipboardWatcher {...props} />;
+}
+
+function NativeClipboardWatcher({ onAnswer }: { onAnswer: (text: string) => void }) {
   const access = useSettings((s) => s.clipboardAccess);
   const [asking, setAsking] = useState(false);
   const focused = useRef(false);

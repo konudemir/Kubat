@@ -77,6 +77,7 @@ export const WORKOUTS: Record<string, string> = {
   "Discard workout": "Antrenmandan vazgeç",
   "Editing a saved workout. Change anything, then Save. Unticked sets are removed.": "Kayıtlı bir antrenman düzenleniyor. İstediğini değiştir, sonra Kaydet. İşaretlenmemiş setler kaldırılır.",
   "Saved on your phone as you go.": "İlerledikçe telefonuna kaydedilir.",
+  "Saved in this browser as you go.": "İlerledikçe bu tarayıcıya kaydedilir.",
   "Template name": "Şablon adı",
   "e.g. Push day": "ör. İtme günü",
   "Save template": "Şablonu kaydet",

@@ -8,12 +8,40 @@ import type { TableName } from '@/lib/db-types';
 import { batchesOf, IMPORT_TABLES, type Backup } from './logic/backup';
 import { nameKey, type WorkoutImportRows } from './logic/workouts';
 
-/** Open the system file picker and read the file as text. Null = cancelled (or not supported, e.g. web). */
+/** Open the system file picker and read the file as text. Null = cancelled. */
 export async function pickTextFile(): Promise<{ name: string; text: string } | null> {
-  if (Platform.OS === 'web') return null;
+  if (Platform.OS === 'web') return pickOnWeb();
   const res = await File.pickFileAsync({ mimeTypes: '*/*' });
   if (res.canceled || !res.result) return null;
   return { name: res.result.name, text: await res.result.text() };
+}
+
+type WebFile = { name: string; text: () => Promise<string> };
+type WebInput = {
+  type: string;
+  accept: string;
+  files: ArrayLike<WebFile> | null;
+  onchange: (() => void) | null;
+  addEventListener: (ev: 'cancel', fn: () => void) => void;
+  click: () => void;
+};
+
+/** Web: a hidden <input type="file"> (the browser's own file dialog). */
+function pickOnWeb(): Promise<{ name: string; text: string } | null> {
+  const doc = (globalThis as unknown as { document?: { createElement: (tag: 'input') => WebInput } }).document;
+  if (!doc) return Promise.resolve(null);
+  return new Promise((resolve, reject) => {
+    const input = doc.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,.csv,application/json,text/csv,text/plain';
+    input.onchange = () => {
+      const f = input.files?.[0];
+      if (!f) return resolve(null);
+      f.text().then((text) => resolve({ name: f.name, text }), reject);
+    };
+    input.addEventListener('cancel', () => resolve(null));
+    input.click();
+  });
 }
 
 type AnyRow = { id: string } & Record<string, unknown>;

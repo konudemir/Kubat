@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Switch, View } from 'react-native';
+import { Platform, Switch, View } from 'react-native';
 
 import { Button, Chip, ListItem, Sheet, Text, type IconName } from '@/components';
 import { useSettings, type DailyReminder, type WaterReminder } from '@/lib/settings';
@@ -32,6 +32,9 @@ async function enableWithPermission(apply: () => void): Promise<boolean> {
 }
 
 /** Switch + time for a daily reminder (weigh-in, creatine). */
+/** Local reminders need the phone app (expo-notifications can't schedule them in a browser). */
+export const REMINDERS_SUPPORTED = Platform.OS !== 'web';
+
 export function DailyReminderRow({ kind, icon, title }: { kind: 'weighReminder' | 'creatineReminder'; icon: IconName; title: string }) {
   const { c } = useTheme();
   const r = useSettings((s) => s[kind]) as DailyReminder;
@@ -121,7 +124,12 @@ export function WaterReminderRow() {
  * Offered once (after a weigh-in is logged): "Remind me every day?" with a
  * time. "Not now" asks again in a week; "Don't ask again" never asks again.
  */
-export function WeighReminderOffer({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export function WeighReminderOffer(props: { visible: boolean; onClose: () => void }) {
+  // Web: browsers can't schedule local notifications, so never offer a reminder there.
+  return REMINDERS_SUPPORTED ? <WeighReminderOfferSheet {...props} /> : null;
+}
+
+function WeighReminderOfferSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const r = useSettings((s) => s.weighReminder);
   const set = useSettings((s) => s.set);
   const [time, setTime] = useState({ hour: r.hour, minute: r.minute });

@@ -105,6 +105,19 @@ export const tabBar = {
   workoutBar: 52,
 } as const;
 
+/**
+ * Wide windows (the web app on a laptop/desktop, ≥ `wideMinWidth`): a sidebar replaces the
+ * floating tab bar and screen content is centered at `contentMaxWidth` (src/theme/layout.ts).
+ */
+export const layout = {
+  wideMinWidth: 900,
+  sidebarWidth: 240,
+  contentMaxWidth: 760,
+  sheetMaxWidth: 560,
+  /** Sign-in / sign-up / onboarding: one narrow column. */
+  formMaxWidth: 480,
+} as const;
+
 /* ── Motion: quick and subtle; only meaningful things animate ──────────── */
 export const motion = {
   fast: 150,

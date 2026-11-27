@@ -4,7 +4,7 @@ import Animated, { interpolate, useAnimatedReaction, useAnimatedScrollHandler, u
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { control, spacing, useTheme } from '@/theme';
+import { centeredColumn, control, spacing, useTheme, useWide } from '@/theme';
 import { useTabBarSpace } from './Screen';
 import { Text } from './Text';
 import { ProfileAvatar } from './ProfileAvatar';
@@ -32,6 +32,7 @@ export function TabScreen({ title, subtitle, right, header, children, onRefresh,
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace();
+  const column = centeredColumn(useWide());
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
     y.value = e.contentOffset.y;
@@ -56,7 +57,7 @@ export function TabScreen({ title, subtitle, right, header, children, onRefresh,
         onScroll={onScroll}
         scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingTop: insets.top + spacing.md, paddingBottom: bottom, gap: spacing.lg }}
+        contentContainerStyle={[{ paddingHorizontal: spacing.lg, paddingTop: insets.top + spacing.md, paddingBottom: bottom, gap: spacing.lg }, column]}
         refreshControl={
           onRefresh ? (
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.accent} colors={[c.accent]} progressBackgroundColor={c.surface} progressViewOffset={insets.top} />
@@ -95,18 +96,18 @@ export function TabScreen({ title, subtitle, right, header, children, onRefresh,
             backgroundColor: c.bg,
             borderBottomWidth: StyleSheet.hairlineWidth,
             borderBottomColor: c.border,
-            flexDirection: 'row',
-            alignItems: 'center',
             paddingHorizontal: spacing.lg,
           },
           compact,
         ]}>
-        <Text weight="semibold" style={{ flex: 1 }} numberOfLines={1}>
-          {title}
-        </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-          {right}
-          <ProfileAvatar size={control.sm} />
+        <View style={[{ flex: 1, flexDirection: 'row', alignItems: 'center' }, column]}>
+          <Text weight="semibold" style={{ flex: 1 }} numberOfLines={1}>
+            {title}
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            {right}
+            <ProfileAvatar size={control.sm} />
+          </View>
         </View>
       </Animated.View>
     </View>

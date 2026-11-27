@@ -6,7 +6,7 @@ import { Button, CalendarSheet, Card, EmptyState, IconButton, Input, Label, Lege
 import { haptic } from '@/lib/haptics';
 import { useCreatineMarker } from '@/features/creatine/useCreatineMarker';
 import { WeighInTip } from '@/features/body/components/WeighInTip';
-import { DailyReminderRow, WeighReminderOffer } from '@/features/reminders/components';
+import { DailyReminderRow, REMINDERS_SUPPORTED, WeighReminderOffer } from '@/features/reminders/components';
 import { shouldOfferWeighReminder } from '@/features/reminders/logic';
 import { deleteWeight, logWeight } from '@/features/diet/api/mutations';
 import { useWeighIns } from '@/features/diet/api/queries';
@@ -94,9 +94,11 @@ export default function WeightScreen() {
           <Button title={t('Log weight')} icon="plus" onPress={submit} />
           <WeighInTip compact />
         </Card>
-        <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
-          <DailyReminderRow kind="weighReminder" icon="bell" title={t('Daily weigh-in reminder')} />
-        </Card>
+        {REMINDERS_SUPPORTED ? (
+          <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
+            <DailyReminderRow kind="weighReminder" icon="bell" title={t('Daily weigh-in reminder')} />
+          </Card>
+        ) : null}
         <Row gap={spacing.md}>
           <Card style={{ flex: 1 }}>
             <Label>{t('7 days')}</Label>

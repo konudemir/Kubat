@@ -1,7 +1,7 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack } from 'expo-router';
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, EmptyState, Screen, Text, useFontStyle } from '@/components';
@@ -21,7 +21,7 @@ import { haptic } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import { useSettings } from '@/lib/settings';
 import { PastWorkoutTiming } from '@/features/workouts/components/PastWorkoutTiming';
-import { font, spacing, useTheme } from '@/theme';
+import { centeredColumn, font, spacing, useTheme, useWide } from '@/theme';
 import { t, tp } from '@/lib/i18n';
 
 /**
@@ -33,6 +33,8 @@ export default function ActiveWorkoutScreen() {
   useKeepAwake();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  // Desktop web: the session is one centered column (header, sets, rest dock).
+  const column = centeredColumn(useWide());
   const workout = useActiveWorkout((s) => s.workout);
   const resting = useActiveWorkout((s) => !!s.rest);
   const store = useActiveWorkout();
@@ -114,7 +116,7 @@ export default function ActiveWorkoutScreen() {
         <ScrollView
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: insets.bottom + spacing.xxl + (resting ? REST_DOCK_SPACE : 0) }}>
+          contentContainerStyle={[{ padding: spacing.lg, gap: spacing.md, paddingBottom: insets.bottom + spacing.xxl + (resting ? REST_DOCK_SPACE : 0) }, column]}>
           {workout.durationOverride ? <PastWorkoutTiming /> : null}
           <View style={{ gap: spacing.xs, paddingBottom: spacing.sm }}>
             <TextInput
@@ -157,7 +159,9 @@ export default function ActiveWorkoutScreen() {
               ? t('Editing a saved workout. Change anything, then Save. Unticked sets are removed.')
               : workout.durationOverride
                 ? t('Logging a past workout ({min} min). Tick the sets you did, then Finish.', { min: Math.round(workout.durationOverride / 60) })
-                : t('Saved on your phone as you go.')}
+                : Platform.OS === 'web'
+                  ? t('Saved in this browser as you go.')
+                  : t('Saved on your phone as you go.')}
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>

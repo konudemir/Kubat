@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components';
 import { formatDuration } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
-import { control, motion, radius, spacing, touch, useTheme, type font } from '@/theme';
+import { control, layout, motion, radius, spacing, touch, useTheme, useWide, type font } from '@/theme';
 import { cancelRestDone, scheduleRestDone } from '../logic/restNotifications';
 import { useActiveWorkout } from '../state/active';
 import { t } from '@/lib/i18n';
@@ -43,6 +43,7 @@ export function RestDock() {
   const rest = useActiveWorkout((s) => s.rest);
   const adjust = useActiveWorkout((s) => s.adjustRest);
   const clear = useActiveWorkout((s) => s.clearRest);
+  const wide = useWide();
   useTick(250);
   // eslint-disable-next-line react-hooks/purity -- countdown reads the clock on every tick
   const remaining = rest ? Math.max(0, Math.ceil((rest.endsAt - Date.now()) / 1000)) : 0;
@@ -67,7 +68,11 @@ export function RestDock() {
     <Animated.View
       entering={FadeInDown.duration(motion.base)}
       exiting={FadeOutDown.duration(motion.fast)}
-      style={{ position: 'absolute', left: spacing.lg, right: spacing.lg, bottom: insets.bottom + spacing.lg }}>
+      style={[
+        { position: 'absolute', left: spacing.lg, right: spacing.lg, bottom: insets.bottom + spacing.lg },
+        // Desktop web: same width as the centered workout column.
+        wide ? { left: '50%', right: undefined, width: layout.contentMaxWidth - spacing.lg * 2, marginLeft: -(layout.contentMaxWidth / 2 - spacing.lg) } : null,
+      ]}>
       <View style={{ height: control.lg, borderRadius: radius.md, backgroundColor: c.surfaceRaised, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.lg, gap: spacing.xs }}>
         <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct * 100}%`, backgroundColor: c.accentSoft }} />
         <View style={{ flex: 1 }}>

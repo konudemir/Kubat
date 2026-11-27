@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Switch, View } from 'react-native';
+import { Platform, Switch, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Button, Card, Icon, Label, ListItem, Rows, Segmented, Sheet, Text, type IconName } from '@/components';
@@ -9,7 +9,7 @@ import { seedOnboarding } from '@/features/onboarding/seed';
 import { formatDayLabel, formatDuration, formatTime } from '@/lib/dates';
 import { CreatineSetupSheet } from '@/features/creatine/CreatineSetupSheet';
 import { FastingToggleRow } from '@/features/fasting/FastingToggleRow';
-import { DailyReminderRow, WaterReminderRow } from '@/features/reminders/components';
+import { DailyReminderRow, REMINDERS_SUPPORTED, WaterReminderRow } from '@/features/reminders/components';
 import { useQueue } from '@/lib/queue/store';
 import { useCrashLog } from '@/lib/crash';
 import { flushQueue } from '@/lib/queue/sync';
@@ -114,22 +114,29 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
         onPress={() => setCreatineOpen(true)}
       />
       <FastingToggleRow />
-      <DailyReminderRow kind="weighReminder" icon="bell" title={t('Weigh-in reminder')} />
-      <DailyReminderRow kind="creatineReminder" icon="pill" title={t('Creatine reminder')} />
-      <WaterReminderRow />
-      <ListItem
-        icon="clipboard"
-        title={t('Read AI answers from clipboard')}
-        subtitle={clip === 'ask' ? t('Asks the next time you copy a prompt') : t('After you copy the AI prompt')}
-        right={
-          <Switch
-            value={clip === 'allow'}
-            onValueChange={(on) => set({ clipboardAccess: on ? 'allow' : 'never' })}
-            trackColor={{ true: c.accent, false: c.surfaceRaised }}
-            thumbColor={c.white}
+      {!REMINDERS_SUPPORTED ? (
+        // Browsers can't schedule local notifications or read the clipboard in the background.
+        <ListItem icon="bell" title={t('Reminders')} subtitle={t('Reminders work in the Android app. Set them there.')} chevron={false} />
+      ) : (
+        <>
+          <DailyReminderRow kind="weighReminder" icon="bell" title={t('Weigh-in reminder')} />
+          <DailyReminderRow kind="creatineReminder" icon="pill" title={t('Creatine reminder')} />
+          <WaterReminderRow />
+          <ListItem
+            icon="clipboard"
+            title={t('Read AI answers from clipboard')}
+            subtitle={clip === 'ask' ? t('Asks the next time you copy a prompt') : t('After you copy the AI prompt')}
+            right={
+              <Switch
+                value={clip === 'allow'}
+                onValueChange={(on) => set({ clipboardAccess: on ? 'allow' : 'never' })}
+                trackColor={{ true: c.accent, false: c.surfaceRaised }}
+                thumbColor={c.white}
+              />
+            }
           />
-        }
-      />
+        </>
+      )}
       <ListItem
         icon="reset"
         title={t('Redo setup')}
@@ -193,7 +200,7 @@ export function AppSection({ enterIndex }: { enterIndex?: number }) {
       <ListItem icon="sparkles" title={t('What\'s new')} onPress={() => setNotes(true)} />
       <ListItem
         icon={status === 'ready' ? 'refresh' : 'cloud-download'}
-        title={status === 'ready' ? t('Restart to apply update') : t('Check for updates')}
+        title={status === 'ready' ? (Platform.OS === 'web' ? t('Reload to apply update') : t('Restart to apply update')) : t('Check for updates')}
         subtitle={`${t('Build {label}', { label: info.buildLabel })}${error ? ` · ${error}` : ''}`}
         value={STATUS_TEXT[status]}
         onPress={() => (status === 'ready' ? void applyUpdate() : void checkAndFetchUpdate())}
@@ -208,7 +215,7 @@ export function AppSection({ enterIndex }: { enterIndex?: number }) {
       <ListItem
         icon="alert"
         title={t('Crash log')}
-        subtitle={t('Errors saved on this phone, to copy for a fix')}
+        subtitle={Platform.OS === 'web' ? t('Errors saved in this browser, to copy for a fix') : t('Errors saved on this phone, to copy for a fix')}
         value={crashes ? String(crashes) : t('None')}
         onPress={() => router.push('/crash-log')}
       />

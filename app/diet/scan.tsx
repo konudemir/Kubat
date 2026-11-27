@@ -59,7 +59,7 @@ export default function ScanBarcode() {
           <>
             {camera}
             <Text size="sm" color="textSecondary">
-              {t('Point the camera at the barcode on the package, or type the number.')}
+              {Platform.OS === 'web' ? t('Type the number under the barcode on the package.') : t('Point the camera at the barcode on the package, or type the number.')}
             </Text>
             <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-end' }}>
               <View style={{ flex: 1 }}>

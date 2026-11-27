@@ -1,0 +1,11 @@
+[
+  ["goto", "/today"], ["expect", "Quick add"], ["expect", "Weekly check-in"], ["shot", "desktop-today"],
+  ["clickLabel", "Diet"], ["expect", "Log meal"], ["shot", "desktop-sidebar-diet"],
+  ["clickLabel", "Progress"], ["expect", "Weight trend"],
+  ["clickLabel", "Quick add"], ["wait", 600], ["shot", "desktop-quick-add"],
+  ["goto", "/diet/scan"], ["expect", "Type the number under the barcode"], ["shot", "desktop-scan"],
+  ["goto", "/diet/weight"], ["expect", "Trend weight"],
+  ["goto", "/profile"], ["expect", "Reminders work in the Android app"], ["shot", "desktop-profile"],
+  ["goto", "/workouts"], ["click", "Start empty workout"], ["expect", "Finish"], ["shot", "desktop-active-workout"],
+  ["goto", "/today"], ["expect", "In progress"], ["shot", "desktop-today-workout"]
+]
