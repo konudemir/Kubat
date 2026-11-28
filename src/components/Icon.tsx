@@ -38,6 +38,7 @@ import CircleMinusIcon from 'lucide-react-native/icons/circle-minus';
 import CirclePlusIcon from 'lucide-react-native/icons/circle-plus';
 import ClipboardPasteIcon from 'lucide-react-native/icons/clipboard-paste';
 import ClockIcon from 'lucide-react-native/icons/clock';
+import KeyRoundIcon from 'lucide-react-native/icons/key-round';
 import CloudDownloadIcon from 'lucide-react-native/icons/cloud-download';
 import CloudOffIcon from 'lucide-react-native/icons/cloud-off';
 import CodeIcon from 'lucide-react-native/icons/code';
@@ -126,6 +127,7 @@ const ICONS = {
   'play': PlayIcon,
   'dumbbell': DumbbellIcon,
   'clock': ClockIcon,
+  'key': KeyRoundIcon,
   'bookmark': BookmarkIcon,
   'pencil': PencilIcon,
   'copy': CopyIcon,

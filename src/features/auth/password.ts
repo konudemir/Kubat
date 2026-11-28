@@ -41,3 +41,16 @@ export function passwordError(pw: string): string | null {
   if (passwordStrength(pw) === 'weak') return t('That password is too easy to guess. Try a longer one with numbers or symbols.');
   return null;
 }
+
+/**
+ * Error for the Profile → Change password form, or null when it can be saved.
+ * Same rules as sign-up (`passwordError`) plus the confirmation must match.
+ */
+export function changePasswordError(pw: string, confirmPw: string): string | null {
+  if (!pw) return t('Enter a new password.');
+  const rule = passwordError(pw);
+  if (rule) return rule;
+  if (!confirmPw) return t('Type the new password again to confirm it.');
+  if (pw !== confirmPw) return t('Passwords don’t match.');
+  return null;
+}

@@ -19,6 +19,7 @@ import { toast } from '@/lib/toast';
 import { trimNumber, type DistanceUnit, type WaterUnit, type WeightUnit } from '@/lib/units';
 import { applyUpdate, checkAndFetchUpdate, getUpdateInfo, useUpdateState } from '@/lib/updates';
 import { control, icon, motion, spacing, useTheme } from '@/theme';
+import { ChangePasswordSheet } from './ChangePasswordSheet';
 import { Section } from './Section';
 import { WorkoutSection } from './SettingsSections';
 import { HealthDisclaimer } from '@/features/legal/components/HealthDisclaimer';
@@ -151,12 +152,14 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
   );
 }
 
-/** Name + e-mail. */
+/** Name + e-mail + change password. */
 export function AccountSection({ name, email, onEditName, enterIndex }: { name: string; email: string; onEditName: () => void; enterIndex?: number }) {
+  const [pwOpen, setPwOpen] = useState(false);
   return (
-    <Section title={t('Account')} enterIndex={enterIndex}>
+    <Section title={t('Account')} enterIndex={enterIndex} sheets={<ChangePasswordSheet visible={pwOpen} onClose={() => setPwOpen(false)} />}>
       <ListItem icon="user" title={t('Name')} value={name || t('Add')} onPress={onEditName} />
       <ListItem icon="mail" title={t('E-mail')} value={email} chevron={false} />
+      <ListItem icon="key" title={t('Change password')} onPress={() => setPwOpen(true)} />
     </Section>
   );
 }

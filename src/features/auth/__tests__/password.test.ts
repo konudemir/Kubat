@@ -1,4 +1,4 @@
-import { passwordError, passwordHint, passwordStrength } from '../password';
+import { changePasswordError, passwordError, passwordHint, passwordStrength } from '../password';
 
 describe('password rules', () => {
   it('needs at least 8 characters', () => {
@@ -17,5 +17,28 @@ describe('password rules', () => {
     expect(passwordError('blue7horse')).toBeNull();
     expect(passwordStrength('Blue7horse!')).toBe('strong');
     expect(passwordStrength('correct horse battery')).toBe('strong'); // long passphrases are fine
+  });
+});
+
+describe('change password form', () => {
+  it('asks for a new password when empty', () => {
+    expect(changePasswordError('', '')).toMatch(/Enter a new password/);
+  });
+  it('uses the same rules as sign-up', () => {
+    expect(changePasswordError('abc1234', 'abc1234')).toMatch(/8 characters/);
+    expect(changePasswordError('password1', 'password1')).toMatch(/too easy/);
+    expect(changePasswordError('aaaaaaaaaa', 'aaaaaaaaaa')).toBe(passwordError('aaaaaaaaaa'));
+  });
+  it('needs the confirmation to match', () => {
+    expect(changePasswordError('blue7horse', '')).toMatch(/again to confirm/);
+    expect(changePasswordError('blue7horse', 'blue7horsE')).toMatch(/match/);
+    expect(changePasswordError('blue7horse', 'blue7horse ')).toMatch(/match/);
+  });
+  it('accepts a valid matching password', () => {
+    expect(changePasswordError('blue7horse', 'blue7horse')).toBeNull();
+    expect(changePasswordError('Blue7horse!', 'Blue7horse!')).toBeNull();
+  });
+  it('checks the rules before the confirmation', () => {
+    expect(changePasswordError('short', 'other')).toMatch(/8 characters/);
   });
 });

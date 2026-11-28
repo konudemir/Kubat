@@ -5,6 +5,14 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-28.1': {
+    title: "Şifreni değiştir",
+    notes: [
+      "Profil → Hesap → Şifreyi değiştir ile giriş yapmışken yeni bir şifre belirleyebilirsin",
+      "Yeni şifre kayıttaki kurallara uyar ve emin olmak için iki kez yazarsın",
+      "Şifreyi değiştirdikten sonra telefonda da webde de oturumun açık kalır",
+    ],
+  },
   '2026-11-27.2': {
     title: "Her takvimde eşit halkalar",
     notes: [

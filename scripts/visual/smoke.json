@@ -12,5 +12,6 @@
   ["goto", "/checkin"], ["shot", "checkin"],
   ["goto", "/workout/calendar"], ["expect", "Calories under goal"], ["shot", "workout-calendar"],
   ["goto", "/diet/weight"], ["click", "Today"], ["expect", "Pick a date"], ["shot", "date-picker"],
-  ["goto", "/profile"], ["expect", "Import data"], ["shot", "profile"]
+  ["goto", "/profile"], ["expect", "Import data"], ["shot", "profile"],
+  ["click", "Change password"], ["expect", "Confirm new password"], ["shot", "change-password"]
 ]

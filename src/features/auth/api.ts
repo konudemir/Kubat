@@ -8,6 +8,9 @@ export function authMessage(e: unknown): string {
   if (/invalid login credentials/i.test(msg)) return t('Wrong email or password.');
   if (/email not confirmed/i.test(msg)) return t('Please confirm your email first (check your inbox).');
   if (/network|fetch/i.test(msg)) return t('No connection. Check your internet and try again.');
+  if (/different from the old password|same_password/i.test(msg)) return t('That’s your current password. Pick a new one.');
+  if (/reauthentication/i.test(msg)) return t('For security, sign out and use “Forgot password?” to set a new password.');
+  if (/auth session missing|session.*(expired|not found)|not authenticated/i.test(msg)) return t('You’re signed out. Sign in again and retry.');
   if (/password should be at least|weak password|password.*(short|weak)/i.test(msg)) return t('Password must be at least {n} characters and not too easy to guess.', { n: MIN_PASSWORD_LENGTH });
   if (/rate limit|too many requests|for security purposes/i.test(msg)) return t('Too many attempts. Wait a minute and try again.');
   if (/token has expired|otp.*(expired|invalid)|invalid.*(otp|token)/i.test(msg)) return t('That code is wrong or expired. Request a new one.');
@@ -55,6 +58,15 @@ export async function resetPasswordWithCode(email: string, code: string, newPass
   if (error) throw error;
   const { error: e2 } = await supabase.auth.updateUser({ password: newPassword });
   if (e2) throw e2;
+}
+
+/**
+ * Change the signed-in user's password. Supabase keeps the current session, so the
+ * user stays logged in. Validate with `changePasswordError` first.
+ */
+export async function changePassword(newPassword: string) {
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) throw error;
 }
 
 export async function signOut() {

@@ -514,6 +514,8 @@ calories, meals, workouts: **special-category data** (GDPR Art. 9 / KVKK Art. 6)
 - **Secrets**: the service-role key exists only inside Edge Functions (injected by Supabase). App bundle / EAS / GitHub hold only the
   public URL + anon key. Never log or print keys. `scripts/secret-scan.js` runs in CI and Jest.
 - **Auth**: email confirmation on (6-digit code, `app/(auth)/confirm-email.tsx`), password ≥ 8 (`features/auth/password.ts`), reset by code.
+  Change password (2026-11-28): Profile → Account → `ChangePasswordSheet` → `changePasswordError` (sign-up rules + confirm, tested)
+  → `changePassword` = `supabase.auth.updateUser({ password })`; the session stays (user remains signed in).
   Dashboard settings are listed in SETUP.md (config.toml is local only).
 - **Local data**: sign-out → `clearLocal()` (cache, queue, drafts, onboarding, rest prefs, synced settings). `useLocalDataGuard` wipes
   everything when a *different* account signs in on the same phone; the pending-write overlay only uses the current user's ops.

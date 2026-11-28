@@ -43,4 +43,12 @@ export const AUTH: Record<string, string> = {
   "We’ll email you a reset code.": "Sana e-postayla bir sıfırlama kodu göndereceğiz.",
   "No account?": "Hesabın yok mu?",
   "Have an account?": "Hesabın var mı?",
+  "Enter a new password.": "Yeni bir şifre gir.",
+  "Type the new password again to confirm it.": "Doğrulamak için yeni şifreyi tekrar yaz.",
+  "That’s your current password. Pick a new one.": "Bu zaten mevcut şifren. Yeni bir tane seç.",
+  "For security, sign out and use “Forgot password?” to set a new password.": "Güvenliğin için çıkış yap ve yeni şifre belirlemek için “Şifreni mi unuttun?” seçeneğini kullan.",
+  "You’re signed out. Sign in again and retry.": "Oturumun kapalı. Tekrar giriş yapıp yeniden dene.",
+  "Change password": "Şifreyi değiştir",
+  "Confirm new password": "Yeni şifreyi doğrula",
+  "Password changed. You’re still signed in.": "Şifren değiştirildi. Oturumun açık kalıyor.",
 };

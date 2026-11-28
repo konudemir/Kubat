@@ -9,6 +9,15 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-28.1',
+    title: 'Change your password',
+    notes: [
+      'Profile → Account → Change password lets you set a new password while signed in',
+      'The new password follows the same rules as sign-up, and you type it twice to be sure',
+      'You stay signed in after changing it, on the phone and on the web',
+    ],
+  },
+  {
     label: '2026-11-27.2',
     title: 'Fair rings on every calendar',
     notes: [
