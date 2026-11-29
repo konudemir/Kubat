@@ -9,6 +9,15 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-29.1',
+    title: 'AI remembers your usual foods',
+    notes: [
+      'The AI meal prompt now asks the chat to look up foods you mention from before, like "my usual omelette"',
+      'It reuses the brand, amount and values it finds instead of asking you again',
+      'Works in English and Turkish',
+    ],
+  },
+  {
     label: '2026-11-28.1',
     title: 'Change your password',
     notes: [

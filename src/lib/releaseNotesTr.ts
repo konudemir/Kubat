@@ -5,6 +5,14 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-29.1': {
+    title: "Yapay zekâ her zamanki yemeklerini hatırlar",
+    notes: [
+      "Yapay zekâ öğün istemi artık sohbetten, daha önce bahsettiğin yemekleri (ör. \"her zamanki omletim\") geçmişte aramasını ister",
+      "Bulduğu markayı, miktarı ve değerleri kullanır, sana tekrar sormaz",
+      "Türkçe ve İngilizcede çalışır",
+    ],
+  },
   '2026-11-28.1': {
     title: "Şifreni değiştir",
     notes: [
