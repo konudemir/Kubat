@@ -10,6 +10,7 @@
  * - Walking / running with a distance: ACSM equations (VO₂ = 3.5 + 0.1·v walk, 0.2·v run, v in m/min).
  * - Cycling with a distance: Compendium speed bands.
  * - With an average heart rate: Keytel et al. (2005) equation, which uses sex, age and weight.
+ * - With calories from a watch / machine: that number is used as is (active or total).
  * - Steps: stride from height, distance at the chosen walking pace, ACSM walking cost.
  */
 import { bmrMifflin } from '@/features/onboarding/logic/plan';
@@ -35,14 +36,42 @@ export type Entry = {
   intensity: Intensity;
   /** distance in meters (walk / run / cycle); when set, speed decides the effort */
   distanceM?: number | null;
+  /** average speed in km/h, typed as a pace (walk / run) or a speed (cycle); used when no distance is given */
+  speedKmh?: number | null;
   /** average heart rate (bpm); when set (90–200), the heart-rate formula is used */
   heartRate?: number | null;
+  /** calories shown by a watch / machine; when set, they win over every formula */
+  deviceKcal?: number | null;
+  /** whether deviceKcal is only the active part (on top of resting) or the total */
+  deviceKcalKind?: DeviceKcalKind;
   /** came from a logged workout */
   workoutId?: string;
   workoutName?: string;
 };
 
-export type EntryBurn = { met: number; net: number; gross: number; method: 'met' | 'speed' | 'hr'; speedKmh: number | null };
+export type DeviceKcalKind = 'active' | 'total';
+
+export type EntryBurn = {
+  met: number;
+  net: number;
+  gross: number;
+  method: 'met' | 'speed' | 'hr' | 'device';
+  speedKmh: number | null;
+  /** Kubat's own estimate (net), also when the device number is used — for comparison */
+  formulaNet: number;
+};
+
+/** Plausible average speeds (km/h); anything outside is ignored as a typo. */
+export const SPEED_RANGE: Record<SpeedKind, [number, number]> = { walk: [1, 12], run: [4, 30], cycle: [3, 80] };
+export const usableSpeed = (kind: SpeedKind, kmh: number | null | undefined): kmh is number => !!kmh && kmh >= SPEED_RANGE[kind][0] && kmh <= SPEED_RANGE[kind][1];
+
+/** km/h from a pace of `secPer` seconds per `metersPer` (1000 = per km, 1609.344 = per mile). */
+export const speedFromPace = (secPer: number, metersPer = 1000): number | null => (secPer > 0 ? metersPer / 1000 / (secPer / 3600) : null);
+/** Seconds per `metersPer` from km/h. */
+export const paceFromSpeed = (kmh: number, metersPer = 1000): number | null => (kmh > 0 ? (metersPer / 1000 / kmh) * 3600 : null);
+
+/** Calories from a watch are believable up to ~30 kcal a minute. */
+export const usableDeviceKcal = (kcal: number | null | undefined, minutes: number): kcal is number => !!kcal && kcal > 0 && kcal <= Math.max(1, minutes) * 30;
 
 export const bmrFor = (p: BurnProfile) => bmrMifflin(p.sex, p.weightKg, p.heightCm, p.age);
 
@@ -86,6 +115,10 @@ export function entryBurn(p: BurnProfile, e: Entry): EntryBurn {
     speedKmh = e.distanceM / 1000 / hours;
     met = metFromSpeed(a.speed, speedKmh);
     method = 'speed';
+  } else if (a.speed && usableSpeed(a.speed, e.speedKmh)) {
+    speedKmh = e.speedKmh;
+    met = metFromSpeed(a.speed, speedKmh);
+    method = 'speed';
   }
   let net = Math.max(0, met - 1) * KCAL_PER_KG_HOUR_PER_MET * p.weightKg * hours;
   if (usableHeartRate(e.heartRate) && minutes > 0) {
@@ -94,7 +127,12 @@ export function entryBurn(p: BurnProfile, e: Entry): EntryBurn {
     method = 'hr';
     met = gross / minutes / restPerMin;
   }
-  return { met, net, gross: net + restPerMin * minutes, method, speedKmh };
+  const formulaNet = net;
+  if (usableDeviceKcal(e.deviceKcal, minutes)) {
+    net = e.deviceKcalKind === 'total' ? Math.max(0, e.deviceKcal - restPerMin * minutes) : e.deviceKcal;
+    method = 'device';
+  }
+  return { met, net, gross: net + restPerMin * minutes, method, speedKmh, formulaNet };
 }
 
 /** Stride length (m) from height (a common estimate: 41.5 % of height for men, 41.3 % for women). */
@@ -119,7 +157,7 @@ export function stepsInEntry(p: BurnProfile, e: Entry): number {
   const a = findActivity(e.activityId);
   if (!a?.stepsCounted) return 0;
   const hours = Math.max(0, e.minutes || 0) / 60;
-  const kmh = e.distanceM && hours > 0 ? e.distanceM / 1000 / hours : (a.typicalKmh?.[e.intensity] ?? 0);
+  const kmh = e.distanceM && hours > 0 ? e.distanceM / 1000 / hours : a.speed && usableSpeed(a.speed, e.speedKmh) ? e.speedKmh : (a.typicalKmh?.[e.intensity] ?? 0);
   const meters = kmh * hours * 1000;
   // running strides are longer than walking ones
   const stride = strideM(p) * (kmh >= 8 ? 1.6 : 1);
@@ -149,10 +187,12 @@ export function summarize(p: BurnProfile, stepsTyped: number, pace: StepPace, en
   const steps = stepsBurn(p, counted, pace);
   let workouts = 0;
   let activities = 0;
+  let measured = 0;
   for (const e of entries) {
-    const b = entryBurn(p, e).net;
-    if (e.workoutId) workouts += b;
-    else activities += b;
+    const eb = entryBurn(p, e);
+    if (eb.method === 'device') measured += eb.net;
+    if (e.workoutId) workouts += eb.net;
+    else activities += eb.net;
   }
   const active = steps.net + workouts + activities;
   // Digesting food costs ~10 % of what you eat; at energy balance that is ~10 % of the day's burn.
@@ -165,8 +205,9 @@ export function summarize(p: BurnProfile, stepsTyped: number, pace: StepPace, en
     workouts,
     activities,
     active,
-    low: active * (1 - RANGE_SHARE),
-    high: active * (1 + RANGE_SHARE),
+    // a watch's number is used as is; only the formula parts get the ± range
+    low: measured + (active - measured) * (1 - RANGE_SHARE),
+    high: measured + (active - measured) * (1 + RANGE_SHARE),
     digestion,
     day: bmr + active + digestion,
   };

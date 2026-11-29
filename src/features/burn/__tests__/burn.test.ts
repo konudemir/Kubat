@@ -5,7 +5,9 @@ import {
   entryBurn,
   keytelKcalPerMin,
   metFromSpeed,
+  paceFromSpeed,
   paceSecondsPer,
+  speedFromPace,
   stepsBurn,
   stepsInEntry,
   summarize,
@@ -122,5 +124,44 @@ describe('calc', () => {
     expect(paceSecondsPer(5000, 25)).toBe(300);
     expect(paceSecondsPer(0, 25)).toBeNull();
     expect(clampProfile({ sex: 'female', age: 0, heightCm: 500, weightKg: NaN })).toEqual({ sex: 'female', age: 30, heightCm: 230, weightKg: 75 });
+  });
+
+  it('pace ↔ speed (per km and per mile)', () => {
+    expect(speedFromPace(360)).toBeCloseTo(10);
+    expect(speedFromPace(600, 1609.344)).toBeCloseTo(9.656, 2);
+    expect(paceFromSpeed(12)).toBeCloseTo(300);
+    expect(speedFromPace(0)).toBeNull();
+  });
+
+  it('a typed pace sets the effort like a distance does; nonsense speeds are ignored', () => {
+    const byPace = entryBurn(me, e({ speedKmh: 10 }));
+    expect(byPace.method).toBe('speed');
+    expect(byPace.net).toBeCloseTo(entryBurn(me, e({ distanceM: 5000 })).net);
+    // distance wins over a typed pace
+    expect(entryBurn(me, e({ speedKmh: 6, distanceM: 5000 })).speedKmh).toBeCloseTo(10);
+    expect(entryBurn(me, e({ speedKmh: 90 })).method).toBe('met');
+    // not for activities without speed (yoga)
+    expect(entryBurn(me, e({ activityId: 'yoga', speedKmh: 10 })).method).toBe('met');
+    // steps on the counter follow the typed pace
+    expect(stepsInEntry(me, e({ activityId: 'walking', minutes: 60, speedKmh: 6 }))).toBeGreaterThan(stepsInEntry(me, e({ activityId: 'walking', minutes: 60, speedKmh: 4 })));
+  });
+
+  it('calories from a watch win: active as is, total minus resting; formula kept for comparison', () => {
+    const active = entryBurn(me, e({ deviceKcal: 300, deviceKcalKind: 'active' }));
+    expect(active.method).toBe('device');
+    expect(active.net).toBe(300);
+    expect(active.formulaNet).toBeCloseTo(entryBurn(me, e({})).net);
+    const total = entryBurn(me, e({ deviceKcal: 300, deviceKcalKind: 'total' }));
+    expect(total.net).toBeCloseTo(300 - (bmrFor(me) / 1440) * 30);
+    expect(total.gross).toBeCloseTo(300);
+    // 5000 kcal in 30 min is a typo
+    expect(entryBurn(me, e({ deviceKcal: 5000 })).method).toBe('met');
+  });
+
+  it('watch calories are not given a ± range', () => {
+    const s = summarize(me, 0, 'normal', [e({ deviceKcal: 300 }), e({ activityId: 'yoga' })]);
+    const yoga = entryBurn(me, e({ activityId: 'yoga' })).net;
+    expect(s.low).toBeCloseTo(300 + yoga * 0.8);
+    expect(s.high).toBeCloseTo(300 + yoga * 1.2);
   });
 });

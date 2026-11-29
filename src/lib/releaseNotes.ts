@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-29.3',
+    title: 'Pace and watch calories',
+    notes: [
+      'Calories burned: for walking, running and hiking you can type your pace (min:sec per km or mile) instead of the distance',
+      'For cycling, type your average speed',
+      'Got a number from your watch or the machine? Add it as active or total calories and Kubat uses it as is',
+      'Kubat still shows its own guess next to your number so you can compare',
+    ],
+  },
+  {
     label: '2026-11-29.2',
     title: 'Calories burned calculator',
     notes: [

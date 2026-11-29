@@ -328,7 +328,8 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   pulled in automatically (`useWorkoutEntries`, effort from sets per minute; edit or leave out locally) and activities from a
   ~48-item catalog (`logic/catalog.ts`, Compendium METs light/moderate/vigorous, search EN + TR + aka words) or a custom one.
   Math (`logic/calc.ts`): net = (MET − 1) × 1.05 × kg × h on top of Mifflin BMR; distance → ACSM walk/run or cycling speed
-  bands; average HR → Keytel; steps already in walk/run entries aren't counted twice; ±20 % range; day = BMR + movement + ~10 %
+  bands, or a typed pace / speed (`speedKmh`, `SpeedFields`; distance wins); average HR → Keytel; calories from a watch
+  (`deviceKcal` active/total, `DeviceKcalField`) win over every formula and get no ± range; steps already in walk/run entries aren't counted twice; ±20 % range; day = BMR + movement + ~10 %
   digestion. Turkish strings in `i18n/tr/burn.ts`.
 - **Weekly summary** shows `AdherenceCard` (calories on target / protein ≥ 90 % of goal per day, `logic/adherence.ts`).
 - **Recap** (`app/recap.tsx`, Progress → Month & year recap): workouts, time, volume, PRs, most-trained exercise, days logged,

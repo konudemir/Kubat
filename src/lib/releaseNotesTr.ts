@@ -5,6 +5,15 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-29.3': {
+    title: "Tempo ve saatteki kalori",
+    notes: [
+      "Yakılan kalori: yürüyüş, koşu ve doğa yürüyüşünde mesafe yerine temponu (km ya da mil başına dk:sn) yazabilirsin",
+      "Bisiklette ortalama hızını yaz",
+      "Saatinden ya da makineden bir sayı mı var? Aktif ya da toplam kalori olarak ekle, Kubat olduğu gibi kullanır",
+      "Kubat karşılaştırabilmen için kendi tahminini de sayının yanında gösterir",
+    ],
+  },
   '2026-11-29.2': {
     title: "Yakılan kalori hesaplayıcı",
     notes: [

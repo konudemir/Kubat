@@ -31,7 +31,8 @@ export function ActivitiesCard({ profile, entries, onEdit, onAdd }: Props) {
         entries.map((e, i) => {
           const b = entryBurn(profile, e);
           const a = findActivity(e.activityId) ?? CUSTOM_ACTIVITY;
-          const how = b.method === 'hr' ? t('heart rate') : b.method === 'speed' ? t('from your speed') : intensityLabel(e.intensity).toLocaleLowerCase();
+          const how =
+            b.method === 'device' ? t('from your watch') : b.method === 'hr' ? t('heart rate') : b.method === 'speed' ? t('from your speed') : intensityLabel(e.intensity).toLocaleLowerCase();
           const sub = e.workoutId ? t('{min} min · {how} · from your workout log', { min: e.minutes, how }) : t('{min} min · {how}', { min: e.minutes, how });
           return (
             <View key={e.key}>

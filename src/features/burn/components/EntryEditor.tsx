@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Button, Chip, ChipRow, Input, Label, Num, NumberCell, PressableScale, Text } from '@/components';
-import { formatDuration } from '@/lib/dates';
 import { t } from '@/lib/i18n';
-import { distanceFromDisplay, distanceToDisplay, groupNumber, metersPerUnit, parseDecimal, trimNumber, type DistanceUnit } from '@/lib/units';
+import { groupNumber, parseDecimal, type DistanceUnit } from '@/lib/units';
 import { radius, spacing, useTheme } from '@/theme';
-import { entryBurn, HR_MAX, HR_MIN, paceSecondsPer, usableHeartRate, type BurnProfile, type Entry } from '../logic/calc';
+import { entryBurn, HR_MAX, HR_MIN, usableHeartRate, type BurnProfile, type Entry } from '../logic/calc';
 import { CUSTOM_ACTIVITY, findActivity, INTENSITIES } from '../logic/catalog';
 import { entryName, intensityHint, intensityLabel } from '../labels';
+import { DeviceKcalField } from './DeviceKcalField';
+import { SpeedFields } from './SpeedFields';
 
 const MINUTES = [10, 15, 20, 30, 45, 60, 90, 120];
 
@@ -29,8 +30,6 @@ export function EntryEditor({ profile, initial, isNew, distanceUnit, onSave, onR
   const isCustom = a.id === CUSTOM_ACTIVITY.id;
   const b = entryBurn(profile, e);
   const set = (patch: Partial<Entry>) => setE((x) => ({ ...x, ...patch }));
-  const pace = a.speed && e.distanceM ? paceSecondsPer(e.distanceM, e.minutes, metersPerUnit(distanceUnit)) : null;
-  const speedUnit = distanceUnit === 'km' ? t('km/h') : t('mph');
   const canSave = e.minutes > 0 && (!isCustom || !!e.customName?.trim());
 
   return (
@@ -73,38 +72,16 @@ export function EntryEditor({ profile, initial, isNew, distanceUnit, onSave, onR
         })}
         {b.method !== 'met' ? (
           <Text size="xs" color="textSecondary">
-            {b.method === 'hr' ? t('Your heart rate decides the effort, so this choice is not used.') : t('Your speed decides the effort, so this choice is not used.')}
+            {b.method === 'device'
+              ? t('Your watch’s calories are used, so this choice is not used.')
+              : b.method === 'hr'
+                ? t('Your heart rate decides the effort, so this choice is not used.')
+                : t('Your speed decides the effort, so this choice is not used.')}
           </Text>
         ) : null}
       </View>
 
-      {a.speed ? (
-        <View style={{ gap: spacing.xs }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-            <Label style={{ flex: 1 }}>{t('Distance (optional)')}</Label>
-            <NumberCell
-              width={88}
-              value={e.distanceM ? trimNumber(distanceToDisplay(e.distanceM, distanceUnit), 2) : ''}
-              placeholder="0"
-              accessibilityLabel={t('Distance (optional)')}
-              onChangeText={(v) => {
-                const n = parseDecimal(v);
-                set({ distanceM: n && n > 0 ? distanceFromDisplay(Math.min(n, 500), distanceUnit) : null });
-              }}
-            />
-            <Text size="sm" color="textSecondary">
-              {distanceUnit}
-            </Text>
-          </View>
-          <Text size="xs" color="textSecondary">
-            {b.speedKmh !== null
-              ? a.speed === 'cycle'
-                ? t('Average speed {speed} {unit}', { speed: trimNumber(distanceUnit === 'km' ? b.speedKmh : b.speedKmh / 1.609344, 1), unit: speedUnit })
-                : t('Pace {pace} per {unit}', { pace: pace ? formatDuration(pace) : '—', unit: distanceUnit })
-              : t('Add the distance and your speed sets the effort, which is more accurate.')}
-          </Text>
-        </View>
-      ) : null}
+      {a.speed ? <SpeedFields kind={a.speed} entry={e} speedKmh={b.speedKmh} distanceUnit={distanceUnit} onChange={set} /> : null}
 
       <View style={{ gap: spacing.xs }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
@@ -128,13 +105,17 @@ export function EntryEditor({ profile, initial, isNew, distanceUnit, onSave, onR
         </Text>
       </View>
 
+      <DeviceKcalField entry={e} burn={b} onChange={set} />
+
       <View style={{ backgroundColor: c.caloriesSoft, borderRadius: radius.md, padding: spacing.lg, gap: spacing.xs }}>
         <Text size="sm" color="textSecondary">
           {entryName({ ...e, customName: e.customName || undefined })}
         </Text>
         <Num value={`≈ ${groupNumber(b.net)}`} unit="kcal" size="xl" />
         <Text size="xs" color="textSecondary">
-          {t('On top of resting · {gross} kcal in total for those {min} min', { gross: groupNumber(b.gross), min: e.minutes })}
+          {b.method === 'device'
+            ? t('From your watch · {gross} kcal in total for those {min} min', { gross: groupNumber(b.gross), min: e.minutes })
+            : t('On top of resting · {gross} kcal in total for those {min} min', { gross: groupNumber(b.gross), min: e.minutes })}
         </Text>
       </View>
 
