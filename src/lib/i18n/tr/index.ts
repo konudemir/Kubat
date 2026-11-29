@@ -1,5 +1,6 @@
 // Turkish UI strings, split by area (each file maps English text -> Turkish).
 import { AUTH } from './auth';
+import { BURN } from './burn';
 import { COMMON } from './common';
 import { DIET } from './diet';
 import { EXERCISES } from './exercises';
@@ -12,6 +13,6 @@ import { TODAY } from './today';
 import { TOOLS } from './tools';
 import { WORKOUTS } from './workouts';
 
-export const TR_AREAS = { AUTH, COMMON, DIET, EXERCISES, LEGAL, MISC, ONBOARDING, PROFILE, PROGRESS, TODAY, TOOLS, WORKOUTS };
+export const TR_AREAS = { AUTH, BURN, COMMON, DIET, EXERCISES, LEGAL, MISC, ONBOARDING, PROFILE, PROGRESS, TODAY, TOOLS, WORKOUTS };
 
 export const TR: Record<string, string> = Object.assign({}, ...Object.values(TR_AREAS));

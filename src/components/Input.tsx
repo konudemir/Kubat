@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { TextInput, View, type TextInputProps } from 'react-native';
+import { TextInput, View, type DimensionValue, type TextInputProps } from 'react-native';
 
 import { font, maxFontScale, radius, spacing, touch, useTheme } from '@/theme';
 import { Label, Text, useFontStyle } from './Text';
@@ -71,7 +71,7 @@ export function NumberCell({
   value: string;
   onChangeText: (tv: string) => void;
   placeholder?: string;
-  width?: number;
+  width?: DimensionValue;
   done?: boolean;
   decimal?: boolean;
   selectTextOnFocus?: boolean;

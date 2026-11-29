@@ -9,6 +9,18 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-11-29.2',
+    title: 'Calories burned calculator',
+    notes: [
+      'New Calories burned page: open it from Today or the + button',
+      'Type your steps and add activities from a catalog of almost 50, from running and tennis to gardening, or add anything else',
+      'Workouts you logged that day show up on their own with an estimate',
+      'Uses your age, sex, height and weight; change them just for this estimate without touching your profile',
+      'Add a distance or your average heart rate for a sharper guess',
+      'It is only a helper: nothing is saved and your goals stay the same',
+    ],
+  },
+  {
     label: '2026-11-29.1',
     title: 'AI remembers your usual foods',
     notes: [

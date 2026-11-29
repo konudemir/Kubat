@@ -74,6 +74,7 @@ app/                      Routes only (Expo Router). Thin screens that compose f
   exercises/              index (library, ?pick=1 mode), [id] (about/history/progress), new
   diet/                   add (AI prompt + quick add), review (edit before save), scan (barcode), weight, weekly, foods, saved-meals, saved-meal/[id]
   recap.tsx               Month / year recap (from Progress)
+  burn.tsx                Calories burned calculator (Today row + quick add; local state only, writes nothing)
   body/                   log (log measurements for a date), [key] (one measurement: trend + history)
 src/
   components/             Shared UI kit (Icon [Lucide], Text/Num/Label/Caps, Button, Card/SectionHeader, ListItem/Rows/Divider,
@@ -104,6 +105,7 @@ src/
     import/               logic/{csv,workouts,backup}.ts (tested), api.ts (pick file, save via queue), ImportSheet.tsx
     fasting/              logic.ts (tested), api.ts (fasts table + goal notification), FastingCard, FastingToggleRow
     recap/                logic.ts (periodRange, buildRecap, tested) → app/recap.tsx
+    burn/                 calories-burned helper: logic/{calc,catalog}.ts (tested), useBurnBase.ts, labels.ts, components/ → app/burn.tsx
     premium/              api.ts (usePremium, requestAiMeal), logic.ts (aiErrorMessage)
     quickadd/             QuickAddSheet.tsx (+ button: start workout, log meal, weigh-in, creatine (above water), water, repeat last meal, templates)
     calendar/             logic/calendar.ts (markers, month summary, local-day placement, tested), useCalendarData.ts,
@@ -319,6 +321,15 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   28 days, ≥ 4 weigh-ins over ≥ 7 days; reached / eta / away / flat / >2 years).
 - **Meal amounts scale** (2026-11-25): in `MealItemsEditor`, editing an item's amount ("150 g" → "200 g", same unit) scales its
   kcal/macros from the value it had when the field got focus (`logic/scale.ts` `withAmount`); ½× / 1.5× / 2× chips (`scaleBy`).
+- **Calories burned** (2026-11-29, `app/burn.tsx`, Today row + quick add): an information-only helper — it keeps
+  everything in screen state and never writes to the account, the queue or device storage, and nothing feeds targets/TDEE.
+  "About you" is prefilled from `settings.body` + latest weigh-in (typical values when missing) and edits are temporary
+  (`override`, "Use my profile" resets). Steps (stride from height, pace slow/normal/brisk), logged workouts of today/yesterday
+  pulled in automatically (`useWorkoutEntries`, effort from sets per minute; edit or leave out locally) and activities from a
+  ~48-item catalog (`logic/catalog.ts`, Compendium METs light/moderate/vigorous, search EN + TR + aka words) or a custom one.
+  Math (`logic/calc.ts`): net = (MET − 1) × 1.05 × kg × h on top of Mifflin BMR; distance → ACSM walk/run or cycling speed
+  bands; average HR → Keytel; steps already in walk/run entries aren't counted twice; ±20 % range; day = BMR + movement + ~10 %
+  digestion. Turkish strings in `i18n/tr/burn.ts`.
 - **Weekly summary** shows `AdherenceCard` (calories on target / protein ≥ 90 % of goal per day, `logic/adherence.ts`).
 - **Recap** (`app/recap.tsx`, Progress → Month & year recap): workouts, time, volume, PRs, most-trained exercise, days logged,
   on-target days, avg kcal/protein/water, trend weight change for a calendar month or year.

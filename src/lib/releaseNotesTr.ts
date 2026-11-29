@@ -5,6 +5,17 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-11-29.2': {
+    title: "Yakılan kalori hesaplayıcı",
+    notes: [
+      "Yeni Yakılan kalori sayfası: Bugün ekranından ya da + düğmesinden aç",
+      "Adımlarını yaz, koşudan tenise, bahçe işine kadar yaklaşık 50 aktivitelik katalogdan seç ya da istediğin başka bir şeyi ekle",
+      "O gün kaydettiğin antrenmanlar tahminiyle birlikte kendiliğinden görünür",
+      "Yaşını, cinsiyetini, boyunu ve kilonu kullanır; profiline dokunmadan yalnızca bu tahmin için değiştirebilirsin",
+      "Daha isabetli bir tahmin için mesafe ya da ortalama nabız ekleyebilirsin",
+      "Yalnızca yardımcı bir araç: hiçbir şey kaydedilmez, hedeflerin aynı kalır",
+    ],
+  },
   '2026-11-29.1': {
     title: "Yapay zekâ her zamanki yemeklerini hatırlar",
     notes: [

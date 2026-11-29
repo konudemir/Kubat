@@ -143,6 +143,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
           <Rows inset>
             {lastMeal ? <ListItem icon="repeat" title={t('Repeat last meal')} subtitle={lastMeal.title || t('Meal')} onPress={repeatLast} chevron={false} /> : null}
             <ListItem icon="list" title={t('Start from template')} onPress={() => setMode('templates')} />
+            <ListItem icon="flame" title={t('Calories burned')} subtitle={t('Steps, workouts and activities')} onPress={() => go(() => router.push('/burn'))} />
           </Rows>
         </>
       ) : (

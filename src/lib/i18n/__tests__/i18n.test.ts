@@ -37,7 +37,7 @@ function usedKeys(): { key: string; where: string }[] {
 }
 
 /** Turkish that is legitimately the same as English (units, symbols, names). */
-const SAME_OK = new Set(['Protein g', '1Y', '{n} set', 'kcal', 'kg', 'lb', 'km', 'ml', 'fl oz', 'kg·cm', 'P', 'D', 'Protein', 'Normal', 'Commit', 'Set', 'Kettlebell']);
+const SAME_OK = new Set(['Protein g', '1Y', '{n} set', 'kcal', 'kg', 'lb', 'km', 'ml', 'fl oz', 'kg·cm', 'P', 'D', 'Protein', 'Normal', 'Commit', 'Set', 'Kettlebell', 'Yoga', 'Pilates', 'Badminton']);
 const TURKISH_LETTERS = /[çğıİöşüÇĞÖŞÜâÂîÎ]/;
 const ENGLISH_WORDS = /\b(the|and|your|you|with|to|of|for|are|this|that|workout|meal|delete|save|log|logged|edit|weight|day|days|week|goal|set up|sign|tap|add|food|water|settings|profile|privacy|account)\b/i;
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();

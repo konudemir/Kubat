@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Avatar, Card, Chip, Enter, Icon, IconButton, ListItem, TabScreen, Text } from '@/components';
+import { Avatar, Card, Chip, Divider, Enter, Icon, IconButton, ListItem, TabScreen, Text } from '@/components';
 import { useEntries, useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
 import { sumMacros } from '@/features/diet/logic/totals';
 import { dailyWeights, weightChange } from '@/features/diet/logic/weight';
@@ -121,6 +121,8 @@ export default function Today() {
         <Enter index={4}>
           <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
             <ListItem icon="clipboard-check" title={t('Weekly check-in')} subtitle={t('Weight trend, food, training and habits for the week')} onPress={() => router.push('/checkin')} />
+            <Divider inset />
+            <ListItem icon="flame" title={t('Calories burned')} subtitle={t('Estimate today\'s burn from steps, workouts and activities')} onPress={() => router.push('/burn')} />
           </Card>
         </Enter>
       </TabScreen>
