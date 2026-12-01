@@ -1,3 +1,5 @@
+import { currentLang, type Lang } from '@/lib/i18n';
+import { formatQty, parseQty } from './amount';
 import type { Macros } from '../types';
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -44,9 +46,14 @@ export function scaleMacros<T extends Macros>(item: T, factor: number): T {
   };
 }
 
-/** Prefix an amount string with the multiplier: "150 g" x1.5 -> "1.5 × 150 g". */
-export function scaleAmount(amount: string, factor: number): string {
+/**
+ * An amount times a portion multiplier: "150 g" × 1.5 → "225 g", "2 slices (40 g)" × 2 →
+ * "4 slices (80 g)" (stays editable); text without a number → "1.5 × a bowl".
+ */
+export function scaleAmount(amount: string, factor: number, lang: Lang = currentLang()): string {
   if (factor === 1) return amount;
+  const q = parseQty(amount);
+  if (q) return formatQty(q, q.key, q.value * factor, factor, lang);
   return amount ? `${r1(factor)} × ${amount}` : `${r1(factor)} ×`;
 }
 

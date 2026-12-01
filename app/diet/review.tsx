@@ -3,12 +3,11 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { Button, Card, Input, Label, ListItem, Num, Odometer, Screen, SectionHeader, SkeletonList, Text } from '@/components';
-import { logMeal, saveSavedMeal, toMealItem, updateMeal } from '@/features/diet/api/mutations';
-import { useEntries, useEntryItems } from '@/features/diet/api/queries';
+import { logMeal, saveMealIngredients, saveSavedMeal, toMealItem, updateMeal } from '@/features/diet/api/mutations';
+import { useEntries, useEntryItems, useFoods, useSavedMealItems, useSavedMeals } from '@/features/diet/api/queries';
 import { MealItemsEditor } from '@/features/diet/components/MealItemsEditor';
 import { ExtraMealCard } from '@/features/diet/components/ExtraMealCard';
 import { SaveAsMealCheck } from '@/features/diet/components/SaveAsMealCheck';
-import { useSavedMealItems, useSavedMeals } from '@/features/diet/api/queries';
 import { useDietDay } from '@/features/diet/state/day';
 import { fromDraftItem, useMealDraft } from '@/features/diet/state/draft';
 import { sumMacros } from '@/features/diet/logic/totals';
@@ -19,7 +18,7 @@ import { formatDayLabel } from '@/lib/dates';
 import { toast } from '@/lib/toast';
 import { spacing, useTheme } from '@/theme';
 import { groupNumber } from '@/lib/units';
-import { t } from '@/lib/i18n';
+import { t, tp } from '@/lib/i18n';
 import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
 
 /**
@@ -29,7 +28,7 @@ import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
  */
 export default function ReviewMeal() {
   const { c } = useTheme();
-  const { entryId, date: dateParam, fresh } = useLocalSearchParams<{ entryId?: string; date?: string; fresh?: string }>();
+  const { entryId, date: dateParam, fresh, back } = useLocalSearchParams<{ entryId?: string; date?: string; fresh?: string; back?: string }>();
   const draft = useMealDraft();
   const dietDay = useDietDay((s) => s.day);
   const day = entryId ? dateParam || dietDay : draft.date || dietDay;
@@ -42,6 +41,7 @@ export default function ReviewMeal() {
   const [pickDate, setPickDate] = useState(false);
   const savedMeals = useSavedMeals();
   const savedItems = useSavedMealItems();
+  const foods = useFoods();
   /** Save as a regular meal; a saved meal with the same name is updated instead of duplicated. */
   const saveRegularMeal = (name: string, list: ReturnType<typeof fromDraftItem>[]) => {
     const same = savedMeals.data?.find((m) => m.name.trim().toLowerCase() === name.trim().toLowerCase());
@@ -84,14 +84,19 @@ export default function ReviewMeal() {
       saveRegularMeal(m.title.trim() || m.list.map((i) => i.name).slice(0, 3).join(', '), m.list);
       savedCount++;
     }
-    if (savedCount) toast.info(savedCount > 1 ? t('{n} meals added to Saved meals', { n: savedCount }) : t('Added to Saved meals'));
+    const newIngredients = saveMealIngredients([...list, ...extras.flatMap((m) => m.list)], foods.data ?? []);
+    const notes = [
+      savedCount ? (savedCount > 1 ? t('{n} meals added to Saved meals', { n: savedCount }) : t('Added to Saved meals')) : '',
+      newIngredients ? tp(newIngredients, '{n} ingredient added to My ingredients', '{n} ingredients added to My ingredients') : '',
+    ].filter(Boolean);
+    if (notes.length) toast.info(notes.join(' · '));
     const editing = !!draft.entryId;
     setSaved(true);
     haptic.success();
     draft.reset(draft.date, draft.slot);
     // Return to wherever logging started (Diet, Today, quick-add, a calendar day):
-    // edit = review only; new meal = add + review. The new row highlights in its meal.
-    if (editing) router.back();
+    // edit = review only; new meal = add + review ("log again with changes" = review only). The new row highlights in its meal.
+    if (editing || back === '1') router.back();
     else if (router.canDismiss()) router.dismiss(2);
     else router.replace('/diet');
   };
@@ -113,7 +118,7 @@ export default function ReviewMeal() {
         <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
           <ListItem icon="calendar" title={t('Date')} value={formatDayLabel(draft.date)} onPress={() => setPickDate(true)} />
         </Card>
-        <SectionHeader title={t('Items')} />
+        <SectionHeader title={t('Ingredients')} />
         <MealItemsEditor items={draft.items} onChange={(items) => draft.set({ items })} stagger={fresh === '1'} />
         <Input label={t('Note')} value={draft.note} onChangeText={(tv) => draft.set({ note: tv })} placeholder={t('Optional')} />
         {!draft.entryId ? <SaveAsMealCheck value={draft.saveAsMeal} onChange={(v) => draft.set({ saveAsMeal: v })} /> : null}

@@ -31,7 +31,9 @@ describe('scaleMacros / scaleAmount', () => {
     expect(scaleMacros({ calories: 200, protein_g: 0, carbs_g: 0, fat_g: 0 }, 0).calories).toBe(200);
   });
   it('prefixes amount', () => {
-    expect(scaleAmount('150 g', 0.5)).toBe('0.5 × 150 g');
+    expect(scaleAmount('150 g', 0.5, 'en')).toBe('75 g');
+    expect(scaleAmount('2 slices (40 g)', 2, 'en')).toBe('4 slices (80 g)');
+    expect(scaleAmount('a bowl', 1.5, 'en')).toBe('1.5 × a bowl');
     expect(scaleAmount('150 g', 1)).toBe('150 g');
   });
 });

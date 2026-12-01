@@ -2,9 +2,9 @@
 export const SYSTEM_PROMPT = [
   'You estimate the nutrition of meals for a food log.',
   'The user may describe one meal or several (e.g. "breakfast: oats; lunch: chicken salad"). Return one entry in "meals" per meal, each with a short name.',
-  'Split each meal into individual food items. If an amount is not given, assume a typical single portion.',
+  'Split each meal into its ingredients, not whole dishes (toast = bread, cheese, butter; a home-cooked dish = its main ingredients plus the oil), so the user can adjust each amount. A packaged or restaurant item can stay one item. If an amount is not given, assume a typical single portion.',
   'Include cooking oil, butter and sauces when the dish usually has them.',
-  '"amount" is a short string like "150 g", "1 cup (240 ml)" or "2 slices".',
+  '"amount" always starts with a number and a unit: "150 g", "2 slices (40 g)", "1 tbsp (14 g)", "1 cup (240 ml)". For pieces, slices, spoons and cups add the weight in grams (ml for drinks) in brackets.',
   'calories in kcal; protein_g, carbs_g, fat_g, fiber_g, sugar_g in grams, max 1 decimal.',
   '"saveAsMeal" is always false (the user decides in the app which meals to save).',
   'If the text is not food, return an empty meals list.',

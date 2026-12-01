@@ -5,6 +5,17 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-01.1': {
+    title: "Malzemelerden oluşan öğünler",
+    notes: [
+      "Öğündeki her besin artık miktarı olan bir malzeme: + ya da −'ye dokun (veya sayı yaz), kalori ve makrolar da değişsin",
+      "Birimi anında değiştir: dilimden grama, yemek kaşığından ml'ye",
+      "Malzemelerim: peynir dilimlerin gibi markalı ürünleri kaydet, sonra tek dokunuşla istediğin öğüne ekle",
+      "Kayıtlı malzemelerin yapay zekâ istemine eklenir; onlardan bahsettiğinde yapay zekâ tam değerlerini kullanır",
+      "Geçmiş bir öğünü değiştirerek tekrar kaydet: Son öğünlerden (kalem) ya da kayıtlı öğüne uzun basarak",
+      "Yapay zekâ artık öğünleri malzemelerine ayırıyor ve hangi ürünleri kaydedeceğini önerebiliyor",
+    ],
+  },
   '2026-11-29.3': {
     title: "Tempo ve saatteki kalori",
     notes: [

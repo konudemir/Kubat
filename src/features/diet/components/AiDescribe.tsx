@@ -8,7 +8,8 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { toast } from '@/lib/toast';
 import { control, font, icon, radius, spacing, useTheme } from '@/theme';
 import { aiAppName, aiAppUrl, AI_APPS, type AiApp } from '../logic/aiApps';
-import { buildMealPrompt } from '../logic/prompt';
+import { buildMealPrompt, ingredientLines } from '../logic/prompt';
+import { useFoods } from '../api/queries';
 import { parseMealJson } from '../logic/parse';
 import { useMealDraft } from '../state/draft';
 import { ClipboardWatcher } from './ClipboardWatcher';
@@ -17,7 +18,7 @@ import { aiErrorMessage } from '@/features/premium/logic';
 import { useConsents } from '@/features/legal/api';
 import { AiNoticeSheet } from '@/features/legal/components/AiNoticeSheet';
 import { legalLang, lt } from '@/features/legal/lang';
-import { t, tk } from '@/lib/i18n';
+import { t, tk, tp } from '@/lib/i18n';
 
 /** Current time (outside render, for the copy handler). */
 const nowMs = () => Date.now();
@@ -43,6 +44,9 @@ export function AiDescribe() {
   const [picker, setPicker] = useState(false);
   const consents = useConsents();
   const [notice, setNotice] = useState(false);
+  // My ingredients ride along in the prompt; the AI uses one only when the meal mentions it.
+  const ingredients = useFoods().data ?? [];
+  const listed = ingredientLines(ingredients).length;
 
   /** Premium: built-in AI returns the JSON directly, then the same parse -> review path. */
   const logWithAi = async (acknowledged = false) => {
@@ -64,7 +68,7 @@ export function AiDescribe() {
   };
 
   const copy = async () => {
-    const prompt = buildMealPrompt();
+    const prompt = buildMealPrompt(undefined, ingredients);
     await Clipboard.setStringAsync(prompt);
     draft.set({ promptCopiedAt: nowMs() });
     setCopied(true);
@@ -149,6 +153,11 @@ export function AiDescribe() {
         <Text weight="semibold">{premium ? t('Or step by step with any AI chat') : t('Step by step')}</Text>
         <Step n={1} done={copied} title={t('Copy the prompt')} body={t('It tells the AI exactly how to answer so Kubat can read it.')}>
           <Button title={copied ? t('Copied — copy again') : t('Copy AI prompt')} icon={copied ? 'check' : 'copy'} variant={copied ? 'secondary' : 'primary'} onPress={() => void copyPrompt()} large />
+          <Text size="xs" color="textSecondary">
+            {listed
+              ? tp(listed, 'Includes your {n} saved ingredient. Mention it (e.g. “2 slices of my cheese”) and the AI uses its exact values.', 'Includes your {n} saved ingredients. Mention one (e.g. “2 slices of my cheese”) and the AI uses its exact values.')
+              : t('Tip: save brand products as ingredients (tick “Save ingredient” on the next screen) and the AI will use their exact values next time.')}
+          </Text>
         </Step>
         <Step n={2} title={t('Open your AI chat and paste it')} body={t('Then describe what you ate, with amounts if you know them.')}>
           <Button title={t('Open the AI app')} icon="arrow-right-circle" variant="secondary" onPress={() => setPicker(true)} />

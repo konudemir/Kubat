@@ -7,7 +7,7 @@ import { Button, Card, EmptyState, Input, Screen, ShimmerCard, Text } from '@/co
 import { lookupBarcode, type LookupResult } from '@/features/diet/api/barcode';
 import { ScannedFoodCard } from '@/features/diet/components/ScannedFoodCard';
 import { isBarcode } from '@/features/diet/logic/barcode';
-import { useMealDraft } from '@/features/diet/state/draft';
+import { toDraftItem, useMealDraft } from '@/features/diet/state/draft';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/lib/i18n';
 import { radius, spacing } from '@/theme';
@@ -79,7 +79,8 @@ export default function ScanBarcode() {
             onAdd={(item) => {
               const d = useMealDraft.getState();
               const existing = d.items.filter((i) => i.name.trim() || Number(i.calories) > 0);
-              d.loadItems([...existing.map((i) => ({ name: i.name, amount: i.amount, calories: Number(i.calories) || 0, protein_g: Number(i.protein_g) || 0, carbs_g: Number(i.carbs_g) || 0, fat_g: Number(i.fat_g) || 0 })), item]);
+              // A packaged product is a typical "My ingredient": pre-ticked to be saved (untick on Review).
+              d.set({ items: [...existing, toDraftItem({ ...item, saveIngredient: true })] });
               if (!d.title.trim()) d.set({ title: item.name });
               haptic.success();
               router.replace('/diet/review');

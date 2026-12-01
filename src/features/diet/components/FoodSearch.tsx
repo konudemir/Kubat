@@ -9,11 +9,13 @@ import { haptic } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import { groupNumber } from '@/lib/units';
 import { control, font, icon, motion, radius, spacing, useTheme } from '@/theme';
-import { copyMeal, logFood, logSavedMeal } from '../api/mutations';
+import { copyMeal, logFood, logSavedMeal, toMealItem } from '../api/mutations';
 import { recentRange, useEntries, useEntryItems, useFavoriteEntries, useFoods, useItemsForEntries, useSavedMealItems, useSavedMeals } from '../api/queries';
 import { frequentOf, groupEntries, recentOf, searchCandidates, type Candidate } from '../logic/search';
-import { sumMacros } from '../logic/totals';
-import type { Macros, MealSlot } from '../types';
+import { foodToItem } from '../logic/ingredients';
+import { scaleAmount, scaleMacros, sumMacros } from '../logic/totals';
+import { startDraftFrom } from '../state/draft';
+import type { Macros, MealItem, MealSlot } from '../types';
 import { PortionSheet } from './PortionSheet';
 import { t, tk } from '@/lib/i18n';
 
@@ -21,6 +23,14 @@ type Ref = { entry: MealEntryRow; items: MealEntryItemRow[] } | { food: FoodRow 
 
 const macrosOf = (items: { calories: number | string; protein_g: number | string; carbs_g: number | string; fat_g: number | string }[]): Macros =>
   sumMacros(items.map((i) => ({ calories: Number(i.calories), protein_g: Number(i.protein_g), carbs_g: Number(i.carbs_g), fat_g: Number(i.fat_g) })));
+
+/** The candidate's ingredients at a portion (saved meals and ingredients scale; a logged meal as it was). */
+function itemsOf(r: Ref, mult = 1): MealItem[] {
+  const scale = (i: MealItem) => (mult === 1 ? i : { ...scaleMacros(i, mult), amount: scaleAmount(i.amount, mult) });
+  if ('entry' in r) return r.items.map(toMealItem);
+  if ('food' in r) return [scale(foodToItem(r.food))];
+  return r.items.map((i) => scale(toMealItem(i)));
+}
 
 /** After a log: success haptic + toast, then back to where logging started. */
 function done(day: string, what: string) {
@@ -78,6 +88,14 @@ export function FoodSearch({ day, slot }: { day: string; slot: MealSlot }) {
     } else setPortion(cand);
   };
 
+  /** Open the ingredients on the review screen (change amounts), then log as a new meal. */
+  const adjust = (cand: Candidate<Ref>, mult = 1) => {
+    setPortion(null);
+    const r = cand.ref;
+    startDraftFrom(day, slot, 'entry' in r ? r.entry.title : cand.name, itemsOf(r, mult));
+    router.push('/diet/review');
+  };
+
   const loading = entries.isLoading || foods.isLoading || meals.isLoading;
   const results = searchCandidates(candidates, q);
   const recent = recentOf(candidates, 6);
@@ -107,7 +125,7 @@ export function FoodSearch({ day, slot }: { day: string; slot: MealSlot }) {
         <SkeletonRows rows={4} />
       ) : q.trim() ? (
         results.length ? (
-          <ResultList list={results} onPick={pick} />
+          <ResultList list={results} onPick={pick} onAdjust={adjust} />
         ) : (
           <EmptyState compact icon="search" title={t('No matches for “{q}”', { q: q.trim() })} message={t('Describe it with AI, or quick add the calories.')} />
         )
@@ -115,9 +133,9 @@ export function FoodSearch({ day, slot }: { day: string; slot: MealSlot }) {
         <EmptyState compact icon="utensils" title={t('Nothing logged yet')} message={t('Describe your first meal with AI or quick add calories. It will show up here next time.')} />
       ) : (
         <>
-          {recent.length ? <Section title={t('Recent')} list={recent} onPick={pick} /> : null}
-          {frequent.length ? <Section title={t('Frequent')} list={frequent} onPick={pick} /> : null}
-          {favorites.length ? <Section title={t('Favorites')} list={favorites} onPick={pick} /> : null}
+          {recent.length ? <Section title={t('Recent')} list={recent} onPick={pick} onAdjust={adjust} /> : null}
+          {frequent.length ? <Section title={t('Frequent')} list={frequent} onPick={pick} onAdjust={adjust} /> : null}
+          {favorites.length ? <Section title={t('Favorites')} list={favorites} onPick={pick} onAdjust={adjust} /> : null}
         </>
       )}
 
@@ -135,35 +153,38 @@ export function FoodSearch({ day, slot }: { day: string; slot: MealSlot }) {
           setPortion(null);
           done(day, portion.name);
         }}
+        onAdjust={(mult) => portion && adjust(portion, mult)}
       />
     </View>
   );
 }
 
-function Section({ title, list, onPick }: { title: string; list: Candidate<Ref>[]; onPick: (c: Candidate<Ref>) => void }) {
+type Pick = { onPick: (c: Candidate<Ref>) => void; onAdjust: (c: Candidate<Ref>) => void };
+
+function Section({ title, list, onPick, onAdjust }: { title: string; list: Candidate<Ref>[] } & Pick) {
   return (
     <View style={{ gap: spacing.sm }}>
       <SectionHeader title={title} />
-      <ResultList list={list} onPick={onPick} />
+      <ResultList list={list} onPick={onPick} onAdjust={onAdjust} />
     </View>
   );
 }
 
-const KIND_LABEL = { entry: tk('Logged'), food: tk('Food'), saved: tk('Saved meal') } as const;
+const KIND_LABEL = { entry: tk('Logged'), food: tk('Ingredient'), saved: tk('Saved meal') } as const;
 
-function ResultList({ list, onPick }: { list: Candidate<Ref>[]; onPick: (c: Candidate<Ref>) => void }) {
+function ResultList({ list, onPick, onAdjust }: { list: Candidate<Ref>[] } & Pick) {
   return (
     <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
       <Rows>
         {list.map((cand) => (
-          <ResultRow key={cand.key} cand={cand} onPress={() => onPick(cand)} />
+          <ResultRow key={cand.key} cand={cand} onPress={() => onPick(cand)} onAdjust={() => onAdjust(cand)} />
         ))}
       </Rows>
     </Card>
   );
 }
 
-function ResultRow({ cand, onPress }: { cand: Candidate<Ref>; onPress: () => void }) {
+function ResultRow({ cand, onPress, onAdjust }: { cand: Candidate<Ref>; onPress: () => void; onAdjust: () => void }) {
   const r = cand.ref;
   const sub = 'food' in r ? r.food.serving : 'entry' in r && cand.count > 1 ? `${t(KIND_LABEL.entry)} ${cand.count}×` : t(KIND_LABEL[cand.kind]);
   const oneTap = cand.kind === 'entry';
@@ -187,6 +208,7 @@ function ResultRow({ cand, onPress }: { cand: Candidate<Ref>; onPress: () => voi
           {' kcal'}
         </Text>
       </Text>
+      {oneTap ? <IconButton icon="pencil" color="textSecondary" size={icon.sm} onPress={onAdjust} label={t('Change amounts, then log')} /> : null}
       <Icon name={oneTap ? 'plus' : 'chevron-right'} size={icon.md} tone={oneTap ? 'accent' : 'textMuted'} />
     </Pressable>
   );

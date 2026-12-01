@@ -12,7 +12,22 @@ import { t } from '@/lib/i18n';
  * Pick servings and log. Macros update live as the portion changes.
  * Re-mount (key) per item so the portion starts at 1×.
  */
-export function PortionSheet({ title, subtitle, base, onClose, onLog }: { title: string; subtitle?: string; base: Macros | null; onClose: () => void; onLog: (servings: number) => void }) {
+export function PortionSheet({
+  title,
+  subtitle,
+  base,
+  onClose,
+  onLog,
+  onAdjust,
+}: {
+  title: string;
+  subtitle?: string;
+  base: Macros | null;
+  onClose: () => void;
+  onLog: (servings: number) => void;
+  /** Open the ingredients with this portion on the review screen before logging. */
+  onAdjust?: (servings: number) => void;
+}) {
   const [mult, setMult] = useState(1);
   const m = (n: number | null | undefined) => (n ?? 0) * mult;
   return (
@@ -30,6 +45,7 @@ export function PortionSheet({ title, subtitle, base, onClose, onLog }: { title:
           </View>
           <MultiplierPicker value={mult} onChange={setMult} />
           <Button title={mult === 1 ? t('Log') : t('Log {mult}×', { mult: trimNumber(mult, 2) })} large onPress={() => onLog(mult)} />
+          {onAdjust ? <Button title={t('Adjust ingredients first')} icon="pencil" variant="secondary" onPress={() => onAdjust(mult)} /> : null}
         </>
       ) : null}
     </Sheet>

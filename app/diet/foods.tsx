@@ -2,7 +2,8 @@ import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, EmptyState, Icon, Input, ListItem, Row, Screen, Sheet, SkeletonList } from '@/components';
+import { Button, Card, EmptyState, Icon, Input, ListItem, Row, Screen, Sheet, SkeletonList, Text } from '@/components';
+import { matchesIngredient } from '@/features/diet/logic/ingredients';
 import { deleteFood, saveFood } from '@/features/diet/api/mutations';
 import { useFoods } from '@/features/diet/api/queries';
 import { confirm } from '@/lib/confirm';
@@ -19,7 +20,7 @@ export default function Foods() {
   const foods = useFoods();
   const [form, setForm] = useState<Form | null>(null);
   const [search, setSearch] = useState('');
-  const list = (foods.data ?? []).filter((f) => f.name.toLowerCase().includes(search.toLowerCase()));
+  const list = (foods.data ?? []).filter((f) => matchesIngredient(f.name, search));
 
   const submit = () => {
     if (!form) return;
@@ -61,14 +62,17 @@ export default function Foods() {
 
   return (
     <>
-      <Stack.Screen options={{ title: t('My foods') }} />
+      <Stack.Screen options={{ title: t('My ingredients') }} />
       <Screen onRefresh={() => foods.refetch()} refreshing={foods.isRefetching}>
-        <Button title={t('Add food')} icon="plus" onPress={() => setForm({ ...empty, serving: t('1 serving') })} />
-        <Input placeholder={t('Search foods')} value={search} onChangeText={setSearch} />
+        <Text size="sm" color="textSecondary">
+          {t('Brand products and foods you eat often, with their exact values. They’re included in the AI prompt (used only when you mention them) and you can add them to any meal.')}
+        </Text>
+        <Button title={t('Add ingredient')} icon="plus" onPress={() => setForm({ ...empty, serving: '100 g' })} />
+        <Input placeholder={t('Search ingredients')} value={search} onChangeText={setSearch} />
         {foods.isLoading ? (
           <SkeletonList />
         ) : !list.length ? (
-          <EmptyState icon="apple" title={t('No foods')} message={t('Add single foods with macros per serving for one-tap logging.')} />
+          <EmptyState icon="apple" title={t('No saved ingredients yet')} message={t('Tick “Save ingredient” on any item when you log a meal, or add one here.')} />
         ) : (
           <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
             {list.map((f) => (
@@ -83,11 +87,14 @@ export default function Foods() {
           </Card>
         )}
       </Screen>
-      <Sheet visible={!!form} onClose={() => setForm(null)} title={form?.id ? t('Edit food') : t('New food')}>
+      <Sheet visible={!!form} onClose={() => setForm(null)} title={form?.id ? t('Edit ingredient') : t('New ingredient')}>
         {form ? (
           <>
             <Input label={t('Name')} value={form.name} onChangeText={(tv) => set({ name: tv })} />
-            <Input label={t('Serving')} value={form.serving} onChangeText={(tv) => set({ serving: tv })} placeholder={t('e.g. 100 g, 1 scoop')} />
+            <Input label={t('Amount')} value={form.serving} onChangeText={(tv) => set({ serving: tv })} placeholder={t('e.g. 1 slice (20 g), 100 g, 1 tbsp')} />
+            <Text size="xs" color="textSecondary">
+              {t('The numbers below are for this amount. In a meal you can change the amount and they follow.')}
+            </Text>
             <Row>
               <View style={{ flex: 1 }}>
                 <Input label={t('kcal')} value={form.calories} onChangeText={(tv) => set({ calories: tv })} keyboardType="decimal-pad" />
@@ -116,10 +123,10 @@ export default function Foods() {
             <Button title={t('Save')} icon="check" large onPress={submit} />
             {form.id ? (
               <Button
-                title={t('Delete food')}
+                title={t('Delete ingredient')}
                 variant="danger"
                 onPress={async () => {
-                  if (form.id && (await confirm(t('Delete food?'), form.name, t('Delete')))) {
+                  if (form.id && (await confirm(t('Delete ingredient?'), form.name, t('Delete')))) {
                     deleteFood(form.id);
                     setForm(null);
                   }

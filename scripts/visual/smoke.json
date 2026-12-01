@@ -3,6 +3,8 @@
   ["goto", "/workouts"], ["expect", "Your Workouts"], ["shot", "workouts"],
   ["goto", "/diet"], ["expect", "Log meal"], ["shot", "diet"],
   ["goto", "/diet/add"], ["expect", "Scan a barcode"], ["shot", "diet-add"],
+  ["click", "Enter it myself"], ["expect", "New ingredient"], ["click", "My ingredients"], ["expect", "Olive oil"], ["clickLabel", "Add Olive oil"], ["expect", "tbsp (14 g)"], ["clickLabel", "More"], ["expect", "186 kcal"], ["shot", "diet-ingredients"],
+  ["goto", "/diet/foods"], ["expect", "Add ingredient"], ["shot", "my-ingredients"],
   ["goto", "/diet/weekly"], ["expect", "Goals hit"], ["shot", "diet-weekly"],
   ["goto", "/diet/weight"], ["expect", "Trend weight"], ["shot", "weight"],
   ["goto", "/progress"], ["expect", "Weight trend"], ["shot", "progress"],

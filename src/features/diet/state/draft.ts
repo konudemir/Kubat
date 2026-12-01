@@ -4,6 +4,8 @@ import { persist } from 'zustand/middleware';
 import { today } from '@/lib/dates';
 import { zustandStorage } from '@/lib/storage';
 import type { MealItem, MealSlot } from '../types';
+import { snapshot } from '../logic/ingredient';
+import type { Scalable } from '../logic/scale';
 import { t } from '@/lib/i18n';
 
 /** Editable item: numbers kept as strings while typing. */
@@ -17,6 +19,10 @@ export type DraftItem = {
   fat_g: string;
   fiber_g: string;
   sugar_g: string;
+  /** Numbers at load / last hand edit: amount changes scale from these (no rounding drift). */
+  base?: Scalable | null;
+  /** Save to My ingredients when the meal is saved. */
+  saveIngredient?: boolean;
 };
 
 /** An additional meal from a multi-meal AI answer (the first meal uses title/items/saveAsMeal). */
@@ -53,7 +59,7 @@ const key = () => `d${Date.now()}_${k++}`;
 const str = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(n));
 
 export function toDraftItem(i: MealItem): DraftItem {
-  return {
+  const d: DraftItem = {
     key: key(),
     name: i.name,
     amount: i.amount,
@@ -63,7 +69,9 @@ export function toDraftItem(i: MealItem): DraftItem {
     fat_g: str(i.fat_g),
     fiber_g: str(i.fiber_g),
     sugar_g: str(i.sugar_g),
+    saveIngredient: !!i.saveIngredient,
   };
+  return { ...d, base: snapshot(d) };
 }
 
 export function emptyDraftItem(): DraftItem {
@@ -86,6 +94,7 @@ export function fromDraftItem(d: DraftItem): MealItem {
     fat_g: num(d.fat_g),
     fiber_g: optNum(d.fiber_g),
     sugar_g: optNum(d.sugar_g),
+    ...(d.saveIngredient ? { saveIngredient: true } : {}),
   };
 }
 
@@ -123,3 +132,11 @@ export const useMealDraft = create<DraftState>()(
     { name: 'kubat-meal-draft', storage: zustandStorage },
   ),
 );
+
+/** Start a new meal from existing items ("log again with changes", adjusting a saved meal before logging). */
+export function startDraftFrom(date: string, slot: MealSlot, title: string, items: MealItem[]) {
+  const d = useMealDraft.getState();
+  d.reset(date, slot);
+  d.set({ title });
+  d.loadItems(items);
+}

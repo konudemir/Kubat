@@ -27,7 +27,10 @@ for (let i = 58; i >= 1; i -= 2 + (i % 3 === 0 ? 1 : 0)) {
   T.workouts.push(w);
   if (w.pr_count) T.sets.push(base({ workout_id: w.id, workout_exercise_id: id(), exercise_id: exs[i % 3][0], position: 0, weight_kg: 60 + (58 - i), reps: 5, done: true, set_type: 'normal', is_pr: true, performed_at: w.started_at }));
 }
-T.profiles = []; T.foods = []; T.saved_meals = []; T.saved_meal_items = []; T.exercises = []; T.runs = []; T.workout_exercises = []; T.body_measurements = [0, 14, 28, 42].map((k, i) => base({ date: day(-k), waist_cm: 86 - (3 - i) * 0.8, chest_cm: 102 + i * 0.3, hips_cm: null, arms_cm: 36 + i * 0.2, thighs_cm: null, neck_cm: 39, body_fat_pct: 21 - i * 0.6, note: null })).reverse();
+T.profiles = []; T.foods = [
+  base({ name: 'Pınar Cheddar slice', serving: '1 slice (20 g)', calories: 70, protein_g: 4.4, carbs_g: 0.4, fat_g: 5.6, fiber_g: null, sugar_g: 0.3, is_favorite: true, last_used_at: null }),
+  base({ name: 'Olive oil', serving: '1 tbsp (14 g)', calories: 124, protein_g: 0, carbs_g: 0, fat_g: 14, fiber_g: null, sugar_g: null, is_favorite: false, last_used_at: null }),
+]; T.saved_meals = []; T.saved_meal_items = []; T.exercises = []; T.runs = []; T.workout_exercises = []; T.body_measurements = [0, 14, 28, 42].map((k, i) => base({ date: day(-k), waist_cm: 86 - (3 - i) * 0.8, chest_cm: 102 + i * 0.3, hips_cm: null, arms_cm: 36 + i * 0.2, thighs_cm: null, neck_cm: 39, body_fat_pct: 21 - i * 0.6, note: null })).reverse();
 T.creatine_logs = []; T.diet_day_flags = [];
 T.fasts = process.env.FASTING ? [base({ started_at: iso(-1, 21), ended_at: iso(0, 13), target_hours: 16 }), base({ started_at: new Date(Date.now() - 10.5 * 3600e3).toISOString(), ended_at: null, target_hours: 16 })] : [];
 // strength sets for muscle volume / recap

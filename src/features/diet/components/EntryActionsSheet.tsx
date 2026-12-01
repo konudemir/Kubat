@@ -8,6 +8,8 @@ import { addDays, formatDayLabel, today } from '@/lib/dates';
 import { toast } from '@/lib/toast';
 import { copyMeal, deleteMeal, saveSavedMeal, setEntryFavorite, toMealItem } from '../api/mutations';
 import { t } from '@/lib/i18n';
+import { startDraftFrom } from '../state/draft';
+import { slotForTime } from '../types';
 import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
 
 /** Actions for a logged meal: edit, favorite, copy, save as meal, delete. */
@@ -35,6 +37,16 @@ export function EntryActionsSheet({ entry: current, items, onClose }: { entry: M
           icon={entry.is_favorite ? 'star' : 'star'}
           title={entry.is_favorite ? t('Remove from favorites') : t('Add to favorites')}
           onPress={() => (setEntryFavorite(entry, !entry.is_favorite), onClose())}
+        />
+        <ListItem
+          icon="repeat"
+          title={t('Log again with changes')}
+          subtitle={t('Today, as a new meal. Adjust the amounts first')}
+          onPress={() => {
+            startDraftFrom(today(), slotForTime(), entry.title, mine.map(toMealItem));
+            onClose();
+            router.push({ pathname: '/diet/review', params: { back: '1' } });
+          }}
         />
         <Divider />
         <ListItem icon="copy" title={t('Copy to today')} onPress={() => copyTo(today())} />

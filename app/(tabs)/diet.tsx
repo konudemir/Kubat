@@ -110,7 +110,7 @@ export default function DietToday() {
                 />
                 <ListItem icon="chart" title={t('Weekly summary')} onPress={() => router.push('/diet/weekly')} />
                 <ListItem icon="bookmark" title={t('Saved meals')} onPress={() => router.push('/diet/saved-meals')} />
-                <ListItem icon="apple" title={t('My foods')} onPress={() => router.push('/diet/foods')} />
+                <ListItem icon="apple" title={t('My ingredients')} onPress={() => router.push('/diet/foods')} />
               </Rows>
             </Card>
             <Text size="xs" color="textMuted" align="center">

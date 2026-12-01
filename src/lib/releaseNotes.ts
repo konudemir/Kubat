@@ -9,6 +9,18 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-01.1',
+    title: 'Meals made of ingredients',
+    notes: [
+      'Every food in a meal is now an ingredient with an amount: tap + or − (or type a number) and the calories and macros follow',
+      'Switch units on the spot: slices to grams, tablespoons to ml',
+      'My ingredients: save brand products like your cheese slices, then add them to any meal in one tap',
+      'Your saved ingredients go into the AI prompt, and the AI uses their exact values when you mention them',
+      'Log a past meal again with changes: from Recent (pencil) or by long-pressing a logged meal',
+      'The AI now splits meals into ingredients and can suggest which products to save',
+    ],
+  },
+  {
     label: '2026-11-29.3',
     title: 'Pace and watch calories',
     notes: [

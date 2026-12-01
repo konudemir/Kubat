@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { Button, Card, IconButton, Input, Label, Screen, Text } from '@/components';
-import { deleteSavedMeal, logSavedMeal, saveSavedMeal, setSavedMealFavorite, toMealItem } from '@/features/diet/api/mutations';
-import { useSavedMealItems, useSavedMeals } from '@/features/diet/api/queries';
+import { deleteSavedMeal, logSavedMeal, saveMealIngredients, saveSavedMeal, setSavedMealFavorite, toMealItem } from '@/features/diet/api/mutations';
+import { useFoods, useSavedMealItems, useSavedMeals } from '@/features/diet/api/queries';
 import { MealItemsEditor } from '@/features/diet/components/MealItemsEditor';
 import { MultiplierPicker } from '@/features/diet/components/MultiplierPicker';
 import { useDietDay } from '@/features/diet/state/day';
@@ -23,6 +23,7 @@ export default function SavedMealScreen() {
   const isNew = id === 'new';
   const meals = useSavedMeals();
   const allItems = useSavedMealItems();
+  const foods = useFoods();
   const meal = meals.data?.find((m) => m.id === id);
   const oldItems = (allItems.data ?? []).filter((i) => i.saved_meal_id === id);
   const day = useDietDay((s) => s.day);
@@ -45,6 +46,7 @@ export default function SavedMealScreen() {
       toast.error(t('Give the meal a name'));
       return null;
     }
+    saveMealIngredients(list, foods.data ?? []);
     return saveSavedMeal({ ...(meal ?? {}), name }, list, oldItems);
   };
 
@@ -77,7 +79,7 @@ export default function SavedMealScreen() {
         ) : (
           <>
             <Input label={t('Name')} value={name} onChangeText={setName} placeholder={t('e.g. Protein oats')} />
-            <Label>{t('Items')}</Label>
+            <Label>{t('Ingredients')}</Label>
             <MealItemsEditor items={items} onChange={setItems} />
             <Button
               title={t('Save meal')}

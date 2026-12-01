@@ -3,6 +3,7 @@ import { remove, save } from '@/lib/db';
 import type { FoodRow, MealEntryItemRow, MealEntryRow, SavedMealItemRow, SavedMealRow, WeighInRow } from '@/lib/db-types';
 import { newId } from '@/lib/id';
 import { currentUserId } from '@/lib/session';
+import { ingredientsToSave, usedIngredients } from '../logic/ingredients';
 import { scaleAmount, scaleMacros } from '../logic/totals';
 import { useJustLogged } from '../state/justLogged';
 import type { MealItem, MealSlot } from '../types';
@@ -230,4 +231,17 @@ export function logSavedMeal(meal: SavedMealRow, items: SavedMealItemRow[], mult
     });
   logMeal({ date, slot, title: multiplier === 1 ? meal.name : `${meal.name} (${trimNumber(multiplier, 2)}×)`, items: list, source: 'saved_meal' });
   save('saved_meals', { ...meal, last_used_at: now() });
+}
+
+// ---- my ingredients ---------------------------------------------------------------
+/**
+ * After a meal is saved: items ticked "Save ingredient" become My ingredients
+ * (values for the amount logged), and saved ingredients that were used get a fresh
+ * `last_used_at`. Returns how many were added.
+ */
+export function saveMealIngredients(items: MealItem[], foods: FoodRow[]): number {
+  const fresh = ingredientsToSave(items, foods);
+  for (const i of fresh) saveFood({ ...i, serving: i.amount, fiber_g: i.fiber_g ?? null, sugar_g: i.sugar_g ?? null, last_used_at: now() });
+  for (const f of usedIngredients(items, foods)) save('foods', { ...f, last_used_at: now() });
+  return fresh.length;
 }

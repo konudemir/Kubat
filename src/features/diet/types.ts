@@ -25,6 +25,8 @@ export type Macros = {
 export type MealItem = Macros & {
   name: string;
   amount: string;
+  /** Review: also save it to My ingredients (the AI sets it for a specific product the user names). Not stored on the item. */
+  saveIngredient?: boolean;
 };
 
 /** Default slot for the current time of day. */

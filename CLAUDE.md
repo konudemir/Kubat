@@ -72,7 +72,7 @@ app/                      Routes only (Expo Router). Thin screens that compose f
   workout/                active, summary, history, calendar (month of workout days), [id], template/[id] (editor),
                           routine/[id] (a saved workout's page: exercises + sets, sticky Start Workout)
   exercises/              index (library, ?pick=1 mode), [id] (about/history/progress), new
-  diet/                   add (AI prompt + quick add), review (edit before save), scan (barcode), weight, weekly, foods, saved-meals, saved-meal/[id]
+  diet/                   add (AI prompt + quick add), review (edit before save), scan (barcode), weight, weekly, foods (= My ingredients), saved-meals, saved-meal/[id]
   recap.tsx               Month / year recap (from Progress)
   burn.tsx                Calories burned calculator (Today row + quick add; local state only, writes nothing)
   body/                   log (log measurements for a date), [key] (one measurement: trend + history)
@@ -88,7 +88,7 @@ src/
                           i18n/ (t/tp/tk, language store + persist, tr/*.ts Turkish strings, guard tests)
   features/
     auth/                 api.ts, AuthShell
-    diet/                 api/{queries,mutations}, components/, logic/{prompt,parse,totals,weight}, state/{draft,day}
+    diet/                 api/{queries,mutations}, components/, logic/{prompt,parse,totals,weight,amount,ingredient,ingredients}, state/{draft,day}
     workouts/             api/, components/, logic/{strength,restNotifications,tracking,superset}, state/{active,restPrefs,picker},
                           data/ (exercises.ts core 29 + coaching.ts tips/mistakes, extendedUpper/extendedLower.ts, make.ts x() helper,
                           taxonomy.ts MUSCLES/EQUIPMENT, index.ts ALL_BUILTIN_EXERCISES = 113; library test)
@@ -191,7 +191,7 @@ supabase/                 config.toml, migrations/, functions/{ai-meal,delete-ac
 | exercises | custom exercises only (built-ins are bundled in the app) |
 | workout_templates → template_exercises | `sets` jsonb `[{reps, weight_kg}]`; `exercise_id` is text (bundled id or custom uuid); `archived_at` (Archived section, hidden from quick-add / day logging) |
 | workouts → workout_exercises → sets | sets carry denormalized `workout_id`, `exercise_id`, `performed_at`, `is_pr` |
-| foods | single foods, macros per serving, `is_favorite` |
+| foods | **My ingredients** (UI name since 2026-12-01): `serving` = amount text the macros are for, `is_favorite`, `last_used_at` (orders lists + AI prompt) |
 | saved_meals → saved_meal_items | reusable meals, logged with a portion multiplier |
 | meal_entries → meal_entry_items | `date`, `slot` (breakfast/lunch/dinner/snacks); items carry denormalized `date` |
 | water_logs | `date`, `amount_ml` |
@@ -341,6 +341,24 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `aiErrorMessage`), button in `AiDescribe` → same parse → Review. Local check: `npx deno@2 check` in a scratch copy with
   `{"nodeModulesDir":"auto"}` (tsc/eslint ignore `supabase/`).
 
+- **Ingredients (2026-12-01)**: every meal item is an *ingredient* with an amount that stays TEXT (`amount`, no schema
+  change) and is read by `diet/logic/amount.ts` (tested): number (decimals, "1 1/2", "½", old "1.5 × 150 g") + unit
+  (g/kg/oz/lb, ml/l/fl oz, tsp/dsp/tbsp/cup, Turkish yemek/tatlı/çay kaşığı, su/çay bardağı; English count words
+  singular/plural "slice(s)"; anything else = its first word) + optional bracketed weight "2 slices (40 g)" used for
+  conversions. `logic/ingredient.ts` (tested) edits an item: `stepItem` (+/− on a grid via `stepQty`), `setQuantity`,
+  `setUnit` (unitOptions: own unit + g/oz or ml/tsp/tbsp/cup by kind), `typeAmount`, `setNumber`; every amount change
+  scales from `DraftItem.base` (numbers at load / last hand edit → no rounding drift; a hand-typed macro rebases).
+  UI: `IngredientCard` + `AmountControl` (stepper, unit sheet, "Type another amount…") inside `MealItemsEditor`
+  (Review, saved meals) with "My ingredients" (`IngredientPickerSheet`) / "New ingredient" buttons.
+  **My ingredients = the `foods` table** (screen `app/diet/foods.tsx`, Diet → My ingredients); `serving` = the amount
+  the numbers are for. Matching is by folded name (`logic/ingredients.ts` `ingredientKey`: case, spaces, Turkish
+  letters). Each card shows "In My ingredients" or a "Save ingredient" toggle (`DraftItem.saveIngredient`, also set by
+  the AI's `saveIngredient` key and pre-ticked for barcode scans); on save `saveMealIngredients` adds ticked new ones
+  and bumps `last_used_at` of used ones. The copy prompt lists them (`ingredientLines`: favorites, then recently used,
+  ≤ 2400 chars so the prompt fits an Open-in-AI link) with "use only when I mention it" rules; the premium Edge Function
+  does NOT get them (privacy scope unchanged). Re-log with changes: FoodSearch pencil on logged meals, PortionSheet
+  "Adjust ingredients first" (saved meals/ingredients at the chosen portion), long-press a meal → "Log again with
+  changes" (`startDraftFrom`; Review `?back=1` returns one screen). `scaleAmount` now writes "225 g" / "4 slices (80 g)".
 - **Diet AI flow**: `logic/prompt.ts` builds the prompt — instructions ONLY, no food (the user describes the meal in the AI chat).
   The AI replies very briefly (owner, 2026-11-25: one line per meal + one save question, no "your turn" lines; only the JSON message
   ends with "**Done ✅ …**"; at most one clarifying question, only when it changes the total a lot), then answers with

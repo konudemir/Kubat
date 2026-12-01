@@ -1,4 +1,5 @@
 /** Change an item's amount and scale its numbers with it (pure, tested). */
+import { parseQty, qtyRatio } from './amount';
 
 export type Amount = { value: number; unit: string };
 
@@ -14,18 +15,18 @@ export function parseAmount(s: string): Amount | null {
 export type Scalable = { amount: string; calories: string; protein_g: string; carbs_g: string; fat_g: string; fiber_g: string; sugar_g: string };
 
 const num = (s: string) => Number(s.replace(',', '.'));
-const scaleField = (s: string, ratio: number, dp: number) => {
+export const scaleField = (s: string, ratio: number, dp: number) => {
   if (s.trim() === '' || !Number.isFinite(num(s))) return s;
   const f = 10 ** dp;
   return String(Math.round(num(s) * ratio * f) / f);
 };
 
-/** Ratio between two amounts with the same unit ("150 g" → "200 g" = 1.333), else null. */
+/**
+ * Ratio between two amounts: same unit ("150 g" → "200 g" = 1.333, "1 slice" → "2 slices" = 2)
+ * or convertible ones ("1 tbsp" → "30 ml", "2 slices (40 g)" → "60 g"); else null.
+ */
 export function amountRatio(from: string, to: string): number | null {
-  const a = parseAmount(from);
-  const b = parseAmount(to);
-  if (!a || !b || a.unit !== b.unit) return null;
-  return b.value / a.value;
+  return qtyRatio(parseQty(from), parseQty(to));
 }
 
 /**
