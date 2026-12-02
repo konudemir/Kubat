@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-02.1',
+    title: 'Your protein range',
+    notes: [
+      'Protein now has its own bar on Today and Diet, above carbs and fat',
+      'A shaded band shows your personal range (1.6–2.2 g per kg of body weight, a bit higher while losing weight)',
+      'A small mark shows your daily protein goal, which stays the same',
+      'A line under the bar tells you how much is left to reach the range and how much more is still useful',
+    ],
+  },
+  {
     label: '2026-12-01.1',
     title: 'Meals made of ingredients',
     notes: [

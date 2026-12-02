@@ -2,15 +2,18 @@ import { View } from 'react-native';
 
 import { Card, Label, Odometer, ProgressBar, Text } from '@/components';
 import type { Macros } from '@/features/diet/types';
+import { useProteinRange } from '@/features/diet/useProteinRange';
 import type { DietTargets } from '@/lib/settings';
 import { groupNumber } from '@/lib/units';
 import { spacing, type ColorTokens } from '@/theme';
 import { t } from '@/lib/i18n';
+import { ProteinBar } from './ProteinBar';
 
-/** One clear number (calories left, rolling odometer), a bar, then the three macros as small columns. */
+/** One clear number (calories left, rolling odometer), a bar, protein with its personal range, then carbs + fat as small columns. */
 export function CalorieHero({ total, targets, onPress, enterIndex }: { total: Macros; targets: DietTargets; onPress?: () => void; enterIndex?: number }) {
   const left = Math.round(targets.calories - total.calories);
   const over = left < 0;
+  const range = useProteinRange();
   return (
     <Card tone="calories" outlined onPress={onPress} enterIndex={enterIndex} style={{ gap: spacing.md }}>
       <View>
@@ -26,8 +29,8 @@ export function CalorieHero({ total, targets, onPress, enterIndex }: { total: Ma
         </Text>
       </View>
       <ProgressBar value={total.calories} max={targets.calories} color="calories" track="surface" height={spacing.sm} />
+      <ProteinBar eaten={total.protein_g} goal={targets.protein_g} range={range} />
       <View style={{ flexDirection: 'row', gap: spacing.lg }}>
-        <MacroCol label={t('Protein')} value={total.protein_g} target={targets.protein_g} color="protein" />
         <MacroCol label={t('Carbs')} value={total.carbs_g} target={targets.carbs_g} color="carbs" />
         <MacroCol label={t('Fat')} value={total.fat_g} target={targets.fat_g} color="fat" />
       </View>

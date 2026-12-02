@@ -5,6 +5,15 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-02.1': {
+    title: "Protein aralığın",
+    notes: [
+      "Protein artık Bugün ve Beslenme ekranlarında karbonhidrat ve yağın üstünde kendi çubuğuna sahip",
+      "Gölgeli bant kişisel aralığını gösterir (vücut ağırlığının kilosu başına 1,6–2,2 g, kilo verirken biraz daha fazla)",
+      "Küçük bir işaret günlük protein hedefini gösterir; hedefin aynı kalır",
+      "Çubuğun altındaki satır aralığa ne kadar kaldığını ve daha ne kadarının işine yarayacağını söyler",
+    ],
+  },
   '2026-12-01.1': {
     title: "Malzemelerden oluşan öğünler",
     notes: [

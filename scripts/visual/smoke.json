@@ -1,5 +1,5 @@
 [
-  ["goto", "/today"], ["expect", "Weekly check-in"], ["shot", "today"],
+  ["goto", "/today"], ["expect", "Your range"], ["expect", "Weekly check-in"], ["shot", "today"],
   ["goto", "/workouts"], ["expect", "Your Workouts"], ["shot", "workouts"],
   ["goto", "/diet"], ["expect", "Log meal"], ["shot", "diet"],
   ["goto", "/diet/add"], ["expect", "Scan a barcode"], ["shot", "diet-add"],
