@@ -76,6 +76,8 @@ export function EntryEditor({ profile, initial, isNew, distanceUnit, onSave, onR
               ? t('Your watch’s calories are used, so this choice is not used.')
               : b.method === 'hr'
                 ? t('Your heart rate decides the effort, so this choice is not used.')
+                : b.method === 'sets'
+                  ? t('Counted from your logged sets (exercise, reps, rest), so this choice is not used.')
                 : t('Your speed decides the effort, so this choice is not used.')}
           </Text>
         ) : null}

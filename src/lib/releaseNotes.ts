@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-04.1',
+    title: 'Smarter workout calories and core days',
+    notes: [
+      'Calories burned now counts your logged workouts set by set: which muscles each exercise uses, your reps or time, and the rest between sets',
+      'Leg and back days count more than arm or ab days, and a busy 45 minutes counts more than a slow 90',
+      'Treadmill, bike and rowing sets use your speed when you logged a distance',
+      'On every calendar, the workout part of the day ring is now split: a normal workout lights the bigger left piece, a core workout the smaller right piece',
+      'A workout counts as a core workout when more than 80 % of its sets train your abs',
+    ],
+  },
+  {
     label: '2026-12-02.1',
     title: 'Your protein range',
     notes: [

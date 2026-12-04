@@ -2,7 +2,8 @@
  * Calendar "goal ring" per day (pure, tested). Days are LOCAL 'YYYY-MM-DD'.
  *
  * Every day from sign-up to today gets a ring split in three equal arcs (a third each):
- *   top          = workout done
+ *   top          = workout done, split: left 2/9 of the circle = a normal workout,
+ *                  right 1/9 = a core workout (> 80 % of its working sets train the abs)
  *   bottom-left  = calories at or under the goal
  *   bottom-right = protein at or over 80 % of the goal
  * An arc is either HIT (solid, thick) or CLOSE (thin and faded; the closer,
@@ -21,7 +22,10 @@ const PROTEIN_CLOSE_FROM = 0.5;
 export type Arc = { hit: true } | { hit: false; closeness: number } | null;
 
 export type DayRing = {
+  /** a normal (non-core) workout that day */
   workout: boolean;
+  /** a core workout that day */
+  core: boolean;
   calories: Arc;
   protein: Arc;
   /** Weigh-in or body measurement that day. */
@@ -58,7 +62,9 @@ export function arcOpacity(a: Arc): number {
 }
 
 export type RingInput = {
-  workouts: readonly { started_at: string }[];
+  workouts: readonly { id?: string; started_at: string }[];
+  /** ids of core workouts (see `isCoreWorkout`) */
+  coreWorkouts?: ReadonlySet<string>;
   /** calories + protein per day */
   byDay: ReadonlyMap<string, { calories: number; protein_g: number }>;
   bodyDays: readonly string[];
@@ -73,12 +79,16 @@ export function buildRings(i: RingInput): Map<string, DayRing> {
   const get = (d: string) => {
     let v = m.get(d);
     if (!v) {
-      v = { workout: false, calories: null, protein: null, body: false, partial: false };
+      v = { workout: false, core: false, calories: null, protein: null, body: false, partial: false };
       m.set(d, v);
     }
     return v;
   };
-  for (const w of i.workouts) get(localDayOf(w.started_at)).workout = true;
+  for (const w of i.workouts) {
+    const r = get(localDayOf(w.started_at));
+    if (w.id && i.coreWorkouts?.has(w.id)) r.core = true;
+    else r.workout = true;
+  }
   for (const [d, t] of i.byDay) {
     if (!(t.calories > 0)) continue;
     const r = get(d);
@@ -107,7 +117,7 @@ export function ringSummary(rings: ReadonlyMap<string, DayRing>, start: string, 
   const s: RingSummary = { workoutDays: 0, loggedDays: 0, caloriesHit: 0, proteinHit: 0, bothHit: 0 };
   for (const [d, r] of rings) {
     if (d < start || d > end) continue;
-    if (r.workout) s.workoutDays++;
+    if (r.workout || r.core) s.workoutDays++;
     if (!r.calories) continue;
     s.loggedDays++;
     const c = isHit(r.calories);

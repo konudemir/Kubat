@@ -14,11 +14,14 @@
  * - Steps: stride from height, distance at the chosen walking pace, ACSM walking cost.
  */
 import { bmrMifflin } from '@/features/onboarding/logic/plan';
-import { CUSTOM_ACTIVITY, findActivity, type Intensity, type SpeedKind } from './catalog';
+import { CUSTOM_ACTIVITY, findActivity, type Intensity } from './catalog';
+import { KCAL_PER_KG_HOUR_PER_MET, metFromSpeed, usableSpeed } from './speed';
+import { strengthBurn, type BurnSet } from './strength';
+
+export { KCAL_PER_KG_HOUR_PER_MET, metFromSpeed, SPEED_RANGE, usableSpeed } from './speed';
 
 export type BurnProfile = { sex: 'male' | 'female'; age: number; heightCm: number; weightKg: number };
 
-export const KCAL_PER_KG_HOUR_PER_MET = 1.05;
 /** ± share shown as the "likely range" (MET values vary ~20 % between people). */
 export const RANGE_SHARE = 0.2;
 /** Heart-rate formula is only meaningful in an exercise range. */
@@ -47,6 +50,8 @@ export type Entry = {
   /** came from a logged workout */
   workoutId?: string;
   workoutName?: string;
+  /** the logged workout's completed sets: when present, calories are counted set by set (see strength.ts) */
+  sets?: BurnSet[];
 };
 
 export type DeviceKcalKind = 'active' | 'total';
@@ -55,15 +60,11 @@ export type EntryBurn = {
   met: number;
   net: number;
   gross: number;
-  method: 'met' | 'speed' | 'hr' | 'device';
+  method: 'met' | 'speed' | 'sets' | 'hr' | 'device';
   speedKmh: number | null;
   /** Kubat's own estimate (net), also when the device number is used — for comparison */
   formulaNet: number;
 };
-
-/** Plausible average speeds (km/h); anything outside is ignored as a typo. */
-export const SPEED_RANGE: Record<SpeedKind, [number, number]> = { walk: [1, 12], run: [4, 30], cycle: [3, 80] };
-export const usableSpeed = (kind: SpeedKind, kmh: number | null | undefined): kmh is number => !!kmh && kmh >= SPEED_RANGE[kind][0] && kmh <= SPEED_RANGE[kind][1];
 
 /** km/h from a pace of `secPer` seconds per `metersPer` (1000 = per km, 1609.344 = per mile). */
 export const speedFromPace = (secPer: number, metersPer = 1000): number | null => (secPer > 0 ? metersPer / 1000 / (secPer / 3600) : null);
@@ -74,23 +75,6 @@ export const paceFromSpeed = (kmh: number, metersPer = 1000): number | null => (
 export const usableDeviceKcal = (kcal: number | null | undefined, minutes: number): kcal is number => !!kcal && kcal > 0 && kcal <= Math.max(1, minutes) * 30;
 
 export const bmrFor = (p: BurnProfile) => bmrMifflin(p.sex, p.weightKg, p.heightCm, p.age);
-
-/** MET from speed (km/h) for walking, running or cycling. */
-export function metFromSpeed(kind: SpeedKind, kmh: number): number {
-  const v = (kmh * 1000) / 60; // m/min
-  if (kind === 'cycle') {
-    if (kmh < 16) return 4.0;
-    if (kmh < 19.3) return 6.8;
-    if (kmh < 22.5) return 8.0;
-    if (kmh < 25.7) return 10.0;
-    if (kmh < 32.2) return 12.0;
-    return 15.8;
-  }
-  // Above ~8 km/h people run even if they picked "walking".
-  const running = kind === 'run' || kmh >= 8;
-  const vo2 = running ? 3.5 + 0.2 * v : 3.5 + 0.1 * v;
-  return vo2 / 3.5;
-}
 
 /** Keytel et al. 2005: gross kcal per minute from average heart rate. */
 export function keytelKcalPerMin(p: BurnProfile, hr: number): number {
@@ -121,6 +105,14 @@ export function entryBurn(p: BurnProfile, e: Entry): EntryBurn {
     method = 'speed';
   }
   let net = Math.max(0, met - 1) * KCAL_PER_KG_HOUR_PER_MET * p.weightKg * hours;
+  if (method === 'met' && e.sets?.length) {
+    const sb = strengthBurn(p.weightKg, e.sets, minutes * 60);
+    if (sb.sets > 0) {
+      net = sb.net;
+      method = 'sets';
+      met = hours > 0 ? 1 + net / (KCAL_PER_KG_HOUR_PER_MET * p.weightKg * hours) : met;
+    }
+  }
   if (usableHeartRate(e.heartRate) && minutes > 0) {
     const gross = Math.max(restPerMin, keytelKcalPerMin(p, e.heartRate)) * minutes;
     net = Math.max(0, gross - restPerMin * minutes);

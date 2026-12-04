@@ -5,8 +5,11 @@ import { RING_ARCS } from './ringArcs';
 
 /** One arc of a day ring: `hit` = solid + thick; otherwise thin with `opacity` (0 = empty track). */
 export type RingArc = { color: keyof ColorTokens; opacity: number; hit: boolean } | null;
-/** Three equal arcs (a third each): top = workout, bottom-left = calories, bottom-right = protein. */
-export type RingSpec = { top: RingArc; left: RingArc; right: RingArc };
+/**
+ * Top third = workout (left 2/9 of the circle) + core workout (right 1/9); bottom-left third = calories,
+ * bottom-right third = protein. `core` is optional (missing = empty track).
+ */
+export type RingSpec = { top: RingArc; core?: RingArc; left: RingArc; right: RingArc };
 
 
 
@@ -29,11 +32,11 @@ export function DayRing({ spec, size, stroke }: { spec: RingSpec; size: number; 
   const thin = Math.max(1.5, thick / 2);
   const cx = size / 2;
   const r = cx - thick / 2;
-  const keys = ['top', 'left', 'right'] as const;
+  const keys = ['top', 'core', 'left', 'right'] as const;
   return (
     <Svg width={size} height={size} pointerEvents="none">
       {keys.map((k) => {
-        const a = spec[k];
+        const a = spec[k] ?? null;
         const [from, to] = RING_ARCS[k];
         const d = arcPath(cx, r, from, to);
         return [

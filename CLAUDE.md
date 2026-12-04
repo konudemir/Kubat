@@ -325,7 +325,11 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   everything in screen state and never writes to the account, the queue or device storage, and nothing feeds targets/TDEE.
   "About you" is prefilled from `settings.body` + latest weigh-in (typical values when missing) and edits are temporary
   (`override`, "Use my profile" resets). Steps (stride from height, pace slow/normal/brisk), logged workouts of today/yesterday
-  pulled in automatically (`useWorkoutEntries`, effort from sets per minute; edit or leave out locally) and activities from a
+  pulled in automatically (`useWorkoutEntries` with their completed sets → `Entry.sets`, counted set by set by
+  `logic/strength.ts` `strengthBurn` (2026-12-04, tested): work time = reps × 3 s or logged time at a MET by muscle mass
+  (large legs/lower back 10, medium chest/back/shoulders 7.5, small 5, core 4.5; warm-ups ½), 2 min recovery per set at 3 MET,
+  the rest of the session at 1.5 MET, +10 % EPOC; cardio sets by speed/typical MET; method `'sets'`, HR / watch still win;
+  edit or leave out locally) and activities from a
   ~48-item catalog (`logic/catalog.ts`, Compendium METs light/moderate/vigorous, search EN + TR + aka words) or a custom one.
   Math (`logic/calc.ts`): net = (MET − 1) × 1.05 × kg × h on top of Mifflin BMR; distance → ACSM walk/run or cycling speed
   bands, or a typed pace / speed (`speedKmh`, `SpeedFields`; distance wins); average HR → Keytel; calories from a watch
@@ -447,7 +451,9 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   Body step: `GlideToggle` (sex), `MeasureCard` (border/value light up while its ruler moves), live age · BMI pill.
 - **Calendar** (goal rings, 2026-11-26; equal thirds + every calendar since 2026-11-27.2): every day from sign-up
   (`user.created_at`) to today gets a `DayRing` (`components/DayRing.tsx`, geometry `components/ringArcs.ts`, `MonthGrid ring`
-  prop): three equal 120° arcs — top = workout, bottom-left = calories ≤ goal, bottom-right = protein ≥ 80 % of goal (`features/calendar/logic/ring.ts`, tested). Hit = solid thick arc; close = thin arc at 0.15–0.45 opacity
+  prop): circle = 9 parts (`RING_ARCS`, since 2026-12-04): top third split into workout (2/9, left) + core workout
+  (1/9, right; `isCoreWorkout` = > 80 % of working sets have `abdominals` as a primary muscle, from `useSetsBetween` in
+  `useCalendarData`), then calories / protein thirds — top = workout, bottom-left = calories ≤ goal, bottom-right = protein ≥ 80 % of goal (`features/calendar/logic/ring.ts`, tested). Hit = solid thick arc; close = thin arc at 0.15–0.45 opacity
   (calories up to +25 % over, protein from 40 % of goal); partial days = empty diet arcs; small grey dot = weigh-in/measurement.
   Legend `RingLegend`; month tile "Diet goals" = days both hit. **Every calendar shows the rings**: `app/calendar.tsx`,
   `app/workout/calendar.tsx`, and every date picker uses `DayPickerSheet` (never `CalendarSheet` directly — it's the bare

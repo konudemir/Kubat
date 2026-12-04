@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { Button, Card, Divider, Icon, Label, ListItem, Text } from '@/components';
-import { t } from '@/lib/i18n';
+import { t, tp } from '@/lib/i18n';
 import { groupNumber } from '@/lib/units';
 import { icon, spacing } from '@/theme';
 import { entryBurn, type BurnProfile, type Entry } from '../logic/calc';
@@ -32,7 +32,7 @@ export function ActivitiesCard({ profile, entries, onEdit, onAdd }: Props) {
           const b = entryBurn(profile, e);
           const a = findActivity(e.activityId) ?? CUSTOM_ACTIVITY;
           const how =
-            b.method === 'device' ? t('from your watch') : b.method === 'hr' ? t('heart rate') : b.method === 'speed' ? t('from your speed') : intensityLabel(e.intensity).toLocaleLowerCase();
+            b.method === 'device' ? t('from your watch') : b.method === 'hr' ? t('heart rate') : b.method === 'speed' ? t('from your speed') : b.method === 'sets' ? tp(e.sets?.length ?? 0, 'from {n} set', 'from {n} sets') : intensityLabel(e.intensity).toLocaleLowerCase();
           const sub = e.workoutId ? t('{min} min · {how} · from your workout log', { min: e.minutes, how }) : t('{min} min · {how}', { min: e.minutes, how });
           return (
             <View key={e.key}>

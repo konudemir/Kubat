@@ -60,7 +60,7 @@ describe('buildRings + ringSummary', () => {
     partialDays: new Set(['2026-11-05']),
   });
   it('builds arcs per day', () => {
-    expect(rings.get('2026-11-03')).toEqual({ workout: true, calories: { hit: true }, protein: { hit: true }, body: false, partial: false });
+    expect(rings.get('2026-11-03')).toEqual({ workout: true, core: false, calories: { hit: true }, protein: { hit: true }, body: false, partial: false });
     expect(rings.get('2026-11-04')?.calories).toMatchObject({ hit: false });
     expect(rings.get('2026-11-04')?.protein).toEqual({ hit: true });
     expect(rings.get('2026-11-05')).toMatchObject({ partial: true, calories: null, protein: null });
@@ -83,10 +83,33 @@ describe('showsRing', () => {
 });
 
 describe('DayRing geometry', () => {
-  it('splits the ring in three equal thirds (workout / calories / protein)', () => {
-    const spans = Object.values(RING_ARCS).map(([a, b]) => b - a);
-    expect(new Set(spans).size).toBe(1);
-    const gaps = RING_ARCS.right[0] - RING_ARCS.top[1];
-    expect(spans[0] + gaps).toBe(120);
+  it('splits the circle in 9 parts: workout 2, core 1, calories 3, protein 3', () => {
+    const slot = ([a, b]: readonly [number, number]) => b - a + 14; // arc + one gap
+    expect(slot(RING_ARCS.top)).toBe(80);
+    expect(slot(RING_ARCS.core)).toBe(40);
+    expect(slot(RING_ARCS.left)).toBe(120);
+    expect(slot(RING_ARCS.right)).toBe(120);
+    expect(RING_ARCS.core[0] - RING_ARCS.top[1]).toBe(14);
+    expect(RING_ARCS.right[0] - RING_ARCS.core[1]).toBe(14);
+  });
+});
+
+describe('core workouts on the ring', () => {
+  it('lights the core arc for core workouts and the workout arc for the rest', () => {
+    const rings = buildRings({
+      workouts: [
+        { id: 'a', started_at: '2026-11-03T10:00:00' },
+        { id: 'b', started_at: '2026-11-04T10:00:00' },
+        { id: 'c', started_at: '2026-11-04T18:00:00' },
+      ],
+      coreWorkouts: new Set(['a', 'c']),
+      byDay: new Map(),
+      bodyDays: [],
+      calorieGoal: 2000,
+      proteinGoal: 150,
+    });
+    expect(rings.get('2026-11-03')).toMatchObject({ workout: false, core: true });
+    expect(rings.get('2026-11-04')).toMatchObject({ workout: true, core: true });
+    expect(ringSummary(rings, '2026-11-01', '2026-11-30').workoutDays).toBe(2);
   });
 });

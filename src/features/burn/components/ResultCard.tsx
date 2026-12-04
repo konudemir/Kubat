@@ -156,6 +156,9 @@ export function HowItWorksCard() {
       "With a distance, walking and running use the ACSM equations for your speed; cycling uses speed bands.",
     ),
     t(
+      "Workouts logged in Kubat are counted set by set: the muscle mass each exercise uses (legs and back cost most, abs and arms least), its reps or time, the recovery between sets and the extra burn after training.",
+    ),
+    t(
       "With an average heart rate, the Keytel formula is used instead, which also looks at your age and sex.",
     ),
     t(

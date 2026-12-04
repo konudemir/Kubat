@@ -25,6 +25,7 @@ export const PROGRESS: Record<string, string> = {
   "Tap a day to see or log anything · swipe to change month": "Görmek veya kayıt eklemek için bir güne dokun · ayı değiştirmek için kaydır",
   "Calories under goal": "Kalori hedefin altında",
   "Protein 80 %+": "Protein %80+",
+  "Core workout": "Karın antrenmanı",
   "Solid = goal hit": "Dolu = hedef tuttu",
   "Faded = close": "Soluk = yaklaştı",
   "Diet goals": "Beslenme hedefi",

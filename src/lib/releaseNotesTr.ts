@@ -5,6 +5,16 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-04.1': {
+    title: "Daha akıllı antrenman kalorisi ve karın günleri",
+    notes: [
+      "Yakılan kalori artık kaydettiğin antrenmanları set set hesaplıyor: her hareketin çalıştırdığı kaslar, tekrar ya da süren ve setler arası dinlenme",
+      "Bacak ve sırt günleri kol ya da karın günlerinden fazla sayılır; yoğun 45 dakika, yavaş 90 dakikadan fazla sayılır",
+      "Koşu bandı, bisiklet ve kürek setlerinde mesafe girdiysen hızın kullanılır",
+      "Tüm takvimlerde gün halkasının antrenman kısmı artık ikiye bölündü: normal antrenman büyük sol parçayı, karın antrenmanı küçük sağ parçayı yakar",
+      "Setlerinin %80'inden fazlası karın kaslarını çalıştırıyorsa antrenman karın antrenmanı sayılır",
+    ],
+  },
   '2026-12-02.1': {
     title: "Protein aralığın",
     notes: [

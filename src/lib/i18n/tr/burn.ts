@@ -156,4 +156,7 @@ export const BURN: Record<string, string> = {
   "From your watch · {gross} kcal in total for those {min} min": "Saatinden · o {min} dakikada toplam {gross} kcal",
   "from your watch": "saatinden",
   "All of it comes from the calories you entered from your watch.": "Hepsi saatinden girdiğin kalorilerden geliyor.",
+  "from {n} sets": "{n} setten",
+  "Counted from your logged sets (exercise, reps, rest), so this choice is not used.": "Kaydettiğin setlerden (hareket, tekrar, dinlenme) hesaplanıyor, bu yüzden bu seçim kullanılmıyor.",
+  "Workouts logged in Kubat are counted set by set: the muscle mass each exercise uses (legs and back cost most, abs and arms least), its reps or time, the recovery between sets and the extra burn after training.": "Kubat'ta kaydettiğin antrenmanlar set set hesaplanır: her hareketin çalıştırdığı kas kütlesi (en çok bacak ve sırt, en az karın ve kol), tekrar ya da süresi, setler arası toparlanma ve antrenman sonrası ek yakım.",
 };
