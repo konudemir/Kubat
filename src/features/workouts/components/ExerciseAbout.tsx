@@ -6,6 +6,7 @@ import { equipmentLabel, musclesLabel, titleCase } from '../exercises';
 import { TRACKINGS } from '../logic/tracking';
 import type { Exercise } from '../types';
 import { t } from '@/lib/i18n';
+import { MuscleWeightsCard } from '@/features/muscles/components/MuscleWeightsCard';
 
 const LEVEL: Record<string, string> = { get beginner() { return t('Beginner'); }, get intermediate() { return t('Intermediate'); }, get expert() { return t('Advanced'); } };
 
@@ -39,6 +40,7 @@ export function ExerciseAbout({ ex }: { ex: Exercise }) {
           <Text>{TRACKINGS.find((tv) => tv.value === ex.tracking)?.label}</Text>
         </Row>
       </Card>
+      <MuscleWeightsCard ex={ex} />
       {ex.instructions.length ? (
         <Card style={{ gap: spacing.sm }}>
           <Label>{t('How to')}</Label>

@@ -74,6 +74,7 @@ app/                      Routes only (Expo Router). Thin screens that compose f
   exercises/              index (library, ?pick=1 mode), [id] (about/history/progress), new
   diet/                   add (AI prompt + quick add), review (edit before save), scan (barcode), weight, weekly, foods (= My ingredients), saved-meals, saved-meal/[id]
   recap.tsx               Month / year recap (from Progress)
+  muscles.tsx             3D muscle map (from Progress → Strength): period Week/Month/Year/Days, turnable body, detail, list
   burn.tsx                Calories burned calculator (Today row + quick add; local state only, writes nothing)
   body/                   log (log measurements for a date), [key] (one measurement: trend + history)
 src/
@@ -91,7 +92,8 @@ src/
     diet/                 api/{queries,mutations}, components/, logic/{prompt,parse,totals,weight,amount,ingredient,ingredients}, state/{draft,day}
     workouts/             api/, components/, logic/{strength,restNotifications,tracking,superset}, state/{active,restPrefs,picker},
                           data/ (exercises.ts core 29 + coaching.ts tips/mistakes, extendedUpper/extendedLower.ts, make.ts x() helper,
-                          taxonomy.ts MUSCLES/EQUIPMENT, index.ts ALL_BUILTIN_EXERCISES = 113; library test)
+                          taxonomy.ts MUSCLES/EQUIPMENT, index.ts ALL_BUILTIN_EXERCISES = 113; library test;
+                          weights/{upper,lower}.ts = per-exercise muscle weights, the source of truth for muscles)
     reminders/            logic.ts (planReminders/diffSchedule/shouldOfferWeighReminder, tested), copy.ts, sync.ts, useReminderSync.ts,
                           components.tsx (DailyReminderRow, WaterReminderRow, WeighReminderOffer)
     checkin/              logic.ts (buildCheckin, defaultCheckinWeek, tested) → app/checkin.tsx (Weekly check-in)
@@ -105,6 +107,9 @@ src/
     import/               logic/{csv,workouts,backup}.ts (tested), api.ts (pick file, save via queue), ImportSheet.tsx
     fasting/              logic.ts (tested), api.ts (fasts table + goal notification), FastingCard, FastingToggleRow
     recap/                logic.ts (periodRange, buildRecap, tested) → app/recap.tsx
+    muscles/              3D muscle map: logic/{regions (21 body regions, taxonomy ↔ regions), stimulus (weekly fractional sets,
+                          levels, tested), lookup, bodyModel (3D tubes + muscle outlines), body3d (projection, tested)},
+                          useMuscleScores, components/ (Body3D, MuscleParts, MuscleMapCard, MuscleWeightsCard, MuscleScience)
     burn/                 calories-burned helper: logic/{calc,catalog}.ts (tested), useBurnBase.ts, labels.ts, components/ → app/burn.tsx
     premium/              api.ts (usePremium, requestAiMeal), logic.ts (aiErrorMessage)
     quickadd/             QuickAddSheet.tsx (+ button: start workout, log meal, weigh-in, creatine (above water), water, repeat last meal, templates)
@@ -136,7 +141,7 @@ supabase/                 config.toml, migrations/, functions/{ai-meal,delete-ac
   `src/lib/i18n` — `useLangPref` (Profile → Preferences → Language: Phone / English / Türkçe; device-only, saved by
   `i18n/persist.ts` as `kubat-lang`; Phone = Turkish when the phone is Turkish, else English). Changing it re-mounts the root
   Stack (`key={lang}`) so every screen re-renders, then reopens Profile.
-- **`t('English text', { vars })`** — the key IS the English text; Turkish lives in `src/lib/i18n/tr/{common,today,diet,workouts,
+- **`t('English text', { vars })`** — the key IS the English text; Turkish lives in `src/lib/i18n/tr/{common,today,diet,workouts,muscles,
   profile,progress,onboarding,auth,legal,misc}.ts` (merged in `tr/index.ts`). `tp(n, '{n} set', '{n} sets')` for counts
   (Turkish never pluralizes after a number; it translates the plural key). `tk('Text')` marks a string in a module-level
   constant; call `t(x)` where it is shown, or use a getter (`get label() { return t('All'); }`) — never `t()` at module load.
@@ -312,7 +317,7 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **Gym tools** (2026-11-25): plate calculator (`PlateCalculatorSheet` from the exercise menu in a live workout, `logic/plates.ts`
   greedy per side, bar + plates per unit in `usePlatePrefs`, device-only, kept on sign-out); exercise Progress tab
   `PercentagesCard` (% of 1RM / rep maxes from the best e1RM, `logic/percentages.ts`, rounded 2.5 kg / 5 lb); Progress → Strength
-  `MuscleVolumeCard` (working sets per muscle per week, primary 1 / secondary ½, `progress/logic/muscles.ts`, from `useSetsBetween`).
+  muscle map card (`features/muscles`, see "3D muscle map").
 - **Fasting timer** (2026-11-25): `settings.fastingTimer` (Preferences switch, device-only) shows `FastingCard` on Diet; a running
   fast always shows. Start (goal 13/16/18/20 h, last meal now / 1–3 h ago), ring + clock, End / Edit (goal, move start ±30/60 min,
   discard). One local notification `kubat-fast-goal` at the goal (cancelled on end/delete/sign-out).
@@ -335,6 +340,19 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   bands, or a typed pace / speed (`speedKmh`, `SpeedFields`; distance wins); average HR → Keytel; calories from a watch
   (`deviceKcal` active/total, `DeviceKcalField`) win over every formula and get no ± range; steps already in walk/run entries aren't counted twice; ±20 % range; day = BMR + movement + ~10 %
   digestion. Turkish strings in `i18n/tr/burn.ts`.
+- **3D muscle map** (2026-12-05, `app/muscles.tsx`, Progress → Strength `MuscleMapCard` replaces the old "sets per muscle" card):
+  every bundled exercise has hand-made weights per body region in `workouts/data/weights/` (1 = direct set, ~0.5 = big
+  helper, 0.2–0.4 small helper; values from EMG/growth studies, sources in the file headers — e.g. squats give hamstrings
+  nothing (Kubo 2019), incline presses target `upperChest`). **The library's primary/secondary lists must equal
+  `taxonomyFromWeights(weights)`** (≥ 0.75 primary, ≥ 0.3 secondary; library test) — change the weights, then the lists.
+  Custom exercises: `weightsFromTaxonomy` (primary 1, secondary ½ spread by `TAXONOMY_TO_BODY`). `scoreMuscles` (tested):
+  set credit (warm-up 0, drop ½, holds full from 30 s, cardio 30 min ≈ 1 set, ≤ 2) × weight → total, per week
+  (periods < 7 days count as a week), training days, level 0–4 (0 / <4 / 4–10 / 10–20 growth zone / >20; Schoenfeld 2017,
+  Pelland 2025, Baz-Valle 2022), stimulus = 1 − e^(−sets/k) (10 ≈ 75 %), contributors. The body is real 3D drawn in SVG
+  (`bodyModel.ts`: tapered elliptical tubes + muscle outlines in [θ, y] surface coordinates; `body3d.ts` rotates, clips each
+  outline to the visible half, Lambert light, painter's order by depth + bias). `Body3D`: Pan (`runOnJS(true)`) turns it with
+  a little inertia, Front/Side/Back animate via `target`, tap a muscle = select. Pure JS (no new APK); exercise pages show
+  `MuscleWeightsCard` ("Muscles worked per set").
 - **Weekly summary** shows `AdherenceCard` (calories on target / protein ≥ 90 % of goal per day, `logic/adherence.ts`).
 - **Recap** (`app/recap.tsx`, Progress → Month & year recap): workouts, time, volume, PRs, most-trained exercise, days logged,
   on-target days, avg kcal/protein/water, trend weight change for a calendar month or year.

@@ -6,6 +6,7 @@ import { DIET } from './diet';
 import { EXERCISES } from './exercises';
 import { LEGAL } from './legal';
 import { MISC } from './misc';
+import { MUSCLES } from './muscles';
 import { ONBOARDING } from './onboarding';
 import { PROFILE } from './profile';
 import { PROGRESS } from './progress';
@@ -13,6 +14,6 @@ import { TODAY } from './today';
 import { TOOLS } from './tools';
 import { WORKOUTS } from './workouts';
 
-export const TR_AREAS = { AUTH, BURN, COMMON, DIET, EXERCISES, LEGAL, MISC, ONBOARDING, PROFILE, PROGRESS, TODAY, TOOLS, WORKOUTS };
+export const TR_AREAS = { AUTH, BURN, COMMON, DIET, EXERCISES, LEGAL, MISC, MUSCLES, ONBOARDING, PROFILE, PROGRESS, TODAY, TOOLS, WORKOUTS };
 
 export const TR: Record<string, string> = Object.assign({}, ...Object.values(TR_AREAS));

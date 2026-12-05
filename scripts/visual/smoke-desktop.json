@@ -4,6 +4,7 @@
   ["clickLabel", "Progress"], ["expect", "Weight trend"],
   ["clickLabel", "Quick add"], ["wait", 600], ["shot", "desktop-quick-add"],
   ["goto", "/diet/scan"], ["expect", "Type the number under the barcode"], ["shot", "desktop-scan"],
+  ["goto", "/muscles"], ["expect", "Sets per muscle per week"], ["shot", "desktop-muscle-map"],
   ["goto", "/diet/weight"], ["expect", "Trend weight"],
   ["goto", "/profile"], ["expect", "Reminders work in the Android app"], ["shot", "desktop-profile"],
   ["goto", "/workouts"], ["click", "Start empty workout"], ["expect", "Finish"], ["shot", "desktop-active-workout"],

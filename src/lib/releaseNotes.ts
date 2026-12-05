@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-05.1',
+    title: '3D muscle map',
+    notes: [
+      'New 3D muscle map (Progress → Strength): drag to turn the body, tap a muscle to see how much you trained it',
+      'Muscles light up by weekly sets: some work, maintaining, the 10–20 set growth zone, or very high',
+      'Pick the last week, month, year or any number of days',
+      'Every exercise now says how much one set works each muscle (e.g. bench press: chest a full set, triceps half), based on muscle studies',
+      'Muscle lists of many exercises were corrected: squats no longer count for hamstrings, deadlifts and hip thrusts count properly for glutes',
+    ],
+  },
+  {
     label: '2026-12-04.1',
     title: 'Smarter workout calories and core days',
     notes: [

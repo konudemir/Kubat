@@ -5,6 +5,16 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-05.1': {
+    title: "3B kas haritası",
+    notes: [
+      "Yeni 3B kas haritası (İlerleme → Güç): vücudu döndürmek için kaydır, ne kadar çalıştığını görmek için bir kasa dokun",
+      "Kaslar haftalık set sayısına göre yanar: biraz, koruma, 10–20 setlik gelişim bölgesi ya da çok yüksek",
+      "Son haftayı, ayı, yılı ya da istediğin gün sayısını seç",
+      "Her hareket artık bir setin her kası ne kadar çalıştırdığını gösteriyor (ör. bench press: göğüs tam set, arka kol yarım), kas çalışmalarına dayanarak",
+      "Birçok hareketin kas listesi düzeltildi: squat artık arka bacak sayılmıyor, deadlift ve hip thrust kalçayı doğru sayıyor",
+    ],
+  },
   '2026-12-04.1': {
     title: "Daha akıllı antrenman kalorisi ve karın günleri",
     notes: [

@@ -76,12 +76,11 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
     "category": "strength",
     "level": "beginner",
     "primaryMuscles": [
-      "quadriceps"
+      "quadriceps",
+      "glutes"
     ],
     "secondaryMuscles": [
-      "calves",
-      "glutes",
-      "hamstrings",
+      "adductors",
       "lower back"
     ],
     "instructions": [
@@ -98,17 +97,17 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
     "category": "strength",
     "level": "intermediate",
     "primaryMuscles": [
-      "lower back"
+      "lower back",
+      "glutes"
     ],
     "secondaryMuscles": [
-      "calves",
-      "forearms",
-      "glutes",
       "hamstrings",
-      "lats",
-      "middle back",
+      "adductors",
+      "forearms",
       "quadriceps",
-      "traps"
+      "traps",
+      "lats",
+      "middle back"
     ],
     "instructions": [
       "Stand with the bar over your mid-foot, feet about hip-width apart.",
@@ -124,12 +123,13 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
     "category": "strength",
     "level": "intermediate",
     "primaryMuscles": [
-      "hamstrings"
+      "hamstrings",
+      "glutes"
     ],
     "secondaryMuscles": [
-      "calves",
-      "glutes",
-      "lower back"
+      "lower back",
+      "adductors",
+      "forearms"
     ],
     "instructions": [
       "Stand tall holding a barbell in front of your thighs, knees slightly bent.",
@@ -148,7 +148,9 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
       "shoulders"
     ],
     "secondaryMuscles": [
-      "triceps"
+      "triceps",
+      "chest",
+      "traps"
     ],
     "instructions": [
       "Stand with the bar resting on the front of your shoulders, hands just outside shoulder width.",
@@ -183,12 +185,14 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
     "category": "strength",
     "level": "beginner",
     "primaryMuscles": [
-      "middle back"
+      "middle back",
+      "lats"
     ],
     "secondaryMuscles": [
+      "shoulders",
       "biceps",
-      "lats",
-      "shoulders"
+      "lower back",
+      "forearms"
     ],
     "instructions": [
       "Hold a barbell with an overhand grip, knees slightly bent.",
@@ -204,11 +208,11 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
     "category": "strength",
     "level": "beginner",
     "primaryMuscles": [
-      "middle back"
+      "middle back",
+      "lats"
     ],
     "secondaryMuscles": [
       "biceps",
-      "lats",
       "shoulders"
     ],
     "instructions": [
@@ -225,11 +229,11 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
     "category": "strength",
     "level": "beginner",
     "primaryMuscles": [
-      "middle back"
+      "middle back",
+      "lats"
     ],
     "secondaryMuscles": [
       "biceps",
-      "lats",
       "shoulders"
     ],
     "instructions": [
@@ -250,7 +254,9 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
     ],
     "secondaryMuscles": [
       "biceps",
-      "middle back"
+      "middle back",
+      "forearms",
+      "shoulders"
     ],
     "instructions": [
       "Hang from a bar with hands a little wider than your shoulders, palms facing away.",
@@ -266,12 +272,12 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
     "category": "strength",
     "level": "beginner",
     "primaryMuscles": [
-      "lats"
+      "lats",
+      "biceps"
     ],
     "secondaryMuscles": [
-      "biceps",
-      "forearms",
-      "middle back"
+      "middle back",
+      "forearms"
     ],
     "instructions": [
       "Hang from a bar with hands about shoulder-width apart, palms facing you.",
@@ -327,7 +333,8 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
     "category": "strength",
     "level": "beginner",
     "primaryMuscles": [
-      "biceps"
+      "biceps",
+      "forearms"
     ],
     "secondaryMuscles": [],
     "instructions": [
@@ -384,9 +391,8 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
       "quadriceps"
     ],
     "secondaryMuscles": [
-      "calves",
       "glutes",
-      "hamstrings"
+      "adductors"
     ],
     "instructions": [
       "Sit in the machine with your back against the pad and feet hip-width on the platform.",
@@ -439,9 +445,8 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
       "quadriceps"
     ],
     "secondaryMuscles": [
-      "calves",
       "glutes",
-      "hamstrings"
+      "adductors"
     ],
     "instructions": [
       "Stand tall with a dumbbell in each hand.",
@@ -476,7 +481,9 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
     "primaryMuscles": [
       "shoulders"
     ],
-    "secondaryMuscles": [],
+    "secondaryMuscles": [
+      "traps"
+    ],
     "instructions": [
       "Stand with a dumbbell in each hand at your sides.",
       "With a slight bend in the elbows, raise your arms out to the sides.",
@@ -494,7 +501,8 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
       "shoulders"
     ],
     "secondaryMuscles": [
-      "middle back"
+      "middle back",
+      "traps"
     ],
     "instructions": [
       "Set a rope on a cable at about face height and hold it with both hands.",
@@ -513,8 +521,9 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
       "glutes"
     ],
     "secondaryMuscles": [
-      "calves",
-      "hamstrings"
+      "hamstrings",
+      "quadriceps",
+      "adductors"
     ],
     "instructions": [
       "Sit on the floor with your upper back against a bench and a padded barbell over your hips.",
@@ -549,7 +558,9 @@ export const BUILTIN_EXERCISES: BuiltinExercise[] = [
     "primaryMuscles": [
       "abdominals"
     ],
-    "secondaryMuscles": [],
+    "secondaryMuscles": [
+      "forearms"
+    ],
     "instructions": [
       "Hang from a bar with straight arms.",
       "Brace your core and stop any swinging.",

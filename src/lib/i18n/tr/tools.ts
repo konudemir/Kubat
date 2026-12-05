@@ -15,7 +15,6 @@ export const TOOLS: Record<string, string> = {
   "Most trained: {n} sets": "En çok çalışılan: {n} set",
   "Projection": "Tahmin",
   "Sets per muscle per week": "Kas başına haftalık set",
-  "Working sets; a muscle that only helps counts half. Around 10–20 a week is a common target for growth.": "Çalışma setleri; yalnızca yardımcı olan kas yarım sayılır. Kas gelişimi için haftada 10–20 set yaygın bir hedeftir.",
   "Log at least 4 weigh-ins over a week or more to see when you reach {goal}.": "{goal} hedefine ne zaman ulaşacağını görmek için en az bir haftaya yayılan 4 tartı kaydet.",
   "You are at your goal weight of {goal}.": "Hedef kilondasın: {goal}.",
   "At your pace of {pace} a week you reach {goal} around {date}.": "Haftada {pace} hızınla {goal} hedefine yaklaşık {date} tarihinde ulaşırsın.",
