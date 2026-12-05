@@ -436,6 +436,8 @@ export type Database = {
           water_large_ml: number | null
           water_small_ml: number | null
           workouts_per_week: number
+          split_core: boolean
+          core_workouts_per_week: number
           weight_unit: string
           creatine_setup_done: boolean
           creatine_used_before: boolean | null
@@ -472,6 +474,8 @@ export type Database = {
           water_large_ml?: number | null
           water_small_ml?: number | null
           workouts_per_week?: number
+          split_core?: boolean
+          core_workouts_per_week?: number
           weight_unit?: string
           creatine_setup_done?: boolean
           creatine_used_before?: boolean | null
@@ -508,6 +512,8 @@ export type Database = {
           water_large_ml?: number | null
           water_small_ml?: number | null
           workouts_per_week?: number
+          split_core?: boolean
+          core_workouts_per_week?: number
           weight_unit?: string
           creatine_setup_done?: boolean
           creatine_used_before?: boolean | null

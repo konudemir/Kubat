@@ -5,6 +5,15 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-05.2': {
+    title: "Karın antrenmanları ayrı — istersen",
+    notes: [
+      "Hedefler → Antrenmanlar'da yeni anahtar: \"Karın antrenmanlarını ayrı takip et\". Varsayılan olarak kapalı",
+      "Kapalıyken: takvim halkası her antrenmanı üst üçte birin tamamında gösterir ve tek bir haftalık antrenman hedefin olur",
+      "Açıkken: üst üçte bir, normal antrenman ve karın antrenmanı parçalarına bölünür",
+      "Açıkken: haftalık hedefin ikiye ayrılır, salon antrenmanı ve karın antrenmanı; Antrenmanlar sekmesinde her birinin kendi çubuğu olur",
+    ],
+  },
   '2026-12-05.1': {
     title: "3B kas haritası",
     notes: [

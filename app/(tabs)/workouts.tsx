@@ -12,6 +12,8 @@ import { TemplateCard } from '@/features/workouts/components/TemplateCard';
 import { latestIso } from '@/features/workouts/logic/templateSummary';
 import { startWorkout } from '@/features/workouts/start';
 import { useActiveWorkout } from '@/features/workouts/state/active';
+import { useCoreWorkoutIds } from '@/features/workouts/useCoreWorkouts';
+import { splitWorkoutCounts } from '@/features/burn/logic/strength';
 import { confirm } from '@/lib/confirm';
 import type { TemplateRow } from '@/lib/db-types';
 import { formatDateTime, formatDurationShort, startOfWeek, today } from '@/lib/dates';
@@ -32,7 +34,11 @@ export default function WorkoutsHome() {
 
   const goals = useGoals();
   const thisWeek = startOfWeek(today());
-  const week = weekProgress((workouts.data ?? []).filter((w) => dayOfIso(w.started_at) >= thisWeek).length, goals.workoutsPerWeek);
+  const inWeek = (workouts.data ?? []).filter((w) => dayOfIso(w.started_at) >= thisWeek);
+  const coreIds = useCoreWorkoutIds(thisWeek, today());
+  const counts = goals.splitCore ? splitWorkoutCounts(inWeek, coreIds) : { gym: inWeek.length, core: 0 };
+  const week = weekProgress(counts.gym, goals.workoutsPerWeek);
+  const coreWeek = weekProgress(counts.core, goals.coreWorkoutsPerWeek);
 
   const all = templates.data ?? [];
   const current = all.filter((tv) => !tv.archived_at);
@@ -118,8 +124,14 @@ export default function WorkoutsHome() {
 
       <Card tone="workouts" style={{ gap: spacing.sm }} onPress={() => router.push('/goals')}>
         <Label>{t('This week')}</Label>
-        <Num value={String(week.count)} unit={t('of {n} workouts', { n: week.goal })} size="xl" color={week.done ? 'success' : 'text'} />
+        <Num value={String(week.count)} unit={goals.splitCore ? t('of {n} gym workouts', { n: week.goal }) : t('of {n} workouts', { n: week.goal })} size="xl" color={week.done ? 'success' : 'text'} />
         <ProgressBar value={week.count} max={week.goal} color="workouts" track="surface" height={spacing.sm} />
+        {goals.splitCore ? (
+          <>
+            <Num value={String(coreWeek.count)} unit={t('of {n} core workouts', { n: coreWeek.goal })} size="lg" color={coreWeek.done ? 'success' : 'text'} />
+            <ProgressBar value={coreWeek.count} max={coreWeek.goal} color="workouts" track="surface" height={spacing.sm} />
+          </>
+        ) : null}
       </Card>
 
       <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>

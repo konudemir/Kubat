@@ -41,6 +41,8 @@ export function settingsToProfile(userId: string, s: SettingsState, exerciseRest
     fat_target_g: Math.round(s.targets.fat_g),
     water_goal_ml: Math.round(s.waterGoalMl),
     workouts_per_week: Math.round(s.workoutsPerWeek),
+    split_core: s.splitCore,
+    core_workouts_per_week: Math.round(s.coreWorkoutsPerWeek),
     on_target_pct: Math.round(s.onTargetPct),
     water_small_ml: s.waterPresetsMl ? Math.round(s.waterPresetsMl.small) : null,
     water_large_ml: s.waterPresetsMl ? Math.round(s.waterPresetsMl.large) : null,

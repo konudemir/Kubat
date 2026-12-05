@@ -2,6 +2,7 @@ import { buildMarkers, dietStatus, monthSummary } from '@/features/calendar/logi
 import { weeklySummary } from '@/features/diet/logic/totals';
 import { nutritionSummary } from '@/features/progress/logic/aggregate';
 import {
+  totalWorkoutGoal,
   defaultWaterButtons,
   goalsFromSettings,
   macroKcal,
@@ -57,7 +58,7 @@ describe('rescaleMacros', () => {
 describe('goalsFromSettings', () => {
   it('maps every target the app reads', () => {
     const g = goalsFromSettings(base);
-    expect(g).toEqual({ calories: 2000, protein_g: 150, carbs_g: 200, fat_g: 67, waterMl: 2500, workoutsPerWeek: 4, onTarget: 0.1, waterSmallMl: 250, waterLargeMl: 500 });
+    expect(g).toEqual({ calories: 2000, protein_g: 150, carbs_g: 200, fat_g: 67, waterMl: 2500, workoutsPerWeek: 4, splitCore: false, coreWorkoutsPerWeek: 2, onTarget: 0.1, waterSmallMl: 250, waterLargeMl: 500 });
   });
   it('uses custom water buttons when set', () => {
     const g = goalsFromSettings({ ...base, waterPresetsMl: { small: 330, large: 750 } });
@@ -119,5 +120,13 @@ describe('goals drive rings, calendar and on-target checks', () => {
     expect(recommendedWorkoutsPerWeek('gain')).toBe(4);
     expect(recommendedWorkoutsPerWeek('lose')).toBe(3);
     expect(recommendedWorkoutsPerWeek(null)).toBe(3);
+  });
+
+  it('core workouts: one combined goal unless split; split = gym + core', () => {
+    const base = { targets: { calories: 2000, protein_g: 150, carbs_g: 200, fat_g: 67 }, waterGoalMl: 2500, workoutsPerWeek: 3, onTargetPct: 10, waterPresetsMl: null, units: { water: 'ml' as const } };
+    const off = goalsFromSettings(base);
+    expect([off.splitCore, off.coreWorkoutsPerWeek, totalWorkoutGoal(off)]).toEqual([false, 2, 3]);
+    const on = goalsFromSettings({ ...base, splitCore: true, coreWorkoutsPerWeek: 20 });
+    expect([on.splitCore, on.coreWorkoutsPerWeek, totalWorkoutGoal(on)]).toEqual([true, 14, 17]);
   });
 });

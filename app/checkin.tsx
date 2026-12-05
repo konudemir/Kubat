@@ -9,6 +9,7 @@ import { useDayFlags } from '@/features/diet/api/dayFlags';
 import { useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
 import { totalsByDay } from '@/features/diet/logic/totals';
 import { dailyWeights } from '@/features/diet/logic/weight';
+import { totalWorkoutGoal } from '@/features/goals/logic';
 import { useGoals } from '@/features/goals/useGoals';
 import { PACE_KG_PER_WEEK } from '@/features/onboarding/logic/plan';
 import { MaintenanceCard } from '@/features/tdee/MaintenanceCard';
@@ -52,7 +53,7 @@ export default function CheckinScreen() {
       workouts: workouts.data ?? [],
       waterByDay,
       creatineDays: new Set((creatine.data ?? []).map((l) => l.date)),
-      goals: { calories: goals.calories, protein_g: goals.protein_g, waterMl: goals.waterMl, workoutsPerWeek: goals.workoutsPerWeek, onTarget: goals.onTarget },
+      goals: { calories: goals.calories, protein_g: goals.protein_g, waterMl: goals.waterMl, workoutsPerWeek: totalWorkoutGoal(goals), onTarget: goals.onTarget },
       goal: { kind, kgPerWeek },
     });
   }, [items.data, water.data, weigh.data, workouts.data, creatine.data, partial, weekStart, tv, goals, body]);

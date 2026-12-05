@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-05.2',
+    title: 'Core workouts on their own — if you want',
+    notes: [
+      'New switch in Goals → Workouts: "Track core workouts separately". It is off by default',
+      'Off: the calendar ring shows any workout in its whole top third, and you have one weekly workout goal',
+      'On: the top third splits into a normal workout piece and a core workout piece',
+      'On: your weekly goal becomes two goals, gym workouts and core workouts, each with its own bar on the Workouts tab',
+    ],
+  },
+  {
     label: '2026-12-05.1',
     title: '3D muscle map',
     notes: [

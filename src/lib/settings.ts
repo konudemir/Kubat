@@ -67,6 +67,10 @@ export type SettingsState = {
   waterGoalMl: number;
   /** Weekly workout goal (Workouts tab, Progress → Strength). */
   workoutsPerWeek: number;
+  /** Track core workouts separately (calendar ring split + own weekly goal). Off = one combined goal. */
+  splitCore: boolean;
+  /** Weekly core-workout goal (only used when splitCore is on). */
+  coreWorkoutsPerWeek: number;
   /** A day is "on target" when calories are within ± this percent of the goal. */
   onTargetPct: number;
   /** Water quick-add buttons in ml; null = 250/500 ml or 8/16 fl oz. */
@@ -116,6 +120,8 @@ const defaults = () => ({
   targets: { calories: 2200, protein_g: 150, carbs_g: 230, fat_g: 70 },
   waterGoalMl: 2500,
   workoutsPerWeek: 3,
+  splitCore: false,
+  coreWorkoutsPerWeek: 2,
   onTargetPct: 10,
   waterPresetsMl: null as { small: number; large: number } | null,
   defaultRestSeconds: 120,

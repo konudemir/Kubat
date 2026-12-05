@@ -10,7 +10,12 @@ export type MacroTargets = { calories: number; protein_g: number; carbs_g: numbe
 
 export type Goals = MacroTargets & {
   waterMl: number;
+  /** Weekly workout goal; with `splitCore` it counts only normal (gym) workouts. */
   workoutsPerWeek: number;
+  /** Core workouts are tracked on their own (calendar ring split, own weekly goal). */
+  splitCore: boolean;
+  /** Weekly core-workout goal (only meaningful with `splitCore`). */
+  coreWorkoutsPerWeek: number;
   /** "On target" = calories within ± this share of the goal (0.1 = ±10 %). */
   onTarget: number;
   /** Water quick-add buttons in ml. */
@@ -22,6 +27,8 @@ export type GoalSettings = {
   targets: MacroTargets;
   waterGoalMl: number;
   workoutsPerWeek: number;
+  splitCore?: boolean;
+  coreWorkoutsPerWeek?: number;
   onTargetPct: number;
   waterPresetsMl: { small: number; large: number } | null;
   units: { water: WaterUnit };
@@ -29,6 +36,7 @@ export type GoalSettings = {
 
 export const KCAL_PER_G = { protein: 4, carbs: 4, fat: 9 } as const;
 export const DEFAULT_WORKOUTS_PER_WEEK = 3;
+export const DEFAULT_CORE_WORKOUTS_PER_WEEK = 2;
 export const DEFAULT_ON_TARGET_PCT = 10;
 
 /** Default water buttons for a unit: 250/500 ml or 8/16 fl oz. */
@@ -44,6 +52,8 @@ export function goalsFromSettings(s: GoalSettings): Goals {
     ...s.targets,
     waterMl: s.waterGoalMl,
     workoutsPerWeek: s.workoutsPerWeek,
+    splitCore: !!s.splitCore,
+    coreWorkoutsPerWeek: clamp(s.coreWorkoutsPerWeek ?? DEFAULT_CORE_WORKOUTS_PER_WEEK, 1, 14),
     onTarget: clamp(s.onTargetPct, 1, 50) / 100,
     waterSmallMl: water.small,
     waterLargeMl: water.large,
@@ -99,3 +109,6 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, N
 export function recommendedWorkoutsPerWeek(goal: 'lose' | 'maintain' | 'gain' | null): number {
   return goal === 'gain' ? 4 : DEFAULT_WORKOUTS_PER_WEEK;
 }
+
+/** All workouts' weekly goal: gym + core when they are split, else the one goal. */
+export const totalWorkoutGoal = (g: Pick<Goals, 'workoutsPerWeek' | 'splitCore' | 'coreWorkoutsPerWeek'>) => g.workoutsPerWeek + (g.splitCore ? g.coreWorkoutsPerWeek : 0);

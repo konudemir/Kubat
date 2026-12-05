@@ -141,3 +141,23 @@ export function isCoreWorkout(sets: readonly { exercise_id: string; set_type: st
   }
   return all > 0 && core / all > CORE_WORKOUT_SHARE;
 }
+
+/** Ids of the core workouts among the sets' workouts (sets carry `workout_id`). */
+export function coreWorkoutIds(sets: readonly { workout_id: string; exercise_id: string; set_type: string; done?: boolean }[], lookup: (id: string) => ExerciseLike | undefined): Set<string> {
+  const by = new Map<string, (typeof sets)[number][]>();
+  for (const s of sets) {
+    const list = by.get(s.workout_id) ?? [];
+    list.push(s);
+    by.set(s.workout_id, list);
+  }
+  const out = new Set<string>();
+  for (const [id, list] of by) if (isCoreWorkout(list, lookup)) out.add(id);
+  return out;
+}
+
+/** Splits workouts into core and normal (gym) counts. */
+export function splitWorkoutCounts(workouts: readonly { id: string }[], core: ReadonlySet<string>): { gym: number; core: number } {
+  let c = 0;
+  for (const w of workouts) if (core.has(w.id)) c++;
+  return { gym: workouts.length - c, core: c };
+}

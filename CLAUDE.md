@@ -469,8 +469,12 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   Body step: `GlideToggle` (sex), `MeasureCard` (border/value light up while its ruler moves), live age · BMI pill.
 - **Calendar** (goal rings, 2026-11-26; equal thirds + every calendar since 2026-11-27.2): every day from sign-up
   (`user.created_at`) to today gets a `DayRing` (`components/DayRing.tsx`, geometry `components/ringArcs.ts`, `MonthGrid ring`
-  prop): circle = 9 parts (`RING_ARCS`, since 2026-12-04): top third split into workout (2/9, left) + core workout
-  (1/9, right; `isCoreWorkout` = > 80 % of working sets have `abdominals` as a primary muscle, from `useSetsBetween` in
+  prop): circle = 9 parts (`RING_ARCS`, since 2026-12-04). **Core split is optional** (2026-12-05.2, Goals → Workouts
+  "Track core workouts separately", `settings.splitCore` ↔ `profiles.split_core`, default OFF): off = the whole top third
+  (`RING_ARCS.whole`) lights for any workout and there is one weekly goal; on (`RingSpec.split`, `ringSpec(r, show, split)` in
+  `logic/ringSpec.ts`, tested) = top third split into workout (2/9, left) + core workout
+  (1/9, right), and the weekly goal splits into gym (`workoutsPerWeek`) + core (`coreWorkoutsPerWeek` ↔ `core_workouts_per_week`;
+  Workouts tab shows both bars via `useCoreWorkoutIds` + `splitWorkoutCounts`; check-in / Strength chart use `totalWorkoutGoal`) (`isCoreWorkout` = > 80 % of working sets have `abdominals` as a primary muscle, from `useSetsBetween` in
   `useCalendarData`), then calories / protein thirds — top = workout, bottom-left = calories ≤ goal, bottom-right = protein ≥ 80 % of goal (`features/calendar/logic/ring.ts`, tested). Hit = solid thick arc; close = thin arc at 0.15–0.45 opacity
   (calories up to +25 % over, protein from 40 % of goal); partial days = empty diet arcs; small grey dot = weigh-in/measurement.
   Legend `RingLegend`; month tile "Diet goals" = days both hit. **Every calendar shows the rings**: `app/calendar.tsx`,

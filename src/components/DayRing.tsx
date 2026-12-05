@@ -6,10 +6,10 @@ import { RING_ARCS } from './ringArcs';
 /** One arc of a day ring: `hit` = solid + thick; otherwise thin with `opacity` (0 = empty track). */
 export type RingArc = { color: keyof ColorTokens; opacity: number; hit: boolean } | null;
 /**
- * Top third = workout (left 2/9 of the circle) + core workout (right 1/9); bottom-left third = calories,
- * bottom-right third = protein. `core` is optional (missing = empty track).
+ * Top third = workout; bottom-left third = calories, bottom-right third = protein. With `split` the top
+ * third is a workout arc (left 2/9 of the circle) + a core-workout arc (right 1/9).
  */
-export type RingSpec = { top: RingArc; core?: RingArc; left: RingArc; right: RingArc };
+export type RingSpec = { top: RingArc; core?: RingArc; left: RingArc; right: RingArc; split?: boolean };
 
 
 
@@ -32,12 +32,12 @@ export function DayRing({ spec, size, stroke }: { spec: RingSpec; size: number; 
   const thin = Math.max(1.5, thick / 2);
   const cx = size / 2;
   const r = cx - thick / 2;
-  const keys = ['top', 'core', 'left', 'right'] as const;
+  const keys = spec.split ? (['top', 'core', 'left', 'right'] as const) : (['top', 'left', 'right'] as const);
   return (
     <Svg width={size} height={size} pointerEvents="none">
       {keys.map((k) => {
         const a = spec[k] ?? null;
-        const [from, to] = RING_ARCS[k];
+        const [from, to] = RING_ARCS[k === 'top' && !spec.split ? 'whole' : k];
         const d = arcPath(cx, r, from, to);
         return [
           <Path key={`${k}t`} d={d} stroke={c.border} strokeWidth={thin} fill="none" />,

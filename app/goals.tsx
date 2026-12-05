@@ -1,12 +1,13 @@
 import { Stack } from 'expo-router';
 import { Switch, View } from 'react-native';
 
-import { Button, Card, IconButton, Label, Num, Screen, Segmented, Text } from '@/components';
+import { Button, Card, Label, Screen, Segmented, Text } from '@/components';
 import { useWeighIns } from '@/features/diet/api/queries';
 import { dailyWeights } from '@/features/diet/logic/weight';
 import { NumField } from '@/features/goals/components/NumField';
 import { TargetsSection } from '@/features/goals/components/TargetsSection';
-import { DEFAULT_ON_TARGET_PCT, defaultWaterButtons, recommendedWorkoutsPerWeek } from '@/features/goals/logic';
+import { WorkoutGoals } from '@/features/goals/components/WorkoutGoals';
+import { DEFAULT_ON_TARGET_PCT, defaultWaterButtons } from '@/features/goals/logic';
 import { useGoals } from '@/features/goals/useGoals';
 import { PACE_KG_PER_WEEK, type Goal, type Pace } from '@/features/onboarding/logic/plan';
 import { useRecommendedPlan } from '@/features/profile/useRecommendedPlan';
@@ -39,7 +40,6 @@ export default function GoalsScreen() {
   const water = units.water;
   const waterLabel = water === 'ml' ? 'ml' : 'fl oz';
   const waterDefaults = defaultWaterButtons(water);
-  const recWorkouts = recommendedWorkoutsPerWeek(body.goal);
   const setBody = (patch: Partial<typeof body>) => set({ body: { ...body, ...patch } });
 
   return (
@@ -114,19 +114,7 @@ export default function GoalsScreen() {
         </Card>
 
         <Label>{t('Workouts')}</Label>
-        <Card style={{ gap: spacing.sm }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-            <View style={{ flex: 1 }}>
-              <Text>{t('Workouts per week')}</Text>
-              <Text size="xs" color={goals.workoutsPerWeek === recWorkouts ? 'success' : 'textSecondary'}>
-                {goals.workoutsPerWeek === recWorkouts ? t('Recommended') : `Recommended ${recWorkouts}`}
-              </Text>
-            </View>
-            <IconButton icon="minus" soft label={t('Fewer workouts')} disabled={goals.workoutsPerWeek <= 1} onPress={() => set({ workoutsPerWeek: Math.max(1, goals.workoutsPerWeek - 1) })} />
-            <Num value={String(goals.workoutsPerWeek)} size="xl" />
-            <IconButton icon="plus" soft label={t('More workouts')} disabled={goals.workoutsPerWeek >= 14} onPress={() => set({ workoutsPerWeek: Math.min(14, goals.workoutsPerWeek + 1) })} />
-          </View>
-        </Card>
+        <WorkoutGoals />
 
         <Label>{t('On target')}</Label>
         <Card style={{ gap: spacing.sm }}>

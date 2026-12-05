@@ -1,5 +1,5 @@
 import { entryBurn, type BurnProfile, type Entry } from '../logic/calc';
-import { isCoreWorkout, massClass, setSeconds, strengthBurn, type BurnSet } from '../logic/strength';
+import { coreWorkoutIds, isCoreWorkout, splitWorkoutCounts, massClass, setSeconds, strengthBurn, type BurnSet } from '../logic/strength';
 
 const P: BurnProfile = { sex: 'male', age: 30, heightCm: 180, weightKg: 75 };
 const sets = (n: number, cls: BurnSet['cls'], reps = 10, setType = 'normal'): BurnSet[] =>
@@ -91,5 +91,18 @@ describe('isCoreWorkout', () => {
   it('ignores warm-ups and unfinished sets', () => {
     expect(isCoreWorkout([s('crunch'), s('bench', 'warmup'), { exercise_id: 'bench', set_type: 'normal', done: false }], look)).toBe(true);
     expect(isCoreWorkout([], look)).toBe(false);
+  });
+});
+
+describe('coreWorkoutIds / splitWorkoutCounts', () => {
+  const lib = new Map([
+    ['crunch', { id: 'crunch', primaryMuscles: ['abdominals'] }],
+    ['bench', { id: 'bench', primaryMuscles: ['chest'] }],
+  ]);
+  const s = (workout_id: string, exercise_id: string) => ({ workout_id, exercise_id, set_type: 'normal', done: true });
+  it('groups sets per workout and keeps the core ones', () => {
+    const ids = coreWorkoutIds([s('a', 'crunch'), s('a', 'crunch'), s('b', 'bench'), s('b', 'crunch')], (id) => lib.get(id));
+    expect([...ids]).toEqual(['a']);
+    expect(splitWorkoutCounts([{ id: 'a' }, { id: 'b' }, { id: 'c' }], ids)).toEqual({ gym: 2, core: 1 });
   });
 });

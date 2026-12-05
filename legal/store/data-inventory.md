@@ -24,7 +24,7 @@ Health = treated as special-category (health) data. All server tables: `id`, `us
 | goal, goal_weight_kg, goal_pace | plan + projections | yes (health) |
 | weight_unit, distance_unit, water_unit, theme | display preferences synced across devices | yes |
 | calorie/protein/carbs/fat targets, water_goal_ml, water_small_ml, water_large_ml | rings, bars, on-target checks | yes (health) |
-| workouts_per_week, on_target_pct, default_rest_seconds, exercise_rest | goals, rest timer | yes |
+| workouts_per_week, split_core, core_workouts_per_week, on_target_pct, default_rest_seconds, exercise_rest | goals, rest timer | yes |
 | onboarding_completed | show setup once | yes |
 | creatine_setup_done, creatine_used_before, creatine_frequency, creatine_dose_g, creatine_since | creatine card setup; start date for weight-chart marker and maintenance water adjustment | yes (health) |
 | is_premium | gate Log with AI (server-checked) | yes, set by hand |

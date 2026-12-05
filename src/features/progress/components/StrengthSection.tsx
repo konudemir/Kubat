@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import { BarChart, Card, EmptyState, Label, LineChart, ListItem, MetricTile, Num, SkeletonList, Text } from '@/components';
+import { totalWorkoutGoal } from '@/features/goals/logic';
 import { useGoals } from '@/features/goals/useGoals';
 import { usePRSets, useWorkouts } from '@/features/workouts/api/queries';
 import { useExerciseLibrary } from '@/features/workouts/exercises';
@@ -22,6 +23,7 @@ const compact = (n: number) => (n >= 10000 ? `${trimNumber(n / 1000, 0)}k` : n >
 /** Progress → Strength: workouts/week, volume trend, recent PRs, heatmap. */
 export function StrengthSection({ start, end }: { start: string; end: string }) {
   const goals = useGoals();
+  const weekGoal = totalWorkoutGoal(goals);
   const unit = useSettings((s) => s.units.weight);
   const workouts = useWorkouts();
   const prs = usePRSets();
@@ -56,9 +58,9 @@ export function StrengthSection({ start, end }: { start: string; end: string }) 
       </Card>
       <Card style={{ gap: spacing.md }}>
         <Text weight="semibold">{t('Workouts per week')}</Text>
-        <BarChart height={140} color="workouts" target={goals.workoutsPerWeek} bars={weeks.map((w) => ({ label: formatShortDate(fromDay(w.week)), value: w.count, highlight: w.count >= goals.workoutsPerWeek }))} />
+        <BarChart height={140} color="workouts" target={weekGoal} bars={weeks.map((w) => ({ label: formatShortDate(fromDay(w.week)), value: w.count, highlight: w.count >= weekGoal }))} />
         <Text size="xs" color="textSecondary">
-          {t('Highlighted weeks reached your goal of {n} workouts (line).', { n: goals.workoutsPerWeek })}
+          {goals.splitCore ? t('Highlighted weeks reached your goal of {n} workouts, gym and core together (line).', { n: weekGoal }) : t('Highlighted weeks reached your goal of {n} workouts (line).', { n: weekGoal })}
         </Text>
       </Card>
       <Card style={{ gap: spacing.md }}>

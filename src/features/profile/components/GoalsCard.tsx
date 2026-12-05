@@ -46,7 +46,8 @@ export function GoalsCard({ enterIndex }: { enterIndex?: number }) {
         <Goal label={t('Carbs')} value={String(Math.round(goals.carbs_g))} unit={`g · ${pct.carbs}%`} color="carbs" />
         <Goal label={t('Fat')} value={String(Math.round(goals.fat_g))} unit={`g · ${pct.fat}%`} color="fat" />
         <Goal label={t('Water')} value={trimNumber(waterToDisplay(goals.waterMl, waterUnit), 0)} unit={waterUnit === 'ml' ? 'ml' : 'fl oz'} color="water" />
-        <Goal label={t('Workouts')} value={String(goals.workoutsPerWeek)} unit={t('per week')} color="workouts" />
+        <Goal label={goals.splitCore ? t('Gym workouts') : t('Workouts')} value={String(goals.workoutsPerWeek)} unit={t('per week')} color="workouts" />
+        {goals.splitCore ? <Goal label={t('Core workouts')} value={String(goals.coreWorkoutsPerWeek)} unit={t('per week')} color="workouts" /> : null}
       </View>
     </Card>
   );

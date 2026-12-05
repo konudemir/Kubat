@@ -41,6 +41,8 @@ export function profileToSettingsPatch(data: ProfileRow, current: SettingsState)
     targets: { calories: data.calorie_target, protein_g: data.protein_target_g, carbs_g: data.carbs_target_g, fat_g: data.fat_target_g },
     waterGoalMl: data.water_goal_ml,
     workoutsPerWeek: data.workouts_per_week ?? 3,
+    splitCore: data.split_core ?? false,
+    coreWorkoutsPerWeek: data.core_workouts_per_week ?? 2,
     onTargetPct: data.on_target_pct ?? 10,
     waterPresetsMl: data.water_small_ml && data.water_large_ml ? { small: data.water_small_ml, large: data.water_large_ml } : null,
     defaultRestSeconds: data.default_rest_seconds,
