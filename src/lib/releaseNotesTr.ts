@@ -5,6 +5,16 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-05.3': {
+    title: "Kas haritası: atladıklarını gör",
+    notes: [
+      "3D vücut artık parmağını takip ediyor: sağa sürüklersen sağa döner",
+      "Hiç set almayan kaslar kırmızı, az çalışılanlar turuncu; böylece eksikler çalışılan kasların yanında hemen göze çarpar",
+      "Ana kaslarda (göğüs, sırt, bacak, kalça, yan omuz) eksikler en belirgin; küçük kaslarda hafif",
+      "Yeni Denge puanı ve atlanan kaslar listesi, en önemliden başlayarak — birine dokun, vücutta göster",
+      "İlerleme kartı o aralıkta atladığın ana kasları yazıyor",
+    ],
+  },
   '2026-12-05.2': {
     title: "Karın antrenmanları ayrı — istersen",
     notes: [

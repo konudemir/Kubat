@@ -4,9 +4,10 @@ import { View } from 'react-native';
 
 import { Card, Chip, Label, NumberCell, Screen, Segmented, Text } from '@/components';
 import { Body3D } from '@/features/muscles/components/Body3D';
+import { MuscleGaps } from '@/features/muscles/components/MuscleGaps';
 import { LevelLegend, MuscleDetail, MuscleList } from '@/features/muscles/components/MuscleParts';
 import { MuscleScience } from '@/features/muscles/components/MuscleScience';
-import { periodDays, type MapPeriod } from '@/features/muscles/logic/stimulus';
+import { periodDays, type MapPeriod, type MuscleScore } from '@/features/muscles/logic/stimulus';
 import type { BodyMuscle } from '@/features/muscles/logic/regions';
 import { useMuscleScores } from '@/features/muscles/useMuscleScores';
 import { addDays } from '@/lib/dates';
@@ -31,6 +32,10 @@ export default function MuscleMapScreen() {
   const [selected, setSelected] = useState<BodyMuscle | null>(null);
   const [target, setTarget] = useState({ deg: 0, n: 0 });
   const picked = scores.find((s) => s.muscle === selected);
+  const pick = (s: MuscleScore) => {
+    setSelected(s.muscle);
+    setTarget((p) => ({ deg: FACING[s.muscle], n: p.n + 1 }));
+  };
 
   return (
     <>
@@ -57,7 +62,7 @@ export default function MuscleMapScreen() {
           <Text size="xs" color="textSecondary" style={{ textAlign: 'center' }}>
             {t('Drag sideways to turn the body · tap a muscle')}
           </Text>
-          <Body3D levels={levels} height={440} target={target} selected={selected} onSelect={(m) => setSelected(m === selected ? null : m)} />
+          <Body3D levels={empty ? {} : levels} height={440} target={target} selected={selected} onSelect={(m) => setSelected(m === selected ? null : m)} />
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: spacing.sm }}>
             {VIEWS.map((v) => (
               <Chip key={v.deg} small label={v.label} onPress={() => setTarget((p) => ({ deg: v.deg, n: p.n + 1 }))} />
@@ -71,13 +76,8 @@ export default function MuscleMapScreen() {
           ) : null}
         </Card>
         {picked ? <MuscleDetail score={picked} /> : null}
-        <MuscleList
-          scores={scores}
-          onPick={(s) => {
-            setSelected(s.muscle);
-            setTarget((p) => ({ deg: FACING[s.muscle], n: p.n + 1 }));
-          }}
-        />
+        {empty ? null : <MuscleGaps scores={scores} onPick={pick} />}
+        <MuscleList scores={scores} onPick={pick} />
         <MuscleScience />
       </Screen>
     </>

@@ -108,8 +108,8 @@ src/
     fasting/              logic.ts (tested), api.ts (fasts table + goal notification), FastingCard, FastingToggleRow
     recap/                logic.ts (periodRange, buildRecap, tested) → app/recap.tsx
     muscles/              3D muscle map: logic/{regions (21 body regions, taxonomy ↔ regions), stimulus (weekly fractional sets,
-                          levels, tested), lookup, bodyModel (3D tubes + muscle outlines), body3d (projection, tested)},
-                          useMuscleScores, components/ (Body3D, MuscleParts, MuscleMapCard, MuscleWeightsCard, MuscleScience)
+                          levels, tested), importance (missed-muscle colors, tested), lookup, bodyModel (3D tubes + muscle outlines), body3d (projection, tested)},
+                          useMuscleScores, components/ (Body3D, MuscleParts, MuscleGaps, MuscleMapCard, MuscleWeightsCard, MuscleScience)
     burn/                 calories-burned helper: logic/{calc,catalog}.ts (tested), useBurnBase.ts, labels.ts, components/ → app/burn.tsx
     premium/              api.ts (usePremium, requestAiMeal), logic.ts (aiErrorMessage)
     quickadd/             QuickAddSheet.tsx (+ button: start workout, log meal, weigh-in, creatine (above water), water, repeat last meal, templates)
@@ -353,6 +353,11 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   outline to the visible half, Lambert light, painter's order by depth + bias). `Body3D`: Pan (`runOnJS(true)`) turns it with
   a little inertia, Front/Side/Back animate via `target`, tap a muscle = select. Pure JS (no new APK); exercise pages show
   `MuscleWeightsCard` ("Muscles worked per set").
+  **Missed muscles** (2026-12-05.3, `logic/importance.ts`, tested): `MUSCLE_IMPORTANCE` key 1 (chest, lats, midBack, quads,
+  hamstrings, glutes, sideDelts) / support 0.6 / minor 0.3 / neck 0. `muscleTone(level, importance)` colors both the body and
+  `LevelSwatch`: level 0 = `danger`, 1 = `warning` (opacity grows with importance; neck never red), 2–4 = `workouts`.
+  `MuscleGaps` card (Balance % = `coverage`, importance-weighted share of 4+ sets/week; missed list via `muscleGaps`); the
+  Progress card names up to 3 missed key/support muscles. Drag direction: dragging right turns the body right (φ += dx).
 - **Weekly summary** shows `AdherenceCard` (calories on target / protein ≥ 90 % of goal per day, `logic/adherence.ts`).
 - **Recap** (`app/recap.tsx`, Progress → Month & year recap): workouts, time, volume, PRs, most-trained exercise, days logged,
   on-target days, avg kcal/protein/water, trend weight change for a calendar month or year.

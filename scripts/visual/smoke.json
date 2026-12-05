@@ -9,7 +9,7 @@
   ["goto", "/diet/weight"], ["expect", "Trend weight"], ["shot", "weight"],
   ["goto", "/progress"], ["expect", "Weight trend"], ["shot", "progress"],
   ["click", "Strength"], ["expect", "Muscle map"], ["shot", "progress-strength"],
-  ["goto", "/muscles"], ["expect", "Sets per muscle per week"], ["expect", "Growth zone"], ["shot", "muscle-map"],
+  ["goto", "/muscles"], ["expect", "Sets per muscle per week"], ["expect", "Growth zone"], ["expect", "Balance"], ["shot", "muscle-map"],
   ["click", "Back"], ["wait", 600], ["shot", "muscle-map-back"],
   ["goto", "/recap"], ["expect", "Training"], ["shot", "recap"],
   ["goto", "/calendar"], ["expect", "Calories under goal"], ["shot", "calendar"],

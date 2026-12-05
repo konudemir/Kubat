@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-05.3',
+    title: 'Muscle map: see what you missed',
+    notes: [
+      'Turning the 3D body now follows your finger: drag right and it turns right',
+      'Muscles with no sets are red and barely trained ones are amber, so gaps stand out next to the trained ones',
+      'Key muscles (chest, back, legs, glutes, side shoulders) show their gaps strongest; small ones only faintly',
+      'New Balance score and a list of missed muscles, most important first — tap one to see it on the body',
+      'The Progress card names the main muscles you missed in that range',
+    ],
+  },
+  {
     label: '2026-12-05.2',
     title: 'Core workouts on their own — if you want',
     notes: [

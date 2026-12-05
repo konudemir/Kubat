@@ -7,10 +7,10 @@ import { trimNumber } from '@/lib/units';
 import { radius, spacing, useTheme } from '@/theme';
 import { BODY_MUSCLE_NAMES } from '../logic/regions';
 import type { Level, MuscleScore } from '../logic/stimulus';
-import { LEVEL_OPACITY } from './Body3D';
+import { importanceOf, muscleTone } from '../logic/importance';
 
 const LEVEL_NAMES: Record<Level, string> = {
-  0: tk('Not trained'),
+  0: tk('Missed'),
   1: tk('Some work'),
   2: tk('Maintaining'),
   3: tk('Growth zone'),
@@ -21,12 +21,13 @@ const LEVEL_RANGES: Record<Level, string> = { 0: '0', 1: '< 4', 2: '4–10', 3: 
 export const levelName = (l: Level) => t(LEVEL_NAMES[l]);
 
 /** Small colored square in the level's fill. */
-export function LevelSwatch({ level }: { level: Level }) {
+export function LevelSwatch({ level, importance = 1 }: { level: Level; importance?: number }) {
   const { c } = useTheme();
+  const tone = muscleTone(level, importance);
   const size = spacing.md;
   return (
     <View style={{ width: size, height: size, borderRadius: radius.sm / 2, backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
-      <View style={{ flex: 1, backgroundColor: c.workouts, opacity: LEVEL_OPACITY[level] }} />
+      {tone ? <View style={{ flex: 1, backgroundColor: c[tone.color], opacity: tone.opacity }} /> : null}
     </View>
   );
 }
@@ -34,15 +35,20 @@ export function LevelSwatch({ level }: { level: Level }) {
 /** Legend: what each color means in weekly sets. */
 export function LevelLegend() {
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.md, rowGap: spacing.xs, justifyContent: 'center' }}>
-      {([0, 1, 2, 3, 4] as Level[]).map((l) => (
-        <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-          <LevelSwatch level={l} />
-          <Text size="xs" color="textSecondary">
-            {levelName(l)} · {LEVEL_RANGES[l]}
-          </Text>
-        </View>
-      ))}
+    <View style={{ gap: spacing.xs }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.md, rowGap: spacing.xs, justifyContent: 'center' }}>
+        {([0, 1, 2, 3, 4] as Level[]).map((l) => (
+          <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+            <LevelSwatch level={l} />
+            <Text size="xs" color="textSecondary">
+              {levelName(l)} · {LEVEL_RANGES[l]}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <Text size="xs" color="textSecondary" style={{ textAlign: 'center' }}>
+        {t('Red and amber are stronger on the muscles that matter most.')}
+      </Text>
     </View>
   );
 }
@@ -57,7 +63,7 @@ export function MuscleDetail({ score }: { score: MuscleScore }) {
           {t(BODY_MUSCLE_NAMES[score.muscle])}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-          <LevelSwatch level={score.level} />
+          <LevelSwatch level={score.level} importance={importanceOf(score.muscle)} />
           <Text size="sm" weight="semibold">
             {levelName(score.level)}
           </Text>

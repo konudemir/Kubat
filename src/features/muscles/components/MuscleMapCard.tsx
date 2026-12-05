@@ -5,6 +5,7 @@ import { Card, Icon, Text } from '@/components';
 import { ALL_START } from '@/features/progress/logic/aggregate';
 import { t } from '@/lib/i18n';
 import { icon, spacing } from '@/theme';
+import { importanceOf, muscleGaps } from '../logic/importance';
 import { BODY_MUSCLE_NAMES } from '../logic/regions';
 import { useMuscleScores } from '../useMuscleScores';
 import { Body3D } from './Body3D';
@@ -14,6 +15,7 @@ import { LevelLegend } from './MuscleParts';
 export function MuscleMapCard({ start, end }: { start: string; end: string }) {
   const { scores, levels, empty } = useMuscleScores(start, end, { fromFirstSet: start === ALL_START });
   if (empty) return null;
+  const gaps = muscleGaps(scores).filter((s) => importanceOf(s.muscle) >= 0.6).slice(0, 3);
   const top = [...scores].sort((a, b) => b.perWeek - a.perWeek).filter((s) => s.perWeek > 0).slice(0, 3);
   return (
     <Pressable accessibilityRole="button" onPress={() => router.push('/muscles')}>
@@ -31,6 +33,11 @@ export function MuscleMapCard({ start, end }: { start: string; end: string }) {
           </View>
         </View>
         <LevelLegend />
+        {gaps.length ? (
+          <Text size="sm" color="textSecondary">
+            {t('Missed: {list}', { list: gaps.map((s) => t(BODY_MUSCLE_NAMES[s.muscle])).join(', ') })}
+          </Text>
+        ) : null}
         {top.length ? (
           <Text size="sm" color="textSecondary">
             {t('Most trained: {list}', { list: top.map((s) => t(BODY_MUSCLE_NAMES[s.muscle])).join(', ') })}

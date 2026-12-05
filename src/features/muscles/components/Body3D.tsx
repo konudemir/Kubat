@@ -6,12 +6,11 @@ import Svg, { G, Polygon } from 'react-native-svg';
 import { t } from '@/lib/i18n';
 import { useTheme } from '@/theme';
 import { projectBody } from '../logic/body3d';
+import { importanceOf, muscleTone } from '../logic/importance';
 import { BODY_BOTTOM, BODY_TOP } from '../logic/bodyModel';
 import { BODY_MUSCLE_NAMES, type BodyMuscle } from '../logic/regions';
 import type { Level } from '../logic/stimulus';
 
-/** Fill opacity of a muscle by level (0 = not trained … 4 = above 20 sets/week). */
-export const LEVEL_OPACITY: Record<Level, number> = { 0: 0, 1: 0.3, 2: 0.55, 3: 0.85, 4: 1 };
 const VIEW_W = 64;
 /** Degrees turned per pixel dragged. */
 const DRAG = 0.8;
@@ -79,10 +78,10 @@ export function Body3D({ levels, height, angle = 0, target, interactive = true, 
           stop();
           start.current = current.current;
         })
-        .onUpdate((e) => set(start.current - e.translationX * DRAG))
+        .onUpdate((e) => set(start.current + e.translationX * DRAG))
         .onEnd((e) => {
           // A little inertia after a flick (friction ≈ 4/s).
-          let v = -e.velocityX * DRAG;
+          let v = e.velocityX * DRAG;
           let last = Date.now();
           const step = () => {
             const now = Date.now();
@@ -106,19 +105,23 @@ export function Body3D({ levels, height, angle = 0, target, interactive = true, 
   const svg = (
     <View style={{ height, width: '100%', alignItems: 'center' }} accessible accessibilityLabel={t('Muscle map body')}>
       <Svg width={width} height={height} viewBox={`${-VIEW_W / 2} ${BODY_TOP - 1} ${VIEW_W} ${BODY_BOTTOM - BODY_TOP + 2}`}>
-        {items.map((it) =>
-          it.kind === 'part' ? (
-            <G key={it.key}>
-              <Polygon points={it.outline} fill={c.border} />
-              <Polygon points={it.inner} fill={c.surfaceRaised} />
-            </G>
-          ) : (
+        {items.map((it) => {
+          if (it.kind === 'part')
+            return (
+              <G key={it.key}>
+                <Polygon points={it.outline} fill={c.border} />
+                <Polygon points={it.inner} fill={c.surfaceRaised} />
+              </G>
+            );
+          const level = levels[it.muscle];
+          const tone = level === undefined ? null : muscleTone(level, importanceOf(it.muscle));
+          return (
             <G key={it.key}>
               <Polygon points={it.points} fill={c.textMuted} fillOpacity={0.1 + 0.12 * it.light} />
               <Polygon
                 points={it.points}
-                fill={c.workouts}
-                fillOpacity={LEVEL_OPACITY[levels[it.muscle] ?? 0] * (0.55 + 0.45 * it.light)}
+                fill={tone ? c[tone.color] : c.workouts}
+                fillOpacity={tone ? tone.opacity * (0.55 + 0.45 * it.light) : 0}
                 stroke={selected === it.muscle ? c.text : c.surface}
                 strokeWidth={selected === it.muscle ? 0.9 : 0.45}
                 strokeLinejoin="round"
@@ -126,8 +129,8 @@ export function Body3D({ levels, height, angle = 0, target, interactive = true, 
                 onPress={interactive && onSelect ? () => onSelect(it.muscle) : undefined}
               />
             </G>
-          ),
-        )}
+          );
+        })}
       </Svg>
     </View>
   );
