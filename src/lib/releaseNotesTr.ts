@@ -5,6 +5,16 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-06.1': {
+    title: "İlerlemeni yapay zekâya sor",
+    notes: [
+      "Bugün ekranında, Yakılan kalori'nin altında yeni: \"İlerlemeni yapay zekâya sor\"",
+      "Bir dönem (bir gün, bir hafta, bir ay ya da istediğin tarihler) ve ne gönderileceğini seç: Spor, Beslenme, İkisi ya da Tümü",
+      "Kubat antrenmanlarını, yediklerini, suyunu ve kilonu tek bir metne yazar ve ChatGPT, Claude ya da Gemini'yi bu metinle açar",
+      "Yapay zekâ metni okur ve ne öğrenmek istediğini sorar; ilerlemen hakkında her şeyi sorabilirsin",
+      "Göndermeden önce metnin tamamını okuyabilirsin; Kubat kendisi hiçbir şey göndermez",
+    ],
+  },
   '2026-12-05.3': {
     title: "Kas haritası: atladıklarını gör",
     notes: [

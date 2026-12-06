@@ -123,6 +123,8 @@ export default function Today() {
             <ListItem icon="clipboard-check" title={t('Weekly check-in')} subtitle={t('Weight trend, food, training and habits for the week')} onPress={() => router.push('/checkin')} />
             <Divider inset />
             <ListItem icon="flame" title={t('Calories burned')} subtitle={t('Estimate today\'s burn from steps, workouts and activities')} onPress={() => router.push('/burn')} />
+            <Divider inset />
+            <ListItem icon="sparkles" iconTone="accent" title={t('Ask AI about your progress')} subtitle={t('Send your gym, diet or all data for a day, week, month or any period')} onPress={() => router.push('/ask-ai')} />
           </Card>
         </Enter>
       </TabScreen>

@@ -76,6 +76,7 @@ app/                      Routes only (Expo Router). Thin screens that compose f
   recap.tsx               Month / year recap (from Progress)
   muscles.tsx             3D muscle map (from Progress → Strength): period Week/Month/Year/Days, turnable body, detail, list
   burn.tsx                Calories burned calculator (Today row + quick add; local state only, writes nothing)
+  ask-ai.tsx              Ask AI about your progress (Today row under Calories burned): period + scope → text for an AI chat
   body/                   log (log measurements for a date), [key] (one measurement: trend + history)
 src/
   components/             Shared UI kit (Icon [Lucide], Text/Num/Label/Caps, Button, Card/SectionHeader, ListItem/Rows/Divider,
@@ -111,6 +112,8 @@ src/
                           levels, tested), importance (missed-muscle colors, tested), lookup, bodyModel (3D tubes + muscle outlines), body3d (projection, tested)},
                           useMuscleScores, components/ (Body3D, MuscleParts, MuscleGaps, MuscleMapCard, MuscleWeightsCard, MuscleScience)
     burn/                 calories-burned helper: logic/{calc,catalog}.ts (tested), useBurnBase.ts, labels.ts, components/ → app/burn.tsx
+    askai/                logic/{range (day/week/month/custom, scope gym/diet/both/all), report (buildProgressReport, tested), strings (EN/TR report text)},
+                          useProgressReport.ts, components/AskAiActions.tsx (Open in AI sheet + Copy)
     premium/              api.ts (usePremium, requestAiMeal), logic.ts (aiErrorMessage)
     quickadd/             QuickAddSheet.tsx (+ button: start workout, log meal, weigh-in, creatine (above water), water, repeat last meal, templates)
     calendar/             logic/calendar.ts (markers, month summary, local-day placement, tested), useCalendarData.ts,
@@ -358,6 +361,14 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `LevelSwatch`: level 0 = `danger`, 1 = `warning` (opacity grows with importance; neck never red), 2–4 = `workouts`.
   `MuscleGaps` card (Balance % = `coverage`, importance-weighted share of 4+ sets/week; missed list via `muscleGaps`); the
   Progress card names up to 3 missed key/support muscles. Drag direction: dragging right turns the body right (φ += dx).
+- **Ask AI about your progress** (2026-12-06, `app/ask-ai.tsx`, Today row under Calories burned): pick Day / Week (7 days) /
+  Month (30 days) / Custom (from–until, ≤ 366 days) ending on any day, and Gym / Diet / Both / All (All adds weigh-ins +
+  measurements). `buildProgressReport` (pure, tested) writes one plain text in the app language and user units: instructions
+  (the AI confirms what it got, asks what the user wants to know, suggests 3 questions, no analysis yet), About me (sex, age,
+  height, goal, activity), Training (summary + every workout with sets), Nutrition (goals, averages, per day totals + meals),
+  Body. Detail level by period length (≤ 7 d: meal items + notes; ≤ 31 d: meal names; longer: daily totals + best set per
+  exercise, empty days skipped) and lowered again above `REPORT_MAX_CHARS`. The screen previews the exact text; Open in AI
+  reuses `diet/logic/aiApps.ts` (prefill only ≤ 6000 chars, always copied). Kubat sends nothing itself (user's own paste).
 - **Weekly summary** shows `AdherenceCard` (calories on target / protein ≥ 90 % of goal per day, `logic/adherence.ts`).
 - **Recap** (`app/recap.tsx`, Progress → Month & year recap): workouts, time, volume, PRs, most-trained exercise, days logged,
   on-target days, avg kcal/protein/water, trend weight change for a calendar month or year.

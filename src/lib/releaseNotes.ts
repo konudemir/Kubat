@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-06.1',
+    title: 'Ask AI about your progress',
+    notes: [
+      'New on Today, under Calories burned: "Ask AI about your progress"',
+      'Pick a period (a day, a week, a month or any dates) and what to send: Gym, Diet, Both or All',
+      'Kubat writes your workouts, food, water and weight into one text and opens ChatGPT, Claude or Gemini with it',
+      'The AI reads it and asks what you want to know, so you can ask anything about your progress',
+      'You can read the exact text before sending; Kubat itself sends nothing',
+    ],
+  },
+  {
     label: '2026-12-05.3',
     title: 'Muscle map: see what you missed',
     notes: [

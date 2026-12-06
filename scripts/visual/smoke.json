@@ -1,5 +1,5 @@
 [
-  ["goto", "/today"], ["expect", "Your range"], ["expect", "Weekly check-in"], ["shot", "today"],
+  ["goto", "/today"], ["expect", "Your range"], ["expect", "Weekly check-in"], ["expect", "Ask AI about your progress"], ["shot", "today"],
   ["goto", "/workouts"], ["expect", "Your Workouts"], ["shot", "workouts"],
   ["goto", "/diet"], ["expect", "Log meal"], ["shot", "diet"],
   ["goto", "/diet/add"], ["expect", "Scan a barcode"], ["shot", "diet-add"],
@@ -16,6 +16,8 @@
   ["goto", "/checkin"], ["shot", "checkin"],
   ["goto", "/burn"], ["expect", "About you"], ["expect", "Burned through movement"], ["shot", "burn"],
   ["click", "Add activity"], ["expect", "Stationary bike"], ["shot", "burn-picker"],
+  ["goto", "/ask-ai"], ["expect", "What to send"], ["expect", "Kubat progress data"], ["shot", "ask-ai"],
+  ["click", "Custom"], ["expect", "Until"], ["click", "Gym"], ["expect", "## Training"], ["shot", "ask-ai-custom"],
   ["goto", "/workout/calendar"], ["expect", "Calories under goal"], ["shot", "workout-calendar"],
   ["goto", "/diet/weight"], ["click", "Today"], ["expect", "Pick a date"], ["shot", "date-picker"],
   ["goto", "/profile"], ["expect", "Import data"], ["shot", "profile"],
