@@ -1,10 +1,10 @@
 import { buildProgressReport, startLevel, type ReportInput } from '../report';
-import { MAX_RANGE_DAYS, rangeDays, rangeFor } from '../range';
+import { ALL_PARTS, allParts, anyPart, MAX_RANGE_DAYS, PARTS, rangeDays, rangeFor, togglePart, type Part } from '../range';
 
 const base = (over: Partial<ReportInput> = {}): ReportInput => ({
   lang: 'en',
   range: { start: '2026-12-01', end: '2026-12-01' },
-  scope: 'all',
+  parts: ALL_PARTS,
   units: { weight: 'kg', distance: 'km', water: 'ml' },
   year: 2026,
   profile: { sex: 'male', birthYear: 1996, heightCm: 180, goal: 'lose', goalWeightKg: 75, activity: 'moderate' },
@@ -25,7 +25,26 @@ const base = (over: Partial<ReportInput> = {}): ReportInput => ({
     { date: '2026-12-01', weight_kg: 82 },
   ],
   measurements: [{ date: '2026-12-01', waist_cm: 88, body_fat_pct: 18.5 }],
+  maintenance: { kcal: 2450, plusMinus: 120, days: 18 },
+  creatine: { setup: { usedBefore: false, frequency: 'daily', doseG: 5, since: '2026-11-20' }, logs: [{ date: '2026-11-30' }, { date: '2026-12-01' }] },
+  fasts: [
+    { started_at: new Date(2026, 10, 30, 20, 0).toISOString(), ended_at: new Date(2026, 11, 1, 12, 30).toISOString(), target_hours: 16 },
+    { started_at: new Date(2026, 11, 1, 20, 0).toISOString(), ended_at: null, target_hours: 16 },
+  ],
+  nowMs: new Date(2026, 11, 2, 1, 0).getTime(),
   ...over,
+});
+
+const only = (...ks: Part[]) => Object.fromEntries(PARTS.map((k) => [k, ks.includes(k)])) as Record<Part, boolean>;
+
+describe('parts', () => {
+  it('toggles and checks', () => {
+    const p = togglePart(ALL_PARTS, 'water');
+    expect(p.water).toBe(false);
+    expect(allParts(p)).toBe(false);
+    expect(anyPart(p)).toBe(true);
+    expect(anyPart(only())).toBe(false);
+  });
 });
 
 describe('rangeFor', () => {
@@ -66,17 +85,57 @@ describe('buildProgressReport', () => {
   });
 
   it('gym only leaves out food and body; diet only leaves out training', () => {
-    const gym = buildProgressReport(base({ scope: 'gym' })).text;
+    const gym = buildProgressReport(base({ parts: only('gym') })).text;
     expect(gym).toContain('## Training');
     expect(gym).not.toContain('## Nutrition');
     expect(gym).not.toContain('## Body');
-    const diet = buildProgressReport(base({ scope: 'diet' })).text;
+    const diet = buildProgressReport(base({ parts: only('food', 'water') })).text;
     expect(diet).not.toContain('## Training');
     expect(diet).toContain('## Nutrition');
-    const both = buildProgressReport(base({ scope: 'both' })).text;
+    const both = buildProgressReport(base({ parts: only('gym', 'food', 'water') })).text;
     expect(both).toContain('## Training');
     expect(both).toContain('## Nutrition');
     expect(both).not.toContain('## Body');
+  });
+
+  it('each part can be sent on its own', () => {
+    const water = buildProgressReport(base({ parts: only('water') })).text;
+    expect(water).toContain('## Water');
+    expect(water).toContain('Daily water goal: 2.5 l.');
+    expect(water).toContain('- 2026-12-01 Tue: water 1.5 l');
+    expect(water).not.toContain('kcal');
+    expect(water).not.toContain('## About me');
+    const food = buildProgressReport(base({ parts: only('food') })).text;
+    expect(food).toContain('## Nutrition');
+    expect(food).not.toContain('water 1.5 l');
+    const weight = buildProgressReport(base({ parts: only('weight') })).text;
+    expect(weight).toContain('2026-12-01: 82');
+    expect(weight).not.toContain('waist');
+    const body = buildProgressReport(base({ parts: only('body') })).text;
+    expect(body).toContain('waist 88 cm');
+    expect(body).not.toContain('Weigh-ins');
+    const me = buildProgressReport(base({ parts: only('me') })).text;
+    expect(me).toContain('## About me');
+    expect(me).not.toContain('## Training');
+  });
+
+  it('includes maintenance, creatine and fasting', () => {
+    const text = buildProgressReport(base()).text;
+    expect(text).toContain('Maintenance estimate from my intake and weight trend: 2,450 kcal ± 120 (based on 18 days).');
+    expect(text).toContain('Setup: 5 g a dose, every day, since 2026-11-20, new to creatine.');
+    expect(text).toContain('Taken on 1 of 1 days.');
+    expect(text).toContain('Days taken: 2026-12-01');
+    expect(text).toContain('Creatine can add about 1–2 kg');
+    expect(text).toContain('Finished fasts: 0, average 0 h');
+    expect(text).toContain('2026-12-01 20:00 → still going: 5 h so far (goal 16 h)');
+    const week = buildProgressReport(base({ range: { start: '2026-11-25', end: '2026-12-01' } })).text;
+    expect(week).toContain('Finished fasts: 1, average 16.5 h, goal reached in 1.');
+    expect(week).toContain('2026-11-30 20:00 → 2026-12-01 12:30: 16.5 h (goal 16 h, reached)');
+    const initial = buildProgressReport(base({ maintenance: { kcal: 2300 } })).text;
+    expect(initial).toContain('from my profile (not enough logged days yet): 2,300 kcal');
+    const off = buildProgressReport(base({ parts: only('gym') })).text;
+    expect(off).not.toContain('## Creatine');
+    expect(off).not.toContain('## Fasting');
   });
 
   it('converts to the user units', () => {
@@ -106,6 +165,8 @@ describe('buildProgressReport', () => {
     expect(text).toContain('No workouts logged in this period.');
     expect(text).toContain('No food logged in this period.');
     expect(text).toContain('No weigh-ins in this period.');
+    expect(text).toContain('No water logged in this period.');
+    expect(text).toContain('No body measurements in this period.');
   });
 
   it('Turkish report uses Turkish text and decimal comma', () => {

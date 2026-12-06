@@ -112,8 +112,8 @@ src/
                           levels, tested), importance (missed-muscle colors, tested), lookup, bodyModel (3D tubes + muscle outlines), body3d (projection, tested)},
                           useMuscleScores, components/ (Body3D, MuscleParts, MuscleGaps, MuscleMapCard, MuscleWeightsCard, MuscleScience)
     burn/                 calories-burned helper: logic/{calc,catalog}.ts (tested), useBurnBase.ts, labels.ts, components/ → app/burn.tsx
-    askai/                logic/{range (day/week/month/custom, scope gym/diet/both/all), report (buildProgressReport, tested), strings (EN/TR report text)},
-                          useProgressReport.ts, components/AskAiActions.tsx (Open in AI sheet + Copy)
+    askai/                logic/{range (day/week/month/custom, Parts gym/food/water/weight/body/creatine/fasting/me), body + extras (report sections), report (buildProgressReport, tested), strings (EN/TR report text)},
+                          useProgressReport.ts, components/{AskAiActions (Open in AI sheet + Copy), PartPicker (what to send tiles)}
     premium/              api.ts (usePremium, requestAiMeal), logic.ts (aiErrorMessage)
     quickadd/             QuickAddSheet.tsx (+ button: start workout, log meal, weigh-in, creatine (above water), water, repeat last meal, templates)
     calendar/             logic/calendar.ts (markers, month summary, local-day placement, tested), useCalendarData.ts,
@@ -362,8 +362,9 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `MuscleGaps` card (Balance % = `coverage`, importance-weighted share of 4+ sets/week; missed list via `muscleGaps`); the
   Progress card names up to 3 missed key/support muscles. Drag direction: dragging right turns the body right (φ += dx).
 - **Ask AI about your progress** (2026-12-06, `app/ask-ai.tsx`, Today row under Calories burned): pick Day / Week (7 days) /
-  Month (30 days) / Custom (from–until, ≤ 366 days) ending on any day, and Gym / Diet / Both / All (All adds weigh-ins +
-  measurements). `buildProgressReport` (pure, tested) writes one plain text in the app language and user units: instructions
+  Month (30 days) / Custom (from–until, ≤ 366 days) ending on any day, and which parts to send (`PartPicker` tiles, each
+  on/off, Select all / Clear: Gym, Food (+ maintenance estimate), Water, Weight, Measurements, Creatine (setup + days
+  taken), Fasting (fasts), About me — `Parts` in `logic/range.ts`; sections split into `report.ts`, `body.ts`, `extras.ts`). `buildProgressReport` (pure, tested) writes one plain text in the app language and user units: instructions
   (the AI confirms what it got, asks what the user wants to know, suggests 3 questions, no analysis yet), About me (sex, age,
   height, goal, activity), Training (summary + every workout with sets), Nutrition (goals, averages, per day totals + meals),
   Body. Detail level by period length (≤ 7 d: meal items + notes; ≤ 31 d: meal names; longer: daily totals + best set per

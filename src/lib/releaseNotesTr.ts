@@ -5,6 +5,15 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-06.2': {
+    title: "Yapay zekâya sor: ne gönderileceğini sen seç",
+    notes: [
+      "Yapay zekâya sor ekranında artık her veri türü için bir kutu var: Spor, Besin, Su, Kilo, Ölçüler, Kreatin, Aralıklı oruç ve Hakkımda",
+      "Kubat'ın kaydettiği her şey gidebilir: kreatin günleri ve dozu, oruçlar ve koruma kalorisi tahminin",
+      "Bir kutuya dokunarak aç ya da kapat; sadece su, ya da spor ve kilo, istediğin her karışımı gönder",
+      "Üstteki Tümünü seç / Temizle hepsini birden değiştirir",
+    ],
+  },
   '2026-12-06.1': {
     title: "İlerlemeni yapay zekâya sor",
     notes: [

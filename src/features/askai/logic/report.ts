@@ -8,9 +8,11 @@
  * exercise, 0 = daily totals + best set per exercise.
  */
 import type { Lang } from '@/lib/i18n';
-import { dayRange, fromDay, startOfWeek, toDay } from '@/lib/dates';
+import { dayRange, fromDay, toDay } from '@/lib/dates';
 import { KG_PER_LB, M_PER_MI, ML_PER_FLOZ, type Units } from '@/lib/units';
-import { includesBody, includesDiet, includesGym, rangeDays, type Range, type Scope } from './range';
+import { rangeDays, type Parts, type Range } from './range';
+import { bodyLines, type MeasureCol } from './body';
+import { creatineLines, fastingLines, type CreatineInput, type FastInput } from './extras';
 import { fill, reportStrings, type ReportStrings } from './strings';
 
 export type ReportTracking = 'weight_reps' | 'bodyweight' | 'duration' | 'cardio';
@@ -18,7 +20,8 @@ export type ReportTracking = 'weight_reps' | 'bodyweight' | 'duration' | 'cardio
 export type ReportInput = {
   lang: Lang;
   range: Range;
-  scope: Scope;
+  /** Which parts to include. */
+  parts: Parts;
   units: Pick<Units, 'weight' | 'distance' | 'water'>;
   /** Current year (for the age). */
   year: number;
@@ -53,12 +56,16 @@ export type ReportInput = {
   /** One weigh-in per day (dailyWeights), any dates. */
   weights: readonly { date: string; weight_kg: number }[];
   measurements: readonly ({ date: string } & Partial<Record<MeasureCol, number | null>>)[];
+  /** Maintenance (TDEE) estimate: adaptive (± and days) or the setup formula. */
+  maintenance?: { kcal: number; plusMinus?: number; days?: number } | null;
+  creatine?: CreatineInput;
+  fasts?: FastInput;
+  /** Now (for a fast that is still running). */
+  nowMs?: number;
   /** Days the user said were not full days of eating. */
   partial?: ReadonlySet<string>;
 };
 
-type MeasureCol = 'waist_cm' | 'chest_cm' | 'hips_cm' | 'arms_cm' | 'thighs_cm' | 'neck_cm' | 'body_fat_pct';
-const MEASURE_COLS: MeasureCol[] = ['waist_cm', 'chest_cm', 'hips_cm', 'arms_cm', 'thighs_cm', 'neck_cm', 'body_fat_pct'];
 
 /** Above this the text gets less detailed (about 4–5k tokens). */
 export const REPORT_MAX_CHARS = 16000;
@@ -116,7 +123,8 @@ function render(i: ReportInput, level: 0 | 1 | 2, shortened: boolean): string {
   const period = days === 1 ? fill(S.oneDay, { day: dayLabel(start) }) : fill(S.period, { start, end, n: days });
 
   const out: string[] = [S.marker, '', ...S.intro.map((l) => fill(l, { period })), '', fill(S.units, { w: u.weight, d: u.distance, water: u.water === 'floz' ? 'fl oz' : 'ml / l' })];
-  if (includesGym(i.scope)) out.push(S.legend);
+  const on = i.parts;
+  if (on.gym) out.push(S.legend);
 
   // About me
   const p = i.profile;
@@ -127,10 +135,10 @@ function render(i: ReportInput, level: 0 | 1 | 2, shortened: boolean): string {
   if (p.goal) me.push(S.goal[p.goal]);
   if (p.goalWeightKg && p.goal !== 'maintain') me.push(fill(S.goalWeight, { w: w(p.goalWeightKg) }));
   if (p.activity) me.push(fill(S.activityLabel, { a: S.activity[p.activity] }));
-  if (me.length) out.push('', `## ${S.aboutMe}`, me.join(', ') + '.');
+  if (on.me && me.length) out.push('', `## ${S.aboutMe}`, me.join(', ') + '.');
 
   // ----- Training -----
-  if (includesGym(i.scope)) {
+  if (on.gym) {
     out.push('', `## ${S.gym}`, fill(S.gymGoal, { n: i.goals.workoutsPerWeek }));
     const ws = i.workouts.filter((x) => inRange(toDay(new Date(x.started_at)))).sort((a, b) => a.started_at.localeCompare(b.started_at));
     if (!ws.length) out.push(S.noWorkouts);
@@ -185,9 +193,14 @@ function render(i: ReportInput, level: 0 | 1 | 2, shortened: boolean): string {
   }
 
   // ----- Nutrition -----
-  if (includesDiet(i.scope)) {
+  if (on.food || on.water) {
     const g = i.goals;
-    out.push('', `## ${S.diet}`, fill(S.dietGoal, { kcal: num(g.calories), p: num(g.protein_g), c: num(g.carbs_g), f: num(g.fat_g), water: water(g.waterMl) }));
+    out.push('', `## ${on.food ? S.diet : S.waterTitle}`);
+    if (on.food) out.push(fill(S.dietGoal, { kcal: num(g.calories), p: num(g.protein_g), c: num(g.carbs_g), f: num(g.fat_g) }));
+    const mt = i.maintenance;
+    if (on.food && mt)
+      out.push(mt.days ? fill(S.maintenance, { kcal: num(mt.kcal), pm: num(mt.plusMinus ?? 0), n: mt.days }) : fill(S.maintenanceInitial, { kcal: num(mt.kcal) }));
+    if (on.water) out.push(fill(S.waterGoal, { water: water(g.waterMl) }));
     const items = i.items.filter((x) => inRange(x.date));
     const waterBy = new Map<string, number>();
     for (const x of i.water) if (inRange(x.date)) waterBy.set(x.date, (waterBy.get(x.date) ?? 0) + (Number(x.amount_ml) || 0));
@@ -201,27 +214,35 @@ function render(i: ReportInput, level: 0 | 1 | 2, shortened: boolean): string {
       totals.set(x.date, tt);
     }
     const logged = [...totals.entries()].filter(([d, tt]) => tt.k > 0 && !i.partial?.has(d));
-    if (!items.length && !waterBy.size) out.push(S.noFood);
-    else {
+    const hasFood = on.food && items.length > 0;
+    const hasWater = on.water && waterBy.size > 0;
+    if (on.food && !items.length) out.push(S.noFood);
+    if (on.food && items.length) {
       const n = logged.length || 1;
       const avg = (k: 'k' | 'p' | 'c' | 'f') => num(logged.reduce((a, [, tt]) => a + tt[k], 0) / n);
       const tol = g.onTargetPct;
-      const on = logged.filter(([, tt]) => g.calories > 0 && Math.abs(tt.k - g.calories) <= (g.calories * tol) / 100).length;
-      out.push(fill(S.dietSummary, { logged: logged.length, days, kcal: avg('k'), p: avg('p'), c: avg('c'), f: avg('f'), tol, on }));
+      const hit = logged.filter(([, tt]) => g.calories > 0 && Math.abs(tt.k - g.calories) <= (g.calories * tol) / 100).length;
+      out.push(fill(S.dietSummary, { logged: logged.length, days, kcal: avg('k'), p: avg('p'), c: avg('c'), f: avg('f'), tol, on: hit }));
+    }
+    if (on.water && !waterBy.size) out.push(S.noWater);
+    if (hasWater) {
+      const total = [...waterBy.values()].reduce((a, b) => a + b, 0);
+      out.push(fill(S.waterSummary, { n: waterBy.size, days, amount: water(total / waterBy.size) }));
+    }
+    if (hasFood || hasWater) {
       const entriesBy = new Map<string, (typeof i.entries)[number][]>();
       for (const e of i.entries) if (inRange(e.date)) entriesBy.set(e.date, [...(entriesBy.get(e.date) ?? []), e]);
       for (const d of dayRange(start, end)) {
-        const tt = totals.get(d);
-        const wa = waterBy.get(d);
+        const tt = on.food ? totals.get(d) : undefined;
+        const wa = on.water ? waterBy.get(d) : undefined;
         const parts: string[] = [];
-        if (tt && tt.k > 0) parts.push(`${num(tt.k)} kcal, ${M.p} ${num(tt.p)} g, ${M.c} ${num(tt.c)} g, ${M.f} ${num(tt.f)} g`);
-        else parts.push(S.dayNoFood);
+        if (on.food) parts.push(tt && tt.k > 0 ? `${num(tt.k)} kcal, ${M.p} ${num(tt.p)} g, ${M.c} ${num(tt.c)} g, ${M.f} ${num(tt.f)} g` : S.dayNoFood);
         if (wa) parts.push(fill(S.water, { amount: water(wa) }));
-        if (i.partial?.has(d)) parts.push(S.partial);
-        // long periods: skip empty days entirely
-        if (level === 0 && !tt && !wa) continue;
+        if (on.food && i.partial?.has(d)) parts.push(S.partial);
+        // long periods (or water only): skip empty days entirely
+        if ((level === 0 || !on.food) && !tt && !wa) continue;
         out.push(`- ${dayLabel(d)}: ${parts.join(' · ')}`);
-        if (level === 0) continue;
+        if (level === 0 || !on.food) continue;
         const es = (entriesBy.get(d) ?? []).sort((a, b) => (a.logged_at ?? '').localeCompare(b.logged_at ?? ''));
         for (const e of es) {
           const its = items.filter((x) => x.meal_entry_id === e.id).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
@@ -247,38 +268,12 @@ function render(i: ReportInput, level: 0 | 1 | 2, shortened: boolean): string {
   }
 
   // ----- Body -----
-  if (includesBody(i.scope)) {
-    out.push('', `## ${S.body}`);
-    const before = [...i.weights].filter((x) => x.date < start).sort((a, b) => a.date.localeCompare(b.date)).pop();
-    if (before) out.push(fill(S.weighBefore, { w: w(before.weight_kg), day: before.date }));
-    const ws = i.weights.filter((x) => inRange(x.date)).sort((a, b) => a.date.localeCompare(b.date));
-    if (!ws.length) out.push(S.noWeighIns);
-    else if (ws.length <= 40) {
-      out.push(S.weighIns);
-      out.push(ws.map((x) => `${x.date}: ${wBare(x.weight_kg)}`).join('; '));
-    } else {
-      out.push(S.weeklyWeights);
-      const weeks = new Map<string, number[]>();
-      for (const x of ws) {
-        const k = startOfWeek(x.date);
-        weeks.set(k, [...(weeks.get(k) ?? []), x.weight_kg]);
-      }
-      out.push([...weeks.entries()].map(([k, v]) => `${fill(S.weekOf, { day: k })}: ${wBare(v.reduce((a, b) => a + b, 0) / v.length)}`).join('; '));
-    }
-    const ms = i.measurements.filter((x) => inRange(x.date)).sort((a, b) => a.date.localeCompare(b.date));
-    // the latest measurement before the period gives a baseline
-    const mBefore = i.measurements.filter((x) => x.date < start).sort((a, b) => a.date.localeCompare(b.date)).pop();
-    const rows = [...(mBefore ? [mBefore] : []), ...ms];
-    const lines = rows
-      .map((m) => {
-        const vals = MEASURE_COLS.filter((k) => m[k] != null).map((k) =>
-          k === 'body_fat_pct' ? `${S.measure[k]} ${num(Number(m[k]), 1)}%` : `${S.measure[k]} ${u.weight === 'lb' ? `${num(Number(m[k]) / 2.54, 1)} in` : `${num(Number(m[k]), 1)} cm`}`,
-        );
-        return vals.length ? `- ${m.date}: ${vals.join(', ')}` : '';
-      })
-      .filter(Boolean);
-    if (lines.length) out.push(S.measurements, ...lines);
-  }
+  const ctx = { S, num, start, end, days, detailed: level >= 1 };
+  if (on.fasting) out.push(...fastingLines(i.fasts ?? [], i.nowMs ?? Date.now(), ctx));
+
+  if (on.weight || on.body) out.push(...bodyLines(i, { ...ctx, u, w, wBare, weight: on.weight, measures: on.body }));
+
+  if (on.creatine) out.push(...creatineLines(i.creatine ?? { setup: { usedBefore: null, frequency: null, doseG: null, since: null }, logs: [] }, ctx));
 
   if (shortened) out.push('', S.shortened);
   out.push('', S.end);

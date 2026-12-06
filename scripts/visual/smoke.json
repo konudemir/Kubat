@@ -17,7 +17,7 @@
   ["goto", "/burn"], ["expect", "About you"], ["expect", "Burned through movement"], ["shot", "burn"],
   ["click", "Add activity"], ["expect", "Stationary bike"], ["shot", "burn-picker"],
   ["goto", "/ask-ai"], ["expect", "What to send"], ["expect", "Kubat progress data"], ["shot", "ask-ai"],
-  ["click", "Custom"], ["expect", "Until"], ["click", "Gym"], ["expect", "## Training"], ["shot", "ask-ai-custom"],
+  ["click", "Custom"], ["expect", "Until"], ["click", "Clear"], ["expect", "Pick at least one thing to send."], ["click", "Gym"], ["expect", "## Training"], ["shot", "ask-ai-custom"],
   ["goto", "/workout/calendar"], ["expect", "Calories under goal"], ["shot", "workout-calendar"],
   ["goto", "/diet/weight"], ["click", "Today"], ["expect", "Pick a date"], ["shot", "date-picker"],
   ["goto", "/profile"], ["expect", "Import data"], ["shot", "profile"],

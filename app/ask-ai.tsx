@@ -4,7 +4,8 @@ import { View } from 'react-native';
 
 import { Card, Divider, Label, ListItem, Screen, Segmented, Text } from '@/components';
 import { AskAiActions } from '@/features/askai/components/AskAiActions';
-import { rangeDays, rangeFor, type RangeKind, type Scope } from '@/features/askai/logic/range';
+import { ALL_PARTS, anyPart, rangeDays, rangeFor, type Parts, type RangeKind } from '@/features/askai/logic/range';
+import { PartPicker } from '@/features/askai/components/PartPicker';
 import { useProgressReport } from '@/features/askai/useProgressReport';
 import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
 import { addDays, formatDayLabel } from '@/lib/dates';
@@ -22,7 +23,7 @@ type Picking = 'end' | 'from' | null;
 export default function AskAiScreen() {
   const today = useToday();
   const [kind, setKind] = useState<RangeKind>('week');
-  const [scope, setScope] = useState<Scope>('all');
+  const [parts, setParts] = useState<Parts>(ALL_PARTS);
   const [end, setEnd] = useState<string | null>(null);
   const [from, setFrom] = useState<string | null>(null);
   const [picking, setPicking] = useState<Picking>(null);
@@ -31,15 +32,10 @@ export default function AskAiScreen() {
   const endDay = end ?? today;
   const fromDay = from ?? addDays(endDay, -13);
   const range = useMemo(() => rangeFor(kind, endDay, fromDay), [kind, endDay, fromDay]);
-  const { report, loading } = useProgressReport(range, scope);
+  const { report, loading } = useProgressReport(range, parts);
+  const none = !anyPart(parts);
   const days = rangeDays(range);
 
-  const scopeHint = {
-    gym: t('Your workouts: every exercise and set, volume and PRs.'),
-    diet: t('Your food: daily calories and macros, meals and water, compared with your goals.'),
-    both: t('Workouts and food together.'),
-    all: t('Workouts, food, water, weight, body measurements and your goals.'),
-  }[scope];
 
   return (
     <>
@@ -81,20 +77,12 @@ export default function AskAiScreen() {
           )}
         </Card>
         <Card style={{ gap: spacing.md }}>
-          <Label>{t('What to send')}</Label>
-          <Segmented<Scope>
-            value={scope}
-            onChange={setScope}
-            options={[
-              { value: 'gym', label: t('Gym') },
-              { value: 'diet', label: t('Diet') },
-              { value: 'both', label: t('Both') },
-              { value: 'all', label: t('All') },
-            ]}
-          />
-          <Text size="xs" color="textSecondary">
-            {scopeHint}
-          </Text>
+          <PartPicker value={parts} onChange={setParts} />
+          {none ? (
+            <Text size="xs" color="danger">
+              {t('Pick at least one thing to send.')}
+            </Text>
+          ) : null}
         </Card>
         <Card style={{ gap: spacing.md }}>
           <Label>{t('What the AI gets')}</Label>
@@ -109,7 +97,7 @@ export default function AskAiScreen() {
             chevron={false}
           />
         </Card>
-        <AskAiActions text={report.text} disabled={loading} />
+        <AskAiActions text={report.text} disabled={loading || none} />
         <Text size="xs" color="textMuted">
           {t('Kubat doesn’t send this anywhere itself. It goes only to the AI chat you open or paste it into, and it contains your health data.')}
         </Text>

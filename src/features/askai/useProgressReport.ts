@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 
 import { useMeasurements } from '@/features/body/api';
+import { useCreatineLogs } from '@/features/creatine/api';
+import { useFasts } from '@/features/fasting/api';
+import { useMaintenance } from '@/features/tdee/useMaintenance';
 import { useDayFlags } from '@/features/diet/api/dayFlags';
 import { useEntries, useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
 import { dailyWeights } from '@/features/diet/logic/weight';
@@ -10,11 +13,11 @@ import { useSetsBetween, useWorkouts } from '@/features/workouts/api/queries';
 import { trackingFor, useExerciseLibrary } from '@/features/workouts/exercises';
 import { t, useLang } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
-import type { Range, Scope } from './logic/range';
+import type { Parts, Range } from './logic/range';
 import { buildProgressReport, type Report } from './logic/report';
 
 /** Loads the period's data and builds the "Ask AI" text (in the app language and units). */
-export function useProgressReport(range: Range, scope: Scope): { report: Report; loading: boolean } {
+export function useProgressReport(range: Range, parts: Parts): { report: Report; loading: boolean } {
   const lang = useLang();
   const units = useSettings((s) => s.units);
   const body = useSettings((s) => s.body);
@@ -28,13 +31,17 @@ export function useProgressReport(range: Range, scope: Scope): { report: Report;
   const measures = useMeasurements();
   const { partial } = useDayFlags();
   const { byId } = useExerciseLibrary();
+  const creatineSetup = useSettings((s) => s.creatine);
+  const creatineLogs = useCreatineLogs();
+  const fasts = useFasts();
+  const { maintenance } = useMaintenance();
 
   const report = useMemo(
     () =>
       buildProgressReport({
         lang,
         range,
-        scope,
+        parts,
         units,
         year: new Date().getFullYear(),
         profile: body,
@@ -57,9 +64,12 @@ export function useProgressReport(range: Range, scope: Scope): { report: Report;
         weights: dailyWeights(weigh.data ?? []),
         measurements: measures.data ?? [],
         partial,
+        maintenance: maintenance ? { kcal: maintenance.kcal, ...(maintenance.kind === 'adaptive' ? { plusMinus: maintenance.plusMinus, days: maintenance.days } : {}) } : null,
+        creatine: { setup: creatineSetup, logs: creatineLogs.data ?? [] },
+        fasts: fasts.data ?? [],
       }),
-    [lang, range, scope, units, body, goals, workouts.data, sets.data, byId, entries.data, items.data, water.data, weigh.data, measures.data, partial],
+    [lang, range, parts, units, body, goals, workouts.data, sets.data, byId, entries.data, items.data, water.data, weigh.data, measures.data, partial, maintenance, creatineSetup, creatineLogs.data, fasts.data],
   );
-  const loading = workouts.isLoading || sets.isLoading || entries.isLoading || items.isLoading || water.isLoading || weigh.isLoading || measures.isLoading;
+  const loading = workouts.isLoading || sets.isLoading || entries.isLoading || items.isLoading || water.isLoading || weigh.isLoading || measures.isLoading || creatineLogs.isLoading || fasts.isLoading;
   return { report, loading };
 }

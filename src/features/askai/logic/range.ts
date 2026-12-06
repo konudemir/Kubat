@@ -2,8 +2,17 @@
 import { addDays, daysBetween } from '@/lib/dates';
 
 export type RangeKind = 'day' | 'week' | 'month' | 'custom';
-/** What goes into the report: gym only, diet only, both, or everything (adds weight, measurements). */
-export type Scope = 'gym' | 'diet' | 'both' | 'all';
+/** Parts the user can send, each on/off: workouts, food (+ maintenance), water, weigh-ins, body measurements, creatine, fasting, about me. */
+export type Part = 'gym' | 'food' | 'water' | 'weight' | 'body' | 'creatine' | 'fasting' | 'me';
+export const PARTS: readonly Part[] = ['gym', 'food', 'water', 'weight', 'body', 'creatine', 'fasting', 'me'];
+export type Parts = Readonly<Record<Part, boolean>>;
+export const ALL_PARTS: Parts = { gym: true, food: true, water: true, weight: true, body: true, creatine: true, fasting: true, me: true };
+export const NO_PARTS: Parts = { gym: false, food: false, water: false, weight: false, body: false, creatine: false, fasting: false, me: false };
+
+/** Flip one part. */
+export const togglePart = (p: Parts, k: Part): Parts => ({ ...p, [k]: !p[k] });
+export const anyPart = (p: Parts) => PARTS.some((k) => p[k]);
+export const allParts = (p: Parts) => PARTS.every((k) => p[k]);
 
 /** Longest range the report accepts (a year). */
 export const MAX_RANGE_DAYS = 366;
@@ -27,6 +36,3 @@ export function rangeFor(kind: RangeKind, end: string, from?: string): Range {
 
 export const rangeDays = (r: Range) => daysBetween(r.start, r.end) + 1;
 
-export const includesGym = (s: Scope) => s !== 'diet';
-export const includesDiet = (s: Scope) => s !== 'gym';
-export const includesBody = (s: Scope) => s === 'all';

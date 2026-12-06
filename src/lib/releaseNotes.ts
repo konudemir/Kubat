@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-06.2',
+    title: 'Ask AI: choose exactly what to send',
+    notes: [
+      'Ask AI now has a tile for each kind of data: Gym, Food, Water, Weight, Measurements, Creatine, Fasting and About me',
+      'Everything Kubat tracks can go along: creatine days and dose, fasts, and your maintenance calorie estimate',
+      'Tap a tile to switch it on or off — send only water, or gym and weight, any mix you like',
+      'Select all / Clear at the top switches everything at once',
+    ],
+  },
+  {
     label: '2026-12-06.1',
     title: 'Ask AI about your progress',
     notes: [
