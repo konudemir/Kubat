@@ -658,7 +658,7 @@ calories, meals, workouts: **special-category data** (GDPR Art. 9 / KVKK Art. 6)
 - **Forgot password** uses a 6-digit recovery **code** (OTP) entered in-app — requires the Supabase "Reset password" email template to include `{{ .Token }}` (SETUP.md). No deep links needed.
 - **Delete account** (2026-11-21): the `delete-account` Edge Function deletes all rows and the auth user. "Delete all data" keeps the login.
 - **expo-doctor version check** (2026-11-27): Expo published newer SDK 58 patches, so `expo.install.exclude` in package.json
-  pins the 10 packages listed there (upgrading = new APK). Remove the list when doing the next deliberate native update
+  pins the packages listed there (5 more added 2026-12-13) (upgrading = new APK). Remove the list when doing the next deliberate native update
   (`npx expo install --fix`, ⚠️ NEW APK). Editing `expo.install` doesn't change the fingerprint.
 - **React-Compiler lint rules** (`react-hooks/set-state-in-effect`, `purity`, `refs`, `preserve-manual-memoization`) are warnings, not errors — the compiler isn't enabled.
 - `fingerprint.config.js` skips npm scripts, `.gitignore` and the config `extra` section so those edits stay OTA-only.

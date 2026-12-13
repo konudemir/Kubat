@@ -101,15 +101,20 @@
     "install": {
       "exclude": [
         "expo",
+        "expo-camera",
         "expo-crypto",
         "expo-dev-client",
         "expo-image",
         "expo-notifications",
         "expo-router",
+        "expo-secure-store",
         "expo-sharing",
         "expo-splash-screen",
+        "expo-status-bar",
         "expo-updates",
-        "jest-expo"
+        "jest-expo",
+        "react-native",
+        "react-native-screens"
       ]
     }
   }
