@@ -90,6 +90,8 @@ export type SettingsState = {
   clipboardAccess: ClipboardAccess;
   /** Show the fasting timer card on Diet (Profile → Preferences). Device-only. */
   fastingTimer: boolean;
+  /** Show the caffeine & alcohol card on Diet (Profile → Preferences). Device-only. */
+  drinksTracker: boolean;
   /** Last fasting goal picked (hours). Device-only. */
   fastingHours: number;
   /** Privacy Notice version last shown on this device (an updated notice is shown once). Device-only. */
@@ -135,6 +137,7 @@ const defaults = () => ({
   waterReminder: { enabled: false, startHour: 9, endHour: 21, everyHours: 2 } as WaterReminder,
   clipboardAccess: 'ask' as ClipboardAccess,
   fastingTimer: false,
+  drinksTracker: true,
   fastingHours: 16,
   privacyNoticeSeen: null as string | null,
   hydratedForUser: null as string | null,

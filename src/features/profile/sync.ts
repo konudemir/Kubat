@@ -9,6 +9,7 @@ import { useSettings, type SettingsState } from '@/lib/settings';
 import { profileToSettingsPatch } from './logic';
 import { useSession } from '@/lib/session';
 import { useRestPrefs } from '@/features/workouts/state/restPrefs';
+import { readAltMap } from '@/features/workouts/logic/alternatives';
 
 /**
  * Profile row as the app writes it. `is_premium` is never sent: it's set by
@@ -17,7 +18,7 @@ import { useRestPrefs } from '@/features/workouts/state/restPrefs';
 export type ProfileWrite = Omit<ProfileRow, 'is_premium'>;
 
 /** Build the profiles row from local settings. */
-export function settingsToProfile(userId: string, s: SettingsState, exerciseRest: Record<string, number>): ProfileWrite {
+export function settingsToProfile(userId: string, s: SettingsState, exerciseRest: Record<string, number>, exerciseAlternatives: Record<string, string[]> = {}): ProfileWrite {
   const now = new Date().toISOString();
   return {
     id: userId,
@@ -48,6 +49,7 @@ export function settingsToProfile(userId: string, s: SettingsState, exerciseRest
     water_large_ml: s.waterPresetsMl ? Math.round(s.waterPresetsMl.large) : null,
     default_rest_seconds: Math.round(s.defaultRestSeconds),
     exercise_rest: exerciseRest,
+    exercise_alternatives: exerciseAlternatives,
     creatine_setup_done: s.creatine.setupDone,
     creatine_used_before: s.creatine.usedBefore,
     creatine_frequency: s.creatine.frequency,
@@ -78,6 +80,7 @@ function applyRemote(userId: string, data: ProfileRow) {
     if (data.exercise_rest && typeof data.exercise_rest === 'object' && !Array.isArray(data.exercise_rest)) {
       useRestPrefs.setState({ byExercise: data.exercise_rest as Record<string, number> });
     }
+    if (data.exercise_alternatives !== undefined) useRestPrefs.setState({ altsByExercise: readAltMap(data.exercise_alternatives) });
   } finally {
     applyingRemote = false;
   }
@@ -116,10 +119,10 @@ export function useProfileSync(ready = true) {
           const localDone = hydrated && useSettings.getState().onboardingDone;
           applyRemote(userId, data);
           // The server missed the "setup finished" write (e.g. made while it wasn't sent): send local settings up again.
-          if (localDone && !data.onboarding_completed) save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise) as ProfileRow);
+          if (localDone && !data.onboarding_completed) save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise, useRestPrefs.getState().altsByExercise) as ProfileRow);
         } else if (!hydrated) {
           useSettings.getState().set({ hydratedForUser: userId, isNewAccount: true, onboardingDone: false });
-          save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise) as ProfileRow);
+          save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise, useRestPrefs.getState().altsByExercise) as ProfileRow);
         }
       } finally {
         busy = false;
@@ -145,7 +148,7 @@ export function useProfileSync(ready = true) {
       timer = setTimeout(() => {
         pushPending = false;
         if (useSettings.getState().hydratedForUser !== userId) return;
-        save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise) as ProfileRow);
+        save('profiles', settingsToProfile(userId, useSettings.getState(), useRestPrefs.getState().byExercise, useRestPrefs.getState().altsByExercise) as ProfileRow);
       }, 1500);
     };
     const unsub1 = useSettings.subscribe((s, prev) => {

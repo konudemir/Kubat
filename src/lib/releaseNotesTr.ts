@@ -5,6 +5,17 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-13.2': {
+    title: "İçecekler, alternatifler, seriler, paylaşım ve widget",
+    notes: [
+      "Beslenme'de kahve, çay, enerji içeceği ve alkol kaydedebilirsin; İçecekler sayfası bugünkü kafeini ve alkolü gösterir",
+      "Yeni promil sayfası: kaydettiğin içeceklere göre tahmini kandaki alkol seviyeni gör, kaydetmeden içecek ekleyip çıkararak dene",
+      "Bir egzersize alternatif ekle (şablonda ya da egzersiz sayfasında), antrenmanda kartını yana kaydırarak değiştir",
+      "Bugün'de seriler: besin kaydı, protein, su, antrenman, kreatin ve alkolsüz günler, en iyi serinle birlikte",
+      "İlerleme kartı paylaş: gün, hafta, ay ya da yıl seç ve kartta görmek istediğin değerleri belirle",
+      "Bugünkü kalori, protein ve suyu gösteren ana ekran widget'ı (yeni uygulama kurulumu gerekir)",
+    ],
+  },
   '2026-12-13.1': {
     title: "Öğünlerinde kreatin",
     notes: [

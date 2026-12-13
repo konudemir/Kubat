@@ -26,7 +26,7 @@ Independent security review: **No** (don't claim one).
 | Personal info → Email address | Yes | No | Required | Account management, App functionality | sign-in, confirmation/reset codes |
 | Personal info → Name | Yes | No | Optional | App functionality | display name |
 | Personal info → Other info | Yes | No | Required | App functionality, Account management | year of birth (age gate), sex, height |
-| Health and fitness → Health info | Yes | No | Required (core feature) | App functionality | weight, body measurements, body fat, meals/calories/macros, water, goals, fasting times, creatine days |
+| Health and fitness → Health info | Yes | No | Required (core feature) | App functionality | weight, body measurements, body fat, meals/calories/macros, water, goals, fasting times, creatine days, caffeine/alcohol drinks |
 | Health and fitness → Fitness info | Yes | No | Optional | App functionality | workouts, sets, records |
 | App activity → Other user-generated content | Yes | No | Optional | App functionality | meal descriptions/notes; meal text sent to Anthropic only on "Log with AI" |
 | Location → Precise location | **No** | No | — | — | Runs/GPS was removed |

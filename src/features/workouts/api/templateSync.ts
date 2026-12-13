@@ -18,8 +18,8 @@ async function templateRowsOf(templateId: string): Promise<{ tpl: TemplateRow | 
   return { tpl, rows: [...(rows ?? [])].sort((a, b) => a.position - b.position) };
 }
 
-const draftToTpl = (d: TemplateDraftExercise): TplExercise => ({ exerciseId: d.exerciseId, name: d.name, restSeconds: d.restSeconds, notes: d.notes, supersetId: d.supersetId ?? null, sets: d.sets });
-const tplToDraft = (e: TplExercise, i: number): TemplateDraftExercise => ({ key: String(i), exerciseId: e.exerciseId, name: e.name, restSeconds: e.restSeconds, notes: e.notes, supersetId: e.supersetId ?? null, sets: e.sets });
+const draftToTpl = (d: TemplateDraftExercise): TplExercise => ({ exerciseId: d.exerciseId, name: d.name, restSeconds: d.restSeconds, notes: d.notes, supersetId: d.supersetId ?? null, sets: d.sets, alternatives: d.alternatives ?? [] });
+const tplToDraft = (e: TplExercise, i: number): TemplateDraftExercise => ({ key: String(i), exerciseId: e.exerciseId, name: e.name, restSeconds: e.restSeconds, notes: e.notes, supersetId: e.supersetId ?? null, sets: e.sets, alternatives: e.alternatives ?? [] });
 
 /** Whether finishing `w` could change its template (null = no template to change). */
 export async function templateChangeFor(w: ActiveWorkout): Promise<boolean> {

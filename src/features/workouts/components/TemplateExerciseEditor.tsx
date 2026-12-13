@@ -7,6 +7,7 @@ import type { TemplateDraftExercise } from '../api/mutations';
 import { columnsFor, distanceFromText, distanceText, durationEditText, formatClock, parseDuration, SET_TYPE_NAME, setTypeTag, timeInputUnit } from '../logic/tracking';
 import type { SetType, TemplateSet, Tracking } from '../types';
 import { t } from '@/lib/i18n';
+import { TemplateAlternatives } from './TemplateAlternatives';
 
 const NEXT_TYPE: Record<SetType, SetType> = { normal: 'warmup', warmup: 'drop', drop: 'failure', failure: 'normal' };
 
@@ -128,6 +129,7 @@ export function TemplateExerciseEditor({
       <Text size="xs" color="textMuted">
         {t('Tap a set number for warm-up (W), drop set (D) or failure (F)')}
       </Text>
+      <TemplateAlternatives ex={ex} onChange={onChange} />
       {canLinkNext ? (
         <Pressable
           onPress={onToggleLink}

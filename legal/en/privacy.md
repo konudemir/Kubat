@@ -1,7 +1,7 @@
 ---
 id: privacy
 lang: en
-version: 2026-11-25-draft
+version: 2026-12-13-draft
 title: Privacy Notice
 ---
 > DRAFT – NOT LEGAL ADVICE. This text has not been reviewed by a lawyer. Items in [brackets] are placeholders.
@@ -37,6 +37,8 @@ Health and fitness data (special category data)
 - Meals and foods you log, with calories and macronutrients, saved meals and foods, water intake.
 - Workouts: exercises, sets, weights, repetitions, personal records, templates and notes.
 - Fasting times (start, end and goal) if you use the fasting timer, and the days you took creatine if you log it.
+- Drinks you log with caffeine or alcohol (name, amount, time, caffeine mg, alcohol grams, calories). The blood alcohol estimate is calculated on your phone from these logs, your weight and your sex; what-if drinks you try on that page are not saved unless you tap Save.
+- Exercise alternatives you pick (which exercise you can swap for another).
 - Runs and walks (GPS route, distance, pace) recorded with an earlier version of the app. This feature has been removed; no new runs are recorded.
 
 We treat all of the data in this group as health data, because together it can reveal information about your health.

@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import { seedOnboarding } from '@/features/onboarding/seed';
 import { formatDayLabel, formatDuration, formatTime } from '@/lib/dates';
 import { CreatineSetupSheet } from '@/features/creatine/CreatineSetupSheet';
-import { FastingToggleRow } from '@/features/fasting/FastingToggleRow';
+import { DrinksToggleRow, FastingToggleRow } from '@/features/fasting/FastingToggleRow';
 import { DailyReminderRow, REMINDERS_SUPPORTED, WaterReminderRow } from '@/features/reminders/components';
 import { useQueue } from '@/lib/queue/store';
 import { useCrashLog } from '@/lib/crash';
@@ -115,6 +115,7 @@ export function PreferencesSection({ enterIndex, extra, latestWeightKg }: { ente
         onPress={() => setCreatineOpen(true)}
       />
       <FastingToggleRow />
+      <DrinksToggleRow />
       {!REMINDERS_SUPPORTED ? (
         // Browsers can't schedule local notifications or read the clipboard in the background.
         <ListItem icon="bell" title={t('Reminders')} subtitle={t('Reminders work in the Android app. Set them there.')} chevron={false} />

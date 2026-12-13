@@ -11,6 +11,7 @@ import { CalorieHero } from '@/features/today/components/CalorieHero';
 import { LogMealCard } from '@/features/today/components/LogMealCard';
 import { WaterTodayCard, WeightTodayCard } from '@/features/today/components/TodayCards';
 import { WeekStrip } from '@/features/today/components/WeekStrip';
+import { StreaksCard } from '@/features/streaks/StreaksCard';
 import { computeStreak, displayName, foodLoggedDays, greeting, initials, weekDays } from '@/features/today/logic/today';
 import { useWorkouts } from '@/features/workouts/api/queries';
 import { addDays, dowLong, formatDayLabel, fromDay, monthNameLong } from '@/lib/dates';
@@ -118,6 +119,7 @@ export default function Today() {
         <LogMealCard day={day} entries={dayEntries.data ?? []} items={items.data ?? []} />
         <WaterTodayCard enterIndex={2} day={day} logs={water.data ?? []} goalMl={settings.waterGoalMl} unit={settings.units.water} />
         <WeightTodayCard enterIndex={3} latest={latest} change7={change7} spark={spark} unit={settings.units.weight} />
+        {day === now ? <StreaksCard /> : null}
         <Enter index={4}>
           <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
             <ListItem icon="clipboard-check" title={t('Weekly check-in')} subtitle={t('Weight trend, food, training and habits for the week')} onPress={() => router.push('/checkin')} />

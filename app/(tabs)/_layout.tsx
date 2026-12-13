@@ -6,6 +6,7 @@ import { useTabBack } from '@/features/navigation/useTabBack';
 import { useStarterTemplates } from '@/features/workouts/useStarterTemplates';
 import { useAutoTargets } from '@/features/tdee/useAutoTargets';
 import { useReminderSync } from '@/features/reminders/useReminderSync';
+import { useWidgetSync } from '@/features/widget/sync';
 import { PartialDaysHost } from '@/features/diet/components/PartialDaysSheet';
 import { useOncePushFromLastWorkout } from '@/features/workouts/useOncePushFromLastWorkout';
 import { StaleWorkoutHost } from '@/features/workouts/StaleWorkoutHost';
@@ -25,6 +26,7 @@ export default function TabLayout() {
   useStarterTemplates();
   useAutoTargets();
   useReminderSync();
+  useWidgetSync();
   useOncePushFromLastWorkout();
   useTabBack();
   return (

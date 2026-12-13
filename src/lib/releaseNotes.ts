@@ -9,6 +9,18 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-13.2',
+    title: 'Drinks, alternatives, streaks, sharing and a widget',
+    notes: [
+      'Log coffee, tea, energy drinks and alcohol on Diet; the Drinks page shows today\'s caffeine and alcohol',
+      'New blood alcohol page: see your estimated level from logged drinks and try adding or removing drinks without saving',
+      'Give an exercise alternatives (in a template or on the exercise page) and swipe its card sideways in a workout to switch',
+      'Streaks on Today: food logged, protein, water, workouts, creatine and alcohol-free days, with your best run',
+      'Share a progress card: pick day, week, month or year and the stats you want on it',
+      'Home-screen widget with today\'s calories, protein and water (needs the new app install)',
+    ],
+  },
+  {
     label: '2026-12-13.1',
     title: 'Creatine in your meals',
     notes: [

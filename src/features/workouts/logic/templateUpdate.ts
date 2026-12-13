@@ -7,7 +7,7 @@ import type { ActiveWorkout, TemplateSet } from '../types';
 
 export type TemplateUpdateMode = 'keep' | 'values' | 'all';
 
-export type TplExercise = { exerciseId: string; name: string; restSeconds: number | null; notes: string; supersetId?: string | null; sets: TemplateSet[] };
+export type TplExercise = { exerciseId: string; name: string; restSeconds: number | null; notes: string; supersetId?: string | null; sets: TemplateSet[]; alternatives?: string[] };
 
 /** Done sets of the workout's exercises, as template exercises (exercises with no done set are left out). */
 export function doneExercises(w: Pick<ActiveWorkout, 'exercises'>): TplExercise[] {
@@ -18,6 +18,8 @@ export function doneExercises(w: Pick<ActiveWorkout, 'exercises'>): TplExercise[
       restSeconds: e.restSeconds,
       notes: e.notes ?? '',
       supersetId: e.supersetId ?? null,
+      // the slot's other choices stay alternatives (a swiped-to one keeps the original as its alternative)
+      alternatives: [e.baseId ?? e.exerciseId, ...(e.templateAlts ?? [])].filter((id, i, all) => id !== e.exerciseId && all.indexOf(id) === i),
       sets: e.sets
         .filter((s) => s.done)
         .map((s) => ({ reps: s.reps, weight_kg: s.weightKg, type: s.type, duration_seconds: s.durationSec ?? null, distance_m: s.distanceM ?? null })),

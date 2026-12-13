@@ -176,6 +176,57 @@ export type Database = {
         }
         Relationships: []
       }
+      drink_logs: {
+        Row: {
+          abv_pct: number | null
+          alcohol_g: number
+          caffeine_mg: number
+          calories: number
+          created_at: string
+          date: string
+          id: string
+          kind: string
+          logged_at: string
+          meal_entry_id: string | null
+          name: string
+          updated_at: string
+          user_id: string
+          volume_ml: number
+        }
+        Insert: {
+          abv_pct?: number | null
+          alcohol_g?: number
+          caffeine_mg?: number
+          calories?: number
+          created_at?: string
+          date: string
+          id?: string
+          kind?: string
+          logged_at?: string
+          meal_entry_id?: string | null
+          name?: string
+          updated_at?: string
+          user_id?: string
+          volume_ml?: number
+        }
+        Update: {
+          abv_pct?: number | null
+          alcohol_g?: number
+          caffeine_mg?: number
+          calories?: number
+          created_at?: string
+          date?: string
+          id?: string
+          kind?: string
+          logged_at?: string
+          meal_entry_id?: string | null
+          name?: string
+          updated_at?: string
+          user_id?: string
+          volume_ml?: number
+        }
+        Relationships: []
+      }
       exercises: {
         Row: {
           category: string
@@ -424,6 +475,7 @@ export type Database = {
           sex: string | null
           distance_unit: string
           exercise_rest: Json
+          exercise_alternatives: Json
           fat_target_g: number
           id: string
           is_premium: boolean
@@ -462,6 +514,7 @@ export type Database = {
           sex?: string | null
           distance_unit?: string
           exercise_rest?: Json
+          exercise_alternatives?: Json
           fat_target_g?: number
           id: string
           is_premium?: boolean
@@ -500,6 +553,7 @@ export type Database = {
           sex?: string | null
           distance_unit?: string
           exercise_rest?: Json
+          exercise_alternatives?: Json
           fat_target_g?: number
           id?: string
           is_premium?: boolean
@@ -761,6 +815,7 @@ export type Database = {
           updated_at: string
           user_id: string
           superset_group: string | null
+          alternatives: Json
         }
         Insert: {
           created_at?: string
@@ -775,6 +830,7 @@ export type Database = {
           updated_at?: string
           user_id?: string
           superset_group?: string | null
+          alternatives?: Json
         }
         Update: {
           created_at?: string
@@ -789,6 +845,7 @@ export type Database = {
           updated_at?: string
           user_id?: string
           superset_group?: string | null
+          alternatives?: Json
         }
         Relationships: [
           {

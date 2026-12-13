@@ -4,7 +4,8 @@ import { persist } from 'zustand/middleware';
 import { newId } from '@/lib/id';
 import { zustandStorage } from '@/lib/storage';
 import { linkWithNextAt, supersetAt, unlinkAt } from '../logic/superset';
-import type { ActiveExercise, ActiveSet, ActiveWorkout, Exercise } from '../types';
+import { switchSlot } from '../logic/alternatives';
+import type { ActiveExercise, ActiveSet, ActiveWorkout, Exercise, Tracking } from '../types';
 import { t } from '@/lib/i18n';
 
 export type RestTimer = { endsAt: number; duration: number; exerciseName: string };
@@ -29,6 +30,8 @@ type State = {
   moveExercise: (id: string, dir: -1 | 1) => void;
   setExerciseNotes: (id: string, notes: string) => void;
   setExerciseRest: (id: string, seconds: number | null) => void;
+  /** Show another alternative in this slot (its own sets are kept while switching). */
+  switchExercise: (id: string, to: { id: string; name: string; tracking?: Tracking }) => void;
   addSet: (exId: string) => void;
   removeSet: (exId: string, setId: string) => void;
   updateSet: (exId: string, setId: string, patch: Partial<ActiveSet>) => void;
@@ -129,6 +132,7 @@ export const useActiveWorkout = create<State>()(
         }),
       setExerciseNotes: (id, notes) => set((s) => (s.workout ? { workout: mapEx(s.workout, id, (e) => ({ ...e, notes })) } : s)),
       setExerciseRest: (id, seconds) => set((s) => (s.workout ? { workout: mapEx(s.workout, id, (e) => ({ ...e, restSeconds: seconds })) } : s)),
+      switchExercise: (id, to) => set((s) => (s.workout ? { workout: mapEx(s.workout, id, (e) => switchSlot(e, to, newId)) } : s)),
       addSet: (exId) =>
         set((s) => (s.workout ? { workout: mapEx(s.workout, exId, (e) => ({ ...e, sets: [...e.sets, newSet(e.sets[e.sets.length - 1])] })) } : s)),
       removeSet: (exId, setId) =>

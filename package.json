@@ -1,7 +1,7 @@
 {
   "name": "kubat",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo/vector-icons": "^15.0.2",
@@ -36,6 +36,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
+    "react-native-android-widget": "0.26.1",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
@@ -92,7 +93,8 @@
           "@tanstack/react-query",
           "@tanstack/react-query-persist-client",
           "@tanstack/query-async-storage-persister",
-          "zustand"
+          "zustand",
+          "react-native-android-widget"
         ]
       }
     },

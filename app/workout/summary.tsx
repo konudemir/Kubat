@@ -26,6 +26,7 @@ export default function WorkoutSummary() {
         footer={
           <View style={{ padding: spacing.lg, gap: spacing.sm }}>
             <Button title={t('Done')} large onPress={() => router.dismissTo('/workouts')} />
+            <Button title={t('Share')} icon="share-2" variant="secondary" onPress={() => router.push({ pathname: '/share', params: { kind: 'day', stats: 'workouts,time,volume,prs,topExercise,streak' } })} />
             {s ? <Button title={t('View workout')} variant="ghost" onPress={() => router.replace({ pathname: '/workout/[id]', params: { id: s.workoutId } })} /> : null}
           </View>
         }>

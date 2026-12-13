@@ -11,9 +11,18 @@ import { brandColors as C } from '@/theme';
  */
 export function BullMark({ size = 72 }: { size?: number }) {
   const gid = `bull-g-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
-  const [cx, cy] = bull.center;
   return (
     <Svg width={size} height={size} viewBox="0 0 108 108" accessibilityLabel="Kubat">
+      <BullTile gid={gid} />
+    </Svg>
+  );
+}
+
+/** The bull tile as SVG elements (108 × 108 units) to place inside another <Svg> (e.g. the share card). */
+export function BullTile({ gid }: { gid: string }) {
+  const [cx, cy] = bull.center;
+  return (
+    <G>
       <Defs>
         <LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor={C.from} />
@@ -37,6 +46,6 @@ export function BullMark({ size = 72 }: { size?: number }) {
           <Circle key={`${c.cx}-${c.cy}`} cx={c.cx} cy={c.cy} r={c.r} fill={C.ink} />
         ))}
       </G>
-    </Svg>
+    </G>
   );
 }

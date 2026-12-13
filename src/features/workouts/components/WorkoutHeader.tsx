@@ -7,6 +7,7 @@ import { useSettings } from '@/lib/settings';
 import { groupNumber, weightToDisplay } from '@/lib/units';
 import { centeredColumn, spacing, useTheme, useWide } from '@/theme';
 import { sessionStats } from '../logic/strength';
+import { expandAlternatives } from '../logic/alternatives';
 import type { ActiveWorkout } from '../types';
 import { useTick } from './Timers';
 import { t } from '@/lib/i18n';
@@ -30,7 +31,7 @@ export function WorkoutHeader({
   const column = centeredColumn(useWide());
   const unit = useSettings((s) => s.units.weight);
   useTick();
-  const stats = sessionStats(workout.exercises);
+  const stats = sessionStats(expandAlternatives(workout.exercises));
   const past = !!workout.durationOverride;
   // eslint-disable-next-line react-hooks/purity -- elapsed time reads the clock on every tick
   const elapsed = past ? (workout.durationOverride ?? 0) : (Date.now() - workout.startedAt) / 1000;

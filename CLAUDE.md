@@ -77,6 +77,8 @@ app/                      Routes only (Expo Router). Thin screens that compose f
   muscles.tsx             3D muscle map (from Progress → Strength): period Week/Month/Year/Days, turnable body, detail, list
   burn.tsx                Calories burned calculator (Today row + quick add; local state only, writes nothing)
   ask-ai.tsx              Ask AI about your progress (Today row under Calories burned): period + scope → text for an AI chat
+  drinks/                 index (today's caffeine + alcohol log), promille (blood alcohol what-if, saves only on Save)
+  share.tsx               Share a progress card (period + chosen stats → 1080×1350 image)
   body/                   log (log measurements for a date), [key] (one measurement: trend + history)
 src/
   components/             Shared UI kit (Icon [Lucide], Text/Num/Label/Caps, Button, Card/SectionHeader, ListItem/Rows/Divider,
@@ -115,6 +117,10 @@ src/
     askai/                logic/{range (day/week/month/custom, Parts gym/food/water/weight/body/creatine/fasting/me), body + extras (report sections), report (buildProgressReport, tested), strings (EN/TR report text)},
                           useProgressReport.ts, components/{AskAiActions (Open in AI sheet + Copy), PartPicker (what to send tiles)}
     premium/              api.ts (usePremium, requestAiMeal), logic.ts (aiErrorMessage)
+    drinks/               logic/{catalog,calc,promille} (tested), api.ts (drink_logs, optional meal link), components/ (AddDrinkSheet, DrinksCard)
+    streaks/              logic.ts (daily/weekly runs, tested), useStreaks.ts, StreaksCard (Today)
+    share/                logic.ts (periods, stat keys, tested), ShareCardSvg.tsx, api.ts (SVG → PNG → share sheet / web download)
+    widget/               Android home-screen widget: logic.ts (tested), TodayWidget.tsx, handler.tsx, sync.tsx (useWidgetSync)
     quickadd/             QuickAddSheet.tsx (+ button: start workout, log meal, weigh-in, creatine (above water), water, repeat last meal, templates)
     calendar/             logic/calendar.ts (markers, month summary, local-day placement, tested), useCalendarData.ts,
                           components/ (DayPickerSheet = shared date picker with markers, DaySections)
@@ -191,6 +197,29 @@ supabase/                 config.toml, migrations/, functions/{ai-meal,delete-ac
 - **Dropped columns**: `lib/queue/sanitize.ts` (`stripDroppedColumns`, tested) removes columns that no longer exist on the server (today: `micros`) from queued upserts right before sending, so old queued ops / rows spread from old cache still sync. Add an entry there whenever a migration drops a column the app used to send.
 - Settings live in `src/lib/settings.ts` (persisted) and mirror to the `profiles` row (`features/profile/sync.ts`).
 
+## Drinks, alternatives, streaks, share, widget (2026-12-13.2)
+
+- **Drinks** (`drink_logs`: `kind` caffeine/alcohol, `volume_ml`, `abv_pct`, `caffeine_mg`, `alcohol_g`, `calories`,
+  `meal_entry_id` = soft link to the meal that carries its calories when "count in my food log" is on; `deleteDrink` removes
+  that meal too). Diet `DrinksCard` (hidden by `settings.drinksTracker`, Preferences switch), Quick add "Drink" tile.
+  Caffeine: 5 h half-life, 400 mg/day. Alcohol g = ml × ABV × 0.789; standard drink 10 g.
+- **Promille** (`app/drinks/promille.tsx`, `logic/promille.ts`, tested): Widmark (r 0.68 m / 0.55 f / 0.6 unknown), 30 min
+  absorption per drink, −0.15 ‰/h, limit 0.5 ‰. Starts from logged alcohol of the last ~24 h; added/removed drinks and the
+  About-you weight/sex are screen state only until **Save** (adds/deletes `drink_logs`). Always shows a not-for-driving disclaimer.
+- **Exercise alternatives** (`workouts/logic/alternatives.ts`, tested): per template exercise (`template_exercises.alternatives`
+  jsonb string[]) or per exercise for every workout (`profiles.exercise_alternatives` jsonb `{id: [ids]}` ↔ `useRestPrefs.altsByExercise`).
+  In a live workout `ActiveExercise.baseId` + options = base, template alts, global alts; `ExerciseSwitcher` (Pan, worklet →
+  `scheduleOnRN`) swipes the card: left = next option, right = previous (wraps). `switchExercise` stashes the current sets per
+  option in `stash`; `expandAlternatives` writes every option that has a completed set when finishing (and for header stats).
+  Edit: exercise menu → Alternatives, template editor, exercise page About tab.
+- **Streaks** (`features/streaks`, Today when viewing today): food logged, protein ≥ 90 %, water goal, weekly workout goal,
+  creatine (if set up), alcohol-free (if drinks tracked); current + best over 120 days; today empty doesn't break a run.
+- **Share card** (`app/share.tsx`, Progress list item, Recap header, Workout summary): day/week/month/year ending on any day,
+  up to `MAX_STATS` stats; rendered with react-native-svg `toDataURL` → expo-sharing; web = canvas → Web Share / download.
+- **Widget** (`react-native-android-widget`, ⚠️ native, APK 2026-12-13.2): root `index.ts` is the entry (`package.json main`)
+  and registers the widget task handler on Android. `useWidgetSync` (tabs layout, Android only) writes a snapshot to
+  AsyncStorage `kubat-widget` and calls `requestWidgetUpdate`; `clearWidget()` on sign-out. Widget `KubatToday` 4×2, 30 min refresh.
+
 ## Data model (Postgres, all with `id uuid`, `user_id`, `created_at`, `updated_at`, RLS own-rows)
 
 | table | notes |
@@ -210,6 +239,7 @@ supabase/                 config.toml, migrations/, functions/{ai-meal,delete-ac
 | runs | legacy (feature removed 2026-11-24): `polyline`, `splits`, `points`. No code writes it; still exported/deleted |
 | consents | **append-only** (select + insert only, no update/delete grants): `type` terms/privacy/health_consent/ai_notice, `action` accepted/acknowledged/withdrawn, `document_version`, `locale`, `app_version`, `created_at` = server time. Written by direct insert (never the queue) and by the sign-up trigger |
 | fasts | fasting timer: `started_at`, `ended_at` (null = running), `target_hours` (1–72) |
+| drink_logs | `date`, `logged_at`, `kind`, `name`, `volume_ml`, `abv_pct`, `caffeine_mg`, `alcohol_g`, `calories`, `meal_entry_id` (soft link, no FK) |
 | ai_usage | per user per UTC day `requests` (ai-meal rate limit). Users can only read; written by `ai_usage_take()` (service role) |
 
 RPC `delete_my_data()` deletes all of the caller's rows in every user table except `consents`/`ai_usage` (keeps the login).
@@ -644,6 +674,8 @@ calories, meals, workouts: **special-category data** (GDPR Art. 9 / KVKK Art. 6)
 - **Payments for Premium** (later). Today `profiles.is_premium` is flipped by hand.
 
 ## Needs next APK
+
+APK 2026-12-13.2 adds `react-native-android-widget` (home-screen widget, `index.ts` entry).
 
 Done with APK 2026-11-25.4: `expo-secure-store` for the Supabase session (`lib/secureStorage.ts`, chunked, migrates the old
 AsyncStorage session on first read), `android.allowBackup: false`, `expo-sharing` export, `expo-camera` barcode scanner

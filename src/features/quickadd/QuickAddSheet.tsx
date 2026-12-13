@@ -139,6 +139,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
           </View>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             <Tile icon="droplet" title={t('Water +{amount}', { amount: formatWater(waterMl, units.water) })} subtitle={t('Logs instantly')} onPress={addGlass} />
+            <Tile icon="coffee" title={t('Drink')} subtitle={t('Coffee, tea or alcohol')} onPress={() => go(() => router.push('/drinks'))} />
           </View>
           <Rows inset>
             {lastMeal ? <ListItem icon="repeat" title={t('Repeat last meal')} subtitle={lastMeal.title || t('Meal')} onPress={repeatLast} chevron={false} /> : null}

@@ -105,6 +105,12 @@ import UploadIcon from 'lucide-react-native/icons/upload';
 import CalendarRangeIcon from 'lucide-react-native/icons/calendar-range';
 import PercentIcon from 'lucide-react-native/icons/percent';
 import ChartColumnIcon from 'lucide-react-native/icons/chart-column';
+import CoffeeIcon from 'lucide-react-native/icons/coffee';
+import WineIcon from 'lucide-react-native/icons/wine';
+import Share2Icon from 'lucide-react-native/icons/share-2';
+import ImageIcon from 'lucide-react-native/icons/image';
+import WineOffIcon from 'lucide-react-native/icons/wine-off';
+import TargetIcon from 'lucide-react-native/icons/target';
 
 import { icon as iconToken, useTheme, type ColorTokens } from '@/theme';
 
@@ -211,6 +217,12 @@ const ICONS = {
   'activity': ActivityIcon,
   'clipboard-check': ClipboardCheckIcon,
   'bell-off': BellOffIcon,
+  'coffee': CoffeeIcon,
+  'wine': WineIcon,
+  'share-2': Share2Icon,
+  'image': ImageIcon,
+  'wine-off': WineOffIcon,
+  'target': TargetIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;

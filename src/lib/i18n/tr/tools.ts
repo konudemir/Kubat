@@ -32,6 +32,8 @@ export const TOOLS: Record<string, string> = {
   "Change the amount and the numbers follow": "Miktarı değiştir, değerler de ona göre değişsin",
   "{n} fast": "{n} oruç",
   "{n} fasts": "{n} oruç",
+  "{n} drink": "{n} içecek",
+  "{n} drinks": "{n} içecek",
   // Fasting
   "Fasting": "Aralıklı oruç",
   "Last fast {h} h · {n} of the last {total} reached their goal": "Son oruç {h} sa · son {total} orucun {n} tanesi hedefe ulaştı",

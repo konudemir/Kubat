@@ -5,13 +5,14 @@ import { newId } from '@/lib/id';
 import { currentUserId } from '@/lib/session';
 import { missingStarters, stableUuid, starterSets, STARTER_TEMPLATES, STARTER_VERSION, type StarterTemplate } from '../logic/starterTemplates';
 import { exerciseDisplayName, trackingFor } from '../exercises';
+import { readAltList } from '../logic/alternatives';
 import type { ActiveExercise, SetType, TemplateSet } from '../types';
 import { t } from '@/lib/i18n';
 
 const now = () => new Date().toISOString();
 const uid = () => currentUserId() ?? '';
 
-export type TemplateDraftExercise = { key: string; exerciseId: string; name: string; restSeconds: number | null; sets: TemplateSet[]; notes: string; supersetId?: string | null };
+export type TemplateDraftExercise = { key: string; exerciseId: string; name: string; restSeconds: number | null; sets: TemplateSet[]; notes: string; supersetId?: string | null; /** Exercise ids to swipe to in a workout. */ alternatives?: string[] };
 
 export const asSetType = (tv: string): SetType => (tv === 'warmup' || tv === 'drop' || tv === 'failure' ? tv : 'normal');
 
@@ -42,6 +43,7 @@ export function saveTemplate(tpl: Partial<TemplateRow> & { name: string }, exerc
       rest_seconds: e.restSeconds,
       notes: e.notes.trim() || null,
       superset_group: e.supersetId ?? null,
+      alternatives: (e.alternatives ?? []).filter((a) => a !== e.exerciseId),
       created_at: now(),
       updated_at: now(),
     })),
@@ -77,6 +79,7 @@ export function templateRowToDraft(r: TemplateExerciseRow): TemplateDraftExercis
     sets: sets.length ? sets : [{ reps: null, weight_kg: null }],
     notes: r.notes ?? '',
     supersetId: r.superset_group ?? null,
+    alternatives: readAltList(r.alternatives),
   };
 }
 
@@ -97,6 +100,8 @@ export function templateToActive(rows: TemplateExerciseRow[]): ActiveExercise[] 
       restSeconds: d.restSeconds,
       tracking: trackingFor(d.exerciseId),
       supersetId: d.supersetId ?? null,
+      baseId: d.exerciseId,
+      templateAlts: d.alternatives ?? [],
       sets: d.sets.map(toActiveSet),
     };
   });
@@ -152,6 +157,7 @@ function starterExerciseRows(userId: string, tplId: string, tv: StarterTemplate)
     rest_seconds: e.restSeconds,
     notes: null,
     superset_group: null,
+    alternatives: [],
     created_at: now(),
     updated_at: now(),
   }));

@@ -24,7 +24,7 @@ Health = treated as special-category (health) data. All server tables: `id`, `us
 | goal, goal_weight_kg, goal_pace | plan + projections | yes (health) |
 | weight_unit, distance_unit, water_unit, theme | display preferences synced across devices | yes |
 | calorie/protein/carbs/fat targets, water_goal_ml, water_small_ml, water_large_ml | rings, bars, on-target checks | yes (health) |
-| workouts_per_week, split_core, core_workouts_per_week, on_target_pct, default_rest_seconds, exercise_rest | goals, rest timer | yes |
+| workouts_per_week, split_core, core_workouts_per_week, on_target_pct, default_rest_seconds, exercise_rest, exercise_alternatives | goals, rest timer, alternative exercises to swipe to in a workout | yes |
 | onboarding_completed | show setup once | yes |
 | creatine_setup_done, creatine_used_before, creatine_frequency, creatine_dose_g, creatine_since | creatine card setup; start date for weight-chart marker and maintenance water adjustment | yes (health) |
 | is_premium | gate Log with AI (server-checked) | yes, set by hand |
@@ -41,8 +41,9 @@ Health = treated as special-category (health) data. All server tables: `id`, `us
 | creatine_logs | date, dose_g (one row per day creatine was taken) | yes (health); start date marks weight charts and adjusts the maintenance estimate |
 | diet_day_flags | date, status full / partial / skipped (answer to "Was this a full day of eating?") | yes; excludes partial days from averages and the maintenance estimate |
 | fasts | started_at, ended_at, target_hours (fasting timer; ended_at empty = fast in progress) | yes (health) |
+| drink_logs | date, logged_at, kind caffeine / alcohol, name, volume_ml, abv_pct, caffeine_mg, alcohol_g, calories, meal_entry_id (link to the food-log entry for its calories) | yes (health); daily caffeine / alcohol totals and the on-device blood alcohol (promille) estimate |
 | exercises (custom only) | name, equipment, category, muscles, instructions, notes, tracking type | yes |
-| workout_templates, template_exercises | name, notes, position, archived_at, sets, rest, superset group | yes |
+| workout_templates, template_exercises | name, notes, position, archived_at, sets, rest, superset group, alternatives | yes |
 | workouts, workout_exercises, sets | times, totals, PR flags, weights, reps, duration, distance, set type, superset group, notes | yes |
 | runs | route polyline, GPS points, splits, pace, elevation | **feature removed** (2026-11-24): no code writes it any more; old rows stay (export + deletion) until the table is dropped |
 

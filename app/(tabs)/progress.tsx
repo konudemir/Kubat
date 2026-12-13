@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { Card, Enter, ListItem, Segmented, TabScreen } from '@/components';
+import { Card, Divider, Enter, ListItem, Segmented, TabScreen } from '@/components';
 import { BodySection } from '@/features/progress/components/BodySection';
 import { NutritionSection } from '@/features/progress/components/NutritionSection';
 import { StrengthSection } from '@/features/progress/components/StrengthSection';
@@ -34,6 +34,8 @@ export default function Progress() {
       </Enter>
       <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
         <ListItem icon="calendar-range" title={t('Month & year recap')} subtitle={t('Your training, eating and weight, month by month')} onPress={() => router.push('/recap')} />
+        <Divider inset />
+        <ListItem icon="share-2" title={t('Share progress')} subtitle={t('Make an image of your week, month or year')} onPress={() => router.push('/share')} />
       </Card>
     </TabScreen>
   );

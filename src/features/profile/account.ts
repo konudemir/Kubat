@@ -13,6 +13,7 @@ import { useSettings } from '@/lib/settings';
 import { cancelAllReminders } from '@/features/reminders/sync';
 import { cancelFastGoal } from '@/features/fasting/api';
 import { clearCrashLog } from '@/lib/crash';
+import { clearWidget } from '@/features/widget/sync';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -29,7 +30,7 @@ export async function clearLocal() {
   useActiveWorkout.getState().discard();
   useMealDraft.getState().reset('', 'breakfast');
   useOnboarding.setState(useOnboarding.getInitialState());
-  useRestPrefs.setState({ byExercise: {} });
+  useRestPrefs.setState({ byExercise: {}, altsByExercise: {} });
   const { theme, units, clipboardAccess } = useSettings.getState();
   useSettings.getState().reset();
   useSettings.getState().set({ theme, units, clipboardAccess });
@@ -37,6 +38,7 @@ export async function clearLocal() {
   await cancelAllReminders();
   await cancelFastGoal();
   await clearCrashLog();
+  await clearWidget();
 }
 
 export async function signOutEverywhere() {

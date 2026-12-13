@@ -6,6 +6,7 @@ import { queryClient } from '@/lib/query';
 import { currentUserId } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { exerciseDisplayName } from '../exercises';
+import { expandAlternatives } from '../logic/alternatives';
 import { totalVolume } from '../logic/strength';
 import { bestScore, prIndexFor, setLabel } from '../logic/tracking';
 import type { ActiveWorkout, Exercise, Tracking } from '../types';
@@ -62,7 +63,7 @@ async function savedRowsOf(workoutId: string): Promise<{ ex: WorkoutExerciseRow[
 export async function finishWorkout(w: ActiveWorkout, units: { weight: WeightUnit; distance: DistanceUnit } = { weight: 'kg', distance: 'km' }): Promise<FinishSummary> {
   const endedAt = w.durationOverride ? w.startedAt + w.durationOverride * 1000 : Date.now();
   const startedIso = new Date(w.startedAt).toISOString();
-  const exercises = w.exercises.filter((e) => e.sets.some((s) => s.done));
+  const exercises = expandAlternatives(w.exercises).filter((e) => e.sets.some((s) => s.done));
   const prs: FinishSummary['prs'] = [];
   const exRows: WorkoutExerciseRow[] = [];
   const setRows: SetRow[] = [];

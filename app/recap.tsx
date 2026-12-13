@@ -55,7 +55,18 @@ export default function RecapScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: t('Recap') }} />
+      <Stack.Screen
+        options={{
+          title: t('Recap'),
+          headerRight: () => (
+            <IconButton
+              icon="share-2"
+              label={t('Share progress')}
+              onPress={() => router.push({ pathname: '/share', params: { kind: period.kind === 'year' ? 'year' : 'month', end: end < tv ? end : tv } })}
+            />
+          ),
+        }}
+      />
       <Screen>
         <Segmented<Period['kind']>
           value={period.kind}

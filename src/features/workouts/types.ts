@@ -68,7 +68,16 @@ export type ActiveExercise = {
   tracking?: Tracking;
   /** Exercises sharing a superset id are done back to back; rest starts after the last one. */
   supersetId?: string | null;
+  /** Alternatives: the exercise this slot started as (its own alternatives list is used). */
+  baseId?: string;
+  /** Alternatives set on the template for this slot (exercise ids). */
+  templateAlts?: string[];
+  /** Sets of the other alternatives you swiped away from, by exercise id. */
+  stash?: Record<string, ExerciseVariant>;
 };
+
+/** A stashed alternative of a live exercise slot. `rowId` = its workout_exercises id if it gets saved. */
+export type ExerciseVariant = { rowId: string; name: string; tracking?: Tracking; sets: ActiveSet[] };
 
 export type ActiveWorkout = {
   id: string;

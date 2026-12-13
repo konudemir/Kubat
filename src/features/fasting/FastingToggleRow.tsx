@@ -18,3 +18,17 @@ export function FastingToggleRow() {
     />
   );
 }
+
+/** Profile → Preferences: show the caffeine & alcohol card on Diet. */
+export function DrinksToggleRow() {
+  const { c } = useTheme();
+  const on = useSettings((s) => s.drinksTracker);
+  return (
+    <ListItem
+      icon="coffee"
+      title={t('Caffeine & alcohol')}
+      subtitle={t('Shows a drinks card on Diet')}
+      right={<Switch value={on} onValueChange={(v) => useSettings.getState().set({ drinksTracker: v })} trackColor={{ true: c.accent, false: c.surfaceRaised }} thumbColor={c.white} />}
+    />
+  );
+}

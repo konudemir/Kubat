@@ -1,3 +1,4 @@
+import { buildMealPrompt } from '@/features/diet/logic/prompt';
 import { creatineGrams, creatineInItems, isCreatineItem } from '../logic';
 
 describe('creatine in meals', () => {
@@ -23,7 +24,6 @@ describe('creatine in meals', () => {
   });
 });
 
-import { buildMealPrompt } from '@/features/diet/logic/prompt';
 
 describe('meal prompt', () => {
   it('asks for macros in the summary and creatine only when mentioned', () => {

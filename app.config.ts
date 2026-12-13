@@ -105,6 +105,25 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-image',
     'expo-updates',
     'expo-font',
+    [
+      // Home-screen widget "Kubat Today" (src/features/widget; drawn from a snapshot the app writes).
+      'react-native-android-widget',
+      {
+        widgets: [
+          {
+            name: 'KubatToday',
+            label: 'Kubat Today',
+            description: 'Calories left, protein, water, creatine and your streak',
+            minWidth: '250dp',
+            minHeight: '110dp',
+            targetCellWidth: 4,
+            targetCellHeight: 2,
+            resizeMode: 'horizontal|vertical',
+            updatePeriodMillis: 1800000,
+          },
+        ],
+      },
+    ],
   ],
   experiments: {
     typedRoutes: false,

@@ -1,7 +1,7 @@
 ---
 id: privacy
 lang: tr
-version: 2026-11-25-draft
+version: 2026-12-13-draft
 title: KVKK Aydınlatma Metni ve Gizlilik Bildirimi
 ---
 > TASLAKTIR – HUKUKİ TAVSİYE DEĞİLDİR. Bu metin bir avukat tarafından incelenmemiştir. [Köşeli parantez] içindeki yerler doldurulmalıdır.
@@ -37,6 +37,8 @@ Sağlık ve fitness verileri (özel nitelikli kişisel veri)
 - Kaydettiğiniz öğünler ve besinler, kalori ve makro değerleri, kayıtlı öğünler, su tüketimi.
 - Antrenmanlar: egzersizler, setler, ağırlıklar, tekrarlar, kişisel rekorlar, şablonlar ve notlar.
 - Oruç sayacını kullanırsanız oruç zamanları (başlangıç, bitiş ve hedef) ve kaydederseniz kreatin aldığınız günler.
+- Kaydettiğiniz kafeinli veya alkollü içecekler (adı, miktarı, saati, kafein miktarı, alkol gramı, kalorisi). Kandaki alkol tahmini bu kayıtlar, kilonuz ve cinsiyetiniz kullanılarak telefonunuzda hesaplanır; o sayfada denediğiniz içecekler Kaydet'e dokunmadıkça kaydedilmez.
+- Seçtiğiniz egzersiz alternatifleri (hangi egzersizin yerine hangisini yapabileceğiniz).
 - Uygulamanın önceki bir sürümüyle kaydettiğiniz koşu ve yürüyüşler (GPS rotası, mesafe, tempo). Bu özellik kaldırılmıştır; yeni koşu kaydedilmez.
 
 Bu gruptaki tüm verileri, birlikte sağlık durumunuz hakkında bilgi verebileceği için sağlık verisi olarak kabul ediyoruz.

@@ -9,6 +9,8 @@ import { ExerciseAnimation } from '@/features/workouts/components/ExerciseAnimat
 import { useExerciseLibrary } from '@/features/workouts/exercises';
 import { ExerciseProgress } from '@/features/workouts/components/ExerciseProgress';
 import { ExerciseAbout } from '@/features/workouts/components/ExerciseAbout';
+import { ExerciseAlternatives } from '@/features/workouts/components/AlternativesEditor';
+import { spacing } from '@/theme';
 import { setLabel } from '@/features/workouts/logic/tracking';
 import { confirm } from '@/lib/confirm';
 import { formatShortDate } from '@/lib/dates';
@@ -56,6 +58,12 @@ export default function ExerciseDetail() {
               <ExerciseAnimation exerciseId={id} size={300} />
             </View>
             {ex ? <ExerciseAbout ex={ex} /> : null}
+            {ex ? (
+              <Card style={{ gap: spacing.sm }}>
+                <Text weight="semibold">{t('Alternatives')}</Text>
+                <ExerciseAlternatives exerciseId={id} />
+              </Card>
+            ) : null}
             {ex?.custom ? (
               <Button
                 title={t('Delete custom exercise')}
