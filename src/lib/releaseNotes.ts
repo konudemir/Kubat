@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-13.1',
+    title: 'Creatine in your meals',
+    notes: [
+      'Add creatine to any meal with the new "Add creatine" button when you log or edit it',
+      'A meal or saved meal with creatine in it marks creatine as taken for that day, no extra tap needed',
+      'Mention creatine to the AI chat and it adds it to the meal; it never asks about it otherwise',
+      'The AI chat now shows each meal\'s protein, carbs and fat next to its calories before you save',
+    ],
+  },
+  {
     label: '2026-12-06.2',
     title: 'Ask AI: choose exactly what to send',
     notes: [

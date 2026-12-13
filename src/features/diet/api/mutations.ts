@@ -10,9 +10,19 @@ import type { MealItem, MealSlot } from '../types';
 import { t } from '@/lib/i18n';
 import { trimNumber } from '@/lib/units';
 import { toast } from '@/lib/toast';
+import { useSettings } from '@/lib/settings';
+import { setCreatineTaken } from '@/features/creatine/api';
+import { creatineInItems } from '@/features/creatine/logic';
 
 const now = () => new Date().toISOString();
 const uid = () => currentUserId() ?? '';
+
+/** A meal with a creatine item also marks creatine as taken that day (Diet card, calendar, charts). */
+function logCreatineFrom(date: string, items: readonly MealItem[]) {
+  const found = creatineInItems(items);
+  if (!found) return;
+  setCreatineTaken(date, true, found.dose ?? useSettings.getState().creatine.doseG);
+}
 
 function itemRow(entryId: string, date: string, item: MealItem, position: number, id = newId()): MealEntryItemRow {
   return {
@@ -75,6 +85,7 @@ export function logMeal(input: LogMealInput): string {
   };
   save('meal_entries', entry);
   save('meal_entry_items', input.items.map((it, i) => itemRow(id, input.date, it, i)));
+  logCreatineFrom(input.date, input.items);
   useJustLogged.getState().set(id);
   return id;
 }
@@ -91,6 +102,7 @@ export function updateMeal(entry: MealEntryRow, patch: Partial<Pick<MealEntryRow
   save('meal_entries', next);
   remove('meal_entry_items', oldItems.map((i) => i.id));
   save('meal_entry_items', items.map((it, i) => itemRow(entry.id, next.date, it, i)));
+  logCreatineFrom(next.date, items);
 }
 
 export function setEntryFavorite(entry: MealEntryRow, fav: boolean) {

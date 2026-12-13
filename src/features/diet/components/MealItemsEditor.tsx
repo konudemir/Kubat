@@ -11,6 +11,9 @@ import { emptyDraftItem, fromDraftItem, toDraftItem, type DraftItem } from '../s
 import { IngredientCard } from './IngredientCard';
 import { IngredientPickerSheet } from './IngredientPickerSheet';
 import { t } from '@/lib/i18n';
+import { useSettings } from '@/lib/settings';
+import { trimNumber } from '@/lib/units';
+import { isCreatineItem } from '@/features/creatine/logic';
 
 /**
  * Editable list of a meal's ingredients (review screen, saved meals). Each amount has
@@ -23,6 +26,13 @@ export function MealItemsEditor({ items, onChange, stagger }: { items: DraftItem
   const replace = (next: DraftItem) => onChange(items.map((i) => (i.key === next.key ? next : i)));
   const total = sumMacros(items.map(fromDraftItem));
   const saved = foods.data ?? [];
+  const creatineDose = useSettings((s) => s.creatine.doseG);
+  const hasCreatine = items.some((i) => isCreatineItem(i.name));
+  const addCreatine = () => {
+    const keep = items.filter((i) => i.name.trim() || Number(i.calories) > 0);
+    const amount = `${trimNumber(creatineDose ?? 5, 1)} g`;
+    onChange([...keep, toDraftItem({ name: t('Creatine'), amount, calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 })]);
+  };
   return (
     <View style={{ gap: spacing.md }}>
       {items.map((it, i) => (
@@ -42,6 +52,13 @@ export function MealItemsEditor({ items, onChange, stagger }: { items: DraftItem
           <Button title={t('New ingredient')} icon="plus" variant="secondary" onPress={() => onChange([...items, emptyDraftItem()])} />
         </View>
       </View>
+      {hasCreatine ? (
+        <Text size="xs" color="textSecondary" style={{ paddingHorizontal: spacing.xs }}>
+          {t('Logging this meal also marks creatine as taken that day.')}
+        </Text>
+      ) : (
+        <Button title={t('Add creatine')} icon="pill" variant="ghost" small onPress={addCreatine} />
+      )}
       <TotalsLine total={total} />
       <IngredientPickerSheet
         visible={picker}

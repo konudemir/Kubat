@@ -6,6 +6,7 @@ export const SYSTEM_PROMPT = [
   'Include cooking oil, butter and sauces when the dish usually has them.',
   '"amount" always starts with a number and a unit: "150 g", "2 slices (40 g)", "1 tbsp (14 g)", "1 cup (240 ml)". For pieces, slices, spoons and cups add the weight in grams (ml for drinks) in brackets.',
   'calories in kcal; protein_g, carbs_g, fat_g, fiber_g, sugar_g in grams, max 1 decimal.',
+  'Creatine: only when the text mentions it, add it as its own item named "Creatine" (Turkish text: "Kreatin") with the grams as the amount (e.g. "5 g") and 0 for every number. Never add it otherwise.',
   '"saveAsMeal" is always false (the user decides in the app which meals to save).',
   'If the text is not food, return an empty meals list.',
 ].join('\n');

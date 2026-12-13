@@ -5,6 +5,15 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-13.1': {
+    title: "Öğünlerinde kreatin",
+    notes: [
+      "Bir öğünü kaydederken ya da düzenlerken yeni \"Kreatin ekle\" düğmesiyle kreatin ekleyebilirsin",
+      "İçinde kreatin olan bir öğün ya da kayıtlı öğün, o gün kreatini ayrıca dokunmadan alındı olarak işaretler",
+      "Yapay zekâ sohbetinde kreatinden bahsedersen öğüne ekler; bahsetmezsen hiç sormaz",
+      "Yapay zekâ sohbeti artık kaydetmeden önce her öğünün kalorisinin yanında protein, karbonhidrat ve yağını da gösterir",
+    ],
+  },
   '2026-12-06.2': {
     title: "Yapay zekâya sor: ne gönderileceğini sen seç",
     notes: [

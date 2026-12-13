@@ -162,6 +162,8 @@ export const DIET: Record<string, string> = {
   "not logged": "kaydedilmedi",
   "+{amount} water · {total} / {goal}": "+{amount} su · {total} / {goal}",
   "Creatine taken": "Kreatin alındı",
+  "Add creatine": "Kreatin ekle",
+  "Logging this meal also marks creatine as taken that day.": "Bu öğün kaydedilince o gün kreatin de alındı olarak işaretlenir.",
   "Logged {meal} · {kcal} kcal to {slot}": "{meal} kaydedildi · {kcal} kcal, {slot}",
   "Log with AI isn’t set up yet. Use Copy AI prompt for now.": "Yapay zekâ ile kaydet henüz ayarlanmadı. Şimdilik yapay zekâ istemini kopyala.",
   "Log with AI is part of Premium. Copy AI prompt works for everyone.": "Yapay zekâ ile kaydet Premium'a dahildir. Yapay zekâ istemini kopyalamak herkes için çalışır.",
