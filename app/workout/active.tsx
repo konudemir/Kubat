@@ -1,5 +1,5 @@
 import { useKeepAwake } from 'expo-keep-awake';
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,6 +23,7 @@ import { useSettings } from '@/lib/settings';
 import { PastWorkoutTiming } from '@/features/workouts/components/PastWorkoutTiming';
 import { centeredColumn, font, spacing, useTheme, useWide } from '@/theme';
 import { t, tp } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /**
  * Live workout. Pinned header (minimize · time · volume · sets · Finish),
@@ -37,7 +38,7 @@ export default function ActiveWorkoutScreen() {
   const column = centeredColumn(useWide());
   const workout = useActiveWorkout((s) => s.workout);
   const resting = useActiveWorkout((s) => !!s.rest);
-  const store = useActiveWorkout();
+  const store = useActiveWorkout.getState();
   const [saving, setSaving] = useState(false);
   const titleFont = useFontStyle('semibold');
   const regular = useFontStyle('regular');
@@ -140,17 +141,21 @@ export default function ActiveWorkoutScreen() {
           {workout.exercises.length === 0 ? (
             <EmptyState icon="plus-circle" title={t('No exercises yet')} message={t('Add one to start logging sets.')} />
           ) : (
-            workout.exercises.map((ex, i) => (
-              <ExerciseCard
-                key={ex.id}
-                ex={ex}
-                workoutId={workout.id}
-                index={i}
-                count={workout.exercises.length}
-                superset={supersetInfo(workout.exercises, ex.id)}
-                canLinkNext={i < workout.exercises.length - 1}
-              />
-            ))
+            workout.exercises.map((ex, i) => {
+              const group = supersetInfo(workout.exercises, ex.id);
+              return (
+                <ExerciseCard
+                  key={ex.id}
+                  ex={ex}
+                  workoutId={workout.id}
+                  index={i}
+                  count={workout.exercises.length}
+                  supersetLabel={group?.label ?? null}
+                  restAfter={group?.restAfter ?? true}
+                  canLinkNext={i < workout.exercises.length - 1}
+                />
+              );
+            })
           )}
           <Button title={t('Add exercise')} icon="plus" large variant={workout.exercises.length ? 'secondary' : 'primary'} onPress={addExercise} />
           <Button title={editing ? t('Discard changes') : t('Discard workout')} variant="ghost" onPress={() => void discard()} />

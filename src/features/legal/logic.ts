@@ -7,6 +7,7 @@
 import { MIN_KCAL } from '@/features/onboarding/logic/plan';
 import { LEGAL_DOCS } from './data/documents.generated';
 import type { LegalLang } from './types';
+import { cmp } from '@/lib/order';
 
 export type ConsentType = 'terms' | 'privacy' | 'health_consent' | 'ai_notice';
 export type ConsentAction = 'accepted' | 'acknowledged' | 'withdrawn';
@@ -62,7 +63,7 @@ export type ConsentStatus = {
 export function consentStatus(rows: readonly ConsentRecord[], versions: Record<ConsentType, string> = CURRENT_VERSIONS): ConsentStatus {
   const latest: Partial<Record<ConsentType, ConsentRecord>> = {};
   // Stable: later rows (by time, then by position) win.
-  const sorted = rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.created_at ?? '').localeCompare(b.r.created_at ?? '') || a.i - b.i);
+  const sorted = rows.map((r, i) => ({ r, i })).sort((a, b) => cmp(a.r.created_at ?? '', b.r.created_at ?? '') || a.i - b.i);
   for (const { r } of sorted) if (r.type in GIVEN_ACTION) latest[r.type as ConsentType] = r;
   const given = (tv: ConsentType) => {
     const l = latest[tv];

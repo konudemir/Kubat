@@ -1,10 +1,11 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon, Label, PressableScale, Text, type IconName } from '@/components';
 import { haptic } from '@/lib/haptics';
 import { t, tk } from '@/lib/i18n';
 import { icon, motion, radius, spacing, useTheme, useWide, type ColorTokens } from '@/theme';
 import { allParts, ALL_PARTS, NO_PARTS, PARTS, togglePart, type Part, type Parts } from '../logic/range';
+import { Pressable } from '@/components/Pressable';
 
 const META: Record<Part, { icon: IconName; label: string; sub: string; tone: keyof ColorTokens }> = {
   gym: { icon: 'dumbbell', label: tk('Gym'), sub: tk('Workouts, sets, PRs'), tone: 'workouts' },

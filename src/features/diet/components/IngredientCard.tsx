@@ -1,4 +1,4 @@
-import { Pressable, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 
 import { Icon, IconButton, Text, useFontStyle } from '@/components';
 import { t } from '@/lib/i18n';
@@ -7,6 +7,7 @@ import { control, font, icon, motion, radius, spacing, useTheme } from '@/theme'
 import { setNumber } from '../logic/ingredient';
 import type { DraftItem } from '../state/draft';
 import { AmountControl } from './AmountControl';
+import { Pressable } from '@/components/Pressable';
 
 type NumKey = 'calories' | 'protein_g' | 'carbs_g' | 'fat_g' | 'fiber_g' | 'sugar_g';
 

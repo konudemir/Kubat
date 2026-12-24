@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -7,6 +7,7 @@ import { monthGrid, today, weekdayInitials } from '@/lib/dates';
 import { radius, spacing, touch, useTheme, type ColorTokens } from '@/theme';
 import { DayRing, type RingSpec } from './DayRing';
 import { Text } from './Text';
+import { Pressable } from './Pressable';
 
 
 type Props = {

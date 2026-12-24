@@ -1,6 +1,6 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon, PressableScale, Text, type IconName } from '@/components';
 import { QuickAddSheet } from '@/features/quickadd/QuickAddSheet';
@@ -9,6 +9,7 @@ import { icon, radius, spacing, tabBar, useTheme } from '@/theme';
 import { WorkoutMiniBar } from './WorkoutMiniBar';
 import type { TabName } from './tabs';
 import { t as tr, tk } from '@/lib/i18n';
+import { Pressable } from '@/components/Pressable';
 
 /** Tab routes in bar order. The + button sits in the middle (not a route). */
 export const TAB_ITEMS: { name: TabName; title: string; icon: IconName }[] = [

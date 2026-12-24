@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { Button, Card, EmptyState, Icon, IconButton, Screen, SkeletonList, Text } from '@/components';
@@ -16,6 +16,7 @@ import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
 import { icon, spacing, useTheme } from '@/theme';
 import { t, tp } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /**
  * A saved workout (template): name, summary, every exercise with its sets,

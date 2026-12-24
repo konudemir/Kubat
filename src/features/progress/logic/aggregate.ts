@@ -3,6 +3,7 @@ import { isOnTarget } from '@/features/diet/logic/totals';
 import type { Macros } from '@/features/diet/types';
 import { addDays, dayRange, startOfWeek, toDay } from '@/lib/dates';
 import { t } from '@/lib/i18n';
+import { cmp } from '@/lib/order';
 
 export type RangeKey = '1W' | '1M' | '3M' | '1Y' | 'ALL';
 export const RANGES: { value: RangeKey; label: string }[] = [
@@ -76,7 +77,7 @@ export type BodyStats = { start: number; current: number; change: number; min: n
 
 /** Start/current/change of the weigh-ins inside [start, end]. */
 export function bodyStats(weights: readonly { date: string; weight_kg: number }[], start: string, end: string): BodyStats {
-  const inR = weights.filter((w) => w.date >= start && w.date <= end).sort((a, b) => a.date.localeCompare(b.date));
+  const inR = weights.filter((w) => w.date >= start && w.date <= end).sort((a, b) => cmp(a.date, b.date));
   if (!inR.length) return null;
   const s = inR[0].weight_kg;
   const c = inR[inR.length - 1].weight_kg;
@@ -143,7 +144,7 @@ export type PRLite = { exercise_id: string; weight_kg: number | string; reps: nu
 export function latestPRs<T extends PRLite>(sets: readonly T[], limit = 8): T[] {
   const seen = new Set<string>();
   const out: T[] = [];
-  for (const s of [...sets].sort((a, b) => b.performed_at.localeCompare(a.performed_at))) {
+  for (const s of [...sets].sort((a, b) => cmp(b.performed_at, a.performed_at))) {
     if (seen.has(s.exercise_id)) continue;
     seen.add(s.exercise_id);
     out.push(s);

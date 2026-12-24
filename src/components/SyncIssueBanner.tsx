@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +10,7 @@ import { Button } from './Button';
 import { Icon } from './Icon';
 import { Text } from './Text';
 import { t, tk, tp } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** Human names for the tables a rejected change belonged to. */
 const WHAT: Record<string, string> = {

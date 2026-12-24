@@ -8,6 +8,7 @@
  *   counts in summaries, but stays out of the TDEE estimate)
  */
 import { addDays } from '@/lib/dates';
+import { cmp } from '@/lib/order';
 
 export type DayFlagStatus = 'full' | 'partial' | 'skipped';
 
@@ -77,7 +78,7 @@ export function isValidIntakeDay(kcal: number | undefined, status: DayFlagStatus
 
 /** Map of flags from rows (latest row per date wins). */
 export function flagsByDay(rows: readonly { date: string; status: string; updated_at?: string }[]): Map<string, DayFlagStatus> {
-  const sorted = [...rows].sort((a, b) => (a.updated_at ?? '').localeCompare(b.updated_at ?? ''));
+  const sorted = [...rows].sort((a, b) => cmp(a.updated_at ?? '', b.updated_at ?? ''));
   const out = new Map<string, DayFlagStatus>();
   for (const r of sorted) if (r.status === 'full' || r.status === 'partial' || r.status === 'skipped') out.set(r.date.slice(0, 10), r.status);
   return out;

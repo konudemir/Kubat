@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useMemo } from 'react';
 
 import { Card, Label, LineChart, Row, Text } from '@/components';
@@ -10,6 +9,8 @@ import { formatClock, setLabel, setScore, type SetValues } from '../logic/tracki
 import type { Tracking } from '../types';
 import { PercentagesCard } from './PercentagesCard';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
+import { cmp } from '@/lib/order';
 
 export type HistoryRow = SetValues & { id: string; workout_id: string; performed_at: string; position: number; is_pr: boolean; weight_kg: number; reps: number; set_type: string };
 
@@ -27,7 +28,7 @@ export function ExerciseProgress({ tracking, history, units }: { tracking: Track
       const cur = m.get(s.workout_id);
       if (!cur || setScore(tracking, s) > setScore(tracking, cur)) m.set(s.workout_id, s);
     }
-    return [...m.values()].filter((s) => setScore(tracking, s) > 0).sort((a, b) => a.performed_at.localeCompare(b.performed_at));
+    return [...m.values()].filter((s) => setScore(tracking, s) > 0).sort((a, b) => cmp(a.performed_at, b.performed_at));
   }, [history, tracking]);
   const best = perWorkout.reduce<HistoryRow | null>((b, s) => (!b || setScore(tracking, s) > setScore(tracking, b) ? s : b), null);
 

@@ -1,9 +1,9 @@
-import { router } from 'expo-router';
 
 import { initials } from '@/features/today/logic/today';
 import { useSession } from '@/lib/session';
 import { useSettings } from '@/lib/settings';
 import { Avatar } from './Avatar';
+import { router } from '@/lib/nav';
 
 /** The signed-in user's avatar; tap opens Profile. Shown on every tab screen (TabScreen). */
 export function ProfileAvatar({ size = 36 }: { size?: number }) {

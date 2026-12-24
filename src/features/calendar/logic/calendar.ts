@@ -5,6 +5,7 @@
  */
 import { isOnTarget } from '@/features/diet/logic/totals';
 import { addDays, toDay } from '@/lib/dates';
+import { cmp } from '@/lib/order';
 
 /** 'partial' = answered "not a full day of eating" (neutral marker). */
 export type DietStatus = 'on' | 'off' | 'partial' | null;
@@ -78,14 +79,14 @@ export function monthSummary(i: CalendarInput & { weights: readonly { date: stri
     loggedDays++;
     if (isOnTarget(kcal, i.calorieTarget, i.tolerance ?? DEFAULT_TOLERANCE)) daysOnTarget++;
   }
-  const ws = i.weights.filter((w) => w.date >= start && w.date <= end).sort((a, b) => a.date.localeCompare(b.date));
+  const ws = i.weights.filter((w) => w.date >= start && w.date <= end).sort((a, b) => cmp(a.date, b.date));
   const weightChangeKg = ws.length >= 2 ? Math.round((ws[ws.length - 1].weight_kg - ws[0].weight_kg) * 100) / 100 : null;
   return { workouts, daysOnTarget, loggedDays, weightChangeKg };
 }
 
 /** Workouts whose local start day is `day`, earliest first. */
 export function workoutsOnDay<T extends { started_at: string }>(list: readonly T[], day: string): T[] {
-  return list.filter((w) => localDayOf(w.started_at) === day).sort((a, b) => a.started_at.localeCompare(b.started_at));
+  return list.filter((w) => localDayOf(w.started_at) === day).sort((a, b) => cmp(a.started_at, b.started_at));
 }
 
 /** Month after/before (wraps years). */

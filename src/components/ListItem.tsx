@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { control, icon as iconSize, motion, spacing, useTheme, type ColorTokens } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { Pressable } from './Pressable';
 
 /**
  * Plain list row: optional neutral icon, title/subtitle, value, chevron.

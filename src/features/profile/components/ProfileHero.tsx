@@ -1,8 +1,9 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Avatar, Icon, Text } from '@/components';
 import { icon, motion, radius, spacing, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
+import { Pressable } from '@/components/Pressable';
 
 type Props = { name: string; email: string; memberSince: string; initials: string; onEditName: () => void; premium?: boolean };
 

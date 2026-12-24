@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
@@ -16,6 +16,7 @@ import { toast } from '@/lib/toast';
 import { spacing } from '@/theme';
 import { t } from '@/lib/i18n';
 import { trimNumber } from '@/lib/units';
+import { router } from '@/lib/nav';
 
 /** Build / edit a saved meal and log it with a portion multiplier. */
 export default function SavedMealScreen() {

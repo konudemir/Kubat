@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
@@ -8,6 +7,7 @@ import { useActiveWorkout } from '@/features/workouts/state/active';
 import { haptic } from '@/lib/haptics';
 import { icon, motion, radius, spacing, tabBar, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** The minimized in-progress workout, docked above the tab bar. Tap to resume. */
 export function WorkoutMiniBar() {

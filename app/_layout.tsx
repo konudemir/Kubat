@@ -1,5 +1,5 @@
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
-import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, useSegments } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useSegments } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -27,6 +27,7 @@ import { useSettings } from '@/lib/settings';
 import { useUpdateChecks } from '@/lib/updates';
 import { AppThemeProvider, font, motion, spacing, useTheme, weight } from '@/theme';
 import { FONT_FAMILY, INTER_FONTS, useFontsReady } from '@/theme/fonts';
+import { router, useNavGuard } from '@/lib/nav';
 
 // First: save any uncaught error to the on-device crash log (Profile → App → Crash log).
 installCrashHandler();
@@ -56,6 +57,7 @@ function RootNavigator() {
   const fontsDone = useInter();
   const fontsReady = useFontsReady((s) => s.ready);
   useUpdateChecks();
+  useNavGuard();
   const segments = useSegments();
   const userId = session?.user.id ?? null;
   // Another account's local data (cache, queue, drafts) is wiped before anything renders.

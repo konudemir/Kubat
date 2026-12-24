@@ -9,6 +9,7 @@ import { logMeal } from '@/features/diet/api/mutations';
 import { slotForTime } from '@/features/diet/types';
 import { alcoholGrams } from './logic/calc';
 import type { DrinkKind } from './logic/catalog';
+import { cmp } from '@/lib/order';
 
 export function useDrinkLogs() {
   return useRows({
@@ -16,7 +17,7 @@ export function useDrinkLogs() {
     key: ['all'],
     fetch: () => fetchAll<DrinkLogRow>((f, tv) => supabase.from('drink_logs').select('*').order('logged_at').range(f, tv)),
     match: () => true,
-    sort: (a, b) => a.logged_at.localeCompare(b.logged_at),
+    sort: (a, b) => cmp(a.logged_at, b.logged_at),
   });
 }
 

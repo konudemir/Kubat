@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Card, ProgressBar, Text } from '@/components';
 import { t, tk } from '@/lib/i18n';
@@ -8,6 +8,7 @@ import { coverage, importanceOf, MUSCLE_IMPORTANCE, muscleGaps, type Importance 
 import { BODY_MUSCLE_NAMES } from '../logic/regions';
 import type { MuscleScore } from '../logic/stimulus';
 import { LevelSwatch } from './MuscleParts';
+import { Pressable } from '@/components/Pressable';
 
 const IMPORTANCE_NAMES: Record<Importance, string> = {
   key: tk('Key muscle'),

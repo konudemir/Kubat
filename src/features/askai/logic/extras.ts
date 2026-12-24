@@ -1,6 +1,7 @@
 /** Creatine and fasting sections of the "Ask AI" report (pure; tested through report.test.ts). */
 import { dayRange, toDay } from '@/lib/dates';
 import { fill, type ReportStrings } from './strings';
+import { cmp } from '@/lib/order';
 
 export type CreatineInput = {
   setup: { usedBefore: boolean | null; frequency: 'daily' | 'most_days' | 'sometimes' | null; doseG: number | null; since: string | null };
@@ -40,7 +41,7 @@ export function fastingLines(fasts: FastInput, nowMs: number, x: Ctx): string[] 
   const list = fasts.filter((f) => {
     const d = toDay(new Date(f.started_at));
     return d >= x.start && d <= x.end;
-  }).sort((a, b) => a.started_at.localeCompare(b.started_at));
+  }).sort((a, b) => cmp(a.started_at, b.started_at));
   if (!list.length) return [...out, S.noFasts];
   const hours = (f: FastInput[number]) => ((f.ended_at ? new Date(f.ended_at).getTime() : nowMs) - new Date(f.started_at).getTime()) / 3_600_000;
   const done = list.filter((f) => f.ended_at);

@@ -1,5 +1,5 @@
 import { Icon } from './Icon';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,6 +7,7 @@ import { useActiveWorkout } from '@/features/workouts/state/active';
 import { useToasts } from '@/lib/toast';
 import { control, icon as iconSize, motion, radius, spacing, tabBar, useTheme, useWide } from '@/theme';
 import { Text } from './Text';
+import { Pressable } from './Pressable';
 
 /** Renders toasts (mount once in the root layout): pill cards above the floating tab bar. */
 export function ToastHost() {

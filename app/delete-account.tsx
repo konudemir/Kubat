@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useState } from 'react';
 
 import { Button, Card, Input, Screen, Text } from '@/components';
@@ -9,6 +9,7 @@ import { legalLang, lt } from '@/features/legal/lang';
 import { useQueue } from '@/lib/queue/store';
 import { toast } from '@/lib/toast';
 import { spacing } from '@/theme';
+import { router } from '@/lib/nav';
 
 /**
  * Permanent account deletion: export first (offered), type DELETE (Turkish: SİL), then the

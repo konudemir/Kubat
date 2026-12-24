@@ -1,5 +1,6 @@
 import { Text as RNText, type TextProps as RNTextProps, type TextStyle } from 'react-native';
 
+import { guardPress } from '@/lib/navGuard';
 import { FONT_FAMILY, useFontsReady } from '@/theme/fonts';
 import { font, leading, maxFontScale, tracking, useTheme, weight as fw, type ColorTokens } from '@/theme';
 
@@ -28,13 +29,14 @@ export function useFontStyle(w: keyof typeof fw = 'regular'): TextStyle {
  * Sizes come from the 6-step type scale; the system font scale is capped per
  * size (`maxFontScale`) so big numbers and dense rows don't truncate.
  */
-export function Text({ size = 'md', weight = 'regular', color = 'text', align, tabular: _t, style, maxFontSizeMultiplier, ...rest }: TextProps) {
+export function Text({ size = 'md', weight = 'regular', color = 'text', align, tabular: _t, style, maxFontSizeMultiplier, onPress, ...rest }: TextProps) {
   const { c } = useTheme();
   const ready = useFontsReady((s) => s.ready);
   return (
     <RNText
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? maxFontScale[size]}
       {...rest}
+      onPress={guardPress(onPress)}
       style={[
         {
           color: c[color],

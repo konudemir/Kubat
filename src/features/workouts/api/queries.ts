@@ -2,6 +2,7 @@ import { fetchAll, unwrap, useRows } from '@/lib/db';
 import { addDays, fromDay } from '@/lib/dates';
 import type { SetRow, TemplateExerciseRow, TemplateRow, WorkoutExerciseRow, WorkoutRow } from '@/lib/db-types';
 import { supabase } from '@/lib/supabase';
+import { cmp } from '@/lib/order';
 
 const byPos = (a: { position: number }, b: { position: number }) => a.position - b.position;
 
@@ -11,7 +12,7 @@ export function useWorkouts() {
     key: ['all'],
     fetch: () => fetchAll<WorkoutRow>((f, tv) => supabase.from('workouts').select('*').order('started_at', { ascending: false }).range(f, tv)),
     match: () => true,
-    sort: (a, b) => b.started_at.localeCompare(a.started_at),
+    sort: (a, b) => cmp(b.started_at, a.started_at),
   });
 }
 
@@ -45,7 +46,7 @@ export function useExerciseSets(exerciseId: string) {
         supabase.from('sets').select('*').eq('exercise_id', exerciseId).eq('done', true).order('performed_at', { ascending: false }).range(f, tv),
       ),
     match: (r) => r.exercise_id === exerciseId && r.done,
-    sort: (a, b) => b.performed_at.localeCompare(a.performed_at) || a.position - b.position,
+    sort: (a, b) => cmp(b.performed_at, a.performed_at) || a.position - b.position,
   });
 }
 
@@ -78,7 +79,7 @@ export function usePRSets() {
     key: ['prs'],
     fetch: async () => unwrap(await supabase.from('sets').select('*').eq('is_pr', true).order('performed_at', { ascending: false }).limit(100)),
     match: (r) => r.is_pr,
-    sort: (a, b) => b.performed_at.localeCompare(a.performed_at),
+    sort: (a, b) => cmp(b.performed_at, a.performed_at),
   });
 }
 
@@ -104,6 +105,6 @@ export function useSetsBetween(start: string, end: string) {
       const ms = new Date(r.performed_at).getTime();
       return r.done && ms >= from && ms < to;
     },
-    sort: (a, b) => a.performed_at.localeCompare(b.performed_at) || a.position - b.position,
+    sort: (a, b) => cmp(a.performed_at, b.performed_at) || a.position - b.position,
   });
 }

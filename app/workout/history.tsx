@@ -1,9 +1,10 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Card, EmptyState, IconButton, SkeletonList, Text } from '@/components';
+import { usePullRefresh } from '@/components/usePullRefresh';
 import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
 import { useWorkouts } from '@/features/workouts/api/queries';
 import { formatDateTime, formatDurationShort, today } from '@/lib/dates';
@@ -11,11 +12,13 @@ import { useSettings } from '@/lib/settings';
 import { formatWeight } from '@/lib/units';
 import { spacing, useTheme } from '@/theme';
 import { t, tp } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 export default function WorkoutHistory() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const q = useWorkouts();
+  const pull = usePullRefresh(() => void q.refetch(), q.isRefetching);
   const unit = useSettings((s) => s.units.weight);
   const [pick, setPick] = useState(false);
   return (
@@ -31,7 +34,7 @@ export default function WorkoutHistory() {
           data={q.data ?? []}
           keyExtractor={(w) => w.id}
           contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.lg + insets.bottom, gap: spacing.md }}
-          refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={c.accent} colors={[c.accent]} />}
+          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={c.accent} colors={[c.accent]} />}
           ListEmptyComponent={<EmptyState icon="clock" title={t('No workouts yet')} message={t('Finished workouts show up here.')} />}
           renderItem={({ item: w }) => (
             <Card onPress={() => router.push({ pathname: '/workout/[id]', params: { id: w.id } })} >

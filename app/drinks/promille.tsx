@@ -17,6 +17,7 @@ import { toast } from '@/lib/toast';
 import { useSettings } from '@/lib/settings';
 import { formatWeight, parseDecimal, trimNumber, weightFromDisplay } from '@/lib/units';
 import { spacing } from '@/theme';
+import { cmp } from '@/lib/order';
 
 type Added = { row: DrinkLogRow; input: DrinkInput };
 
@@ -39,7 +40,7 @@ export default function PromilleScreen() {
   const since = now - 24 * 3_600_000;
   const saved = (q.data ?? []).filter((r) => Number(r.alcohol_g) > 0 && Date.parse(r.logged_at) > since);
   const shown = [...saved.filter((r) => !removed.includes(r.id)).map((row) => ({ row, isNew: false })), ...added.map((a) => ({ row: a.row, isNew: true }))].sort(
-    (a, b) => a.row.logged_at.localeCompare(b.row.logged_at),
+    (a, b) => cmp(a.row.logged_at, b.row.logged_at),
   );
   const dirty = added.length > 0 || removed.length > 0;
 

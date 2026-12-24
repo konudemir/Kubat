@@ -1,5 +1,4 @@
-import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { Button, Card, Divider, Icon, Label, SwipeToDelete, Text } from '@/components';
@@ -16,6 +15,9 @@ import { groupNumber } from '@/lib/units';
 import { control, icon, motion, spacing } from '@/theme';
 import { pickRepeatMeal } from '../logic/today';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
+import { Pressable } from '@/components/Pressable';
+import { cmp } from '@/lib/order';
 
 /**
  * The main action on Today: log a meal. Shows the day's logged meals
@@ -25,7 +27,7 @@ import { t } from '@/lib/i18n';
 export function LogMealCard({ day, entries, items }: { day: string; entries: MealEntryRow[]; items: MealEntryItemRow[] }) {
   const premium = usePremium();
   const slot: MealSlot = slotForTime();
-  const mine = [...entries].sort((a, b) => a.logged_at.localeCompare(b.logged_at));
+  const mine = [...entries].sort((a, b) => cmp(a.logged_at, b.logged_at));
   const mineItems = items.filter((i) => mine.some((e) => e.id === i.meal_entry_id));
   const total = sumMacros(mineItems.map((i) => ({ ...i, calories: Number(i.calories) })));
 

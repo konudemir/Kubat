@@ -2,9 +2,10 @@ import { fetchAll, unwrap, useRows } from '@/lib/db';
 import type { FoodRow, MealEntryItemRow, MealEntryRow, SavedMealItemRow, SavedMealRow, WaterLogRow, WeighInRow } from '@/lib/db-types';
 import { addDays, today } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
+import { cmp } from '@/lib/order';
 
 const byPosition = (a: { position: number }, b: { position: number }) => a.position - b.position;
-const byLogged = (a: MealEntryRow, b: MealEntryRow) => a.logged_at.localeCompare(b.logged_at);
+const byLogged = (a: MealEntryRow, b: MealEntryRow) => cmp(a.logged_at, b.logged_at);
 
 /** Meal entries in [start, end] (inclusive day strings). */
 export function useEntries(start: string, end: string = start) {
@@ -35,7 +36,7 @@ export function useFavoriteEntries() {
     key: ['favorites'],
     fetch: async () => unwrap(await supabase.from('meal_entries').select('*').eq('is_favorite', true).order('logged_at', { ascending: false }).limit(200)),
     match: (r) => r.is_favorite,
-    sort: (a, b) => b.logged_at.localeCompare(a.logged_at),
+    sort: (a, b) => cmp(b.logged_at, a.logged_at),
   });
 }
 
@@ -75,7 +76,7 @@ export function useSavedMeals() {
     key: ['all'],
     fetch: () => fetchAll<SavedMealRow>((f, tv) => supabase.from('saved_meals').select('*').order('name').range(f, tv)),
     match: () => true,
-    sort: (a, b) => Number(b.is_favorite) - Number(a.is_favorite) || (b.last_used_at ?? '').localeCompare(a.last_used_at ?? '') || a.name.localeCompare(b.name),
+    sort: (a, b) => Number(b.is_favorite) - Number(a.is_favorite) || cmp(b.last_used_at ?? '', a.last_used_at ?? '') || a.name.localeCompare(b.name),
   });
 }
 
@@ -95,7 +96,7 @@ export function useWater(start: string, end: string = start) {
     key: ['range', start, end],
     fetch: () => fetchAll<WaterLogRow>((f, tv) => supabase.from('water_logs').select('*').gte('date', start).lte('date', end).order('logged_at').range(f, tv)),
     match: (r) => r.date >= start && r.date <= end,
-    sort: (a, b) => a.logged_at.localeCompare(b.logged_at),
+    sort: (a, b) => cmp(a.logged_at, b.logged_at),
   });
 }
 
@@ -105,6 +106,6 @@ export function useWeighIns() {
     key: ['all'],
     fetch: () => fetchAll<WeighInRow>((f, tv) => supabase.from('weigh_ins').select('*').order('date').range(f, tv)),
     match: () => true,
-    sort: (a, b) => a.date.localeCompare(b.date) || a.created_at.localeCompare(b.created_at),
+    sort: (a, b) => cmp(a.date, b.date) || cmp(a.created_at, b.created_at),
   });
 }

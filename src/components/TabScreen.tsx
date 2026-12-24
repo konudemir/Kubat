@@ -8,6 +8,7 @@ import { centeredColumn, control, spacing, useTheme, useWide } from '@/theme';
 import { useTabBarSpace } from './Screen';
 import { Text } from './Text';
 import { ProfileAvatar } from './ProfileAvatar';
+import { usePullRefresh } from './usePullRefresh';
 
 type Props = {
   title: string;
@@ -30,6 +31,7 @@ const COMPACT_H = control.lg;
  */
 export function TabScreen({ title, subtitle, right, header, children, onRefresh, refreshing = false }: Props) {
   const { c } = useTheme();
+  const pull = usePullRefresh(onRefresh, refreshing);
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace();
   const column = centeredColumn(useWide());
@@ -60,7 +62,7 @@ export function TabScreen({ title, subtitle, right, header, children, onRefresh,
         contentContainerStyle={[{ paddingHorizontal: spacing.lg, paddingTop: insets.top + spacing.md, paddingBottom: bottom, gap: spacing.lg }, column]}
         refreshControl={
           onRefresh ? (
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.accent} colors={[c.accent]} progressBackgroundColor={c.surface} progressViewOffset={insets.top} />
+            <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={c.accent} colors={[c.accent]} progressBackgroundColor={c.surface} progressViewOffset={insets.top} />
           ) : undefined
         }>
         <Animated.View style={large}>

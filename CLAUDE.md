@@ -49,6 +49,8 @@ Every push to `main` or `claude/**` deploys automatically to their phone. Optimi
       layout uses `centeredColumn(useWide())` from `@/theme`. No layout that only works at 360–430 px.
     - Check it: `scripts/visual/flow.js` at phone width AND with `VW=1280 VH=800` (CI's *visual* job runs both, plus
       `smoke-desktop.json`). Add new screens/texts to `smoke.json`, desktop-only checks to `smoke-desktop.json`.
+15. **Smooth + one tap = one screen** (owner's rule, 2026-12-24). Import `router` from `@/lib/nav` and `Pressable` from
+    `@/components/Pressable`, never the originals (a test checks). See "Performance & tap guard".
 
 ## Stack
 
@@ -184,6 +186,21 @@ supabase/                 config.toml, migrations/, functions/{ai-meal,delete-ac
   again to exit", a second press within 2 s closes the app. Pushed screens and open sheets keep their own back.
 - Horizontal gestures inside must win over it: use `useTabSwipeGesture()` and `blocksExternalGesture(tabSwipe)` (done for
   SwipeToDelete rows — Diet and Today meal rows (`deleteMealWithUndo`), chart scrubbing, `ChipRow`, and Diet's date bar `DayFling` — on Diet, swiping the date changes the day).
+
+## Performance & tap guard (2026-12-24)
+
+- **Tap guard** (`lib/navGuard.ts`, tested): `router.push/back/dismiss` mark a screen change as pending; until it lands (root layout
+  `useNavGuard`, navigation `state` event) + 300 ms, every press (`Pressable`, `PressableScale`, `Text onPress`) and every further
+  push/back is ignored, so a double tap never opens, saves or goes back twice. `replace`/`navigate` always pass (gates, tabs).
+- **Exercise library** is built once and shared (`exerciseLibrary`, keyed by custom rows + language); search text is cached per
+  exercise. Sort ISO dates with `cmp` (`lib/order.ts`), not `localeCompare` (very slow on Hermes); names people read keep a collator.
+- **Figures**: `figures/paths.ts` merges a frame into a few filled paths (each SVG node is a native view); the crop is cached per
+  exercise; the moving figure stops while its screen is covered (`useFocused`).
+- **Live workout**: `ExerciseCard` is memoized with plain props and reads the store via `getState()`: never subscribe a card to the
+  whole store or pass it new objects. `RestDock` ticks only during a rest.
+- **Query cache** is saved by `lib/idlePersister.ts` (3 s after the last change, ≤ 20 s, and on background), not every 2 s.
+- `useSettled()` = false while a screen slides in; put heavy below-the-fold parts behind it. Pull-to-refresh spinners go through
+  `usePullRefresh` (only a real pull shows them).
 
 ## Data layer (important)
 

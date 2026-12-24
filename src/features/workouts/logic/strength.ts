@@ -1,5 +1,6 @@
 /** Pure strength math: e1RM, volume, PRs, previous-set lookup. */
 import type { SetType } from '../types';
+import { cmp } from '@/lib/order';
 
 export type DoneSet = { weight_kg: number; reps: number; set_type?: SetType | string };
 
@@ -76,7 +77,7 @@ export function e1rmTimeline(history: readonly HistorySet[]): { date: string; e1
     const b = bestSet(list);
     if (b) out.push({ date: list[0].performed_at, e1rm: estimate1RM(b.weight_kg, b.reps), weight: b.weight_kg, reps: b.reps });
   }
-  return out.sort((a, b) => a.date.localeCompare(b.date));
+  return out.sort((a, b) => cmp(a.date, b.date));
 }
 
 /** Best historic e1RM, or null when there is no history. */

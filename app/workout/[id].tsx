@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { Button, Card, EmptyState, IconButton, Label, Row, Screen, SkeletonList, Text } from '@/components';
@@ -15,6 +15,7 @@ import { toast } from '@/lib/toast';
 import { formatWeight, trimNumber, weightToDisplay } from '@/lib/units';
 import { spacing } from '@/theme';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 export default function WorkoutDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();

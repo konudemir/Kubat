@@ -1,10 +1,11 @@
-import { router, usePathname } from 'expo-router';
+import { usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { BackHandler, Platform } from 'react-native';
 
 import { t } from '@/lib/i18n';
 import { toast } from '@/lib/toast';
 import { backAction } from './back';
+import { router } from '@/lib/nav';
 
 /**
  * Android back on the tabs: another tab → Today; Today → "Press back again to

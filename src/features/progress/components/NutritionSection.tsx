@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
@@ -13,6 +12,7 @@ import { useGoals } from '@/features/goals/useGoals';
 import { radius, spacing, useTheme } from '@/theme';
 import { dailyCalories, nutritionSummary } from '../logic/aggregate';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** Progress → Nutrition: avg calories vs target, macro split, days on target. */
 export function NutritionSection({ start, end }: { start: string; end: string }) {

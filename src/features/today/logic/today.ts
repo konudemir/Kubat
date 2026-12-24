@@ -1,5 +1,6 @@
 import { addDays, startOfWeek, toDay } from '@/lib/dates';
 import { t } from '@/lib/i18n';
+import { cmp } from '@/lib/order';
 
 /** "Good morning" / "Good afternoon" / "Good evening" / "Good night" for an hour 0-23. */
 export function greeting(hour: number): string {
@@ -93,7 +94,7 @@ export function suggestTemplate<T extends { last_used_at: string | null; positio
   return [...templates].sort((a, b) => {
     if (!a.last_used_at && b.last_used_at) return -1;
     if (a.last_used_at && !b.last_used_at) return 1;
-    if (a.last_used_at && b.last_used_at && a.last_used_at !== b.last_used_at) return a.last_used_at.localeCompare(b.last_used_at);
+    if (a.last_used_at && b.last_used_at && a.last_used_at !== b.last_used_at) return cmp(a.last_used_at, b.last_used_at);
     return a.position - b.position;
   })[0];
 }
@@ -105,6 +106,6 @@ export function suggestTemplate<T extends { last_used_at: string | null; positio
  * just duplicate what's already there.
  */
 export function pickRepeatMeal<E extends { id: string; slot: string; date: string; logged_at: string }>(entries: readonly E[], slot: string, day: string): E | null {
-  const older = entries.filter((e) => e.date !== day).sort((a, b) => b.logged_at.localeCompare(a.logged_at));
+  const older = entries.filter((e) => e.date !== day).sort((a, b) => cmp(b.logged_at, a.logged_at));
   return older.find((e) => e.slot === slot) ?? older[0] ?? null;
 }

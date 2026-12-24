@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Card, Icon, PressableScale, Text } from '@/components';
@@ -12,6 +11,7 @@ import { CAFFEINE_DAILY_LIMIT_MG, dayTotals } from '../logic/calc';
 import { promille } from '../logic/promille';
 import { useNow } from '../useNow';
 import { usePromilleBase } from '../usePromilleBase';
+import { router } from '@/lib/nav';
 
 /** Diet: today's caffeine and alcohol, quick add buttons; tap → Drinks screen. Hidden when turned off in Preferences. */
 export function DrinksCard({ day = today() }: { day?: string }) {

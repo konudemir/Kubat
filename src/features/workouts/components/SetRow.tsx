@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { Easing, interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
 import { Caps, Icon, NumberCell, Text } from '@/components';
@@ -8,6 +8,7 @@ import { icon, motion, radius, spacing, touch, useTheme } from '@/theme';
 import { columnsFor, distanceFromText, distanceText, durationEditText, formatClock, parseDuration, setTypeTag, timeInputUnit, type SetValues } from '../logic/tracking';
 import type { ActiveSet, Tracking } from '../types';
 import { t } from '@/lib/i18n';
+import { Pressable } from '@/components/Pressable';
 
 
 /** Column widths shared by the header and every row (dp). */

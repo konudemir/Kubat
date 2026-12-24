@@ -2,6 +2,7 @@
 import { startOfWeek } from '@/lib/dates';
 import type { Units } from '@/lib/units';
 import { fill, type ReportStrings } from './strings';
+import { cmp } from '@/lib/order';
 
 export type MeasureCol = 'waist_cm' | 'chest_cm' | 'hips_cm' | 'arms_cm' | 'thighs_cm' | 'neck_cm' | 'body_fat_pct';
 const MEASURE_COLS: MeasureCol[] = ['waist_cm', 'chest_cm', 'hips_cm', 'arms_cm', 'thighs_cm', 'neck_cm', 'body_fat_pct'];
@@ -26,9 +27,9 @@ export function bodyLines(
   const inRange = (d: string) => d >= start && d <= end;
   const out: string[] = ['', `## ${S.body}`];
   if (ctx.weight) {
-    const before = [...i.weights].filter((x) => x.date < start).sort((a, b) => a.date.localeCompare(b.date)).pop();
+    const before = [...i.weights].filter((x) => x.date < start).sort((a, b) => cmp(a.date, b.date)).pop();
     if (before) out.push(fill(S.weighBefore, { w: w(before.weight_kg), day: before.date }));
-    const ws = i.weights.filter((x) => inRange(x.date)).sort((a, b) => a.date.localeCompare(b.date));
+    const ws = i.weights.filter((x) => inRange(x.date)).sort((a, b) => cmp(a.date, b.date));
     if (!ws.length) out.push(S.noWeighIns);
     else if (ws.length <= 40) {
       out.push(S.weighIns);
@@ -44,9 +45,9 @@ export function bodyLines(
     }
   }
   if (ctx.measures) {
-    const ms = i.measurements.filter((x) => inRange(x.date)).sort((a, b) => a.date.localeCompare(b.date));
+    const ms = i.measurements.filter((x) => inRange(x.date)).sort((a, b) => cmp(a.date, b.date));
     // the latest measurement before the period gives a baseline
-    const mBefore = i.measurements.filter((x) => x.date < start).sort((a, b) => a.date.localeCompare(b.date)).pop();
+    const mBefore = i.measurements.filter((x) => x.date < start).sort((a, b) => cmp(a.date, b.date)).pop();
     const rows = [...(mBefore ? [mBefore] : []), ...ms];
     const lines = rows
       .map((m) => {

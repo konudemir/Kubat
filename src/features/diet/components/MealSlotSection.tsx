@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { Card, Divider, Icon, IconButton, SwipeToDelete, Text } from '@/components';
@@ -10,6 +10,8 @@ import { deleteMealWithUndo } from '../api/mutations';
 import { sumMacros } from '../logic/totals';
 import { isFresh, useJustLogged } from '../state/justLogged';
 import { t } from '@/lib/i18n';
+import { Pressable } from '@/components/Pressable';
+import { cmp } from '@/lib/order';
 
 /**
  * The day's meals in one card: "Meals · 1,520 kcal  +", then each logged meal
@@ -31,7 +33,7 @@ export function MealSlotSection({
   onOpenEntry: (e: MealEntryRow) => void;
   onEntryActions: (e: MealEntryRow) => void;
 }) {
-  const entries = [...unsorted].sort((a, b) => a.logged_at.localeCompare(b.logged_at));
+  const entries = [...unsorted].sort((a, b) => cmp(a.logged_at, b.logged_at));
   const slotItems = items.filter((i) => entries.some((e) => e.id === i.meal_entry_id));
   const total = sumMacros(slotItems.map((i) => ({ ...i, calories: Number(i.calories) })));
   return (

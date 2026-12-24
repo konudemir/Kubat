@@ -14,6 +14,7 @@ import { rangeDays, type Parts, type Range } from './range';
 import { bodyLines, type MeasureCol } from './body';
 import { creatineLines, fastingLines, type CreatineInput, type FastInput } from './extras';
 import { fill, reportStrings, type ReportStrings } from './strings';
+import { cmp } from '@/lib/order';
 
 export type ReportTracking = 'weight_reps' | 'bodyweight' | 'duration' | 'cardio';
 
@@ -140,7 +141,7 @@ function render(i: ReportInput, level: 0 | 1 | 2, shortened: boolean): string {
   // ----- Training -----
   if (on.gym) {
     out.push('', `## ${S.gym}`, fill(S.gymGoal, { n: i.goals.workoutsPerWeek }));
-    const ws = i.workouts.filter((x) => inRange(toDay(new Date(x.started_at)))).sort((a, b) => a.started_at.localeCompare(b.started_at));
+    const ws = i.workouts.filter((x) => inRange(toDay(new Date(x.started_at)))).sort((a, b) => cmp(a.started_at, b.started_at));
     if (!ws.length) out.push(S.noWorkouts);
     else {
       const ids = new Set(ws.map((x) => x.id));
@@ -162,7 +163,7 @@ function render(i: ReportInput, level: 0 | 1 | 2, shortened: boolean): string {
         if (level === 2 && x.notes?.trim()) out.push(`  ${fill(S.notes, { text: clean(x.notes) })}`);
         // exercises in the order they were done
         const groups = new Map<string, typeof mine>();
-        for (const s of [...mine].sort((a, b) => a.performed_at.localeCompare(b.performed_at) || a.position - b.position)) {
+        for (const s of [...mine].sort((a, b) => cmp(a.performed_at, b.performed_at) || a.position - b.position)) {
           const key = s.workout_exercise_id ?? s.exercise_id;
           groups.set(key, [...(groups.get(key) ?? []), s]);
         }
@@ -243,7 +244,7 @@ function render(i: ReportInput, level: 0 | 1 | 2, shortened: boolean): string {
         if ((level === 0 || !on.food) && !tt && !wa) continue;
         out.push(`- ${dayLabel(d)}: ${parts.join(' · ')}`);
         if (level === 0 || !on.food) continue;
-        const es = (entriesBy.get(d) ?? []).sort((a, b) => (a.logged_at ?? '').localeCompare(b.logged_at ?? ''));
+        const es = (entriesBy.get(d) ?? []).sort((a, b) => cmp(a.logged_at ?? '', b.logged_at ?? ''));
         for (const e of es) {
           const its = items.filter((x) => x.meal_entry_id === e.id).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
           const k = its.reduce((a, x) => a + (Number(x.calories) || 0), 0);

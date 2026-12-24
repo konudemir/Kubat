@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
@@ -15,6 +14,7 @@ import { bodyStats } from '../logic/aggregate';
 import { goalProjection, projectionLine } from '../logic/projection';
 import { ProjectionNote } from './ProjectionNote';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** Progress → Body: weight trend with 7-day average and start/current/change. */
 export function BodySection({ start, end }: { start: string; end: string }) {

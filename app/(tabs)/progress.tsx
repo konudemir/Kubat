@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { Card, Divider, Enter, ListItem, Segmented, TabScreen } from '@/components';
@@ -9,6 +8,7 @@ import { RANGES, rangeStart, type RangeKey } from '@/features/progress/logic/agg
 import { today } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import { spacing } from '@/theme';
+import { router } from '@/lib/nav';
 
 type Segment = 'body' | 'strength' | 'nutrition';
 

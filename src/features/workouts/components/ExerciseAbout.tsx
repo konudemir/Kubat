@@ -11,7 +11,7 @@ import { MuscleWeightsCard } from '@/features/muscles/components/MuscleWeightsCa
 const LEVEL: Record<string, string> = { get beginner() { return t('Beginner'); }, get intermediate() { return t('Intermediate'); }, get expert() { return t('Advanced'); } };
 
 /** Exercise page → About: muscles, equipment, level, how it's logged, steps, cues and common mistakes. */
-export function ExerciseAbout({ ex }: { ex: Exercise }) {
+export function ExerciseAbout({ ex, full = true }: { ex: Exercise; /** false = only what fills the first screen (while it slides in). */ full?: boolean }) {
   return (
     <>
       <Card style={{ gap: spacing.sm }}>
@@ -41,6 +41,14 @@ export function ExerciseAbout({ ex }: { ex: Exercise }) {
         </Row>
       </Card>
       <MuscleWeightsCard ex={ex} />
+      {full ? <AboutDetails ex={ex} /> : null}
+    </>
+  );
+}
+
+function AboutDetails({ ex }: { ex: Exercise }) {
+  return (
+    <>
       {ex.instructions.length ? (
         <Card style={{ gap: spacing.sm }}>
           <Label>{t('How to')}</Label>

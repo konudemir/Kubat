@@ -1,6 +1,5 @@
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Card, EmptyState, Icon, IconButton, Label, ListItem, Num, ProgressBar, Rows, SectionHeader, Skeleton, TabScreen, Text } from '@/components';
 import { weekProgress } from '@/features/goals/logic';
@@ -22,6 +21,8 @@ import { toast } from '@/lib/toast';
 import { formatWeight } from '@/lib/units';
 import { control, icon, motion, spacing } from '@/theme';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
+import { Pressable } from '@/components/Pressable';
 
 export default function WorkoutsHome() {
   const active = useActiveWorkout((s) => s.workout);

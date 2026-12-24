@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-24.1',
+    title: 'A smoother, faster Kubat',
+    notes: [
+      'The exercise list, exercise pages and exercise pictures open faster and scroll smoothly',
+      'Tapping twice while something loads no longer opens it twice, goes back twice or saves it twice',
+      'Typing weights and ticking sets in a workout with many exercises is quicker',
+      'Saving and syncing in the background no longer makes the app stutter',
+      'The refresh spinner only shows when you pull down yourself',
+    ],
+  },
+  {
     label: '2026-12-13.2',
     title: 'Drinks, alternatives, streaks, sharing and a widget',
     notes: [

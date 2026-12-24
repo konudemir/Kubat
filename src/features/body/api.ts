@@ -7,6 +7,7 @@ import { trimNumber, lengthToDisplay, type LengthUnit } from '@/lib/units';
 import { supabase } from '@/lib/supabase';
 import { mergeForDate } from './logic/measurements';
 import type { MeasureKey } from './types';
+import { cmp } from '@/lib/order';
 
 export function useMeasurements() {
   return useRows({
@@ -14,7 +15,7 @@ export function useMeasurements() {
     key: ['all'],
     fetch: () => fetchAll<BodyMeasurementRow>((f, tv) => supabase.from('body_measurements').select('*').order('date').range(f, tv)),
     match: () => true,
-    sort: (a, b) => a.date.localeCompare(b.date) || a.created_at.localeCompare(b.created_at),
+    sort: (a, b) => cmp(a.date, b.date) || cmp(a.created_at, b.created_at),
   });
 }
 

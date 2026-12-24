@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
@@ -13,6 +13,7 @@ import { haptic } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import { control, icon, radius, spacing, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** Log food: first a clear choice of how (AI chat with numbered steps, my foods, just calories, by hand), then that way. */
 export default function AddMeal() {

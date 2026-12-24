@@ -1,6 +1,6 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeInLeft, FadeInRight, FadeOutLeft, FadeOutRight, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,6 +27,8 @@ import { useSettings } from '@/lib/settings';
 import { BUILD_LABEL } from '@/lib/version';
 import { centeredColumn, layout, radius, spacing, useTheme, useWide } from '@/theme';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
+import { Pressable } from '@/components/Pressable';
 
 /** One question per screen setup flow (~60 s). Answers persist per step. */
 export default function Onboarding() {

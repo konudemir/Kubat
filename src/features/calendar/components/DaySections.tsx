@@ -1,5 +1,4 @@
 import { Icon } from '@/components/Icon';
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -18,6 +17,7 @@ import { formatWeight, lengthUnitFor } from '@/lib/units';
 import { icon, radius, spacing, useTheme } from '@/theme';
 import { atTime, workoutsOnDay } from '../logic/calendar';
 import { t, tp } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 const TIMES = ['07:00', '12:00', '17:00', '18:00', '19:00', '20:00'];
 const DURATIONS = [30, 45, 60, 75, 90];

@@ -1,11 +1,12 @@
 import { Icon } from './Icon';
-import { Platform, Pressable } from 'react-native';
+import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { applyUpdate, useUpdateState } from '@/lib/updates';
 import { control, icon, radius, spacing, useTheme } from '@/theme';
 import { Text } from './Text';
 import { t } from '@/lib/i18n';
+import { Pressable } from './Pressable';
 
 /** "Update ready · tap to restart" banner (shown when an OTA update was downloaded). */
 export function UpdateBanner() {

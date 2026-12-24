@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { useFocused } from '@/lib/useFocused';
 import { radius, useTheme } from '@/theme';
 import { ExerciseFigure } from '../figures/ExerciseFigure';
 import { EXERCISE_FIGURES } from '../figures/poses';
@@ -22,18 +23,35 @@ function phase(ms: number): number {
   return 1 - ease((t - 2 * HOLD - MOVE) / MOVE);
 }
 
+type Box = [number, number, number, number];
+const boxes = new Map<string, Box>();
+
+/** Zoom in on the figure (same crop for the whole movement); worked out once per exercise. */
+function boxFor(id: string, frames: readonly [Frame, Frame]): Box {
+  let b = boxes.get(id);
+  if (!b) {
+    b = figureBox([frames[0], frames[1], blendFrames(frames[0], frames[1], 0.5)]);
+    boxes.set(id, b);
+  }
+  return b;
+}
+
 /**
  * Animates an exercise by moving the figure smoothly from its start to its end
  * position and back, like a real rep (poses drawn in code, see figures/).
- * Thumbnails (still) show the end position. Custom exercises show an icon.
+ * Thumbnails (still) show the end position. It rests while another screen is on top. Custom exercises show an icon.
  */
-export function ExerciseAnimation({ exerciseId, size = 220, still = false }: { exerciseId: string; size?: number; still?: boolean }) {
+export const ExerciseAnimation = memo(ExerciseAnimationView);
+
+function ExerciseAnimationView({ exerciseId, size = 220, still = false }: { exerciseId: string; size?: number; still?: boolean }) {
   const { c } = useTheme();
   const frames = EXERCISE_FIGURES[exerciseId];
   const [p, setP] = useState(still ? 1 : 0);
 
+  const focused = useFocused(!still);
+
   useEffect(() => {
-    if (!frames || still) return;
+    if (!frames || still || !focused) return;
     let raf = 0;
     let last = 0;
     const start = Date.now();
@@ -48,10 +66,9 @@ export function ExerciseAnimation({ exerciseId, size = 220, still = false }: { e
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [frames, still]);
+  }, [frames, still, focused]);
 
-  // Zoom in on the figure (same crop for the whole movement).
-  const box = useMemo(() => (frames ? figureBox([frames[0], frames[1], blendFrames(frames[0], frames[1], 0.5)]) : undefined), [frames]);
+  const box = frames ? boxFor(exerciseId, frames) : undefined;
   const frame: Frame | null = useMemo(() => {
     if (!frames) return null;
     if (still) return frames[1];

@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Button, Card, Num, Text } from '@/components';
@@ -10,6 +9,7 @@ import { control, radius, spacing, useTheme, type ColorTokens } from '@/theme';
 import { customizedFields } from '@/features/onboarding/logic/plan';
 import { useRecommendedPlan } from '../useRecommendedPlan';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 function Goal({ label, value, unit, color }: { label: string; value: string; unit: string; color: keyof ColorTokens }) {
   const { c } = useTheme();

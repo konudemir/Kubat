@@ -1,4 +1,4 @@
-import { router, usePathname } from 'expo-router';
+import { usePathname } from 'expo-router';
 import { createContext, useContext, useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector, type GestureType } from 'react-native-gesture-handler';
@@ -9,6 +9,7 @@ import { recordError } from '@/lib/crash';
 import { haptic } from '@/lib/haptics';
 import { motion } from '@/theme';
 import { inEdgeZone, swipeIntent, swipeTarget, tabIndexOf, TAB_ORDER } from './tabs';
+import { router } from '@/lib/nav';
 
 /**
  * The tab-swipe gesture of the current tab screen. Horizontal gestures inside

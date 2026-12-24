@@ -1,3 +1,5 @@
+import { cmp } from '@/lib/order';
+
 /** Fasting timer math (pure, tested). */
 
 export const FAST_PRESETS = [13, 16, 18, 20] as const;
@@ -25,12 +27,12 @@ export function fastStatus(f: FastLike, now: number): FastStatus {
 
 /** The fast in progress (latest without an end), if any. */
 export function activeFast<T extends FastLike>(list: readonly T[]): T | null {
-  return [...list].filter((f) => !f.ended_at).sort((a, b) => b.started_at.localeCompare(a.started_at))[0] ?? null;
+  return [...list].filter((f) => !f.ended_at).sort((a, b) => cmp(b.started_at, a.started_at))[0] ?? null;
 }
 
 /** Finished fasts, newest first. */
 export function finishedFasts<T extends FastLike>(list: readonly T[]): T[] {
-  return list.filter((f) => !!f.ended_at).sort((a, b) => b.started_at.localeCompare(a.started_at));
+  return list.filter((f) => !!f.ended_at).sort((a, b) => cmp(b.started_at, a.started_at));
 }
 
 /** "16:05:09" (hours can exceed 24). */

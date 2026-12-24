@@ -1,10 +1,11 @@
-import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { haptic } from '@/lib/haptics';
 import { control, icon as iconSize, motion, radius, spacing, touch, useTheme } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
+import { Pressable } from './Pressable';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 

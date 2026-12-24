@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useTabSwipeGesture } from '@/features/navigation/TabSwipe';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, Easing } from 'react-native-reanimated';
 
 import { haptic } from '@/lib/haptics';
 import { control, motion, radius, spacing, useTheme } from '@/theme';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
+import { Pressable } from './Pressable';
 
 /** Filter chip. Selected = inverted (text on text-colored fill) — neutral, never the accent. */
 export function Chip({ label, selected, onPress, small }: { label: string; selected?: boolean; onPress?: () => void; small?: boolean }) {

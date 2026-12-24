@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -20,6 +19,8 @@ import { toast } from '@/lib/toast';
 import { formatWater, trimNumber } from '@/lib/units';
 import { control, icon, radius, spacing, useTheme } from '@/theme';
 import { t, tp } from '@/lib/i18n';
+import { router } from '@/lib/nav';
+import { cmp } from '@/lib/order';
 
 /** Large tile: neutral surface, icon in text color, title + one line. */
 function Tile({ icon: name, title, subtitle, onPress }: { icon: IconName; title: string; subtitle?: string; onPress: () => void }) {
@@ -67,7 +68,7 @@ export function QuickAddSheet({ visible, onClose }: { visible: boolean; onClose:
 
   const lastMeal = useMemo(() => {
     const list = recent.data ?? [];
-    return list.length ? [...list].sort((a, b) => b.logged_at.localeCompare(a.logged_at))[0] : null;
+    return list.length ? [...list].sort((a, b) => cmp(b.logged_at, a.logged_at))[0] : null;
   }, [recent.data]);
 
   const close = () => {

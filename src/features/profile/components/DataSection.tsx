@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { ListItem } from '@/components';
@@ -6,6 +5,7 @@ import { ExportSheet } from '@/features/export/ExportSheet';
 import { ImportSheet } from '@/features/import/ImportSheet';
 import { t } from '@/lib/i18n';
 import { Section } from './Section';
+import { router } from '@/lib/nav';
 
 /** Export, privacy (consents, documents, withdraw, deletion). */
 export function DataSection({ enterIndex }: { enterIndex?: number }) {

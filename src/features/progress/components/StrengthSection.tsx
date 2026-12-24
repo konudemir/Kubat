@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
@@ -17,6 +16,7 @@ import { latestPRs, volumeByDay, weeklyWorkouts } from '../logic/aggregate';
 import { WorkoutHeatmap } from './Heatmap';
 import { MuscleMapCard } from '@/features/muscles/components/MuscleMapCard';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 const compact = (n: number) => (n >= 10000 ? `${trimNumber(n / 1000, 0)}k` : n >= 1000 ? `${trimNumber(n / 1000, 1)}k` : String(Math.round(n)));
 

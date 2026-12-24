@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -10,6 +10,7 @@ import type { Tracking } from '@/features/workouts/types';
 import { toast } from '@/lib/toast';
 import { spacing } from '@/theme';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** Create a custom exercise (no images). */
 export default function NewExercise() {

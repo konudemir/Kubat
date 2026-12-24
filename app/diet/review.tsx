@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
@@ -20,6 +20,7 @@ import { spacing, useTheme } from '@/theme';
 import { groupNumber } from '@/lib/units';
 import { t, tp } from '@/lib/i18n';
 import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
+import { router } from '@/lib/nav';
 
 /**
  * Review / edit a meal before saving. Two modes:

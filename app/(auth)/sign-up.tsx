@@ -1,4 +1,4 @@
-import { Link, router } from 'expo-router';
+import { Link } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -13,6 +13,7 @@ import { useSettings } from '@/lib/settings';
 import { BUILD_LABEL } from '@/lib/version';
 import { spacing } from '@/theme';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /**
  * Sign-up with the legal mechanics: year of birth (18+, only the year is kept) and

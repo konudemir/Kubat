@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon, Text } from '@/components';
 import { t, tp } from '@/lib/i18n';
 import { icon, motion, spacing } from '@/theme';
 import type { TemplateDraftExercise } from '../api/mutations';
 import { AlternativesList } from './AlternativesEditor';
+import { Pressable } from '@/components/Pressable';
 
 /** Template editor: alternatives for this slot (swipe to them in the workout). Collapsed until opened or used. */
 export function TemplateAlternatives({ ex, onChange }: { ex: TemplateDraftExercise; onChange: (fn: (e: TemplateDraftExercise) => TemplateDraftExercise) => void }) {

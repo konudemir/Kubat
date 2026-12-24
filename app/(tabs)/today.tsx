@@ -1,6 +1,5 @@
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Avatar, Card, Chip, Divider, Enter, Icon, IconButton, ListItem, TabScreen, Text } from '@/components';
 import { useEntries, useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
@@ -20,6 +19,8 @@ import { useSession } from '@/lib/session';
 import { useSettings } from '@/lib/settings';
 import { icon, motion, spacing } from '@/theme';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
+import { Pressable } from '@/components/Pressable';
 
 const STREAK_WINDOW = 120;
 

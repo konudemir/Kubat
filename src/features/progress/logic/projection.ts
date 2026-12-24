@@ -1,6 +1,7 @@
 /** When will the goal weight be reached at the current pace? (pure, tested) */
 import { linearRegression } from '@/features/tdee/logic';
 import { addDays, daysBetween } from '@/lib/dates';
+import { cmp } from '@/lib/order';
 
 export type WeighIn = { date: string; weight_kg: number };
 
@@ -23,7 +24,7 @@ export const REACHED_KG = 0.3;
 
 export function goalProjection(weights: readonly WeighIn[], goalKg: number | null, ref: string, windowDays = PROJECTION_WINDOW): Projection | null {
   if (!goalKg || !(goalKg > 0)) return null;
-  const sorted = [...weights].sort((a, b) => a.date.localeCompare(b.date));
+  const sorted = [...weights].sort((a, b) => cmp(a.date, b.date));
   const from = addDays(ref, -windowDays);
   const win = sorted.filter((w) => w.date > from && w.date <= ref);
   if (win.length < 4 || daysBetween(win[0].date, win[win.length - 1].date) < 7) return { kind: 'not-enough' };

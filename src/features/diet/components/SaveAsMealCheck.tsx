@@ -1,9 +1,10 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon, Text } from '@/components';
 import { haptic } from '@/lib/haptics';
 import { icon, motion, radius, spacing, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
+import { Pressable } from '@/components/Pressable';
 
 /** "Save as regular meal" checkbox (one per meal on Review). */
 export function SaveAsMealCheck({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label?: string }) {

@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -14,6 +14,7 @@ import { toast } from '@/lib/toast';
 import { useSettings } from '@/lib/settings';
 import { formatWater, trimNumber } from '@/lib/units';
 import { spacing } from '@/theme';
+import { router } from '@/lib/nav';
 
 /** Caffeine & alcohol for one day: totals, list, add; link to the promille estimate. */
 export default function DrinksScreen() {

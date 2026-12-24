@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -13,6 +13,7 @@ import { neighbourOption, slotOptions } from '../logic/alternatives';
 import { useActiveWorkout } from '../state/active';
 import { useRestPrefs } from '../state/restPrefs';
 import type { ActiveExercise } from '../types';
+import { Pressable } from '@/components/Pressable';
 
 const SWIPE = 70;
 

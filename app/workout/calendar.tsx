@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -12,6 +12,7 @@ import { useSettings } from '@/lib/settings';
 import { formatWeight } from '@/lib/units';
 import { icon, spacing } from '@/theme';
 import { t, tp } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** Workouts → Calendar: a month of workout days; tap a day for its sessions. */
 export default function WorkoutCalendar() {

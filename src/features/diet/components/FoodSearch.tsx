@@ -1,6 +1,5 @@
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 
 import { Card, EmptyState, Icon, IconButton, Rows, SectionHeader, SkeletonRows, Text, useFontStyle } from '@/components';
 import type { FoodRow, MealEntryItemRow, MealEntryRow, SavedMealItemRow, SavedMealRow } from '@/lib/db-types';
@@ -18,6 +17,8 @@ import { startDraftFrom } from '../state/draft';
 import type { Macros, MealItem, MealSlot } from '../types';
 import { PortionSheet } from './PortionSheet';
 import { t, tk } from '@/lib/i18n';
+import { router } from '@/lib/nav';
+import { Pressable } from '@/components/Pressable';
 
 type Ref = { entry: MealEntryRow; items: MealEntryItemRow[] } | { food: FoodRow } | { meal: SavedMealRow; items: SavedMealItemRow[] };
 

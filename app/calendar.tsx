@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -11,6 +11,7 @@ import { useSettings } from '@/lib/settings';
 import { trimNumber, weightToDisplay } from '@/lib/units';
 import { spacing } from '@/theme';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** Month calendar of workouts, food and body logs. Tap a day for everything that happened. */
 export default function CalendarScreen() {

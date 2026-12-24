@@ -7,6 +7,7 @@ import { currentUserId } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { stableUuid } from '@/features/workouts/logic/starterTemplates';
 import { flagsByDay, partialDays, type DayFlagStatus } from '../logic/dayFlags';
+import { cmp } from '@/lib/order';
 
 export function useDayFlagRows() {
   return useRows({
@@ -14,7 +15,7 @@ export function useDayFlagRows() {
     key: ['all'],
     fetch: () => fetchAll<DietDayFlagRow>((f, tv) => supabase.from('diet_day_flags').select('*').order('date').range(f, tv)),
     match: () => true,
-    sort: (a, b) => a.date.localeCompare(b.date),
+    sort: (a, b) => cmp(a.date, b.date),
   });
 }
 

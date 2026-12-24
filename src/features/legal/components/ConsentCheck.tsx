@@ -1,11 +1,12 @@
-import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon, Text } from '@/components';
 import { haptic } from '@/lib/haptics';
 import { icon as iconSize, motion, radius, spacing, useTheme } from '@/theme';
 import { lt } from '../lang';
 import type { LegalLang } from '../types';
+import { router } from '@/lib/nav';
+import { Pressable } from '@/components/Pressable';
 
 /** One separate, unticked-by-default consent checkbox with a link to the full text. */
 export function ConsentCheck({

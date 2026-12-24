@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Card, Icon, IconButton, NumberCell, Text } from '@/components';
 import { parseDecimal, trimNumber, weightFromDisplay, weightToDisplay, type DistanceUnit, type WeightUnit } from '@/lib/units';
@@ -8,6 +8,7 @@ import { columnsFor, distanceFromText, distanceText, durationEditText, formatClo
 import type { SetType, TemplateSet, Tracking } from '../types';
 import { t } from '@/lib/i18n';
 import { TemplateAlternatives } from './TemplateAlternatives';
+import { Pressable } from '@/components/Pressable';
 
 const NEXT_TYPE: Record<SetType, SetType> = { normal: 'warmup', warmup: 'drop', drop: 'failure', failure: 'normal' };
 

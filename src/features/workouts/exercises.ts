@@ -5,7 +5,7 @@ import type { ExerciseRow } from '@/lib/db-types';
 import { supabase } from '@/lib/supabase';
 import { ALL_BUILTIN_EXERCISES } from './data';
 import { EXERCISES_TR } from './data/tr';
-import { currentLang, localeTag, useLang } from '@/lib/i18n';
+import { currentLang, localeTag, useLang, type Lang } from '@/lib/i18n';
 import { asTracking } from './logic/tracking';
 import type { Exercise, Tracking } from './types';
 import { queryClient } from '@/lib/query';
@@ -41,7 +41,7 @@ const BUILTIN: Exercise[] = ALL_BUILTIN_EXERCISES.map((e) => {
 });
 
 /** English name of a bundled exercise (search also matches it in Turkish). */
-const englishName = (id: string) => ALL_BUILTIN_EXERCISES.find((e) => e.id === id)?.name ?? '';
+const ENGLISH_NAMES = new Map(ALL_BUILTIN_EXERCISES.map((e) => [e.id, e.name]));
 
 const BUILTIN_BY_ID = new Map(BUILTIN.map((e) => [e.id, e]));
 
@@ -88,27 +88,53 @@ export function useCustomExercises() {
   });
 }
 
+type Library = { list: Exercise[]; byId: Map<string, Exercise> };
+let cached: (Library & { custom: ExerciseRow[] | undefined; lang: Lang }) | null = null;
+
+/**
+ * Bundled + custom exercises sorted by name. Sorting names in the phone's
+ * language is slow and many components on one screen ask for the library, so it
+ * is built once and shared until the custom exercises or the language change.
+ */
+export function exerciseLibrary(custom: ExerciseRow[] | undefined, lang: Lang): Library {
+  if (cached && cached.custom === custom && cached.lang === lang) return cached;
+  const { compare } = new Intl.Collator(localeTag(lang));
+  const named = [...BUILTIN, ...(custom ?? []).map(customToExercise)].map((e) => ({ e, name: e.name }));
+  const list = named.sort((a, b) => compare(a.name, b.name)).map((x) => x.e);
+  cached = { list, byId: new Map(list.map((e) => [e.id, e])), custom, lang };
+  return cached;
+}
+
 /** All exercises (bundled + custom), sorted by name. */
 export function useExerciseLibrary(): { list: Exercise[]; byId: Map<string, Exercise>; loading: boolean } {
   const custom = useCustomExercises();
   const lang = useLang();
-  return useMemo(() => {
-    const loc = localeTag(lang);
-    const list = [...BUILTIN, ...(custom.data ?? []).map(customToExercise)].sort((a, b) => a.name.localeCompare(b.name, loc));
-    return { list, byId: new Map(list.map((e) => [e.id, e])), loading: custom.isLoading };
-  }, [custom.data, custom.isLoading, lang]);
+  const { list, byId } = exerciseLibrary(custom.data, lang);
+  return { list, byId, loading: custom.isLoading };
 }
 
 export { EQUIPMENT, MUSCLES } from './data/taxonomy';
 
+const searchText = new WeakMap<Exercise, { lang: Lang; text: string }>();
+
+/** Everything a search matches for one exercise (names, primary muscles), lower-cased once per language. */
+function searchTextOf(e: Exercise, lang: Lang, loc: string): string {
+  const hit = searchText.get(e);
+  if (hit?.lang === lang) return hit.text;
+  const parts = [e.name, e.custom ? '' : (ENGLISH_NAMES.get(e.id) ?? ''), ...e.primaryMuscles.flatMap((m) => [m, muscleLabel(m)])];
+  const text = parts.join('\n').toLocaleLowerCase(loc);
+  searchText.set(e, { lang, text: `${text}\n${e.primaryMuscles.join('\n')}` });
+  return searchText.get(e)!.text;
+}
+
 /** Pure filter used by the library screen. */
 export function filterExercises(list: readonly Exercise[], q: string, muscle: string | null, equipment: string | null): Exercise[] {
+  const lang = currentLang();
   const loc = localeTag();
   const query = q.trim().toLocaleLowerCase(loc);
-  const has = (s: string) => s.toLocaleLowerCase(loc).includes(query);
   return list.filter(
     (e) =>
-      (!query || has(e.name) || (!e.custom && has(englishName(e.id))) || e.primaryMuscles.some((m) => m.includes(query) || has(muscleLabel(m)))) &&
+      (!query || searchTextOf(e, lang, loc).includes(query)) &&
       (!muscle || e.primaryMuscles.includes(muscle) || e.secondaryMuscles.includes(muscle)) &&
       (!equipment || e.equipment === equipment),
   );

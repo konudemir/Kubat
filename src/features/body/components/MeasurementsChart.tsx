@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -11,6 +10,7 @@ import { useMeasurements } from '../api';
 import { seriesFor } from '../logic/measurements';
 import { MEASURES, type MeasureKey } from '../types';
 import { localeTag, t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** Progress → Body: measurement trend with a chip per measurement. */
 export function MeasurementsChart({ start, end }: { start: string; end: string }) {

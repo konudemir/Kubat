@@ -1,7 +1,8 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 
 import { EmptyState, Screen } from '@/components';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 export default function NotFound() {
   return (

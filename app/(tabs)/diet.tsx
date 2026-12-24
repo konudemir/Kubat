@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { SlideInLeft, SlideInRight } from 'react-native-reanimated';
@@ -28,6 +27,7 @@ import { toast } from '@/lib/toast';
 import { formatWeight } from '@/lib/units';
 import { motion, spacing } from '@/theme';
 import { localeTag, t, tp } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 export default function DietToday() {
   const { day, dir, setDay } = useDietDay();

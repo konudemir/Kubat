@@ -4,7 +4,6 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Button, Card, Icon, Label, ListItem, Rows, Segmented, Sheet, Text, type IconName } from '@/components';
 import { WhatsNewSheet } from '@/features/whatsnew/WhatsNew';
-import { router } from 'expo-router';
 import { seedOnboarding } from '@/features/onboarding/seed';
 import { formatDayLabel, formatDuration, formatTime } from '@/lib/dates';
 import { CreatineSetupSheet } from '@/features/creatine/CreatineSetupSheet';
@@ -24,6 +23,7 @@ import { Section } from './Section';
 import { WorkoutSection } from './SettingsSections';
 import { HealthDisclaimer } from '@/features/legal/components/HealthDisclaimer';
 import { t, tp, type LangPref, useLangPref } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 export { DataSection } from './DataSection';
 

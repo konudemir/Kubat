@@ -1,4 +1,5 @@
 import { t } from '@/lib/i18n';
+import { cmp } from '@/lib/order';
 /**
  * Search-first food logging: one ranked list across recent meals, my foods
  * and saved meals. Pure (tested).
@@ -32,14 +33,14 @@ export function groupEntries<E extends { title: string; logged_at: string }>(ent
       if (e.logged_at > cur.entry.logged_at) cur.entry = e;
     }
   }
-  return [...by.values()].sort((a, b) => b.entry.logged_at.localeCompare(a.entry.logged_at));
+  return [...by.values()].sort((a, b) => cmp(b.entry.logged_at, a.entry.logged_at));
 }
 
 /** Most recently logged first. */
 export function recentOf<T>(cands: readonly Candidate<T>[], limit = 8): Candidate<T>[] {
   return cands
     .filter((c) => c.kind === 'entry' && c.last)
-    .sort((a, b) => b.last.localeCompare(a.last))
+    .sort((a, b) => cmp(b.last, a.last))
     .slice(0, limit);
 }
 
@@ -47,7 +48,7 @@ export function recentOf<T>(cands: readonly Candidate<T>[], limit = 8): Candidat
 export function frequentOf<T>(cands: readonly Candidate<T>[], limit = 8): Candidate<T>[] {
   return cands
     .filter((c) => c.count >= 2)
-    .sort((a, b) => b.count - a.count || b.last.localeCompare(a.last))
+    .sort((a, b) => b.count - a.count || cmp(b.last, a.last))
     .slice(0, limit);
 }
 
@@ -70,7 +71,7 @@ export function searchCandidates<T>(cands: readonly Candidate<T>[], query: strin
     scored.push({ c, s });
   }
   return scored
-    .sort((a, b) => b.s - a.s || b.c.last.localeCompare(a.c.last) || a.c.name.localeCompare(b.c.name))
+    .sort((a, b) => b.s - a.s || cmp(b.c.last, a.c.last) || a.c.name.localeCompare(b.c.name))
     .slice(0, limit)
     .map((x) => x.c);
 }

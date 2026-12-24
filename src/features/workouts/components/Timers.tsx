@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, Vibration, View } from 'react-native';
+import { Vibration, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,8 +8,9 @@ import { formatDuration } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { control, layout, motion, radius, spacing, touch, useTheme, useWide, type font } from '@/theme';
 import { cancelRestDone, scheduleRestDone } from '../logic/restNotifications';
-import { useActiveWorkout } from '../state/active';
+import { useActiveWorkout, type RestTimer } from '../state/active';
 import { t } from '@/lib/i18n';
+import { Pressable } from '@/components/Pressable';
 
 /** Re-render every `ms` milliseconds. */
 export function useTick(ms = 1000) {
@@ -38,25 +39,29 @@ export const REST_DOCK_SPACE = control.lg + spacing.lg * 2;
  * workout list reserves space for it. Vibrates + success haptic when done.
  */
 export function RestDock() {
+  const rest = useActiveWorkout((s) => s.rest);
+  // Mounted (and ticking) only while a rest is running.
+  return rest ? <RestCountdown rest={rest} /> : null;
+}
+
+function RestCountdown({ rest }: { rest: RestTimer }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const rest = useActiveWorkout((s) => s.rest);
   const adjust = useActiveWorkout((s) => s.adjustRest);
   const clear = useActiveWorkout((s) => s.clearRest);
   const wide = useWide();
   useTick(250);
   // eslint-disable-next-line react-hooks/purity -- countdown reads the clock on every tick
-  const remaining = rest ? Math.max(0, Math.ceil((rest.endsAt - Date.now()) / 1000)) : 0;
+  const remaining = Math.max(0, Math.ceil((rest.endsAt - Date.now()) / 1000));
 
   useEffect(() => {
-    if (rest && remaining === 0) {
+    if (remaining === 0) {
       Vibration.vibrate([0, 400, 200, 400]);
       haptic.success();
       clear();
     }
-  }, [rest, remaining, clear]);
+  }, [remaining, clear]);
 
-  if (!rest) return null;
   const pct = rest.duration > 0 ? Math.min(1, remaining / rest.duration) : 0;
   const change = (d: number) => {
     haptic.tap();

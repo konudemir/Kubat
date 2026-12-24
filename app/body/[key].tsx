@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
@@ -12,6 +12,7 @@ import { useSettings } from '@/lib/settings';
 import { lengthToDisplay, lengthUnitFor, trimNumber } from '@/lib/units';
 import { spacing } from '@/theme';
 import { localeTag, t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** One measurement: latest, change, chart, history (delete clears just this value). */
 export default function MeasurementDetail() {

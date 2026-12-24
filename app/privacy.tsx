@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -11,6 +11,7 @@ import { deleteAllMyData } from '@/features/profile/account';
 import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
 import { spacing } from '@/theme';
+import { router } from '@/lib/nav';
 
 function when(iso: string, lang: string) {
   try {

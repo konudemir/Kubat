@@ -21,6 +21,7 @@ import { isValidIntakeDay, type DayFlagStatus } from '@/features/diet/logic/dayF
 import { addDays, daysBetween } from '@/lib/dates';
 import { groupNumber } from '@/lib/units';
 import { t } from '@/lib/i18n';
+import { cmp } from '@/lib/order';
 
 export const TDEE_WINDOW_DAYS = 21;
 export const MIN_VALID_DAYS = 14;
@@ -66,7 +67,7 @@ export function creatineWaterKg(day: string, since: string | null | undefined, g
 
 /** Exponential moving average of daily weights (smoothing factor alpha per day). */
 export function emaTrend(weights: readonly { date: string; weight_kg: number }[], alpha = 0.1): { date: string; weight_kg: number }[] {
-  const sorted = [...weights].sort((a, b) => a.date.localeCompare(b.date));
+  const sorted = [...weights].sort((a, b) => cmp(a.date, b.date));
   const out: { date: string; weight_kg: number }[] = [];
   let prev: { date: string; v: number } | null = null;
   for (const w of sorted) {

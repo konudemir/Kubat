@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Button, Divider, IconButton, ListItem, Text } from '@/components';
@@ -8,6 +7,7 @@ import { exerciseDisplayName, useExerciseLibrary } from '../exercises';
 import { withAlternative } from '../logic/alternatives';
 import { useExercisePicker } from '../state/picker';
 import { useRestPrefs } from '../state/restPrefs';
+import { router } from '@/lib/nav';
 
 /** Open the exercise library in pick mode and add the picked exercise. */
 export function pickAlternative(onPick: (id: string) => void) {

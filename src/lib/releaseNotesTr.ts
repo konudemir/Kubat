@@ -5,6 +5,16 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-24.1': {
+    title: "Daha akıcı, daha hızlı Kubat",
+    notes: [
+      "Egzersiz listesi, egzersiz sayfaları ve egzersiz çizimleri daha hızlı açılıyor ve akıcı kayıyor",
+      "Bir şey yüklenirken iki kez dokunmak artık onu iki kez açmıyor, iki kez geri gitmiyor ve iki kez kaydetmiyor",
+      "Çok egzersizli bir antrenmanda ağırlık yazmak ve setleri işaretlemek daha hızlı",
+      "Arka planda kaydetme ve eşitleme artık uygulamayı takıltmıyor",
+      "Yenileme simgesi yalnızca sen aşağı çektiğinde görünüyor",
+    ],
+  },
   '2026-12-13.2': {
     title: "İçecekler, alternatifler, seriler, paylaşım ve widget",
     notes: [

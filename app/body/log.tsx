@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
@@ -14,6 +14,7 @@ import { lengthFromDisplay, lengthToDisplay, lengthUnitFor, parseDecimal, trimNu
 import { spacing } from '@/theme';
 import { localeTag, t } from '@/lib/i18n';
 import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
+import { router } from '@/lib/nav';
 
 /** Log body measurements for a date (all optional). Pre-fills that date's existing values. */
 export default function LogMeasurements() {

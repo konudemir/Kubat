@@ -1,11 +1,12 @@
 import { Icon, type IconName } from '@/components/Icon';
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 
 import { Text } from '@/components';
 import { haptic } from '@/lib/haptics';
 import { brand, control, icon as iconSize, radius, spacing, useTheme, type ColorTokens } from '@/theme';
+import { Pressable } from '@/components/Pressable';
 
 const KNOB = spacing.xxl - spacing.xs;
 

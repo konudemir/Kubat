@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { Button, Card, Divider, Icon, Label, Num, Screen, SectionHeader, Text } from '@/components';
@@ -8,6 +8,7 @@ import { useSettings } from '@/lib/settings';
 import { groupNumber, trimNumber, weightToDisplay } from '@/lib/units';
 import { icon, spacing } from '@/theme';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** Shown right after finishing: time, volume, sets, PRs. */
 export default function WorkoutSummary() {

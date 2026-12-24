@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -16,6 +16,7 @@ import { useSettings } from '@/lib/settings';
 import { useToday } from '@/lib/useToday';
 import { formatWater, groupNumber, trimNumber, weightToDisplay } from '@/lib/units';
 import { spacing } from '@/theme';
+import { router } from '@/lib/nav';
 
 /** Month / year in review: training, nutrition and weight for one calendar month or year. */
 export default function RecapScreen() {

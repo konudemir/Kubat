@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 
 import { Icon, IconButton, Rows, Sheet, Text, useFontStyle } from '@/components';
 import { haptic } from '@/lib/haptics';
@@ -10,6 +10,7 @@ import { control, font, icon, motion, radius, spacing, useTheme } from '@/theme'
 import { parseQty, unitOptions } from '../logic/amount';
 import { setQuantity, setUnit, stepItem, typeAmount } from '../logic/ingredient';
 import type { DraftItem } from '../state/draft';
+import { Pressable } from '@/components/Pressable';
 
 /**
  * An ingredient's amount: [−] 2 [+] [slices ▾]. Steps and typed numbers scale kcal and

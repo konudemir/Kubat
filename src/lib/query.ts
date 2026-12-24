@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { QueryClient } from '@tanstack/react-query';
+import { AppState } from 'react-native';
 
+import { createIdlePersister } from './idlePersister';
 import { serializeWithLimit, shouldPersistQuery } from './persistLimit';
 
 /**
@@ -20,13 +21,19 @@ export const queryClient = new QueryClient({
   },
 });
 
-/** Persist the query cache so the app shows data offline after a restart. */
-export const queryPersister = createAsyncStoragePersister({
+/** Persist the query cache so the app shows data offline after a restart (written when the app is calm). */
+export const queryPersister = createIdlePersister({
   storage: AsyncStorage,
   key: 'kubat-query-cache',
-  throttleTime: 2000,
+  quietMs: 3000,
+  maxMs: 20_000,
+  whenIdle: (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 2000 }) : fn()),
   // stays under Android's per-value read limit (see persistLimit.ts)
   serialize: (client) => serializeWithLimit(client as unknown as Parameters<typeof serializeWithLimit>[0]),
+});
+
+AppState.addEventListener('change', (s) => {
+  if (s !== 'active') void queryPersister.flush();
 });
 
 /** Which queries are saved for offline use (passed to PersistQueryClientProvider). */

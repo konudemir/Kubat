@@ -1,5 +1,4 @@
 import * as Clipboard from 'expo-clipboard';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
@@ -19,6 +18,7 @@ import { useConsents } from '@/features/legal/api';
 import { AiNoticeSheet } from '@/features/legal/components/AiNoticeSheet';
 import { legalLang, lt } from '@/features/legal/lang';
 import { t, tk, tp } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** Current time (outside render, for the copy handler). */
 const nowMs = () => Date.now();

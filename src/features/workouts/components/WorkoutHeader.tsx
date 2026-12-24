@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -31,7 +32,7 @@ export function WorkoutHeader({
   const column = centeredColumn(useWide());
   const unit = useSettings((s) => s.units.weight);
   useTick();
-  const stats = sessionStats(expandAlternatives(workout.exercises));
+  const stats = useMemo(() => sessionStats(expandAlternatives(workout.exercises)), [workout.exercises]);
   const past = !!workout.durationOverride;
   // eslint-disable-next-line react-hooks/purity -- elapsed time reads the clock on every tick
   const elapsed = past ? (workout.durationOverride ?? 0) : (Date.now() - workout.startedAt) / 1000;

@@ -6,6 +6,7 @@ import type { WeightUnit, DistanceUnit } from '@/lib/units';
 import { distanceFromDisplay, parseDecimal, weightFromDisplay } from '@/lib/units';
 import { stableUuid } from '@/features/workouts/logic/starterTemplates';
 import { csvRecords } from './csv';
+import { cmp } from '@/lib/order';
 
 export type ImportSource = 'strong' | 'hevy';
 export type ImportedSet = { weightKg: number; reps: number; durationSec: number | null; distanceM: number | null; type: 'normal' | 'warmup' | 'drop' | 'failure' };
@@ -101,7 +102,7 @@ export function parseWorkoutCsv(text: string, units: { weight: WeightUnit; dista
     });
   }
   const workouts = [...byKey.values()].map((w) => ({ ...w, exercises: w.exercises.filter((e) => e.sets.length) })).filter((w) => w.exercises.length);
-  return { source, workouts: workouts.sort((a, b) => a.startedAt.localeCompare(b.startedAt)) };
+  return { source, workouts: workouts.sort((a, b) => cmp(a.startedAt, b.startedAt)) };
 }
 
 /** "Bench Press (Barbell)" and "Barbell Bench Press" → the same key. */

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useActiveWorkout } from '@/features/workouts/state/active';
 import { centeredColumn, spacing, tabBar, useTheme, useWide } from '@/theme';
+import { usePullRefresh } from './usePullRefresh';
 
 /**
  * Bottom padding that keeps content clear of the floating tab bar (and the minimized workout above it).
@@ -36,6 +37,7 @@ type Props = {
 /** Standard screen container: themed background, padding, optional scroll + refresh. */
 export function Screen({ children, scroll = true, onRefresh, refreshing = false, padded = true, safeTop, tabs, contentStyle, footer }: Props) {
   const { c } = useTheme();
+  const pull = usePullRefresh(onRefresh, refreshing);
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
   // Android edge-to-edge doesn't resize the window for the keyboard: pad for it
@@ -57,7 +59,7 @@ export function Screen({ children, scroll = true, onRefresh, refreshing = false,
           contentContainerStyle={[pad, { paddingBottom: tabs ? tabSpace : insets.bottom + spacing.xxl }, column, contentStyle]}
           refreshControl={
             onRefresh ? (
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.accent} colors={[c.accent]} progressBackgroundColor={c.surface} />
+              <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={c.accent} colors={[c.accent]} progressBackgroundColor={c.surface} />
             ) : undefined
           }>
           {children}

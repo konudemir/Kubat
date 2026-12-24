@@ -1,5 +1,4 @@
 import { Icon } from '@/components/Icon';
-import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
@@ -11,6 +10,7 @@ import { formatMeasure, useMeasurements } from '../api';
 import { summarize } from '../logic/measurements';
 import { MEASURES } from '../types';
 import { localeTag, t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** Profile → Body: latest value, change since last entry and a sparkline per measurement. */
 export function BodyCard({ enterIndex }: { enterIndex?: number }) {

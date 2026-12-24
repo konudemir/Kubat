@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon, IconButton, Text } from '@/components';
 import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
 import { addDays, formatDayLabel } from '@/lib/dates';
 import { icon, motion, spacing } from '@/theme';
 import { t } from '@/lib/i18n';
+import { Pressable } from '@/components/Pressable';
 
 /** Previous / day name / next, with a calendar picker on tap. */
 export function DateNav({ day, onChange }: { day: string; onChange: (d: string) => void }) {

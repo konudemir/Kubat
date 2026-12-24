@@ -1,6 +1,5 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, EmptyState, Icon, Input, Rows, Sheet, Text } from '@/components';
 import type { FoodRow } from '@/lib/db-types';
@@ -9,6 +8,9 @@ import { groupNumber } from '@/lib/units';
 import { control, icon, motion, spacing } from '@/theme';
 import { useFoods } from '../api/queries';
 import { matchesIngredient } from '../logic/ingredients';
+import { router } from '@/lib/nav';
+import { Pressable } from '@/components/Pressable';
+import { cmp } from '@/lib/order';
 
 /** Pick one of My ingredients to add to the meal (search, favorites and recently used first). */
 export function IngredientPickerSheet({ visible, onClose, onPick }: { visible: boolean; onClose: () => void; onPick: (food: FoodRow) => void }) {
@@ -16,7 +18,7 @@ export function IngredientPickerSheet({ visible, onClose, onPick }: { visible: b
   const [q, setQ] = useState('');
   const list = (foods.data ?? [])
     .filter((f) => matchesIngredient(f.name, q))
-    .sort((a, b) => Number(b.is_favorite) - Number(a.is_favorite) || (b.last_used_at ?? '').localeCompare(a.last_used_at ?? '') || a.name.localeCompare(b.name))
+    .sort((a, b) => Number(b.is_favorite) - Number(a.is_favorite) || cmp(b.last_used_at ?? '', a.last_used_at ?? '') || a.name.localeCompare(b.name))
     .slice(0, 50);
   const empty = !(foods.data ?? []).length;
   return (

@@ -1,5 +1,5 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 
@@ -11,6 +11,7 @@ import { toDraftItem, useMealDraft } from '@/features/diet/state/draft';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/lib/i18n';
 import { radius, spacing } from '@/theme';
+import { router } from '@/lib/nav';
 
 type State = { kind: 'scanning' } | { kind: 'loading'; code: string } | ({ code: string } & LookupResult);
 

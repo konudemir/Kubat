@@ -5,6 +5,7 @@
  * answers with the final JSON including "saveAsMeal" per meal.
  */
 import { currentLang, type Lang } from '@/lib/i18n';
+import { cmp } from '@/lib/order';
 
 /** A saved ingredient as the prompt lists it ("My ingredients": brand products, the user's usual foods). */
 export type PromptIngredient = {
@@ -29,7 +30,7 @@ const n1 = (n: number) => String(Math.round(Number(n) * 10) / 10);
  */
 export function ingredientLines(list: readonly PromptIngredient[], maxChars = INGREDIENTS_MAX_CHARS): string[] {
   const sorted = [...list].sort(
-    (a, b) => Number(!!b.is_favorite) - Number(!!a.is_favorite) || (b.last_used_at ?? '').localeCompare(a.last_used_at ?? '') || a.name.localeCompare(b.name),
+    (a, b) => Number(!!b.is_favorite) - Number(!!a.is_favorite) || cmp(b.last_used_at ?? '', a.last_used_at ?? '') || a.name.localeCompare(b.name),
   );
   const out: string[] = [];
   let used = 0;

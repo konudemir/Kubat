@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -15,6 +14,7 @@ import { haptic } from '@/lib/haptics';
 import { fixedNumber, formatWater, trimNumber, waterToDisplay, weightToDisplay, type WaterUnit, type WeightUnit } from '@/lib/units';
 import { control, icon, radius, spacing, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** Card title row: label on the left, optional detail on the right. */
 function CardTitle({ title, right }: { title: string; right?: React.ReactNode }) {

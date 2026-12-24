@@ -1,7 +1,6 @@
-import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BullMark, Icon, PressableScale, ProfileAvatar, Text } from '@/components';
@@ -11,6 +10,8 @@ import { t as tr } from '@/lib/i18n';
 import { control, icon, layout, motion, radius, spacing, useTheme } from '@/theme';
 import { TAB_ITEMS } from './TabBar';
 import { WorkoutMiniBar } from './WorkoutMiniBar';
+import { router } from '@/lib/nav';
+import { Pressable } from '@/components/Pressable';
 
 /**
  * Wide-window navigation (the web app on a laptop/desktop, see theme/layout.ts): a sidebar

@@ -1,4 +1,4 @@
-import { Link, router } from 'expo-router';
+import { Link } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -7,6 +7,7 @@ import { authMessage, isValidEmail, signIn } from '@/features/auth/api';
 import { AuthShell } from '@/features/auth/AuthShell';
 import { spacing } from '@/theme';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 export default function SignIn() {
   const [email, setEmail] = useState('');

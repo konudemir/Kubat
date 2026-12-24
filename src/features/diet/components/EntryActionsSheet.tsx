@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { Divider, ListItem, Sheet } from '@/components';
@@ -11,6 +10,7 @@ import { t } from '@/lib/i18n';
 import { startDraftFrom } from '../state/draft';
 import { slotForTime } from '../types';
 import { DayPickerSheet } from '@/features/calendar/components/DayPickerSheet';
+import { router } from '@/lib/nav';
 
 /** Actions for a logged meal: edit, favorite, copy, save as meal, delete. */
 export function EntryActionsSheet({ entry: current, items, onClose }: { entry: MealEntryRow | null; items: MealEntryItemRow[]; onClose: () => void }) {

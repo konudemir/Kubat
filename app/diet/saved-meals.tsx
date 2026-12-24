@@ -1,10 +1,11 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 
 import { Button, Card, EmptyState, Icon, ListItem, Screen, SkeletonList } from '@/components';
 import { useSavedMealItems, useSavedMeals } from '@/features/diet/api/queries';
 import { sumMacros } from '@/features/diet/logic/totals';
 import { icon, spacing } from '@/theme';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 export default function SavedMeals() {
   const meals = useSavedMeals();

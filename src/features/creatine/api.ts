@@ -4,6 +4,7 @@ import type { CreatineLogRow } from '@/lib/db-types';
 import { currentUserId } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { stableUuid } from '@/features/workouts/logic/starterTemplates';
+import { cmp } from '@/lib/order';
 
 export function useCreatineLogs() {
   return useRows({
@@ -11,7 +12,7 @@ export function useCreatineLogs() {
     key: ['all'],
     fetch: () => fetchAll<CreatineLogRow>((f, tv) => supabase.from('creatine_logs').select('*').order('date').range(f, tv)),
     match: () => true,
-    sort: (a, b) => a.date.localeCompare(b.date),
+    sort: (a, b) => cmp(a.date, b.date),
   });
 }
 

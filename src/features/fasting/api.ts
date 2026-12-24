@@ -10,6 +10,7 @@ import { newId } from '@/lib/id';
 import { currentUserId } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { fastStatus } from './logic';
+import { cmp } from '@/lib/order';
 
 const NOTIF_ID = 'kubat-fast-goal';
 const CHANNEL = 'reminders';
@@ -20,7 +21,7 @@ export function useFasts() {
     key: ['all'],
     fetch: () => fetchAll<FastRow>((f, tv) => supabase.from('fasts').select('*').order('started_at', { ascending: false }).range(f, tv)),
     match: () => true,
-    sort: (a, b) => b.started_at.localeCompare(a.started_at),
+    sort: (a, b) => cmp(b.started_at, a.started_at),
   });
 }
 

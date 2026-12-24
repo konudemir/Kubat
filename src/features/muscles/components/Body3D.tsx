@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Svg, { G, Polygon } from 'react-native-svg';
@@ -31,7 +31,9 @@ type Props = {
  * The 3D muscle body: drag sideways to turn it, tap a muscle to pick it. Each muscle
  * lights up in the workouts color by its level; surfaces turning away get darker.
  */
-export function Body3D({ levels, height, angle = 0, target, interactive = true, selected, onSelect }: Props) {
+export const Body3D = memo(Body3DView);
+
+function Body3DView({ levels, height, angle = 0, target, interactive = true, selected, onSelect }: Props) {
   const { c } = useTheme();
   const [deg, setDeg] = useState(angle);
   const start = useRef(angle);

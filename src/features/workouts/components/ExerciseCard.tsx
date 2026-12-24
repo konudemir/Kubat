@@ -1,6 +1,5 @@
-import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { memo, useMemo, useState } from 'react';
+import { TextInput, View } from 'react-native';
 
 import { Button, Card, Divider, Icon, IconButton, ListItem, Sheet, Text, useFontStyle } from '@/components';
 import { confirm } from '@/lib/confirm';
@@ -22,23 +21,34 @@ import { ExerciseAlternatives } from './AlternativesEditor';
 import { AlternativeIndicator, ExerciseSwitcher } from './ExerciseSwitcher';
 import { SetHeader, SetRow } from './SetRow';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
+import { Pressable } from '@/components/Pressable';
 
 const REST_OPTIONS = [0, 30, 60, 90, 120, 150, 180, 240, 300];
 
-export function ExerciseCard({
+/**
+ * One exercise of the live workout. Memoized with plain props: typing in one card
+ * must not redraw the others, so read the store with getState(), never subscribe to all of it.
+ */
+export const ExerciseCard = memo(ExerciseCardView);
+
+function ExerciseCardView({
   ex,
   workoutId,
   index,
   count,
-  superset,
+  supersetLabel,
+  restAfter,
   canLinkNext,
 }: {
   ex: ActiveExercise;
   workoutId: string;
   index: number;
   count: number;
-  /** Superset label + whether rest starts after this exercise. */
-  superset: { label: string; restAfter: boolean } | null;
+  /** Superset letter (null = not in one). */
+  supersetLabel: string | null;
+  /** Superset: rest starts after this exercise. */
+  restAfter: boolean;
   /** There is a next exercise to superset with. */
   canLinkNext: boolean;
 }) {
@@ -49,7 +59,8 @@ export function ExerciseCard({
   const defaultRest = useSettings((s) => s.defaultRestSeconds);
   const restPref = useRestPrefs((s) => s.byExercise[ex.exerciseId]);
   const setRestPref = useRestPrefs((s) => s.setRest);
-  const store = useActiveWorkout();
+  const superset = supersetLabel === null ? null : { label: supersetLabel, restAfter };
+  const store = useActiveWorkout.getState();
   const history = useExerciseSets(ex.exerciseId);
   const past = useMemo(
     () =>

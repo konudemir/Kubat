@@ -1,10 +1,10 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { Button, Sheet, Text } from '@/components';
 import { toast } from '@/lib/toast';
 import { recordConsents } from '../api';
 import { legalLang, lt } from '../lang';
+import { router } from '@/lib/nav';
 
 /**
  * One-time third-party disclosure before the first "Log with AI": meal text goes

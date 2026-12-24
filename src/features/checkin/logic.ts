@@ -7,6 +7,7 @@ import { emaTrend } from '@/features/tdee/logic';
 import { addDays, dayRange, startOfWeek, toDay } from '@/lib/dates';
 import { t, tp } from '@/lib/i18n';
 import { trimNumber } from '@/lib/units';
+import { cmp } from '@/lib/order';
 
 export type CheckinInput = {
   weekStart: string;
@@ -58,7 +59,7 @@ export function buildCheckin(i: CheckinInput): Checkin {
   const end = counted[counted.length - 1] ?? i.weekStart;
 
   // weight: trend at the day before the week vs the last counted day
-  const trend = emaTrend([...i.weights].sort((a, b) => a.date.localeCompare(b.date)));
+  const trend = emaTrend([...i.weights].sort((a, b) => cmp(a.date, b.date)));
   const startW = trendOn(trend, addDays(i.weekStart, -1)) ?? trendOn(trend, i.weekStart);
   const endW = trendOn(trend, end);
   const weighIns = i.weights.filter((w) => w.date >= i.weekStart && w.date <= end).length;

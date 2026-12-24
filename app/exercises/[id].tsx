@@ -1,8 +1,8 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, EmptyState, Screen, Segmented, Text } from '@/components';
+import { Button, Card, EmptyState, Screen, Segmented, SkeletonList, Text } from '@/components';
 import { deleteCustomExercise } from '@/features/workouts/api/mutations';
 import { useExerciseSets } from '@/features/workouts/api/queries';
 import { ExerciseAnimation } from '@/features/workouts/components/ExerciseAnimation';
@@ -16,6 +16,9 @@ import { confirm } from '@/lib/confirm';
 import { formatShortDate } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
 import { t } from '@/lib/i18n';
+import { useSettled } from '@/lib/useSettled';
+import { router } from '@/lib/nav';
+import { cmp } from '@/lib/order';
 
 type Tab = 'about' | 'history' | 'progress';
 
@@ -25,6 +28,8 @@ export default function ExerciseDetail() {
   const { byId } = useExerciseLibrary();
   const ex = byId.get(id);
   const sets = useExerciseSets(id);
+  // The picture and muscles show at once; the long cards below follow when the slide is done.
+  const settled = useSettled();
   const [tab, setTab] = useState<Tab>(initialTab === 'history' || initialTab === 'progress' ? initialTab : 'about');
   const tracking = ex?.tracking ?? 'weight_reps';
   const history = useMemo(
@@ -34,8 +39,12 @@ export default function ExerciseDetail() {
 
   const byWorkout = useMemo(() => {
     const m = new Map<string, typeof history>();
-    for (const s of history) m.set(s.workout_id, [...(m.get(s.workout_id) ?? []), s]);
-    return [...m.values()].sort((a, b) => b[0].performed_at.localeCompare(a[0].performed_at));
+    for (const s of history) {
+      const list = m.get(s.workout_id);
+      if (list) list.push(s);
+      else m.set(s.workout_id, [s]);
+    }
+    return [...m.values()].sort((a, b) => cmp(b[0].performed_at, a[0].performed_at));
   }, [history]);
 
   const name = ex?.name ?? t('Exercise');
@@ -57,14 +66,14 @@ export default function ExerciseDetail() {
             <View style={{ alignItems: 'center' }}>
               <ExerciseAnimation exerciseId={id} size={300} />
             </View>
-            {ex ? <ExerciseAbout ex={ex} /> : null}
-            {ex ? (
+            {ex ? <ExerciseAbout ex={ex} full={settled} /> : null}
+            {ex && settled ? (
               <Card style={{ gap: spacing.sm }}>
                 <Text weight="semibold">{t('Alternatives')}</Text>
                 <ExerciseAlternatives exerciseId={id} />
               </Card>
             ) : null}
-            {ex?.custom ? (
+            {ex?.custom && settled ? (
               <Button
                 title={t('Delete custom exercise')}
                 variant="danger"
@@ -79,7 +88,9 @@ export default function ExerciseDetail() {
           </>
         ) : null}
         {tab === 'history' ? (
-          byWorkout.length === 0 ? (
+          sets.isLoading ? (
+            <SkeletonList />
+          ) : byWorkout.length === 0 ? (
             <EmptyState icon="clock" title={t('No history yet')} message={t('Complete a set of this exercise to see it here.')} />
           ) : (
             byWorkout.map((list) => (

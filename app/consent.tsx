@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -11,6 +11,7 @@ import { CURRENT_VERSIONS, type ConsentType } from '@/features/legal/logic';
 import { signOutEverywhere } from '@/features/profile/account';
 import { useSettings } from '@/lib/settings';
 import { spacing } from '@/theme';
+import { router } from '@/lib/nav';
 
 /**
  * Consent gate (root layout redirects here). Shown when:

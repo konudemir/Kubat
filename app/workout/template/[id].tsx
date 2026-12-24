@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { Button, Input, Screen, Text } from '@/components';
@@ -13,6 +13,7 @@ import { newId } from '@/lib/id';
 import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /** Create / edit a workout template. */
 export default function TemplateEditor() {

@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 
 import { confirm } from '@/lib/confirm';
 import type { TemplateExerciseRow, TemplateRow } from '@/lib/db-types';
@@ -6,6 +5,7 @@ import { templateToActive } from './api/mutations';
 import { ensureNotificationPermission } from './logic/restNotifications';
 import { useActiveWorkout } from './state/active';
 import { t } from '@/lib/i18n';
+import { router } from '@/lib/nav';
 
 /**
  * Start a workout (empty or from a template) and open it. Asks before

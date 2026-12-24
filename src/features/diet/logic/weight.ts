@@ -1,4 +1,5 @@
 import { addDays } from '@/lib/dates';
+import { cmp } from '@/lib/order';
 
 export type WeighIn = { date: string; weight_kg: number };
 
@@ -9,7 +10,7 @@ export function dailyWeights(list: readonly (WeighIn & { created_at?: string })[
     const prev = byDay.get(w.date);
     if (!prev || (w.created_at ?? '') >= (prev.created_at ?? '')) byDay.set(w.date, w);
   }
-  return [...byDay.values()].map(({ date, weight_kg }) => ({ date, weight_kg })).sort((a, b) => a.date.localeCompare(b.date));
+  return [...byDay.values()].map(({ date, weight_kg }) => ({ date, weight_kg })).sort((a, b) => cmp(a.date, b.date));
 }
 
 /**
@@ -17,7 +18,7 @@ export function dailyWeights(list: readonly (WeighIn & { created_at?: string })[
  * for each weigh-in day using the weigh-ins in [day-6, day].
  */
 export function movingAverage(weights: readonly WeighIn[], windowDays = 7): WeighIn[] {
-  const sorted = [...weights].sort((a, b) => a.date.localeCompare(b.date));
+  const sorted = [...weights].sort((a, b) => cmp(a.date, b.date));
   return sorted.map((w) => {
     const from = addDays(w.date, -(windowDays - 1));
     const inWin = sorted.filter((x) => x.date >= from && x.date <= w.date);
