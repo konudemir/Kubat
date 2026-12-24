@@ -105,6 +105,7 @@
         "expo-crypto",
         "expo-dev-client",
         "expo-image",
+        "expo-linking",
         "expo-notifications",
         "expo-router",
         "expo-secure-store",
@@ -114,7 +115,8 @@
         "expo-updates",
         "jest-expo",
         "react-native",
-        "react-native-screens"
+        "react-native-screens",
+        "react-native-worklets"
       ]
     }
   }

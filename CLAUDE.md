@@ -478,6 +478,12 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **Forgotten workouts** (`workouts/logic/stale.ts`, tested; `StaleWorkoutHost` in the tab layout): on open/foreground, an active
   workout started > 6 h ago (not editing, not a backdated log) is discarded if it has no completed set, else Kubat asks to save
   it (duration = until the last completed set) or discard it.
+- **Share an exercise** (2026-12-24.2, `features/workouts/share`, tested): share button in the exercise page header → RN `Share`
+  (web: Web Share, else copied) with `https://kubat.pages.dev/shared-exercise#<code>` (`env.webUrl`; `encodeShared` = base64url JSON:
+  built-in = its id, custom = name/equipment/muscles/steps/tracking). No server or table; the `#` part never reaches the host.
+  `app/shared-exercise.tsx` is public (outside `Stack.Protected`): preview, "Add to my exercises" (same name → Open), signed out →
+  sign-in hint; an Android browser gets "Open in the Android app" (`kubat://shared-exercise?d=`). `decodeShared` treats links as
+  untrusted. Never put personal data in the code. Renaming the route breaks links already sent.
 - **Exercise pictures (2026-11-23)**: `frameShapes` draws a solid mannequin (`BODY_W` capsule widths, chest wider than waist,
   near arms outlined over the torso, far limbs lighter); `figureBox` crops the view to the figure so it fills the tile;
   `ExerciseAnimation` tweens start → end pose and back (`blendFrames`/`blendPose`, eased, ~30 fps) instead of crossfading.
@@ -675,7 +681,7 @@ calories, meals, workouts: **special-category data** (GDPR Art. 9 / KVKK Art. 6)
 - **Forgot password** uses a 6-digit recovery **code** (OTP) entered in-app — requires the Supabase "Reset password" email template to include `{{ .Token }}` (SETUP.md). No deep links needed.
 - **Delete account** (2026-11-21): the `delete-account` Edge Function deletes all rows and the auth user. "Delete all data" keeps the login.
 - **expo-doctor version check** (2026-11-27): Expo published newer SDK 58 patches, so `expo.install.exclude` in package.json
-  pins the packages listed there (5 more added 2026-12-13) (upgrading = new APK). Remove the list when doing the next deliberate native update
+  pins the packages listed there (5 more added 2026-12-13, 2 on 2026-12-24) (upgrading = new APK). Remove the list when doing the next deliberate native update
   (`npx expo install --fix`, ⚠️ NEW APK). Editing `expo.install` doesn't change the fingerprint.
 - **React-Compiler lint rules** (`react-hooks/set-state-in-effect`, `purity`, `refs`, `preserve-manual-memoization`) are warnings, not errors — the compiler isn't enabled.
 - `fingerprint.config.js` skips npm scripts, `.gitignore` and the config `extra` section so those edits stay OTA-only.

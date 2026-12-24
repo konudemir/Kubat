@@ -8,5 +8,7 @@
   ["goto", "/diet/weight"], ["expect", "Trend weight"],
   ["goto", "/profile"], ["expect", "Reminders work in the Android app"], ["shot", "desktop-profile"],
   ["goto", "/workouts"], ["click", "Start empty workout"], ["expect", "Finish"], ["shot", "desktop-active-workout"],
-  ["goto", "/today"], ["expect", "In progress"], ["shot", "desktop-today-workout"]
+  ["goto", "/today"], ["expect", "In progress"], ["shot", "desktop-today-workout"],
+  ["goto", "/shared-exercise#eyJ2IjogMSwgIm4iOiAiUmluZyBzdXBwb3J0IGhvbGQiLCAiZSI6ICJvdGhlciIsICJwIjogWyJ0cmljZXBzIl0sICJzIjogWyJjaGVzdCJdLCAiaSI6IFsiSG9sZCB0aGUgcmluZ3Mgc3RpbGwuIiwgIktlZXAgeW91ciBhcm1zIHN0cmFpZ2h0LiJdLCAidCI6ICJkdXJhdGlvbiJ9"], ["expect", "Hold the rings still."], ["shot", "desktop-shared-exercise"],
+  ["click", "Add to my exercises"], ["expect", "Alternatives"], ["shot", "desktop-shared-exercise-added"]
 ]

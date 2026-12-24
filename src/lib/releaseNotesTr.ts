@@ -5,6 +5,15 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-24.2': {
+    title: "Egzersiz paylaş",
+    notes: [
+      "Herhangi bir egzersizi aç ve üstteki paylaş düğmesine dokunarak arkadaşına gönder, kendi egzersizlerin de dahil",
+      "Bağlantı her tarayıcıda açılır, bakmak için hesap gerekmez",
+      "Kubat hesabı olan biri paylaşılan egzersizi tek dokunuşla kendi listesine ekleyebilir",
+      "Yalnızca egzersiz paylaşılır; antrenmanların, ağırlıkların ve adın asla paylaşılmaz",
+    ],
+  },
   '2026-12-24.1': {
     title: "Daha akıcı, daha hızlı Kubat",
     notes: [

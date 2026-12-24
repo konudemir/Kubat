@@ -26,5 +26,7 @@
   ["goto", "/workout/calendar"], ["expect", "Calories under goal"], ["shot", "workout-calendar"],
   ["goto", "/diet/weight"], ["click", "Today"], ["expect", "Pick a date"], ["shot", "date-picker"],
   ["goto", "/profile"], ["expect", "Import data"], ["shot", "profile"],
-  ["click", "Change password"], ["expect", "Confirm new password"], ["shot", "change-password"]
+  ["click", "Change password"], ["expect", "Confirm new password"], ["shot", "change-password"],
+  ["goto", "/shared-exercise#eyJ2IjogMSwgIm4iOiAiUmluZyBzdXBwb3J0IGhvbGQiLCAiZSI6ICJvdGhlciIsICJwIjogWyJ0cmljZXBzIl0sICJzIjogWyJjaGVzdCJdLCAiaSI6IFsiSG9sZCB0aGUgcmluZ3Mgc3RpbGwuIiwgIktlZXAgeW91ciBhcm1zIHN0cmFpZ2h0LiJdLCAidCI6ICJkdXJhdGlvbiJ9"], ["expect", "Hold the rings still."], ["shot", "shared-exercise"],
+  ["click", "Add to my exercises"], ["expect", "Alternatives"], ["shot", "shared-exercise-added"]
 ]

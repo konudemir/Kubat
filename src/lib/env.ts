@@ -6,6 +6,8 @@
 export const env = {
   supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
+  /** The web app (Cloudflare Pages, deploy.yml → web): share links from the phone point here. */
+  webUrl: 'https://kubat.pages.dev',
   /** Commit message of the deployed update (set by CI). */
   updateMessage: process.env.EXPO_PUBLIC_UPDATE_MESSAGE ?? '',
   /** Short commit SHA of the deployed update (set by CI). */

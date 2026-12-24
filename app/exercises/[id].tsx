@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, EmptyState, Screen, Segmented, SkeletonList, Text } from '@/components';
+import { Button, Card, EmptyState, IconButton, Screen, Segmented, SkeletonList, Text } from '@/components';
 import { deleteCustomExercise } from '@/features/workouts/api/mutations';
 import { useExerciseSets } from '@/features/workouts/api/queries';
 import { ExerciseAnimation } from '@/features/workouts/components/ExerciseAnimation';
@@ -10,6 +10,7 @@ import { useExerciseLibrary } from '@/features/workouts/exercises';
 import { ExerciseProgress } from '@/features/workouts/components/ExerciseProgress';
 import { ExerciseAbout } from '@/features/workouts/components/ExerciseAbout';
 import { ExerciseAlternatives } from '@/features/workouts/components/AlternativesEditor';
+import { shareExercise } from '@/features/workouts/share/api';
 import { spacing } from '@/theme';
 import { setLabel } from '@/features/workouts/logic/tracking';
 import { confirm } from '@/lib/confirm';
@@ -50,7 +51,7 @@ export default function ExerciseDetail() {
   const name = ex?.name ?? t('Exercise');
   return (
     <>
-      <Stack.Screen options={{ title: name }} />
+      <Stack.Screen options={{ title: name, headerRight: () => (ex ? <IconButton icon="share-2" onPress={() => void shareExercise(ex)} label={t('Share exercise')} /> : null) }} />
       <Screen onRefresh={() => sets.refetch()} refreshing={sets.isRefetching}>
         <Segmented<Tab>
           value={tab}
