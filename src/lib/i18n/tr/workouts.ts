@@ -285,4 +285,7 @@ export const WORKOUTS: Record<string, string> = {
   "Gym workouts": "Salon antrenmanları",
   "Core workouts": "Karın antrenmanları",
   "Highlighted weeks reached your goal of {n} workouts, gym and core together (line).": "Vurgulanan haftalar, salon ve karın birlikte {n} antrenmanlık hedefine ulaştı (çizgi).",
+  "Weight unit": "Ağırlık birimi",
+  "Saved for this exercise. Tap to switch.": "Bu egzersiz için kaydedilir. Değiştirmek için dokun.",
+  "Weight unit: {unit}. Tap to switch": "Ağırlık birimi: {unit}. Değiştirmek için dokun",
 };

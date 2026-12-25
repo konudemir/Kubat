@@ -10,7 +10,8 @@ import { estimate1RM } from '@/features/workouts/logic/strength';
 import { startWorkout } from '@/features/workouts/start';
 import { formatShortDate, fromDay } from '@/lib/dates';
 import { useSettings } from '@/lib/settings';
-import { trimNumber, weightToDisplay } from '@/lib/units';
+import { useUnitOf } from '@/features/workouts/useExerciseUnit';
+import { formatWeight, trimNumber, weightToDisplay } from '@/lib/units';
 import { spacing } from '@/theme';
 import { latestPRs, volumeByDay, weeklyWorkouts } from '../logic/aggregate';
 import { WorkoutHeatmap } from './Heatmap';
@@ -25,6 +26,7 @@ export function StrengthSection({ start, end }: { start: string; end: string }) 
   const goals = useGoals();
   const weekGoal = totalWorkoutGoal(goals);
   const unit = useSettings((s) => s.units.weight);
+  const unitOf = useUnitOf();
   const workouts = useWorkouts();
   const prs = usePRSets();
   const { byId } = useExerciseLibrary();
@@ -86,7 +88,7 @@ export function StrengthSection({ start, end }: { start: string; end: string }) 
             <ListItem
               key={s.id}
               title={byId.get(s.exercise_id)?.name ?? t('Exercise')}
-              subtitle={`${trimNumber(weightToDisplay(Number(s.weight_kg), unit), 1)} ${unit} × ${s.reps} · ${t('e1RM')} ${trimNumber(weightToDisplay(estimate1RM(Number(s.weight_kg), s.reps), unit), 0)} ${unit}`}
+              subtitle={`${formatWeight(Number(s.weight_kg), unitOf(s.exercise_id))} × ${s.reps} · ${t('e1RM')} ${formatWeight(estimate1RM(Number(s.weight_kg), s.reps), unitOf(s.exercise_id), 0)}`}
               value={formatShortDate(s.performed_at)}
               onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: s.exercise_id, tab: 'progress' } })}
             />

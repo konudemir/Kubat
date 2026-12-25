@@ -7,6 +7,8 @@ import type { TemplateDraftExercise } from '../api/mutations';
 import { columnsFor, distanceFromText, distanceText, durationEditText, formatClock, parseDuration, SET_TYPE_NAME, setTypeTag, timeInputUnit } from '../logic/tracking';
 import type { SetType, TemplateSet, Tracking } from '../types';
 import { t } from '@/lib/i18n';
+import { useExerciseUnit } from '../useExerciseUnit';
+import { WeightUnitRow } from './WeightUnitRow';
 import { TemplateAlternatives } from './TemplateAlternatives';
 import { Pressable } from '@/components/Pressable';
 
@@ -19,7 +21,7 @@ const NEXT_TYPE: Record<SetType, SetType> = { normal: 'warmup', warmup: 'drop', 
 export function TemplateExerciseEditor({
   ex,
   tracking,
-  units,
+  units: appUnits,
   superset,
   canLinkNext,
   linkedWithNext,
@@ -40,6 +42,7 @@ export function TemplateExerciseEditor({
   onToggleLink: () => void;
 }) {
   const { c } = useTheme();
+  const units = { weight: useExerciseUnit(ex.exerciseId), distance: appUnits.distance };
   const cols = columnsFor(tracking);
   const plain = timeInputUnit(tracking);
   const setAt = (i: number, patch: Partial<TemplateSet>) => onChange((x) => ({ ...x, sets: x.sets.map((y, j) => (j === i ? { ...y, ...patch } : y)) }));
@@ -60,6 +63,7 @@ export function TemplateExerciseEditor({
         <IconButton icon="arrow-down" size={icon.sm} label={t('Move down')} onPress={() => onMove(1)} />
         <IconButton icon="trash" color="danger" size={icon.sm} label={t('Remove exercise')} onPress={onRemove} />
       </View>
+      {cols.left === 'weight' || cols.left === 'added' ? <WeightUnitRow exerciseId={ex.exerciseId} /> : null}
       {ex.sets.map((s, i) => {
         const type = s.type ?? 'normal';
         if (type !== 'warmup') working++;

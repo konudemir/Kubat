@@ -9,6 +9,7 @@
   ["goto", "/drinks/promille"], ["expect", "Estimate now"], ["expect", "Drinks in the last 24 hours"], ["click", "Add a drink"], ["click", "Raki (double)"], ["click", "Add drink"], ["expect", "Not saved yet"], ["shot", "promille"],
   ["goto", "/share"], ["expect", "Share image"], ["expect", "What to show (up to 8)"], ["shot", "share"],
   ["goto", "/exercises/Arnold_Press"], ["expect", "Add alternative"], ["shot", "exercise-alternatives"],
+  ["goto", "/exercises/Leg_Press"], ["expect", "Weight unit"], ["shot", "exercise-unit"],
   ["goto", "/diet/foods"], ["expect", "Add ingredient"], ["shot", "my-ingredients"],
   ["goto", "/diet/weekly"], ["expect", "Goals hit"], ["shot", "diet-weekly"],
   ["goto", "/diet/weight"], ["expect", "Trend weight"], ["shot", "weight"],

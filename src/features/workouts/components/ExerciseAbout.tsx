@@ -4,6 +4,7 @@ import { Card, Icon, Label, Row, Text } from '@/components';
 import { icon, spacing } from '@/theme';
 import { equipmentLabel, musclesLabel, titleCase } from '../exercises';
 import { TRACKINGS } from '../logic/tracking';
+import { WeightUnitRow } from './WeightUnitRow';
 import type { Exercise } from '../types';
 import { t } from '@/lib/i18n';
 import { MuscleWeightsCard } from '@/features/muscles/components/MuscleWeightsCard';
@@ -39,6 +40,7 @@ export function ExerciseAbout({ ex, full = true }: { ex: Exercise; /** false = o
           <Label>{t('Logged as')}</Label>
           <Text>{TRACKINGS.find((tv) => tv.value === ex.tracking)?.label}</Text>
         </Row>
+        {ex.tracking === 'weight_reps' || ex.tracking === 'bodyweight' ? <WeightUnitRow exerciseId={ex.id} /> : null}
       </Card>
       <MuscleWeightsCard ex={ex} />
       {full ? <AboutDetails ex={ex} /> : null}

@@ -16,6 +16,8 @@ import { scheduleRestDone } from '../logic/restNotifications';
 import { useActiveWorkout } from '../state/active';
 import { useRestPrefs } from '../state/restPrefs';
 import type { ActiveExercise, SetType } from '../types';
+import { otherUnit } from '../logic/weightUnit';
+import { useExerciseUnit } from '../useExerciseUnit';
 import { PlateCalculatorSheet } from './PlateCalculatorSheet';
 import { ExerciseAlternatives } from './AlternativesEditor';
 import { AlternativeIndicator, ExerciseSwitcher } from './ExerciseSwitcher';
@@ -54,7 +56,10 @@ function ExerciseCardView({
 }) {
   const { c } = useTheme();
   const notesFont = useFontStyle('regular');
-  const units = useSettings((s) => s.units);
+  const distanceUnit = useSettings((s) => s.units.distance);
+  const unit = useExerciseUnit(ex.exerciseId);
+  const units = { weight: unit, distance: distanceUnit };
+  const switchUnit = () => useRestPrefs.getState().setUnit(ex.exerciseId, otherUnit(unit));
   const tracking = ex.tracking ?? 'weight_reps';
   const defaultRest = useSettings((s) => s.defaultRestSeconds);
   const restPref = useRestPrefs((s) => s.byExercise[ex.exerciseId]);
@@ -164,7 +169,7 @@ function ExerciseCardView({
             style={[{ color: c.textSecondary, fontSize: font.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs }, notesFont]}
           />
         ) : null}
-        <SetHeader tracking={tracking} units={units} />
+        <SetHeader tracking={tracking} units={units} onSwitchUnit={switchUnit} />
         {ex.sets.map((s, i) => {
           const p = prevFor[i];
           const n = s.type === 'warmup' ? 0 : working++;
@@ -195,8 +200,11 @@ function ExerciseCardView({
           {tracking === 'weight_reps' ? (
             <ListItem icon="calculator" title={t('Plate calculator')} subtitle={t('Which plates go on each side')} onPress={() => (setMenu(false), setPlateOpen(plateOpen + 1), setPlates(true))} chevron={false} />
           ) : null}
+          {tracking === 'weight_reps' || tracking === 'bodyweight' ? (
+            <ListItem icon="dumbbell" title={t('Weight unit')} subtitle={t('Saved for this exercise. Tap to switch.')} value={unit} onPress={switchUnit} chevron={false} />
+          ) : null}
           <ListItem icon="swap" title={t('Alternatives')} subtitle={t('Exercises to swipe to when a machine is busy')} onPress={() => (setMenu(false), setAltsOpen(true))} chevron={false} />
-          <ListItem icon="flame" title={t('Add warm-up set')} subtitle={t('About half your working weight')} onPress={() => (store.addWarmupSet(ex.id), setMenu(false))} chevron={false} />
+          <ListItem icon="flame" title={t('Add warm-up set')} subtitle={t('About half your working weight')} onPress={() => (store.addWarmupSet(ex.id, unit), setMenu(false))} chevron={false} />
           {canLinkNext ? (
             <ListItem
               icon="link"

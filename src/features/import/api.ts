@@ -7,6 +7,8 @@ import { save } from '@/lib/db';
 import type { TableName } from '@/lib/db-types';
 import { batchesOf, IMPORT_TABLES, type Backup } from './logic/backup';
 import { nameKey, type WorkoutImportRows } from './logic/workouts';
+import { STRONG_NAMES } from './logic/strongNames';
+import { equipmentFromName, isMachine } from '@/features/workouts/logic/weightUnit';
 
 /** Open the system file picker and read the file as text. Null = cancelled. */
 export async function pickTextFile(): Promise<{ name: string; text: string } | null> {
@@ -59,7 +61,19 @@ export function knownExercises(custom: readonly { id: string; name: string }[]):
   const m = new Map<string, string>();
   for (const e of ALL_BUILTIN_EXERCISES) m.set(nameKey(e.name), e.id);
   for (const e of custom) if (!m.has(nameKey(e.name))) m.set(nameKey(e.name), e.id);
+  // Strong's own names for bundled exercises ("Lat Pulldown (Cable)"); the user's exercise of that name wins.
+  for (const [name, id] of Object.entries(STRONG_NAMES)) if (!m.has(nameKey(name))) m.set(nameKey(name), id);
   return m;
+}
+
+/** Is an exercise of an import file done on a machine or cable? (the matched exercise's equipment, else its name) */
+export function machineCheck(custom: readonly { id: string; name: string; equipment: string }[]): (name: string) => boolean {
+  const known = knownExercises(custom);
+  const equipment = new Map([...ALL_BUILTIN_EXERCISES, ...custom].map((e) => [e.id, e.equipment]));
+  return (name) => {
+    const eq = equipment.get(known.get(nameKey(name)) ?? '');
+    return isMachine(eq && eq !== 'other' ? eq : equipmentFromName(name));
+  };
 }
 
 export function saveWorkoutImport(r: WorkoutImportRows) {

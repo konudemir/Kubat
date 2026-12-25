@@ -11,7 +11,7 @@ import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
 import { groupNumber, type DistanceUnit, type WeightUnit } from '@/lib/units';
 import { spacing } from '@/theme';
-import { knownExercises, pickTextFile, restoreBackup, saveWorkoutImport } from './api';
+import { knownExercises, machineCheck, pickTextFile, restoreBackup, saveWorkoutImport } from './api';
 import { parseBackup, type Backup } from './logic/backup';
 import { parseWorkoutCsv, workoutImportRows, type ImportedWorkout, type ImportSource } from './logic/workouts';
 
@@ -24,10 +24,13 @@ export function ImportSheet({ visible, onClose }: { visible: boolean; onClose: (
   const custom = useCustomExercises();
   const [picked, setPicked] = useState<Picked | null>(null);
   const [unit, setUnit] = useState<WeightUnit>(settingsUnits.weight);
+  // Strong only: machine numbers were typed as pounds even though Strong was set to kg.
+  const [machineLb, setMachineLb] = useState(false);
   const csvUnits = (w: WeightUnit): { weight: WeightUnit; distance: DistanceUnit } => ({ weight: w, distance: w === 'lb' ? 'mi' : 'km' });
 
   const close = () => {
     setPicked(null);
+    setMachineLb(false);
     onClose();
   };
 
@@ -59,7 +62,7 @@ export function ImportSheet({ visible, onClose }: { visible: boolean; onClose: (
       restoreBackup(picked.backup);
       toast.success(tp(picked.backup.total, 'Restoring {n} entry', 'Restoring {n} entries', { n: groupNumber(picked.backup.total) }));
     } else {
-      const parsed = parseWorkoutCsv(picked.text, csvUnits(unit)) ?? { workouts: picked.workouts };
+      const parsed = parseWorkoutCsv(picked.text, csvUnits(unit), machineLb ? machineCheck(custom.data ?? []) : undefined) ?? { workouts: picked.workouts };
       const rows = workoutImportRows(parsed.workouts, userId, knownExercises(custom.data ?? []), new Date().toISOString());
       saveWorkoutImport(rows);
       toast.success(tp(rows.workouts.length, 'Imported {n} workout', 'Imported {n} workouts', { n: groupNumber(rows.workouts.length) }));
@@ -77,7 +80,7 @@ export function ImportSheet({ visible, onClose }: { visible: boolean; onClose: (
           <ListItem icon="dumbbell" title={t('Strong or Hevy (.csv)')} subtitle={t('In the app: Settings → Export data')} chevron={false} />
           <View style={{ gap: spacing.xs }}>
             <Text size="sm" color="textSecondary">
-              {t('Weights in a Strong file are in:')}
+              {t('Weights in a Strong file are in (used when the file doesn’t say):')}
             </Text>
             <Segmented<WeightUnit> small value={unit} onChange={setUnit} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} />
           </View>
@@ -96,6 +99,25 @@ export function ImportSheet({ visible, onClose }: { visible: boolean; onClose: (
               ? tp(picked.backup.total, '{n} entry to restore', '{n} entries to restore', { n: groupNumber(picked.backup.total) })
               : `${picked.source === 'hevy' ? 'Hevy' : 'Strong'} · ${tp(picked.workouts.length, '{n} workout', '{n} workouts', { n: groupNumber(picked.workouts.length) })} · ${tp(sets, '{n} set', '{n} sets', { n: groupNumber(sets) })}`}
           </Text>
+          {picked.kind === 'csv' && picked.source === 'strong' ? (
+            <View style={{ gap: spacing.xs }}>
+              <Text size="sm" color="textSecondary">
+                {t('Machine and cable numbers in this file are:')}
+              </Text>
+              <Segmented<'file' | 'lb'>
+                small
+                value={machineLb ? 'lb' : 'file'}
+                onChange={(v) => setMachineLb(v === 'lb')}
+                options={[
+                  { value: 'file', label: t('Same unit as the file') },
+                  { value: 'lb', label: t('Always pounds') },
+                ]}
+              />
+              <Text size="xs" color="textMuted">
+                {t('Pick pounds if you typed the number on the machine (lb) while Strong was set to kg.')}
+              </Text>
+            </View>
+          ) : null}
           {picked.kind === 'csv' ? (
             <Text size="xs" color="textMuted">
               {t('Exercises Kubat knows are matched by name; others are added as your own exercises. Records (PRs) are not marked on imported sets.')}

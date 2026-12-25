@@ -241,7 +241,7 @@ supabase/                 config.toml, migrations/, functions/{ai-meal,delete-ac
 
 | table | notes |
 |---|---|
-| profiles | one row per user, `id = user_id`; `is_premium` (set by hand in Supabase; a trigger ignores it from app requests, app never sends it — `ProfileWrite`); `display_name`, onboarding answers (`onboarding_completed`, `sex`, `birth_year`, `height_cm`, `goal`, `goal_weight_kg`, `goal_pace`, `activity_level`), creatine setup (`creatine_setup_done`, `_used_before`, `_frequency`, `_dose_g`, `_since`), units, theme, diet targets, water goal, default rest, `exercise_rest` jsonb |
+| profiles | one row per user, `exercise_units` jsonb (kg/lb per exercise); `id = user_id`; `is_premium` (set by hand in Supabase; a trigger ignores it from app requests, app never sends it — `ProfileWrite`); `display_name`, onboarding answers (`onboarding_completed`, `sex`, `birth_year`, `height_cm`, `goal`, `goal_weight_kg`, `goal_pace`, `activity_level`), creatine setup (`creatine_setup_done`, `_used_before`, `_frequency`, `_dose_g`, `_since`), units, theme, diet targets, water goal, default rest, `exercise_rest` jsonb |
 | exercises | custom exercises only (built-ins are bundled in the app) |
 | workout_templates → template_exercises | `sets` jsonb `[{reps, weight_kg}]`; `exercise_id` is text (bundled id or custom uuid); `archived_at` (Archived section, hidden from quick-add / day logging) |
 | workouts → workout_exercises → sets | sets carry denormalized `workout_id`, `exercise_id`, `performed_at`, `is_pr` |
@@ -355,8 +355,9 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   ops overlaid. Share = the .json written to `Paths.cache` + `expo-sharing` (any size); Save as file = `Directory.pickDirectoryAsync()`.
 - **Import** (2026-11-25, Profile → Your data → Import data, `features/import`): `File.pickFileAsync` (expo-file-system, no new
   module) → a Kubat export (`parseBackup`: format/version check, drops profiles/consents/ai_usage/runs and `user_id`; upserted
-  through `save()` in `batchesOf` same-column groups of ≤ 500) or a Strong / Hevy CSV (`parseWorkoutCsv`: `;`/`,` CSV, Strong
-  weights in the unit picked in the sheet, Hevy kg/lb + km/mi columns, set types W/D/F). `workoutImportRows` gives stable ids
+  through `save()` in `batchesOf` same-column groups of ≤ 500) or a Strong / Hevy CSV (`parseWorkoutCsv`: `;`/`,` CSV; `strong.ts` `strongRow` maps
+  all known Strong layouts to one, drops Rest Timer/Note rows; Strong weights in the file's unit, else the one picked in the sheet, or lb for
+  machines with "Always pounds"; `strongNames.ts` = Strong names of bundled exercises, Hevy kg/lb + km/mi columns, set types W/D/F). `workoutImportRows` gives stable ids
   (`stableUuid(uid:import:start:name)`), so importing twice adds nothing; exercises match built-ins/custom ones by `nameKey`
   (sorted words without brackets: "Bench Press (Barbell)" = "Barbell Bench Press"), others become custom exercises. PRs are
   not recomputed for imported sets.
@@ -368,6 +369,12 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   greedy per side, bar + plates per unit in `usePlatePrefs`, device-only, kept on sign-out); exercise Progress tab
   `PercentagesCard` (% of 1RM / rep maxes from the best e1RM, `logic/percentages.ts`, rounded 2.5 kg / 5 lb); Progress → Strength
   muscle map card (`features/muscles`, see "3D muscle map").
+- **kg or lb per exercise** (2026-12-25, `logic/weightUnit.ts` tested, `useExerciseUnit.ts`): storage stays kg. Unit = the user's choice
+  (`useRestPrefs.unitByExercise` ↔ `profiles.exercise_units`) else `defaultWeightUnit`: machine/cable → lb, dumbbell → kg, anything else →
+  the app unit (equipment "other" is guessed from the name). **Show or type one exercise's weight with `useExerciseUnit(id)` / `useUnitOf()`
+  (`weightUnitFor` outside React), never `settings.units.weight`**; totals across exercises (volume) and body weight use the app unit.
+  Switch: weight column title or menu in a live workout, `WeightUnitRow` (template editor, exercise page). Migration `20261225100000`
+  also converted the owner's old machine/cable numbers (pounds stored as kg) once; unrounded, so it can be undone by dividing.
 - **Fasting timer** (2026-11-25): `settings.fastingTimer` (Preferences switch, device-only) shows `FastingCard` on Diet; a running
   fast always shows. Start (goal 13/16/18/20 h, last meal now / 1–3 h ago), ring + clock, End / Edit (goal, move start ±30/60 min,
   discard). One local notification `kubat-fast-goal` at the goal (cancelled on end/delete/sign-out).

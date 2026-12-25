@@ -25,13 +25,28 @@ function headers(tv: Tracking, u: Units): [string | null, string] {
   return [left, cols.right === 'reps' ? t('Reps') : t('Time')];
 }
 
-export function SetHeader({ tracking = 'weight_reps', units }: { tracking?: Tracking; units: Units }) {
+/** `onSwitchUnit`: tapping the weight column's title switches this exercise between kg and lb. */
+export function SetHeader({ tracking = 'weight_reps', units, onSwitchUnit }: { tracking?: Tracking; units: Units; onSwitchUnit?: () => void }) {
   const [left, right] = headers(tracking, units);
+  const { left: leftCol } = columnsFor(tracking);
+  const weighted = leftCol === 'weight' || leftCol === 'added';
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm }}>
       <Caps style={{ width: SET_COLS.set, textAlign: 'center' }}>{t('Set')}</Caps>
       <Caps style={{ flex: 1 }}>{t('Previous')}</Caps>
-      <Caps style={{ width: SET_COLS.weight, textAlign: 'center' }}>{left ?? ''}</Caps>
+      {weighted && onSwitchUnit ? (
+        <Pressable
+          onPress={onSwitchUnit}
+          hitSlop={spacing.sm}
+          accessibilityRole="button"
+          accessibilityLabel={t('Weight unit: {unit}. Tap to switch', { unit: units.weight })}
+          style={({ pressed }) => ({ width: SET_COLS.weight, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, opacity: pressed ? motion.pressedOpacity : 1 })}>
+          <Caps>{left ?? ''}</Caps>
+          <Icon name="swap" size={icon.sm} tone="textMuted" />
+        </Pressable>
+      ) : (
+        <Caps style={{ width: SET_COLS.weight, textAlign: 'center' }}>{left ?? ''}</Caps>
+      )}
       <Caps style={{ width: SET_COLS.reps, textAlign: 'center' }}>{right}</Caps>
       <View style={{ width: SET_COLS.check, alignItems: 'center' }}>
         <Icon name="check" size={icon.sm} tone="textMuted" />

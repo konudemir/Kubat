@@ -475,6 +475,7 @@ export type Database = {
           sex: string | null
           distance_unit: string
           exercise_rest: Json
+          exercise_units: Json
           exercise_alternatives: Json
           fat_target_g: number
           id: string
@@ -514,6 +515,7 @@ export type Database = {
           sex?: string | null
           distance_unit?: string
           exercise_rest?: Json
+          exercise_units?: Json
           exercise_alternatives?: Json
           fat_target_g?: number
           id: string
@@ -553,6 +555,7 @@ export type Database = {
           sex?: string | null
           distance_unit?: string
           exercise_rest?: Json
+          exercise_units?: Json
           exercise_alternatives?: Json
           fat_target_g?: number
           id?: string

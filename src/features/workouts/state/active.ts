@@ -5,6 +5,8 @@ import { newId } from '@/lib/id';
 import { zustandStorage } from '@/lib/storage';
 import { linkWithNextAt, supersetAt, unlinkAt } from '../logic/superset';
 import { switchSlot } from '../logic/alternatives';
+import { warmupKg } from '../logic/weightUnit';
+import type { WeightUnit } from '@/lib/units';
 import type { ActiveExercise, ActiveSet, ActiveWorkout, Exercise, Tracking } from '../types';
 import { t } from '@/lib/i18n';
 
@@ -23,7 +25,7 @@ type State = {
   /** Take this exercise out of its superset (a group left with one exercise is dissolved). */
   unlinkSuperset: (id: string) => void;
   /** Insert a warm-up set before the first working set. */
-  addWarmupSet: (exId: string) => void;
+  addWarmupSet: (exId: string, unit: WeightUnit) => void;
   /** Load a workout to edit (replaces whatever is in progress). */
   load: (w: ActiveWorkout) => void;
   removeExercise: (id: string) => void;
@@ -103,7 +105,7 @@ export const useActiveWorkout = create<State>()(
       removeExercise: (id) => set((s) => (s.workout ? { workout: { ...s.workout, exercises: unlinkIn(s.workout.exercises, id).filter((e) => e.id !== id) } } : s)),
       linkWithNext: (id) => set((s) => (s.workout ? { workout: { ...s.workout, exercises: linkWithNextIn(s.workout.exercises, id) } } : s)),
       unlinkSuperset: (id) => set((s) => (s.workout ? { workout: { ...s.workout, exercises: unlinkIn(s.workout.exercises, id) } } : s)),
-      addWarmupSet: (exId) =>
+      addWarmupSet: (exId, unit) =>
         set((s) =>
           s.workout
             ? {
@@ -111,8 +113,7 @@ export const useActiveWorkout = create<State>()(
                   const firstWork = e.sets.findIndex((x) => x.type !== 'warmup');
                   const at = firstWork < 0 ? e.sets.length : firstWork;
                   const ref = e.sets[at];
-                  // warm-up at about half the working weight, rounded to 2.5
-                  const w = ref?.weightKg ? Math.round((ref.weightKg * 0.5) / 2.5) * 2.5 : null;
+                  const w = ref?.weightKg ? warmupKg(ref.weightKg, unit) : null;
                   const warm: ActiveSet = { ...newSet(), type: 'warmup', weightKg: w, reps: ref?.reps ?? null };
                   return { ...e, sets: [...e.sets.slice(0, at), warm, ...e.sets.slice(at)] };
                 }),

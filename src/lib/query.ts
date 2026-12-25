@@ -41,5 +41,5 @@ export const persistDehydrateOptions = {
   shouldDehydrateQuery: (q: { queryKey: readonly unknown[]; state: { status: string } }) => shouldPersistQuery(q.queryKey, q.state.status),
 };
 
-/** Bump to discard persisted caches after incompatible data-shape changes. */
-export const QUERY_CACHE_BUSTER = 'v1';
+/** Bump to discard persisted caches after incompatible data-shape changes. v2: machine weights converted lb → kg on the server. */
+export const QUERY_CACHE_BUSTER = 'v2';

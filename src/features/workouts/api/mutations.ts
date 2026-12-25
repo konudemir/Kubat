@@ -5,7 +5,7 @@ import { newId } from '@/lib/id';
 import { queryClient } from '@/lib/query';
 import { currentUserId } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
-import { exerciseDisplayName } from '../exercises';
+import { exerciseDisplayName, weightUnitFor } from '../exercises';
 import { expandAlternatives } from '../logic/alternatives';
 import { totalVolume } from '../logic/strength';
 import { bestScore, prIndexFor, setLabel } from '../logic/tracking';
@@ -93,7 +93,7 @@ export async function finishWorkout(w: ActiveWorkout, units: { weight: WeightUni
       hist.map((h) => ({ weight_kg: Number(h.weight_kg), reps: h.reps, duration_seconds: h.duration_seconds, distance_m: h.distance_m === null ? null : Number(h.distance_m), set_type: h.set_type })),
     );
     const pr = prIndexFor(tracking, values, best);
-    if (pr >= 0) prs.push({ exercise: ex.name, label: setLabel(tracking, values[pr], units.weight, units.distance) });
+    if (pr >= 0) prs.push({ exercise: ex.name, label: setLabel(tracking, values[pr], weightUnitFor(ex.exerciseId, units.weight), units.distance) });
     done.forEach((s, j) =>
       setRows.push({
         id: s.id,

@@ -51,6 +51,8 @@ export type ReportInput = {
   }[];
   exerciseName: (id: string) => string;
   trackingOf: (id: string) => ReportTracking;
+  /** Unit of an exercise's weights when it can differ from `units.weight`. */
+  weightUnitOf?: (exerciseId: string) => 'kg' | 'lb';
   entries: readonly { id: string; date: string; title: string; logged_at?: string }[];
   items: readonly { meal_entry_id: string; date: string; name: string; amount: string; calories: number | string; protein_g: number | string; carbs_g: number | string; fat_g: number | string; position?: number }[];
   water: readonly { date: string; amount_ml: number | string }[];
@@ -107,7 +109,7 @@ function render(i: ReportInput, level: 0 | 1 | 2, shortened: boolean): string {
   const M = S.mac;
   const u = i.units;
   const w = (kg: number, dp = 1) => `${num(u.weight === 'lb' ? kg / KG_PER_LB : kg, dp)} ${u.weight}`;
-  const wBare = (kg: number) => num(u.weight === 'lb' ? kg / KG_PER_LB : kg, 1);
+  const wBare = (kg: number, unit = u.weight) => num(unit === 'lb' ? kg / KG_PER_LB : kg, 1);
   const dist = (m: number) => `${num(u.distance === 'mi' ? m / M_PER_MI : m / 1000, 2)} ${u.distance}`;
   const water = (ml: number) => (u.water === 'floz' ? `${num(ml / ML_PER_FLOZ, 0)} fl oz` : ml >= 1000 ? `${num(ml / 1000, 2)} l` : `${num(ml)} ml`);
   const dayLabel = (d: string) => `${d} ${S.dow[fromDay(d).getDay()]}`;
@@ -170,6 +172,7 @@ function render(i: ReportInput, level: 0 | 1 | 2, shortened: boolean): string {
         for (const g of groups.values()) {
           const id = g[0].exercise_id;
           const tr = i.trackingOf(id);
+          const exUnit = i.weightUnitOf?.(id) ?? u.weight;
           const setText = (s: (typeof g)[number]) => {
             const kg = Number(s.weight_kg) || 0;
             const tag = s.set_type === 'warmup' ? ' (W)' : s.set_type === 'drop' ? ' (D)' : s.set_type === 'failure' ? ' (F)' : '';
@@ -177,11 +180,12 @@ function render(i: ReportInput, level: 0 | 1 | 2, shortened: boolean): string {
             let v: string;
             if (tr === 'duration') v = mmss(s.duration_seconds ?? 0);
             else if (tr === 'cardio') v = [s.distance_m ? dist(Number(s.distance_m)) : '', s.duration_seconds ? mmss(s.duration_seconds) : ''].filter(Boolean).join(' / ') || '-';
-            else if (tr === 'bodyweight') v = `${kg ? `${S.bw}+${wBare(kg)}` : S.bw}×${s.reps}`;
-            else v = `${wBare(kg)}×${s.reps}`;
+            else if (tr === 'bodyweight') v = `${kg ? `${S.bw}+${wBare(kg, exUnit)}` : S.bw}×${s.reps}`;
+            else v = `${wBare(kg, exUnit)}×${s.reps}`;
             return v + tag + pr;
           };
-          const name = clean(i.exerciseName(id));
+          // the unit is only spelled out when it differs from the report's
+          const name = clean(i.exerciseName(id)) + (exUnit !== u.weight && g.some((s) => Number(s.weight_kg) > 0) ? ` (${exUnit})` : '');
           if (level >= 1) out.push(`  ${name}: ${g.map(setText).join(', ')}`);
           else {
             const work = g.filter((s) => s.set_type !== 'warmup');

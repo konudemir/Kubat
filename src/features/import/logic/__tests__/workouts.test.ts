@@ -1,3 +1,5 @@
+import { ALL_BUILTIN_EXERCISES } from '@/features/workouts/data';
+import { STRONG_NAMES } from '../strongNames';
 import { detectSource, nameKey, parseDateTime, parseDurationText, parseWorkoutCsv, trackingOf, workoutImportRows } from '../workouts';
 
 const STRONG = `Date;Workout Name;Duration;Exercise Name;Set Order;Weight;Reps;Distance;Seconds;Notes;Workout Notes;RPE
@@ -45,7 +47,7 @@ describe('workout CSV import', () => {
   });
   it('Strong in lb converts to kg', () => {
     const r = parseWorkoutCsv(STRONG, { weight: 'lb', distance: 'mi' });
-    expect(r?.workouts[1].exercises[0].sets[0].weightKg).toBe(45.36);
+    expect(r?.workouts[1].exercises[0].sets[0].weightKg).toBeCloseTo(45.359237, 5);
   });
   it('reads Hevy (kg, km, duration from end time)', () => {
     const r = parseWorkoutCsv(HEVY, { weight: 'lb', distance: 'mi' });
@@ -74,5 +76,44 @@ describe('workout CSV import', () => {
     expect(a.sets.filter((s) => s.workout_id === a.workouts[0].id)[0].exercise_id).toBe('Barbell_Bench_Press');
     expect(a.workouts[0]).toMatchObject({ total_sets: 3, total_volume_kg: 812.5, duration_seconds: 3900 });
     expect(a.sets).toHaveLength(5);
+  });
+});
+
+describe('other Strong layouts', () => {
+  const kgkm = { weight: 'kg', distance: 'km' } as const;
+  const sets = (csv: string, machine?: (n: string) => boolean) => parseWorkoutCsv(csv, kgkm, machine)!.workouts[0].exercises.map((e) => [e.name, ...e.sets.map((s) => [s.weightKg, s.reps, s.durationSec, s.distanceM])]);
+
+  it('unit in the header, workout seconds, rest timer and note rows skipped', () => {
+    const csv = `Workout #;Date;Workout Name;Duration (sec);Exercise Name;Set Order;Weight (kg);Reps;RPE;Distance (meters);Seconds;Notes;Workout Notes
+"1";"2025-03-01 18:30:00";"Pull";"3600";"Seated Row (Cable)";"1";"60";"10";"";"";"0";"";""
+"1";"2025-03-01 18:30:00";"Pull";"3600";"Seated Row (Cable)";"Rest Timer";"";"";"";"";"90";"";""
+"1";"2025-03-01 18:30:00";"Pull";"3600";"Seated Row (Cable)";"Note";"";"";"";"";"";"slow";""
+"1";"2025-03-01 18:30:00";"Pull";"3600";"Running";"1";"";"";"";"1500";"600";"";""`;
+    expect(parseWorkoutCsv(csv, kgkm)!.workouts[0].durationSec).toBe(3600);
+    expect(sets(csv)).toEqual([['Seated Row (Cable)', [60, 10, null, null]], ['Running', [0, 0, 600, 1500]]]);
+    // numbers on the machine were pounds
+    expect(sets(csv, (n) => n.includes('Cable'))[0][1]).toEqual([27.215542, 10, null, null]);
+  });
+  it('Weight Unit column wins over the picked unit', () => {
+    const csv = `Date,Workout Name,Exercise Name,Set Order,Weight,Weight Unit,Reps,RPE,Distance,Distance Unit,Seconds,Notes,Workout Notes,Workout Duration
+2025-03-01 18:30:00,"Push","Chest Press (Machine)",1,100,lbs,8,,2,mi,0,,,45m`;
+    expect(parseWorkoutCsv(csv, kgkm)!.workouts[0].durationSec).toBe(2700);
+    expect(sets(csv)).toEqual([['Chest Press (Machine)', [45.359237, 8, null, 3219]]]);
+  });
+  it('short names (Workout, Exercise, Set) with the set time in Duration (s)', () => {
+    const csv = `Date,Workout,Workout Duration (s),Exercise,Set,Weight (lbs),Reps,Duration (s),Rest Timer (s),Exercise Notes
+2026-03-01 18:30:00,Core,1800,Plank,1,,,60,90,`;
+    expect(detectSource(csv)).toBe('strong');
+    expect(parseWorkoutCsv(csv, kgkm)!.workouts[0].durationSec).toBe(1800);
+    expect(sets(csv)).toEqual([['Plank', [0, 0, 60, null]]]);
+  });
+  it('new exercises get the equipment from their name', () => {
+    const csv = STRONG.replace(/Plank/g, 'Glute Drive (Machine)');
+    const rows = workoutImportRows(parseWorkoutCsv(csv, kgkm)!.workouts, 'u1', new Map(), '2026-01-01T00:00:00.000Z');
+    expect(rows.exercises.map((e) => e.equipment)).toEqual(['barbell', 'machine', 'barbell']);
+  });
+  it('every Strong name points at a bundled exercise', () => {
+    const ids = new Set(ALL_BUILTIN_EXERCISES.map((e) => e.id));
+    expect(Object.values(STRONG_NAMES).filter((id) => !ids.has(id))).toEqual([]);
   });
 });

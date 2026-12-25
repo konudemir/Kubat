@@ -11,6 +11,7 @@ import { totalWorkoutGoal } from '@/features/goals/logic';
 import { useGoals } from '@/features/goals/useGoals';
 import { useSetsBetween, useWorkouts } from '@/features/workouts/api/queries';
 import { trackingFor, useExerciseLibrary } from '@/features/workouts/exercises';
+import { useUnitOf } from '@/features/workouts/useExerciseUnit';
 import { t, useLang } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
 import type { Parts, Range } from './logic/range';
@@ -20,6 +21,7 @@ import { buildProgressReport, type Report } from './logic/report';
 export function useProgressReport(range: Range, parts: Parts): { report: Report; loading: boolean } {
   const lang = useLang();
   const units = useSettings((s) => s.units);
+  const unitOf = useUnitOf();
   const body = useSettings((s) => s.body);
   const goals = useGoals();
   const workouts = useWorkouts();
@@ -58,6 +60,7 @@ export function useProgressReport(range: Range, parts: Parts): { report: Report;
         sets: sets.data ?? [],
         exerciseName: (id) => byId.get(id)?.name ?? t('Exercise'),
         trackingOf: trackingFor,
+        weightUnitOf: unitOf,
         entries: entries.data ?? [],
         items: items.data ?? [],
         water: water.data ?? [],
@@ -68,7 +71,7 @@ export function useProgressReport(range: Range, parts: Parts): { report: Report;
         creatine: { setup: creatineSetup, logs: creatineLogs.data ?? [] },
         fasts: fasts.data ?? [],
       }),
-    [lang, range, parts, units, body, goals, workouts.data, sets.data, byId, entries.data, items.data, water.data, weigh.data, measures.data, partial, maintenance, creatineSetup, creatineLogs.data, fasts.data],
+    [lang, range, parts, units, unitOf, body, goals, workouts.data, sets.data, byId, entries.data, items.data, water.data, weigh.data, measures.data, partial, maintenance, creatineSetup, creatineLogs.data, fasts.data],
   );
   const loading = workouts.isLoading || sets.isLoading || entries.isLoading || items.isLoading || water.isLoading || weigh.isLoading || measures.isLoading || creatineLogs.isLoading || fasts.isLoading;
   return { report, loading };

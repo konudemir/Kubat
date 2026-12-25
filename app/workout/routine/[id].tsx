@@ -9,6 +9,7 @@ import { latestIso, templateSummary } from '@/features/workouts/logic/templateSu
 import { exerciseDisplayName, useExerciseLibrary } from '@/features/workouts/exercises';
 import { supersetAt } from '@/features/workouts/logic/superset';
 import { setLabel, setTypeTag } from '@/features/workouts/logic/tracking';
+import { useUnitOf } from '@/features/workouts/useExerciseUnit';
 import { startWorkout } from '@/features/workouts/start';
 import { confirm } from '@/lib/confirm';
 import { formatDuration } from '@/lib/dates';
@@ -26,7 +27,7 @@ export default function RoutinePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { c } = useTheme();
   const units = useSettings((s) => s.units);
-  const unit = units.weight;
+  const unitOf = useUnitOf();
   const { byId } = useExerciseLibrary();
   const defaultRest = useSettings((s) => s.defaultRestSeconds);
   const templates = useTemplates();
@@ -118,7 +119,7 @@ export default function RoutinePage() {
                       const label =
                         tracking === 'weight_reps' && s.weight_kg === null
                           ? `${s.reps ?? '—'} ${t('reps')}`
-                          : setLabel(tracking, { weight_kg: s.weight_kg, reps: s.reps, duration_seconds: s.duration_seconds ?? null, distance_m: s.distance_m ?? null }, unit, units.distance);
+                          : setLabel(tracking, { weight_kg: s.weight_kg, reps: s.reps, duration_seconds: s.duration_seconds ?? null, distance_m: s.distance_m ?? null }, unitOf(r.exercise_id), units.distance);
                       return (
                         <View key={i} style={{ flexDirection: 'row' }}>
                           <Text size="sm" color={type === 'normal' ? 'textSecondary' : type === 'warmup' ? 'warning' : 'danger'} style={{ width: spacing.xxl + spacing.sm }}>

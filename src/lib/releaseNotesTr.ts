@@ -5,6 +5,16 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-25.1': {
+    title: "Egzersize göre libre ya da kilo",
+    notes: [
+      "Artık her egzersizin kendi ağırlık birimi var: makineler ve kablolar libre, dambıllar kilo ile başlar",
+      "Antrenmanda ağırlıkların üstündeki kg ya da lb başlığına dokunarak, şablon düzenleyicide veya egzersiz sayfasında değiştirebilirsin",
+      "Geçmiş, rekorlar, plaka hesaplayıcı ve ısınma setleri egzersizin birimini kullanır; toplamlar uygulama biriminde kalır",
+      "Strong'dan içe aktarma artık yeni dosyaları da okur, dinlenme sürelerini atlar ve daha çok egzersizi adından tanır",
+      "Strong'a makine librelerini kilo olarak yazdıysan içe aktarırken \"Hep libre (lb)\" seç",
+    ],
+  },
   '2026-12-24.2': {
     title: "Egzersiz paylaş",
     notes: [

@@ -7,6 +7,8 @@ import { distanceFromDisplay, parseDecimal, weightFromDisplay } from '@/lib/unit
 import { stableUuid } from '@/features/workouts/logic/starterTemplates';
 import { csvRecords } from './csv';
 import { cmp } from '@/lib/order';
+import { equipmentFromName } from '@/features/workouts/logic/weightUnit';
+import { strongRow, STRONG_HEAD } from './strong';
 
 export type ImportSource = 'strong' | 'hevy';
 export type ImportedSet = { weightKg: number; reps: number; durationSec: number | null; distanceM: number | null; type: 'normal' | 'warmup' | 'drop' | 'failure' };
@@ -47,18 +49,23 @@ function setTypeOf(s: string | undefined): ImportedSet['type'] {
 export function detectSource(text: string): ImportSource | null {
   const head = text.replace(/^﻿/, '').split(/\r?\n/, 1)[0]?.toLowerCase() ?? '';
   if (head.includes('exercise_title') && head.includes('start_time')) return 'hevy';
-  if (head.includes('exercise name') && head.includes('workout name')) return 'strong';
+  if (STRONG_HEAD.test(head)) return 'strong';
   return null;
 }
 
 /**
- * Group CSV rows (one per set) into workouts. Strong has no unit column: its
- * weights/distances are in the units the user had in Strong (`units`).
+ * Group CSV rows (one per set) into workouts. Many Strong files don't say the unit: then
+ * weights/distances are in `units`. `machineLb` = numbers of these exercises are pounds
+ * whatever the file says (typed off a lb stack while Strong was set to kg).
  */
-export function parseWorkoutCsv(text: string, units: { weight: WeightUnit; distance: DistanceUnit }): { source: ImportSource; workouts: ImportedWorkout[] } | null {
+export function parseWorkoutCsv(
+  text: string,
+  units: { weight: WeightUnit; distance: DistanceUnit },
+  machineLb?: (exerciseName: string) => boolean,
+): { source: ImportSource; workouts: ImportedWorkout[] } | null {
   const source = detectSource(text);
   if (!source) return null;
-  const recs = csvRecords(text);
+  const recs = source === 'strong' ? csvRecords(text).map((r) => strongRow(r, units)).filter((r) => r !== null) : csvRecords(text);
   const byKey = new Map<string, ImportedWorkout>();
   for (const r of recs) {
     const startText = source === 'hevy' ? r['start_time'] : r['date'];
@@ -82,19 +89,19 @@ export function parseWorkoutCsv(text: string, units: { weight: WeightUnit; dista
     let weightKg: number;
     let distanceM: number | null;
     if (source === 'hevy') {
-      weightKg = r['weight_kg'] !== undefined ? num(r['weight_kg']) : weightFromDisplay(num(r['weight_lbs']), 'lb');
+      weightKg = r['weight_kg'] !== undefined ? num(r['weight_kg']) : weightFromDisplay(num(r['weight_lbs'] ?? r['weight_lb']), 'lb');
       const km = r['distance_km'] !== undefined ? num(r['distance_km']) * 1000 : distanceFromDisplay(num(r['distance_miles']), 'mi');
       distanceM = km > 0 ? Math.round(km) : null;
     } else {
-      weightKg = weightFromDisplay(num(r['weight']), units.weight);
-      const d = num(r['distance']);
-      distanceM = d > 0 ? Math.round(distanceFromDisplay(d, units.distance)) : null;
+      weightKg = weightFromDisplay(num(r['weight']), machineLb?.(exName) || r['weight unit'] === 'lb' ? 'lb' : 'kg');
+      const m = num(r['distance_m']);
+      distanceM = m > 0 ? Math.round(m) : null;
     }
     const secs = num(source === 'hevy' ? r['duration_seconds'] : r['seconds']);
     const reps = Math.round(num(r['reps']));
     if (!(weightKg > 0) && !(reps > 0) && !(secs > 0) && !distanceM) continue; // rest timer / empty rows
     ex.sets.push({
-      weightKg: Math.round(weightKg * 100) / 100,
+      weightKg: Math.round(weightKg * 1e6) / 1e6, // enough digits that 45 lb reads back as 45, not 44.99
       reps,
       durationSec: secs > 0 ? Math.round(secs) : null,
       distanceM,
@@ -142,7 +149,7 @@ export function workoutImportRows(list: readonly ImportedWorkout[], userId: stri
     const id = stableUuid(`${userId}:import-ex:${k}`);
     custom.set(k, id);
     out.newExerciseNames.push(name);
-    out.exercises.push({ id, user_id: userId, name, equipment: 'other', category: 'strength', instructions: [], primary_muscles: [], secondary_muscles: [], notes: null, tracking: trackingOf(sets), created_at: nowIso, updated_at: nowIso });
+    out.exercises.push({ id, user_id: userId, name, equipment: equipmentFromName(name), category: 'strength', instructions: [], primary_muscles: [], secondary_muscles: [], notes: null, tracking: trackingOf(sets), created_at: nowIso, updated_at: nowIso });
     return id;
   };
   for (const w of list) {

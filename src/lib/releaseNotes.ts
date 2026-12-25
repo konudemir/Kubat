@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-25.1',
+    title: 'Pounds and kilos, per exercise',
+    notes: [
+      'Each exercise now has its own weight unit: machines and cables start in pounds, dumbbells in kilos',
+      'Switch it by tapping the kg or lb title above the weights in a workout, in the template editor or on the exercise page',
+      'History, records, the plate calculator and warm-up sets follow the exercise\'s unit; totals stay in your app unit',
+      'Importing from Strong reads its newer files too, skips rest timers and recognizes more exercises by name',
+      'If you typed machine pounds into Strong as kilos, pick "Always pounds" while importing',
+    ],
+  },
+  {
     label: '2026-12-24.2',
     title: 'Share an exercise',
     notes: [

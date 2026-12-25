@@ -11,6 +11,7 @@ import { ExerciseProgress } from '@/features/workouts/components/ExerciseProgres
 import { ExerciseAbout } from '@/features/workouts/components/ExerciseAbout';
 import { ExerciseAlternatives } from '@/features/workouts/components/AlternativesEditor';
 import { shareExercise } from '@/features/workouts/share/api';
+import { useExerciseUnit } from '@/features/workouts/useExerciseUnit';
 import { spacing } from '@/theme';
 import { setLabel } from '@/features/workouts/logic/tracking';
 import { confirm } from '@/lib/confirm';
@@ -25,7 +26,8 @@ type Tab = 'about' | 'history' | 'progress';
 
 export default function ExerciseDetail() {
   const { id, tab: initialTab } = useLocalSearchParams<{ id: string; tab?: Tab }>();
-  const units = useSettings((s) => s.units);
+  const distance = useSettings((s) => s.units.distance);
+  const units = { weight: useExerciseUnit(id), distance };
   const { byId } = useExerciseLibrary();
   const ex = byId.get(id);
   const sets = useExerciseSets(id);

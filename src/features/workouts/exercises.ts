@@ -7,8 +7,11 @@ import { ALL_BUILTIN_EXERCISES } from './data';
 import { EXERCISES_TR } from './data/tr';
 import { currentLang, localeTag, useLang, type Lang } from '@/lib/i18n';
 import { asTracking } from './logic/tracking';
+import { defaultWeightUnit } from './logic/weightUnit';
+import { useRestPrefs } from './state/restPrefs';
 import type { Exercise, Tracking } from './types';
 import { queryClient } from '@/lib/query';
+import type { WeightUnit } from '@/lib/units';
 
 /**
  * Bundled exercises. Name, steps, tips and mistakes are getters, so they
@@ -60,6 +63,12 @@ export function trackingFor(id: string): Tracking {
   if (b) return b.tracking;
   const custom = queryClient.getQueryData<ExerciseRow[]>(['exercises', 'all'])?.find((r) => r.id === id);
   return asTracking(custom?.tracking);
+}
+
+/** Unit an exercise's weights are shown in, outside React (`useUnitOf` in components). */
+export function weightUnitFor(id: string, app: WeightUnit): WeightUnit {
+  const ex = BUILTIN_BY_ID.get(id) ?? queryClient.getQueryData<ExerciseRow[]>(['exercises', 'all'])?.find((r) => r.id === id);
+  return useRestPrefs.getState().unitByExercise[id] ?? defaultWeightUnit(ex, app);
 }
 
 export function customToExercise(r: ExerciseRow): Exercise {

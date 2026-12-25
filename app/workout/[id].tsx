@@ -7,6 +7,7 @@ import { exerciseDisplayName, useExerciseLibrary } from '@/features/workouts/exe
 import { setLabel, setTypeTag } from '@/features/workouts/logic/tracking';
 import { useTemplates, useWorkoutExercises, useWorkouts, useWorkoutSets } from '@/features/workouts/api/queries';
 import { estimate1RM } from '@/features/workouts/logic/strength';
+import { useUnitOf } from '@/features/workouts/useExerciseUnit';
 import { useActiveWorkout } from '@/features/workouts/state/active';
 import { confirm } from '@/lib/confirm';
 import { formatDateTime, formatDurationShort } from '@/lib/dates';
@@ -21,6 +22,7 @@ export default function WorkoutDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const units = useSettings((s) => s.units);
   const unit = units.weight;
+  const unitOf = useUnitOf();
   const { byId } = useExerciseLibrary();
   const trackingOf = (id: string) => byId.get(id)?.tracking ?? 'weight_reps';
   const workouts = useWorkouts();
@@ -94,12 +96,12 @@ export default function WorkoutDetail() {
                   return (
                     <View key={s.id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md }}>
                       <Text tabular color={s.set_type === 'warmup' ? 'textSecondary' : 'text'}>
-                        {tag}. {setLabel(tracking, vals, units.weight, units.distance)}
+                        {tag}. {setLabel(tracking, vals, unitOf(e.exercise_id), units.distance)}
                         {s.is_pr ? ` · ${t('PR')}` : ''}
                       </Text>
                       {tracking === 'weight_reps' && s.set_type !== 'warmup' ? (
                         <Text size="sm" color="textMuted" tabular>
-                          {t('1RM')} ≈ {trimNumber(weightToDisplay(estimate1RM(Number(s.weight_kg), s.reps), unit), 1)}
+                          {t('1RM')} ≈ {trimNumber(weightToDisplay(estimate1RM(Number(s.weight_kg), s.reps), unitOf(e.exercise_id)), 1)}
                         </Text>
                       ) : null}
                     </View>

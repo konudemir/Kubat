@@ -30,7 +30,7 @@ export async function clearLocal() {
   useActiveWorkout.getState().discard();
   useMealDraft.getState().reset('', 'breakfast');
   useOnboarding.setState(useOnboarding.getInitialState());
-  useRestPrefs.setState({ byExercise: {}, altsByExercise: {} });
+  useRestPrefs.setState({ byExercise: {}, altsByExercise: {}, unitByExercise: {} });
   const { theme, units, clipboardAccess } = useSettings.getState();
   useSettings.getState().reset();
   useSettings.getState().set({ theme, units, clipboardAccess });
