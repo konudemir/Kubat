@@ -157,6 +157,7 @@ function RootNavigator() {
         <Stack.Screen name="legal/[id]" options={{ title: '' }} />
         {/* An exercise someone shared by link: anyone can look at it. */}
         <Stack.Screen name="shared-exercise" options={{ title: '' }} />
+        <Stack.Screen name="shared-workout" options={{ title: '' }} />
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         </Stack.Protected>

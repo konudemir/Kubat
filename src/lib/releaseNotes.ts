@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-25.2',
+    title: 'Share a whole workout',
+    notes: [
+      'Open one of your workouts and tap the new share button at the top, next to edit',
+      'Your friend sees every exercise with its sets, reps, rest and supersets, no account needed',
+      'With a Kubat account they add it to their own workouts with one tap, your own exercises included',
+      'Your weights and notes are never part of the link',
+    ],
+  },
+  {
     label: '2026-12-25.1',
     title: 'Pounds and kilos, per exercise',
     notes: [

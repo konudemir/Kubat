@@ -10,5 +10,7 @@
   ["goto", "/workouts"], ["click", "Start empty workout"], ["expect", "Finish"], ["shot", "desktop-active-workout"],
   ["goto", "/today"], ["expect", "In progress"], ["shot", "desktop-today-workout"],
   ["goto", "/shared-exercise#eyJ2IjogMSwgIm4iOiAiUmluZyBzdXBwb3J0IGhvbGQiLCAiZSI6ICJvdGhlciIsICJwIjogWyJ0cmljZXBzIl0sICJzIjogWyJjaGVzdCJdLCAiaSI6IFsiSG9sZCB0aGUgcmluZ3Mgc3RpbGwuIiwgIktlZXAgeW91ciBhcm1zIHN0cmFpZ2h0LiJdLCAidCI6ICJkdXJhdGlvbiJ9"], ["expect", "Hold the rings still."], ["shot", "desktop-shared-exercise"],
-  ["click", "Add to my exercises"], ["expect", "Alternatives"], ["shot", "desktop-shared-exercise-added"]
+  ["click", "Add to my exercises"], ["expect", "Alternatives"], ["shot", "desktop-shared-exercise-added"],
+  ["goto", "/shared-workout#eyJ2IjogMSwgIm4iOiAiU2hhcmVkIHB1bGwgZGF5IiwgImMiOiBbeyJuIjogIlJpbmcgcm93IGhvbGQiLCAiZSI6ICJvdGhlciIsICJwIjogWyJsYXRzIl0sICJzIjogW10sICJpIjogWyJIb2xkLiJdLCAidCI6ICJkdXJhdGlvbiJ9XSwgIngiOiBbeyJpIjogIkxlZ19QcmVzcyIsICJzIjogW1sxMiwgMV0sIFs4XSwgWzhdXSwgInIiOiAxMjAsICJnIjogMH0sIHsiaSI6IDAsICJzIjogW1tudWxsLCAwLCAzMF1dLCAiZyI6IDB9LCB7ImkiOiAiRHVtYmJlbGxfQ3VybCIsICJzIjogW1sxMF0sIFsxMF1dfV19"], ["expect", "Ring row hold"], ["shot", "desktop-shared-workout"],
+  ["click", "Add to my workouts"], ["expect", "Start Workout"], ["expect", "Duplicate"], ["shot", "desktop-shared-workout-added"]
 ]

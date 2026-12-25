@@ -16,4 +16,14 @@ export const EXERCISES: Record<string, string> = {
   "Added to your exercises": "Egzersizlerine eklendi",
   "Add to my exercises": "Egzersizlerime ekle",
   "To add it to your exercises, sign in to Kubat and then open this link again.": "Egzersizlerine eklemek için Kubat'a giriş yap, sonra bu bağlantıyı tekrar aç.",
+  // share a workout
+  "Share workout": "Antrenmanı paylaş",
+  "Shared workout": "Paylaşılan antrenman",
+  "Add to my workouts": "Antrenmanlarıma ekle",
+  "Added to your workouts": "Antrenmanlarına eklendi",
+  "You already added this workout.": "Bu antrenmanı zaten ekledin.",
+  "Open workout": "Antrenmanı aç",
+  "Weights are not part of the link. Fill in your own.": "Bağlantıda ağırlıklar yer almaz. Kendi ağırlıklarını gir.",
+  "To add it to your workouts, sign in to Kubat and then open this link again.": "Antrenmanlarına eklemek için Kubat'a giriş yap, sonra bu bağlantıyı tekrar aç.",
+  "{n} exercises need a newer Kubat and are left out.": "{n} hareket daha yeni bir Kubat gerektiriyor ve dahil edilmedi.",
 };

@@ -491,6 +491,10 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `app/shared-exercise.tsx` is public (outside `Stack.Protected`): preview, "Add to my exercises" (same name → Open), signed out →
   sign-in hint; an Android browser gets "Open in the Android app" (`kubat://shared-exercise?d=`). `decodeShared` treats links as
   untrusted. Never put personal data in the code. Renaming the route breaks links already sent.
+- **Share a workout template** (2026-12-25.2, `share/template.ts` tested, `code.ts`, `addTemplate.ts`, `SharedBits.tsx`): share button in the
+  header of `/workout/routine/[id]` → `/shared-workout#<code>` (public, same rules as shared exercises). Carries sets/reps/time, set types, rest, supersets,
+  alternatives and custom exercises; **never weights or notes**. Adding uses a stable template id per link (opening it again → Open workout);
+  custom exercises are matched by `nameKey` + tracking, else created. `RoutineExerciseCard` is shared with the routine page.
 - **Exercise pictures (2026-11-23)**: `frameShapes` draws a solid mannequin (`BODY_W` capsule widths, chest wider than waist,
   near arms outlined over the torso, far limbs lighter); `figureBox` crops the view to the figure so it fills the tile;
   `ExerciseAnimation` tweens start → end pose and back (`blendFrames`/`blendPose`, eased, ~30 fps) instead of crossfading.

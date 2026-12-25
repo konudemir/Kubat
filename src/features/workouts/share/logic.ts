@@ -8,6 +8,7 @@
 import { EQUIPMENT, MUSCLES } from '../data/taxonomy';
 import { asTracking } from '../logic/tracking';
 import type { Exercise, Tracking } from '../types';
+import { fromCode, toCode } from './code';
 
 export type CustomShare = {
   name: string;
@@ -23,46 +24,23 @@ export const SHARED_PATH = '/shared-exercise';
 export const MAX_NAME = 100;
 export const MAX_STEPS = 40;
 export const MAX_STEP_CHARS = 1000;
-/** Longer than anything encodeShared can make from a normal exercise; stops junk links early. */
-const MAX_CODE_CHARS = 100_000;
-
-/** Text → base64url of its UTF-8 bytes (safe in a link and in chat apps). */
-function toCode(text: string): string {
-  const bytes = encodeURIComponent(text).replace(/%([0-9A-F]{2})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
-  return btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function fromCode(code: string): string {
-  const bytes = atob(code.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(code.length / 4) * 4, '='));
-  return decodeURIComponent(Array.from(bytes, (ch) => `%${ch.charCodeAt(0).toString(16).padStart(2, '0')}`).join(''));
-}
+/** A custom exercise as it travels in a link. */
+export const customFields = (e: CustomShare) => ({ n: e.name, e: e.equipment, p: e.primaryMuscles, s: e.secondaryMuscles, i: e.instructions, t: e.tracking });
 
 export function encodeShared(e: Exercise): string {
-  if (!e.custom) return toCode(JSON.stringify({ v: 1, id: e.id }));
-  return toCode(JSON.stringify({ v: 1, n: e.name, e: e.equipment, p: e.primaryMuscles, s: e.secondaryMuscles, i: e.instructions, t: e.tracking }));
+  return toCode(e.custom ? { v: 1, ...customFields(e) } : { v: 1, id: e.id });
 }
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 const muscles = (v: unknown) => [...new Set(strings(v))].filter((m) => MUSCLES.includes(m));
+export const cleanName = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME) : '');
 
-/** Reads a link's code. Links come from other people: anything unknown is dropped, null = not an exercise. */
-export function decodeShared(code: string | null | undefined): SharedExercise | null {
-  if (!code || code.length > MAX_CODE_CHARS) return null;
-  let o: Record<string, unknown>;
-  try {
-    const parsed: unknown = JSON.parse(fromCode(code));
-    if (!parsed || typeof parsed !== 'object') return null;
-    o = parsed as Record<string, unknown>;
-  } catch {
-    return null;
-  }
-  if (o.v !== 1) return null;
-  if (typeof o.id === 'string') return { kind: 'builtin', id: o.id };
-  const name = typeof o.n === 'string' ? o.n.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME) : '';
+/** Reads customFields back; unknown values are dropped, null = no name. */
+export function readCustom(o: Record<string, unknown>): CustomShare | null {
+  const name = cleanName(o.n);
   if (!name) return null;
   const primaryMuscles = muscles(o.p);
   return {
-    kind: 'custom',
     name,
     equipment: typeof o.e === 'string' && EQUIPMENT.includes(o.e) ? o.e : 'other',
     primaryMuscles,
@@ -75,7 +53,16 @@ export function decodeShared(code: string | null | undefined): SharedExercise | 
   };
 }
 
+/** Reads a link's code. Links come from other people: anything unknown is dropped, null = not an exercise. */
+export function decodeShared(code: string | null | undefined): SharedExercise | null {
+  const o = fromCode(code);
+  if (o?.v !== 1) return null;
+  if (typeof o.id === 'string') return { kind: 'builtin', id: o.id };
+  const custom = readCustom(o);
+  return custom && { kind: 'custom', ...custom };
+}
+
 /** https link anyone can open (no account needed to look at it). */
-export const shareLink = (origin: string, code: string) => `${origin}${SHARED_PATH}#${code}`;
-/** Same exercise, opened by the installed Android app. */
-export const appLink = (code: string) => `kubat://${SHARED_PATH.slice(1)}?d=${code}`;
+export const shareLink = (origin: string, code: string, path = SHARED_PATH) => `${origin}${path}#${code}`;
+/** The same link, opened by the installed Android app. */
+export const appLink = (code: string, path = SHARED_PATH) => `kubat://${path.slice(1)}?d=${code}`;
