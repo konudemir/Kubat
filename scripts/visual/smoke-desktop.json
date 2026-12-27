@@ -1,5 +1,5 @@
 [
-  ["goto", "/today"], ["expect", "Quick add"], ["expect", "You will burn about"], ["expect", "Weekly check-in"], ["shot", "desktop-today"],
+  ["goto", "/today"], ["expect", "Quick add"], ["expect", "Burned so far (estimate)"], ["expect", "Weekly check-in"], ["shot", "desktop-today"],
   ["clickLabel", "Diet"], ["expect", "Log meal"], ["shot", "desktop-sidebar-diet"],
   ["clickLabel", "Progress"], ["expect", "Weight trend"],
   ["clickLabel", "Quick add"], ["wait", 600], ["shot", "desktop-quick-add"],

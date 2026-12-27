@@ -5,6 +5,15 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-27.2': {
+    title: "Önce yakılan ve yenen",
+    notes: [
+      "Beslenme sayfası artık önce o gün şu ana kadar yaktığın kaloriyi, sonra yediklerini gösteriyor",
+      "Altında küçük yazıyla: gün sonunda ne kadar yakmış olacağın ve kalori açığın ya da fazlan",
+      "Kalan kalori tek bir küçük satıra indi; üstteki düğme eski kartı yine geri getirir",
+      "Bugün ekranı ve takvimdeki gün sayfası da aynı kartı gösterir",
+    ],
+  },
   '2026-12-27.1': {
     title: "Günlük kalori yakımın",
     notes: [

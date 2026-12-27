@@ -3,9 +3,10 @@ import { View } from 'react-native';
 
 import { Button, Chip, Icon, NumberCell, PressableScale, Sheet, Text } from '@/components';
 import { clampProfile } from '@/features/burn/logic/calc';
-import { MAX_STEPS, projectDay, usualSteps } from '@/features/burn/logic/projection';
+import { burnedSoFar, hourOn, MAX_STEPS, projectDay, usualSteps } from '@/features/burn/logic/projection';
 import { useBaseProfile, useWorkoutEntries } from '@/features/burn/useBurnBase';
 import type { Macros } from '@/features/diet/types';
+import { useNow } from '@/features/drinks/useNow';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
@@ -15,8 +16,8 @@ import { CalorieHero } from './CalorieHero';
 
 const STEP_CHOICES = [3000, 5000, 8000, 10000, 12000, 15000];
 
-/** Today's calorie card with two views: the day's expected burn (default) or calories left. The small button on top switches. */
-export function CalorieCard({ day, today, total, onPress }: { day: string; today: string; total: Macros; onPress: () => void }) {
+/** The calorie card (Today, Diet, Calendar → Day) with two views: burned and eaten (default) or calories left. The small button on top switches. */
+export function CalorieCard({ day, today, total, onPress }: { day: string; today: string; total: Macros; onPress?: () => void }) {
   const targets = useSettings((s) => s.targets);
   const view = useSettings((s) => s.calorieView);
   const own = useSettings((s) => s.dailySteps);
@@ -24,6 +25,7 @@ export function CalorieCard({ day, today, total, onPress }: { day: string; today
   const set = useSettings((s) => s.set);
   const base = useBaseProfile();
   const entries = useWorkoutEntries(day);
+  const now = useNow();
   const [editing, setEditing] = useState(false);
 
   const steps = usualSteps(own, activity);
@@ -40,8 +42,8 @@ export function CalorieCard({ day, today, total, onPress }: { day: string; today
         )}
         <SmallButton
           icon="swap"
-          label={burnView ? t('Calories left') : t('Day\'s burn')}
-          hint={burnView ? t('Show calories left') : t('Show the day\'s burn')}
+          label={burnView ? t('Calories left') : t('Burned')}
+          hint={burnView ? t('Show calories left') : t('Show burned calories')}
           onPress={() => set({ calorieView: burnView ? 'left' : 'burn' })}
         />
       </View>
@@ -50,7 +52,7 @@ export function CalorieCard({ day, today, total, onPress }: { day: string; today
         total={total}
         targets={targets}
         onPress={onPress}
-        burn={burnView ? { ...projection, past: day < today, typical: base.missing.length > 0 } : undefined}
+        burn={burnView ? { ...projection, soFar: burnedSoFar(projection, hourOn(day, today, new Date(now))), past: day < today, typical: base.missing.length > 0 } : undefined}
       />
       <StepsSheet visible={editing} steps={steps} onClose={() => setEditing(false)} onSave={(n) => set({ dailySteps: n })} />
     </View>

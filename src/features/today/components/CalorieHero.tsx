@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
-import { Card, Label, Odometer, ProgressBar, Text } from '@/components';
-import type { DayProjection } from '@/features/burn/logic/projection';
+import { Card, Label, Num, Odometer, ProgressBar, Text } from '@/components';
+import type { BurnedSoFar, DayProjection } from '@/features/burn/logic/projection';
 import type { Macros } from '@/features/diet/types';
 import { useProteinRange } from '@/features/diet/useProteinRange';
 import type { DietTargets } from '@/lib/settings';
@@ -10,8 +10,8 @@ import { spacing, type ColorTokens } from '@/theme';
 import { t } from '@/lib/i18n';
 import { ProteinBar } from './ProteinBar';
 
-/** The day's expected burn; `past` = the day is over, `typical` = some body details are missing. */
-export type HeroBurn = DayProjection & { past: boolean; typical: boolean };
+/** The day's burn so far and expected; `past` = the day is over, `typical` = some body details are missing. */
+export type HeroBurn = DayProjection & { soFar: BurnedSoFar; past: boolean; typical: boolean };
 
 /** One clear number (calories left, or the day's burn when `burn` is given), a bar, protein with its personal range, then carbs + fat as small columns. */
 export function CalorieHero({ total, targets, burn, onPress, enterIndex }: { total: Macros; targets: DietTargets; burn?: HeroBurn; onPress?: () => void; enterIndex?: number }) {
@@ -21,7 +21,7 @@ export function CalorieHero({ total, targets, burn, onPress, enterIndex }: { tot
   return (
     <Card tone="calories" outlined onPress={onPress} enterIndex={enterIndex} style={{ gap: spacing.md }}>
       {burn ? (
-        <BurnTop eaten={total.calories} burn={burn} />
+        <BurnTop eaten={total.calories} left={left} burn={burn} />
       ) : (
         <View>
           <Label>{over ? t('Calories over') : t('Calories left')}</Label>
@@ -46,40 +46,54 @@ export function CalorieHero({ total, targets, burn, onPress, enterIndex }: { tot
   );
 }
 
-/** Expected burn of the whole day, the deficit / surplus against what was eaten, and where the burn comes from. */
-function BurnTop({ eaten, burn }: { eaten: number; burn: HeroBurn }) {
+/** Burned so far (the main number), then eaten, then small: the whole day's burn with deficit / surplus, and calories left. */
+function BurnTop({ eaten, left, burn }: { eaten: number; left: number; burn: HeroBurn }) {
   const kcal = groupNumber(Math.abs(burn.balance));
   const surplus = burn.balance > 0;
-  const nothingLogged = burn.past && eaten <= 0;
-  const balance = surplus ? t('{kcal} kcal surplus', { kcal }) : burn.past ? t('{kcal} kcal deficit', { kcal }) : t('{kcal} kcal deficit so far', { kcal });
+  const balance = burn.past
+    ? surplus ? t('{kcal} kcal surplus', { kcal }) : t('{kcal} kcal deficit', { kcal })
+    : surplus ? t('{kcal} kcal surplus by then', { kcal }) : t('{kcal} kcal deficit by then if you eat nothing more', { kcal });
   const parts = [
-    t('Resting {kcal}', { kcal: groupNumber(burn.resting) }),
-    t('Steps {kcal}', { kcal: groupNumber(burn.steps) }),
-    t('Workouts {kcal}', { kcal: groupNumber(burn.workouts) }),
+    t('Resting {kcal}', { kcal: groupNumber(burn.soFar.resting) }),
+    t('Steps {kcal}', { kcal: groupNumber(burn.soFar.steps) }),
+    t('Workouts {kcal}', { kcal: groupNumber(burn.soFar.workouts) }),
   ];
   return (
-    <View>
-      <Label>{burn.past ? t('Burned that day (estimate)') : t('You will burn about')}</Label>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs }}>
-        <Odometer value={groupNumber(burn.burn)} size="display" weight="bold" color="text" />
-        <Text size="lg" weight="medium" color="textSecondary" style={{ paddingBottom: spacing.xs }}>
-          kcal
+    <View style={{ gap: spacing.sm }}>
+      <View>
+        <Label>{burn.past ? t('Burned that day (estimate)') : t('Burned so far (estimate)')}</Label>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs }}>
+          <Odometer value={groupNumber(burn.soFar.total)} size="display" weight="bold" color="text" />
+          <Text size="lg" weight="medium" color="textSecondary" style={{ paddingBottom: spacing.xs }}>
+            kcal
+          </Text>
+        </View>
+        <Text size="xs" color="textSecondary">
+          {parts.join(' · ')}
         </Text>
       </View>
-      <Text size="md" weight="semibold" color={surplus ? 'warning' : 'text'}>
-        {nothingLogged ? t('No food logged') : balance}
-      </Text>
-      <Text size="sm" color="textSecondary">
-        {t('{eaten} eaten', { eaten: groupNumber(eaten) })}
-      </Text>
-      <Text size="xs" color="textSecondary">
-        {parts.join(' · ')}
-      </Text>
-      {burn.typical ? (
-        <Text size="xs" color="textSecondary">
-          {t('Some of your details are missing, so typical values are used.')}
+      <View>
+        <Label>{t('Eaten')}</Label>
+        <Num value={groupNumber(eaten)} unit="kcal" size="xl" />
+      </View>
+      <View>
+        {burn.past ? null : (
+          <Text size="sm" color="textSecondary">
+            {t('About {kcal} kcal burned by the end of the day', { kcal: groupNumber(burn.burn) })}
+          </Text>
+        )}
+        <Text size="sm" weight="medium" color={surplus ? 'warning' : 'textSecondary'}>
+          {burn.past && eaten <= 0 ? t('No food logged') : balance}
         </Text>
-      ) : null}
+        <Text size="xs" color="textSecondary">
+          {left < 0 ? t('{kcal} kcal over your goal', { kcal: groupNumber(-left) }) : t('{kcal} kcal left to your goal', { kcal: groupNumber(left) })}
+        </Text>
+        {burn.typical ? (
+          <Text size="xs" color="textSecondary">
+            {t('Some of your details are missing, so typical values are used.')}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }

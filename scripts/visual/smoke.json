@@ -1,7 +1,7 @@
 [
-  ["goto", "/today"], ["expect", "You will burn about"], ["shot", "today-burn"], ["clickLabel", "Change your usual steps"], ["expect", "Your usual steps"], ["click", "10,000"], ["click", "Save"], ["expect", "~10,000 steps a day"], ["clickLabel", "Show calories left"], ["expect", "Your range"], ["expect", "Weekly check-in"], ["expect", "Ask AI about your progress"], ["expect", "Streaks"], ["expect", "Food logged"], ["shot", "today"],
+  ["goto", "/today"], ["expect", "Burned so far (estimate)"], ["shot", "today-burn"], ["clickLabel", "Change your usual steps"], ["expect", "Your usual steps"], ["click", "10,000"], ["click", "Save"], ["expect", "~10,000 steps a day"], ["clickLabel", "Show calories left"], ["expect", "Your range"], ["expect", "Weekly check-in"], ["expect", "Ask AI about your progress"], ["expect", "Streaks"], ["expect", "Food logged"], ["shot", "today"],
   ["goto", "/workouts"], ["expect", "Your Workouts"], ["shot", "workouts"],
-  ["goto", "/diet"], ["expect", "Log meal"], ["shot", "diet"],
+  ["goto", "/diet"], ["clickLabel", "Show burned calories"], ["expect", "Burned so far (estimate)"], ["expect", "Log meal"], ["shot", "diet"],
   ["goto", "/diet/add"], ["expect", "Scan a barcode"], ["shot", "diet-add"],
   ["click", "Enter it myself"], ["expect", "New ingredient"], ["click", "My ingredients"], ["expect", "Olive oil"], ["clickLabel", "Add Olive oil"], ["expect", "tbsp (14 g)"], ["clickLabel", "More"], ["expect", "186 kcal"], ["shot", "diet-ingredients"],
   ["goto", "/drinks"], ["expect", "Blood alcohol (promille)"], ["expect", "Filter coffee"], ["shot", "drinks"],

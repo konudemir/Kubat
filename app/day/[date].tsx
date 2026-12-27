@@ -6,7 +6,7 @@ import { Label, Screen, SkeletonList } from '@/components';
 import { DayBody, DayWorkouts } from '@/features/calendar/components/DaySections';
 import { useEntries, useEntryItems, useWater } from '@/features/diet/api/queries';
 import { DateNav } from '@/features/diet/components/DateNav';
-import { DaySummary } from '@/features/diet/components/DaySummary';
+import { CalorieCard } from '@/features/today/components/CalorieCard';
 import { EntryActionsSheet } from '@/features/diet/components/EntryActionsSheet';
 import { MealSlotSection } from '@/features/diet/components/MealSlotSection';
 import { sumMacros } from '@/features/diet/logic/totals';
@@ -16,6 +16,7 @@ import { slotForTime, type MealSlot } from '@/features/diet/types';
 import { WaterTodayCard } from '@/features/today/components/TodayCards';
 import type { MealEntryRow } from '@/lib/db-types';
 import { today } from '@/lib/dates';
+import { useToday } from '@/lib/useToday';
 import { useSettings } from '@/lib/settings';
 import { spacing } from '@/theme';
 import { t } from '@/lib/i18n';
@@ -27,6 +28,7 @@ const isDay = (s?: string) => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
 export default function DayDetail() {
   const params = useLocalSearchParams<{ date: string }>();
   const date = isDay(params.date) ? params.date : today();
+  const now = useToday();
   const settings = useSettings();
   const entries = useEntries(date);
   const items = useEntryItems(date);
@@ -52,7 +54,7 @@ export default function DayDetail() {
             <SkeletonList rows={2} />
           ) : (
             <>
-              <DaySummary total={total} targets={settings.targets} />
+              <CalorieCard day={date} today={now} total={total} />
               <MealSlotSection
                 entries={(entries.data ?? [])}
                 items={items.data ?? []}

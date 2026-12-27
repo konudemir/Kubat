@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-27.2',
+    title: 'Burned and eaten come first',
+    notes: [
+      'The Diet page now leads with the calories you have burned so far that day, then what you have eaten',
+      'Below that, in small text: what you will have burned by the end of the day and your deficit or surplus',
+      'Calories left moved to one small line; the button on top still brings the old card back',
+      'Today and the day page in the calendar show the same card',
+    ],
+  },
+  {
     label: '2026-12-27.1',
     title: 'Your burn for the day',
     notes: [

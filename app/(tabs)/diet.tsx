@@ -7,9 +7,9 @@ import { useTabSwipeGesture } from '@/features/navigation/TabSwipe';
 import { useEntries, useEntryItems, useWater, useWeighIns } from '@/features/diet/api/queries';
 import { copyDay } from '@/features/diet/api/mutations';
 import { DateNav } from '@/features/diet/components/DateNav';
-import { DaySummary } from '@/features/diet/components/DaySummary';
 import { EntryActionsSheet } from '@/features/diet/components/EntryActionsSheet';
 import { MealSlotSection } from '@/features/diet/components/MealSlotSection';
+import { CalorieCard } from '@/features/today/components/CalorieCard';
 import { WaterTodayCard } from '@/features/today/components/TodayCards';
 import { CreatineCard } from '@/features/creatine/CreatineCard';
 import { FastingCard } from '@/features/fasting/FastingCard';
@@ -78,7 +78,7 @@ export default function DietToday() {
               <DaySkeleton />
             ) : (
               <Animated.View key={day} entering={(dir > 0 ? SlideInRight : SlideInLeft).duration(motion.base)} style={{ gap: spacing.md }}>
-                <DaySummary total={total} targets={settings.targets} />
+                <CalorieCard day={day} today={now} total={total} />
                 <Button title={t('Log meal')} icon="plus" large onPress={() => add(slotForTime())} />
                 {entries.length === 0 ? (
                   <Text size="sm" color="textSecondary" align="center">
