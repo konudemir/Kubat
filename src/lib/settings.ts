@@ -92,6 +92,10 @@ export type SettingsState = {
   fastingTimer: boolean;
   /** Show the caffeine & alcohol card on Diet (Profile → Preferences). Device-only. */
   drinksTracker: boolean;
+  /** Today's calorie card: the day's expected burn or calories left. Device-only. */
+  calorieView: 'burn' | 'left';
+  /** Usual steps a day for the burn estimate; null = typical for the activity level. Device-only. */
+  dailySteps: number | null;
   /** Last fasting goal picked (hours). Device-only. */
   fastingHours: number;
   /** Privacy Notice version last shown on this device (an updated notice is shown once). Device-only. */
@@ -138,6 +142,8 @@ const defaults = () => ({
   clipboardAccess: 'ask' as ClipboardAccess,
   fastingTimer: false,
   drinksTracker: true,
+  calorieView: 'burn' as 'burn' | 'left',
+  dailySteps: null as number | null,
   fastingHours: 16,
   privacyNoticeSeen: null as string | null,
   hydratedForUser: null as string | null,

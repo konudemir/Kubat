@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-27.1',
+    title: 'Your burn for the day',
+    notes: [
+      'Today now shows about how many calories you will burn by the end of the day',
+      'It counts your resting burn, your usual steps and the workouts you finished that day',
+      'Right below it you see your calorie deficit or surplus against what you have eaten',
+      'Tap the steps button above the card to set how much you usually walk',
+      'Prefer the old card? The small button on the top right switches to calories left and back',
+    ],
+  },
+  {
     label: '2026-12-25.2',
     title: 'Share a whole workout',
     notes: [

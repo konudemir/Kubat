@@ -5,6 +5,16 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-27.1': {
+    title: "Günlük kalori yakımın",
+    notes: [
+      "Bugün ekranı artık gün sonuna kadar yaklaşık kaç kalori yakacağını gösteriyor",
+      "Dinlenme yakımını, genelde attığın adımları ve o gün bitirdiğin antrenmanları hesaba katar",
+      "Hemen altında, yediklerine göre kalori açığını ya da fazlanı görürsün",
+      "Genelde ne kadar yürüdüğünü ayarlamak için kartın üstündeki adım düğmesine dokun",
+      "Eski kartı mı istiyorsun? Sağ üstteki küçük düğme kalan kaloriye geçirir ve geri döndürür",
+    ],
+  },
   '2026-12-25.2': {
     title: "Bütün bir antrenmanı paylaş",
     notes: [

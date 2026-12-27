@@ -6,7 +6,7 @@ import { useEntries, useEntryItems, useWater, useWeighIns } from '@/features/die
 import { sumMacros } from '@/features/diet/logic/totals';
 import { dailyWeights, weightChange } from '@/features/diet/logic/weight';
 import { useDietDay } from '@/features/diet/state/day';
-import { CalorieHero } from '@/features/today/components/CalorieHero';
+import { CalorieCard } from '@/features/today/components/CalorieCard';
 import { LogMealCard } from '@/features/today/components/LogMealCard';
 import { WaterTodayCard, WeightTodayCard } from '@/features/today/components/TodayCards';
 import { WeekStrip } from '@/features/today/components/WeekStrip';
@@ -108,10 +108,10 @@ export default function Today() {
             {t('Showing {day}', { day: formatDayLabel(day) })}
           </Text>
         ) : null}
-        <CalorieHero
-          enterIndex={0}
+        <CalorieCard
+          day={day}
+          today={now}
           total={total}
-          targets={settings.targets}
           onPress={() => {
             useDietDay.getState().setDay(day);
             router.navigate('/diet');
