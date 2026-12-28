@@ -397,11 +397,11 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   bands, or a typed pace / speed (`speedKmh`, `SpeedFields`; distance wins); average HR → Keytel; calories from a watch
   (`deviceKcal` active/total, `DeviceKcalField`) win over every formula and get no ± range; steps already in walk/run entries aren't counted twice; ±20 % range; day = BMR + movement + ~10 %
   digestion. Turkish strings in `i18n/tr/burn.ts`.
-- **Burned + eaten card** (2026-12-27, owner: burned is the main focus, then eaten; calories left stays small): `today/components/CalorieCard`
-  (Today, Diet, Calendar → Day) wraps `CalorieHero` with two views (`settings.calorieView` `burn` default / `left`; small button above).
-  `burn/logic/projection.ts` (tested): `projectDay` = full-day resting + digestion + usual steps (`settings.dailySteps`, else by
-  activity level; there is no step counter) + finished workouts of that day; `burnedSoFar` = its share at the current time (steps
-  spread 7–23 h, workouts in full). Deficit / surplus = eaten − whole-day burn. Both settings are device-only; never feeds targets/TDEE.
+- **Day's deficit card** (2026-12-28, owner: the focus is the WHOLE day's deficit if nothing else is eaten, never "so far" / right now):
+  `today/components/CalorieCard` (Today, Diet, Calendar → Day) wraps `CalorieHero` with two views (`settings.calorieView` `burn` default /
+  `left`; small button above). Order: deficit / surplus (eaten − whole-day burn), then whole-day burn + eaten, calories left tiny.
+  `burn/logic/projection.ts` `projectDay` (tested) = full-day resting + digestion + usual steps (`settings.dailySteps`, else by activity
+  level; there is no step counter) + finished workouts of that day. Both settings are device-only; never feeds targets/TDEE.
 - **3D muscle map** (2026-12-05, `app/muscles.tsx`, Progress → Strength `MuscleMapCard` replaces the old "sets per muscle" card):
   every bundled exercise has hand-made weights per body region in `workouts/data/weights/` (1 = direct set, ~0.5 = big
   helper, 0.2–0.4 small helper; values from EMG/growth studies, sources in the file headers — e.g. squats give hamstrings

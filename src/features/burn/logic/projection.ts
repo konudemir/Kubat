@@ -1,5 +1,5 @@
 /**
- * Burned so far + "by the end of the day" for the calorie card (pure, tested):
+ * Whole-day burn and deficit / surplus for the calorie card (pure, tested):
  * a full day of resting burn + digestion, the steps the person usually takes
  * and the workouts logged that day, compared with what was eaten.
  */
@@ -31,26 +31,4 @@ export function projectDay(profile: BurnProfile, steps: number, entries: readonl
   const stepKcal = Math.round(s.steps.net);
   const workouts = Math.round(s.workouts + s.activities);
   return { burn, resting: burn - stepKcal - workouts, steps: stepKcal, workouts, balance: Math.round(eaten) - burn };
-}
-
-/** Steps are spread over a normal waking day. */
-const WAKE_HOUR = 7;
-const SLEEP_HOUR = 23;
-
-export type BurnedSoFar = { total: number; resting: number; steps: number; workouts: number };
-
-/** Part of a projected day already burned at `hour` (0–24, local; 24 = the day is over). Finished workouts count in full. */
-export function burnedSoFar(p: DayProjection, hour: number): BurnedSoFar {
-  const h = Math.min(24, Math.max(0, hour));
-  const steps = Math.round(p.steps * Math.min(1, Math.max(0, (h - WAKE_HOUR) / (SLEEP_HOUR - WAKE_HOUR))));
-  const total = Math.round((p.resting * (h / 24) + steps + p.workouts) / 10) * 10;
-  // rounding leftovers go to resting so the parts add up
-  return { total, resting: Math.max(0, total - steps - p.workouts), steps, workouts: p.workouts };
-}
-
-/** Local hour of `now` on `day`: 24 for a past day, 0 for a future one. */
-export function hourOn(day: string, today: string, now: Date): number {
-  if (day < today) return 24;
-  if (day > today) return 0;
-  return now.getHours() + now.getMinutes() / 60;
 }

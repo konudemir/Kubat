@@ -9,6 +9,15 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-28.1',
+    title: 'Your deficit for the day',
+    notes: [
+      'The big number on Diet and Today is now your calorie deficit for the whole day if you eat nothing else',
+      'Right below it: what you burn in the whole day and what you have eaten',
+      'If you eat more than you burn, it shows your surplus instead',
+    ],
+  },
+  {
     label: '2026-12-27.2',
     title: 'Burned and eaten come first',
     notes: [
