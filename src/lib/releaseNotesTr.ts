@@ -5,6 +5,14 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-28.2': {
+    title: "İçe aktarma temizliği",
+    notes: [
+      "Bu akşamki hatalı Strong aktarımı, hareketleri ve setleriyle birlikte silindi",
+      "Kubat'ta kaydettiğin antrenmanlar olduğu gibi duruyor",
+      "Strong dosyanı doğru birimle yeniden içe aktarabilirsin",
+    ],
+  },
   '2026-12-28.1': {
     title: "Günlük kalori açığın",
     notes: [

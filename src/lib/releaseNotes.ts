@@ -9,6 +9,15 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-28.2',
+    title: 'Import cleanup',
+    notes: [
+      'The wrong Strong import from this evening is removed, with its exercises and sets',
+      'Workouts you logged in Kubat stay as they were',
+      'You can import your Strong file again with the right unit',
+    ],
+  },
+  {
     label: '2026-12-28.1',
     title: 'Your deficit for the day',
     notes: [

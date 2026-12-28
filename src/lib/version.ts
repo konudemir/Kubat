@@ -3,4 +3,4 @@
  * BUMP THIS ON EVERY CHANGE so you can confirm on the phone that an update
  * arrived. Format: YYYY-MM-DD.N (N = change number that day).
  */
-export const BUILD_LABEL = '2026-12-28.1';
+export const BUILD_LABEL = '2026-12-28.2';
