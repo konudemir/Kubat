@@ -4,10 +4,12 @@ import { View } from 'react-native';
 import { Button, Card, Label, Row, Text } from '@/components';
 import { customizedFields, type Plan } from '@/features/onboarding/logic/plan';
 import { useRecommendedPlan } from '@/features/profile/useRecommendedPlan';
-import { useSettings } from '@/lib/settings';
+import { EMPTY_MACRO_PLAN, useSettings, type MacroKey, type MacroPlan } from '@/lib/settings';
 import { groupNumber, waterFromDisplay, waterToDisplay } from '@/lib/units';
 import { radius, spacing, useTheme } from '@/theme';
-import { macroKcal, macroPercents, macrosOutOfSync, rescaleMacros, type MacroTargets } from '../logic';
+import { macroKcal, macroPercents, macrosOutOfSync, type MacroTargets } from '../logic';
+import { fitMacros, setGrams } from '../macroPlan';
+import { MacroLocks, MacroSplit } from './MacroPlanControls';
 import { NumField } from './NumField';
 import { belowCalorieFloor, calorieFloor } from '@/features/legal/logic';
 import { legalLang, lt } from '@/features/legal/lang';
@@ -15,13 +17,14 @@ import { t } from '@/lib/i18n';
 
 /**
  * Daily calories, macros (grams + % of calories) and water. Every field
- * shows its recommended value; changing calories offers to rescale the
- * macros proportionally. Shared by the Goals screen and onboarding's Adjust.
+ * shows its recommended value. Locked macros keep their grams; changing calories
+ * offers to adjust the others (or does it at once with fixed percentages, macroPlan.ts). Shared by the Goals screen and onboarding's Adjust.
  * `recommended` overrides the saved-answers recommendation (onboarding passes its live plan).
  */
 export function TargetsSection({ bare, recommended }: { bare?: boolean; recommended?: Plan | null } = {}) {
   const { c } = useTheme();
   const targets = useSettings((s) => s.targets);
+  const plan = useSettings((s) => s.macroPlan);
   const waterGoal = useSettings((s) => s.waterGoalMl);
   const waterUnit = useSettings((s) => s.units.water);
   const sex = useSettings((s) => s.body.sex);
@@ -34,15 +37,28 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
   const custom = rec ? customizedFields({ ...targets, waterMl: waterGoal }, rec) : [];
   const Wrap = bare ? View : Card;
 
-  const setCalories = (calories: number) => {
-    const next = { ...targets, calories: Math.round(calories) };
-    // A hand-picked goal stops the automatic maintenance-based adjustment.
+  // A hand-picked goal stops the automatic maintenance-based adjustment.
+  const setCalories = (n: number) => {
+    const calories = Math.round(n);
+    if (calories === targets.calories) return;
+    setOffer(null);
+    // Fixed percentages are the user's own rule: grams follow at once. Else ask first.
+    if (plan.split) {
+      set({ targets: fitMacros(targets, calories, plan), autoTargets: false });
+      return;
+    }
+    const next = { ...targets, calories };
     set({ targets: next, autoTargets: false });
-    // Offer to keep the macro split when the macros no longer add up to the new goal.
-    setOffer(macrosOutOfSync(next) ? rescaleMacros(targets, next.calories) : null);
+    if (macrosOutOfSync(next)) setOffer(fitMacros(targets, calories, plan));
   };
-  const setMacro = (key: 'protein_g' | 'carbs_g' | 'fat_g') => (g: number) => {
-    set({ targets: { ...targets, [key]: Math.round(g) }, autoTargets: false });
+  const setMacro = (key: MacroKey) => (g: number) => {
+    if (Math.round(g) === targets[key]) return;
+    const r = setGrams(targets, plan, key, g);
+    set({ targets: r.targets, macroPlan: r.plan, autoTargets: false });
+    setOffer(null);
+  };
+  const setPlan = (p: MacroPlan) => {
+    set(p.split ? { macroPlan: p, targets: fitMacros(targets, targets.calories, p) } : { macroPlan: p });
     setOffer(null);
   };
 
@@ -61,13 +77,13 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
       {offer ? (
         <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: c.accentSoft }}>
           <Text size="sm" weight="semibold">
-            {t('Rescale macros to {kcal} kcal?', { kcal: groupNumber(offer.calories) })}
+            {t('Adjust macros to {kcal} kcal?', { kcal: groupNumber(offer.calories) })}
           </Text>
           <Text size="sm" color="textSecondary">
-            {t('Protein {p} g · Carbs {c} g · Fat {f} g (same split)', { p: offer.protein_g, c: offer.carbs_g, f: offer.fat_g })}
+            {t('Protein {p} g · Carbs {c} g · Fat {f} g', { p: offer.protein_g, c: offer.carbs_g, f: offer.fat_g })}
           </Text>
           <Row>
-            <Button title={t('Rescale')} small onPress={() => (set({ targets: offer }), setOffer(null))} />
+            <Button title={t('Adjust macros')} small onPress={() => (set({ targets: offer }), setOffer(null))} />
             <Button title={t('Keep macros')} small variant="ghost" onPress={() => setOffer(null)} />
           </Row>
         </View>
@@ -77,16 +93,18 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
         <NumField label={t('Carbs')} value={targets.carbs_g} suffix="g" decimals={0} note={t('{pct}% of kcal', { pct: pct.carbs })} recommended={rec?.carbs_g} onCommit={setMacro('carbs_g')} />
         <NumField label={t('Fat')} value={targets.fat_g} suffix="g" decimals={0} note={t('{pct}% of kcal', { pct: pct.fat })} recommended={rec?.fat_g} onCommit={setMacro('fat_g')} />
       </Row>
+      <MacroLocks targets={targets} plan={plan} onChange={setPlan} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
         <Text size="xs" color={macrosOutOfSync(targets, 0.1) ? 'warning' : 'textSecondary'} style={{ flex: 1 }}>
           {t('Macros add up to {kcal} kcal (4/4/9).', { kcal: groupNumber(sum) })}
         </Text>
         {macrosOutOfSync(targets) && !offer ? (
-          <Text size="xs" weight="semibold" color="accent" onPress={() => set({ targets: rescaleMacros(targets, targets.calories) })} suppressHighlighting>
+          <Text size="xs" weight="semibold" color="accent" onPress={() => set({ targets: fitMacros(targets, targets.calories, plan) })} suppressHighlighting>
             {t('Fit to {kcal} kcal', { kcal: groupNumber(targets.calories) })}
           </Text>
         ) : null}
       </View>
+      <MacroSplit targets={targets} plan={plan} onChange={setPlan} />
       <NumField
         label={t('Water goal')}
         value={Math.round(waterToDisplay(waterGoal, waterUnit))}
@@ -103,7 +121,7 @@ export function TargetsSection({ bare, recommended }: { bare?: boolean; recommen
           variant="secondary"
           small
           onPress={() => {
-            set({ targets: { calories: rec.calories, protein_g: rec.protein_g, carbs_g: rec.carbs_g, fat_g: rec.fat_g }, waterGoalMl: rec.waterMl, autoTargets: true });
+            set({ targets: { calories: rec.calories, protein_g: rec.protein_g, carbs_g: rec.carbs_g, fat_g: rec.fat_g }, waterGoalMl: rec.waterMl, macroPlan: EMPTY_MACRO_PLAN });
             setOffer(null);
           }}
         />

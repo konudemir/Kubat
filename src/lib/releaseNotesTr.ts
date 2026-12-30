@@ -5,6 +5,15 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-30.2': {
+    title: "Makrolarını kilitle",
+    notes: [
+      "Hedefler: protein, karbonhidrat veya yağı kilitle. Kalorini değiştirince Makroları ayarla yalnızca kilitsiz olanları değiştirir",
+      "Yeni Yüzdeyle paylaştır: örneğin 140 g protein kilitli, kalanın %60'ı karbonhidrat, %40'ı yağ. Kalorini değiştirince gramlar da uyar",
+      "Hedeflerin artık kendiliğinden değişmiyor: otomatik ayarlama herkes için kapatıldı",
+      "Geri mi istiyorsun? Hedefler'de otomatik kalori ayarını aç; kilitli makroların korunur",
+    ],
+  },
   '2026-12-30.1': {
     title: "Karın antrenmanları doğru sayılıyor",
     notes: [

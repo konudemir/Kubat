@@ -72,19 +72,6 @@ export function macroPercents(t: MacroTargets): { protein: number; carbs: number
   return { protein: pct(t.protein_g, KCAL_PER_G.protein), carbs: pct(t.carbs_g, KCAL_PER_G.carbs), fat: pct(t.fat_g, KCAL_PER_G.fat) };
 }
 
-/**
- * New calorie goal → macros scaled by the same factor, so their split stays
- * the same. Grams are whole numbers; the macros end up within a few kcal of
- * the new goal.
- */
-export function rescaleMacros(t: MacroTargets, newCalories: number): MacroTargets {
-  const cal = Math.max(0, Math.round(newCalories));
-  const from = macroKcal(t);
-  if (from <= 0 || cal <= 0) return { ...t, calories: cal };
-  const f = cal / from;
-  return { calories: cal, protein_g: Math.round(t.protein_g * f), carbs_g: Math.round(t.carbs_g * f), fat_g: Math.round(t.fat_g * f) };
-}
-
 /** Do the macros differ from the calorie goal by more than `tolerance`? (offer to rescale) */
 export function macrosOutOfSync(t: MacroTargets, tolerance = 0.05): boolean {
   if (t.calories <= 0) return false;

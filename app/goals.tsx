@@ -55,7 +55,7 @@ export default function GoalsScreen() {
           <View style={{ flex: 1 }}>
             <Text weight="medium">{t('Adjust calories automatically')}</Text>
             <Text size="xs" color="textSecondary">
-              {t('Once your maintenance is measured (14+ full days), your calorie and macro goals follow it every day. Editing a goal by hand turns this off.')}
+              {t('Off: your goals change only when you change them. On: once your maintenance is measured (14+ full days), they follow it every day; locked macros stay. Editing a goal by hand turns this off.')}
             </Text>
           </View>
           <Switch value={autoTargets} onValueChange={(v) => set({ autoTargets: v, autoTargetsDay: null })} trackColor={{ true: c.accent, false: c.border }} thumbColor={c.white} />

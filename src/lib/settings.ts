@@ -17,6 +17,11 @@ export type DietTargets = {
   fat_g: number;
 };
 
+export type MacroKey = 'protein_g' | 'carbs_g' | 'fat_g';
+/** How macros follow the calorie goal: `locked` keep their grams, `split` = percent of the remaining calories (null = keep the current split). */
+export type MacroPlan = { locked: MacroKey[]; split: Partial<Record<MacroKey, number>> | null };
+export const EMPTY_MACRO_PLAN: MacroPlan = { locked: [], split: null };
+
 /** Onboarding answers (metric). null = not answered. */
 export type BodyProfile = {
   sex: 'male' | 'female' | null;
@@ -64,6 +69,8 @@ export type SettingsState = {
   units: Units;
   theme: ThemePref;
   targets: DietTargets;
+  /** Locked macros + percent split (synced to profiles.macro_plan). */
+  macroPlan: MacroPlan;
   waterGoalMl: number;
   /** Weekly workout goal (Workouts tab, Progress → Strength). */
   workoutsPerWeek: number;
@@ -77,7 +84,7 @@ export type SettingsState = {
   waterPresetsMl: { small: number; large: number } | null;
   defaultRestSeconds: number;
   creatine: CreatineSetup;
-  /** Calorie + macro targets follow the maintenance (TDEE) estimate automatically. Device-only. */
+  /** Calorie + macro targets follow the maintenance (TDEE) estimate automatically. Off unless the user turns it on. Device-only. */
   autoTargets: boolean;
   /** Day the automatic targets were last applied ('YYYY-MM-DD'). */
   autoTargetsDay: string | null;
@@ -124,6 +131,7 @@ const defaults = () => ({
   units: initialUnits(),
   theme: 'light' as ThemePref,
   targets: { calories: 2200, protein_g: 150, carbs_g: 230, fat_g: 70 },
+  macroPlan: EMPTY_MACRO_PLAN,
   waterGoalMl: 2500,
   workoutsPerWeek: 3,
   splitCore: false,
@@ -132,7 +140,7 @@ const defaults = () => ({
   waterPresetsMl: null as { small: number; large: number } | null,
   defaultRestSeconds: 120,
   creatine: EMPTY_CREATINE,
-  autoTargets: true,
+  autoTargets: false,
   autoTargetsDay: null as string | null,
   weighReminder: { enabled: false, hour: 7, minute: 30 } as WeighReminder,
   weighReminderAsk: 'ask' as ReminderAsk,
@@ -160,10 +168,11 @@ export const useSettings = create<SettingsState>()(
     {
       name: 'kubat-settings',
       storage: zustandStorage,
-      version: 4,
+      version: 5,
       // v2: light mode became the default — move existing installs to light once.
       // v3: Ink & Mint / Midnight Lime became the defaults — drop any preview palette once.
       // v4: Desert Clay / Ember Night; preview palettes and the System theme removed (System → Light).
+      // v5: goals never change on their own unless the user asks: automatic targets off once (they used to default to on).
       migrate: (persisted, version) => {
         if (!persisted || typeof persisted !== 'object') return persisted as SettingsState;
         let s = persisted as Partial<SettingsState>;
@@ -172,6 +181,7 @@ export const useSettings = create<SettingsState>()(
           const { paletteId: _p, ...rest } = s as Partial<SettingsState> & { paletteId?: unknown };
           s = { ...rest, theme: s.theme === 'dark' ? 'dark' : 'light' };
         }
+        if (version < 5) s = { ...s, autoTargets: false };
         return s as SettingsState;
       },
     },

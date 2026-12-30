@@ -9,11 +9,14 @@ import {
   macroPercents,
   macrosOutOfSync,
   recommendedWorkoutsPerWeek,
-  rescaleMacros,
   toGoalWeight,
   weekProgress,
   type GoalSettings,
 } from '../logic';
+import { fitMacros } from '../macroPlan';
+
+/** No locks, no percentages: every macro scales alike. */
+const rescaleMacros = (m: GoalSettings['targets'], kcal: number) => fitMacros(m, kcal, { locked: [], split: null });
 
 const base: GoalSettings = {
   targets: { calories: 2000, protein_g: 150, carbs_g: 200, fat_g: 67 },

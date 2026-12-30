@@ -1,3 +1,4 @@
+import { readMacroPlan } from '@/features/goals/macroPlan';
 import type { ProfileRow } from '@/lib/db-types';
 import type { BodyProfile, CreatineSetup, SettingsState } from '@/lib/settings';
 
@@ -39,6 +40,7 @@ export function profileToSettingsPatch(data: ProfileRow, current: SettingsState)
     units: { weight: data.weight_unit as 'kg' | 'lb', distance: data.distance_unit as 'km' | 'mi', water: data.water_unit as 'ml' | 'floz' },
     theme: data.theme === 'dark' ? 'dark' : 'light',
     targets: { calories: data.calorie_target, protein_g: data.protein_target_g, carbs_g: data.carbs_target_g, fat_g: data.fat_target_g },
+    macroPlan: data.macro_plan === undefined ? current.macroPlan : readMacroPlan(data.macro_plan),
     waterGoalMl: data.water_goal_ml,
     workoutsPerWeek: data.workouts_per_week ?? 3,
     splitCore: data.split_core ?? false,

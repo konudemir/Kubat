@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import { useRecommendedPlan } from '@/features/profile/useRecommendedPlan';
+import { fitMacros } from '@/features/goals/macroPlan';
 import { useSession } from '@/lib/session';
 import { useSettings } from '@/lib/settings';
 import { toast } from '@/lib/toast';
@@ -13,9 +14,10 @@ import { t } from '@/lib/i18n';
 export const AUTO_TARGET_MIN_CHANGE = 25;
 
 /**
- * Goal targets follow the measured maintenance: once a day, when the adaptive
+ * OFF by default (owner, 2026-12-30: goals never change on their own). When turned on, goal targets follow the measured maintenance: once a day, when the adaptive
  * estimate exists and "Adjust automatically" is on (Goals), calories + macros
  * move to the recommendation (maintenance ± the goal's deficit/surplus).
+ * Locked macros and the percent split are respected (goals/macroPlan.ts).
  * Editing a target by hand turns the automatic adjustment off.
  */
 export function useAutoTargets() {
@@ -37,7 +39,12 @@ export function useAutoTargets() {
       s.set({ autoTargetsDay: tv });
       return;
     }
-    s.set({ targets: { calories: rec.calories, protein_g: rec.protein_g, carbs_g: rec.carbs_g, fat_g: rec.fat_g }, autoTargetsDay: tv });
+    const plan = s.macroPlan;
+    const targets =
+      plan.locked.length || plan.split
+        ? fitMacros(cur, rec.calories, plan)
+        : { calories: rec.calories, protein_g: rec.protein_g, carbs_g: rec.carbs_g, fat_g: rec.fat_g };
+    s.set({ targets, autoTargetsDay: tv });
     toast.info(t('Daily goal updated to {kcal} kcal from your measured maintenance', { kcal: groupNumber(rec.calories) }));
   }, [uid, hydrated, onboarded, auto, adaptive, rec, tv]);
 }

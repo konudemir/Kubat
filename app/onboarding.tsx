@@ -23,7 +23,7 @@ import { TargetsSection } from '@/features/profile/components/SettingsSections';
 import { useWhatsNew } from '@/features/whatsnew/store';
 import { today } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
-import { useSettings } from '@/lib/settings';
+import { EMPTY_MACRO_PLAN, useSettings } from '@/lib/settings';
 import { BUILD_LABEL } from '@/lib/version';
 import { centeredColumn, layout, radius, spacing, useTheme, useWide } from '@/theme';
 import { t } from '@/lib/i18n';
@@ -83,7 +83,7 @@ export default function Onboarding() {
   // Entering the plan step applies the plan, so "Adjust" edits the real targets.
   useEffect(() => {
     if (step !== 'plan') return;
-    useSettings.getState().set({ targets: { calories: plan.calories, protein_g: plan.protein_g, carbs_g: plan.carbs_g, fat_g: plan.fat_g }, waterGoalMl: plan.waterMl });
+    useSettings.getState().set({ targets: { calories: plan.calories, protein_g: plan.protein_g, carbs_g: plan.carbs_g, fat_g: plan.fat_g }, macroPlan: EMPTY_MACRO_PLAN, waterGoalMl: plan.waterMl });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 

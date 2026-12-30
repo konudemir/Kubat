@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-30.2',
+    title: 'Lock your macros',
+    notes: [
+      'Goals: lock protein, carbs or fat. When you change your calories, Adjust macros only moves the unlocked ones',
+      'New Split by percent: for example 140 g protein locked and the rest 60% carbs, 40% fat. Grams follow when you change your calories',
+      'Your goals no longer change on their own: automatic adjustment is now off for everyone',
+      'Want it back? Turn on Adjust calories automatically in Goals; it keeps your locked macros',
+    ],
+  },
+  {
     label: '2026-12-30.1',
     title: 'Core workouts count as core',
     notes: [

@@ -579,10 +579,11 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   validated by `parseWaterInput` (1 ml – 5 l).
 - **Goals** (`app/goals.tsx`, Profile → Goals card): calories, macros (g + % of kcal, `macroPercents`), water, goal weight + pace
   (`settings.body`), workouts per week, on-target range (±%), water quick-add buttons. `features/goals/logic.ts` (pure, tested:
-  `goalsFromSettings`, `rescaleMacros`, `macrosOutOfSync`, `weekProgress`, `toGoalWeight`) + `useGoals()` — **every ring, bar,
+  `goalsFromSettings`, `macrosOutOfSync`, `weekProgress`, `toGoalWeight`) + `useGoals()` — **every ring, bar,
   calendar marker and on-target check reads these** (calendar `tolerance`, `nutritionSummary`/`weeklySummary` tolerance,
-  WaterTodayCard/QuickAdd water buttons, Workouts "This week x of N", Strength chart goal line). Changing calories offers
-  "Rescale macros" (same split). Synced via profiles `workouts_per_week`, `on_target_pct`, `water_small_ml`, `water_large_ml`.
+  WaterTodayCard/QuickAdd water buttons, Workouts "This week x of N", Strength chart goal line). **Macro locks + percent split**
+  (2026-12-30, `goals/macroPlan.ts` tested, `settings.macroPlan` ↔ `profiles.macro_plan`): locked macros (max 2) keep their grams; changing calories
+  offers "Adjust macros" for the free ones (`fitMacros`), or with "Split by percent" (shares of the calories left) grams follow at once. Synced via profiles `workouts_per_week`, `on_target_pct`, `water_small_ml`, `water_large_ml`.
   `TargetsSection`/`NumField` live in `features/goals/components` (onboarding's Adjust uses the same section).
 - **Targets vs recommendation**: targets are fully editable (`TargetsSection`, Profile → Daily goals → Edit, onboarding Adjust).
   The recommendation is computed, not stored: `planFromBody(settings.body, latest weigh-in)` (`useRecommendedPlan`), so it
@@ -603,8 +604,8 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   Creatine: expected water (1.5 kg ramping over 28 days from the start date) is subtracted from those weigh-ins. Fewer than 14
   valid days → `planFromBody` TDEE labeled "Initial estimate". `useMaintenance()` recomputes daily (`useToday`). The
   recommendation (`useRecommendedPlan`) uses the adaptive TDEE via `computePlan({ tdeeOverride })`; `useAutoTargets` (tab layout)
-  applies it to calories + macros once a day when `settings.autoTargets` (Goals toggle; editing a target turns it off, "Reset to
-  recommended" turns it on). Shown by `MaintenanceCard` (Goals, Progress → Nutrition): "2,450 kcal ± 120 · based on N days".
+  applies it to calories + macros once a day when `settings.autoTargets` (Goals toggle, **OFF by default since 2026-12-30, owner: goals never change on their own**; editing a
+  target turns it off; locks/percentages are kept). Shown by `MaintenanceCard` (Goals, Progress → Nutrition): "2,450 kcal ± 120 · based on N days".
 - **Partial days** (`diet/logic/dayFlags.ts`, tested): threshold = min(1000, 50 % of maintenance). `PartialDaysHost` (tab layout,
   after What's new) asks once about unanswered low days from the last 7 (one sheet, foods + total per day). Yes = `full`, No =
   `partial`, closing = `skipped`. `partial` days are excluded from weeklySummary, nutritionSummary, calendar monthSummary /

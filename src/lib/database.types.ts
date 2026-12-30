@@ -491,6 +491,7 @@ export type Database = {
           workouts_per_week: number
           split_core: boolean
           core_workouts_per_week: number
+          macro_plan: Json
           weight_unit: string
           creatine_setup_done: boolean
           creatine_used_before: boolean | null
@@ -531,6 +532,7 @@ export type Database = {
           workouts_per_week?: number
           split_core?: boolean
           core_workouts_per_week?: number
+          macro_plan?: Json
           weight_unit?: string
           creatine_setup_done?: boolean
           creatine_used_before?: boolean | null
@@ -571,6 +573,7 @@ export type Database = {
           workouts_per_week?: number
           split_core?: boolean
           core_workouts_per_week?: number
+          macro_plan?: Json
           weight_unit?: string
           creatine_setup_done?: boolean
           creatine_used_before?: boolean | null
