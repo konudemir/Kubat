@@ -115,6 +115,7 @@ src/
     muscles/              3D muscle map: logic/{regions (21 body regions, taxonomy ↔ regions), stimulus (weekly fractional sets,
                           levels, tested), importance (missed-muscle colors, tested), lookup, bodyModel (3D tubes + muscle outlines), body3d (projection, tested)},
                           useMuscleScores, components/ (Body3D, MuscleParts, MuscleGaps, MuscleMapCard, MuscleWeightsCard, MuscleScience)
+    steps/                real step count from Health Connect (Android): logic.ts (tested), source(.android).ts, useMeasuredSteps, StepsSheet, HealthStepsRow
     burn/                 calories-burned helper: logic/{calc,catalog}.ts (tested), useBurnBase.ts, labels.ts, components/ → app/burn.tsx
     askai/                logic/{range (day/week/month/custom, Parts gym/food/water/weight/body/creatine/fasting/me), body + extras (report sections), report (buildProgressReport, tested), strings (EN/TR report text)},
                           useProgressReport.ts, components/{AskAiActions (Open in AI sheet + Copy), PartPicker (what to send tiles)}
@@ -401,7 +402,13 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   `today/components/CalorieCard` (Today, Diet, Calendar → Day) wraps `CalorieHero` with two views (`settings.calorieView` `burn` default /
   `left`; small button above). Order: deficit / surplus (eaten − whole-day burn), then whole-day burn + eaten, calories left tiny.
   `burn/logic/projection.ts` `projectDay` (tested) = full-day resting + digestion + usual steps (`settings.dailySteps`, else by activity
-  level; there is no step counter) + finished workouts of that day. Both settings are device-only; never feeds targets/TDEE.
+  level; replaced by the real count when Health Connect is on, see below) + finished workouts of that day. Both settings are device-only; never feeds targets/TDEE.
+- **Real steps from Health Connect** (2026-12-30.3, owner's request, `features/steps`, ⚠️ native: `react-native-health-connect`,
+  `READ_STEPS`, minSdk 26 via `expo-build-properties`): calorie card steps button → `StepsSheet` → "Use my real steps", or Preferences switch
+  (`settings.healthSteps`, device-only, default off). `useMeasuredSteps(day)` reads the day's total on focus / foreground and every 30 s for today;
+  today = steps so far (resting burn stays whole-day), past days = that day's steps, no data / no permission → usual steps. Counts live in memory
+  only (`store.ts`): never save, sync, export or send them (Privacy Notice says so). `source.ts` = stand-in for web/iOS, `source.android.ts` = the
+  only file that imports the native module (lazily). Stay on 5.x until React Native ≥ 0.89 (6.x needs it).
 - **3D muscle map** (2026-12-05, `app/muscles.tsx`, Progress → Strength `MuscleMapCard` replaces the old "sets per muscle" card):
   every bundled exercise has hand-made weights per body region in `workouts/data/weights/` (1 = direct set, ~0.5 = big
   helper, 0.2–0.4 small helper; values from EMG/growth studies, sources in the file headers — e.g. squats give hamstrings
@@ -713,6 +720,8 @@ calories, meals, workouts: **special-category data** (GDPR Art. 9 / KVKK Art. 6)
 - **Payments for Premium** (later). Today `profiles.is_premium` is flipped by hand.
 
 ## Needs next APK
+
+APK 2026-12-30.3 adds `react-native-health-connect` + `expo-build-properties` (real steps, minSdk 26).
 
 APK 2026-12-13.2 adds `react-native-android-widget` (home-screen widget, `index.ts` entry).
 

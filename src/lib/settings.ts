@@ -103,6 +103,8 @@ export type SettingsState = {
   calorieView: 'burn' | 'left';
   /** Usual steps a day for the burn estimate; null = typical for the activity level. Device-only. */
   dailySteps: number | null;
+  /** Use the real step count from Health Connect (Android). Device-only, like the permission. */
+  healthSteps: boolean;
   /** Last fasting goal picked (hours). Device-only. */
   fastingHours: number;
   /** Privacy Notice version last shown on this device (an updated notice is shown once). Device-only. */
@@ -152,6 +154,7 @@ const defaults = () => ({
   drinksTracker: true,
   calorieView: 'burn' as 'burn' | 'left',
   dailySteps: null as number | null,
+  healthSteps: false,
   fastingHours: 16,
   privacyNoticeSeen: null as string | null,
   hydratedForUser: null as string | null,

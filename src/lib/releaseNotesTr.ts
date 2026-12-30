@@ -5,6 +5,16 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-30.3': {
+    title: "Gerçek adımların",
+    notes: [
+      "Kalori kartı artık tahmin yerine gerçek adımlarını kullanabiliyor. Karttaki adım düğmesine, sonra Gerçek adımlarımı kullan'a dokun",
+      "Adımlar Health Connect'ten gelir. Samsung Health ya da Google Fit'te adımları Health Connect ile paylaşmayı aç",
+      "Bugün için o ana kadar attığın adımlar sayılır, yani yürüdükçe yaktığın artar",
+      "Geçmiş günler o günün adımlarını kullanır; adım verisi olmayan günlerde her zamanki sayın geçerli",
+      "Yalnızca adım sayısı okunur ve telefonunda kalır",
+    ],
+  },
   '2026-12-30.2': {
     title: "Makrolarını kilitle",
     notes: [

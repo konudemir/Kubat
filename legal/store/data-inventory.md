@@ -60,6 +60,8 @@ No analytics, crash reporting, advertising IDs, contacts, photos, microphone, pu
 only) or location (Runs/GPS was removed; the APK has no location permissions). No third-party tracking SDKs (checked in `package.json`).
 The camera (since 2026-11-25.4) is used only live for the barcode scanner: no pictures are stored or uploaded; the barcode
 number alone is sent to Open Food Facts to look the product up, and nothing from the lookup is stored unless the user logs the food.
+Daily step counts (since 2026-12-30.3, Android, only after the user connects Health Connect, `READ_STEPS`) are read live for the
+calorie card and kept in memory only: never saved to the account, the queue or device storage, never sent anywhere.
 The login session is kept in the Android Keystore (expo-secure-store); app backups are off (`allowBackup: false`).
 
 ## Removal decisions

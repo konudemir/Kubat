@@ -13,6 +13,7 @@ import { useSettings } from '@/lib/settings';
 import { cancelAllReminders } from '@/features/reminders/sync';
 import { cancelFastGoal } from '@/features/fasting/api';
 import { clearCrashLog } from '@/lib/crash';
+import { useStepCounts } from '@/features/steps/store';
 import { clearWidget } from '@/features/widget/sync';
 import { supabase } from '@/lib/supabase';
 
@@ -37,6 +38,7 @@ export async function clearLocal() {
   useLocalOwner.setState({ owner: null });
   await cancelAllReminders();
   await cancelFastGoal();
+  useStepCounts.setState({ byDay: {}, problem: false });
   await clearCrashLog();
   await clearWidget();
 }

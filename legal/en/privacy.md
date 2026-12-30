@@ -1,7 +1,7 @@
 ---
 id: privacy
 lang: en
-version: 2026-12-13-draft
+version: 2026-12-30-draft
 title: Privacy Notice
 ---
 > DRAFT – NOT LEGAL ADVICE. This text has not been reviewed by a lawyer. Items in [brackets] are placeholders.
@@ -48,6 +48,7 @@ Usage counters
 
 Data that stays on your phone
 - A copy of your data for offline use, unsent changes, drafts and app settings.
+- Steps: only if you connect Health Connect (Android), the app reads your daily step count to estimate the calories you burn. It is used on your phone only; it is not saved to your account or sent anywhere. You can turn it off in Profile → Preferences or in Health Connect.
 - Clipboard: only after you allow it, the app reads the clipboard once after you copy the AI prompt, and only uses the text if it looks like a meal answer. The clipboard text is not sent anywhere unless it becomes a meal you save.
 
 We do not use analytics, advertising or tracking SDKs, and we do not build advertising profiles.

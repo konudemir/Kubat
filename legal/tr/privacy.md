@@ -1,7 +1,7 @@
 ---
 id: privacy
 lang: tr
-version: 2026-12-13-draft
+version: 2026-12-30-draft
 title: KVKK Aydınlatma Metni ve Gizlilik Bildirimi
 ---
 > TASLAKTIR – HUKUKİ TAVSİYE DEĞİLDİR. Bu metin bir avukat tarafından incelenmemiştir. [Köşeli parantez] içindeki yerler doldurulmalıdır.
@@ -48,6 +48,7 @@ Kullanım sayaçları
 
 Telefonunuzda kalan veriler
 - Çevrimdışı kullanım için verilerinizin bir kopyası, gönderilmemiş değişiklikler, taslaklar ve uygulama ayarları.
+- Adımlar: yalnızca Health Connect'i (Android) bağlarsanız uygulama, yaktığınız kaloriyi tahmin etmek için günlük adım sayınızı okur. Bu bilgi yalnızca telefonunuzda kullanılır; hesabınıza kaydedilmez ve hiçbir yere gönderilmez. Profil → Tercihler bölümünden veya Health Connect'ten kapatabilirsiniz.
 - Pano: yalnızca izin verirseniz, yapay zekâ istemini kopyaladıktan sonra uygulama panoyu bir kez okur ve metni yalnızca bir öğün cevabına benziyorsa kullanır. Pano metni, kaydettiğiniz bir öğüne dönüşmedikçe hiçbir yere gönderilmez.
 
 Analiz, reklam veya izleme araçları (SDK) kullanmıyoruz ve reklam profili oluşturmuyoruz.

@@ -9,6 +9,17 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-30.3',
+    title: 'Your real steps',
+    notes: [
+      'The calorie card can use your real steps instead of a guess. Tap the steps button on the card, then Use my real steps',
+      'Steps come from Health Connect. In Samsung Health or Google Fit, turn on sharing steps with Health Connect',
+      'Today counts the steps you have taken so far, so your burn grows as you walk',
+      'Past days use the steps of that day; days without step data keep your usual number',
+      'Only the step count is read, and it stays on your phone',
+    ],
+  },
+  {
     label: '2026-12-30.2',
     title: 'Lock your macros',
     notes: [

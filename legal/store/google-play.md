@@ -45,10 +45,11 @@ Data is processed ephemerally? **No** (stored in the account).
 ## Health apps declaration (Play Console → App content → Health apps)
 
 - [ ] Categories to tick: **Nutrition and weight management**, **Activity and fitness tracking**.
-- [ ] Not: medical/clinical, disease management, mental health, period tracking, Health Connect (not used).
+- [ ] Not: medical/clinical, disease management, mental health, period tracking.
 - [ ] Statement: Kubat is not a medical device, does not diagnose or treat, and shows the health disclaimer in
       onboarding and in Profile → About.
-- [ ] Health Connect permissions: none requested.
+- [ ] Health Connect permissions: `READ_STEPS` only (since 2026-12-30.3), to estimate the day's burned calories; read on the device,
+      not stored or sent. Declare it in the Health Connect section and give the Privacy Notice URL.
 - [ ] If Play asks for a disclaimer link: Terms of Use §3.
 
 ## Store listing

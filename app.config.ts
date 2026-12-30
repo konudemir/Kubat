@@ -63,7 +63,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // No location: Runs/GPS was removed (2026-11-24). blockedPermissions strips them
     // even if a library's manifest would merge them in.
     // CAMERA: only for the barcode scanner (Diet → Add meal → Scan barcode), asked when first used.
-    permissions: ['POST_NOTIFICATIONS', 'VIBRATE', 'WAKE_LOCK', 'CAMERA'],
+    // READ_STEPS: Health Connect, only the step count, asked when the user connects it (src/features/steps).
+    permissions: ['POST_NOTIFICATIONS', 'VIBRATE', 'WAKE_LOCK', 'CAMERA', 'android.permission.health.READ_STEPS'],
     blockedPermissions: [
       'android.permission.RECORD_AUDIO',
       // expo-camera's plugin adds these; the scanner and the file pickers (Storage Access Framework) don't need them.
@@ -105,6 +106,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-image',
     'expo-updates',
     'expo-font',
+    // Health Connect needs Android 8 (API 26).
+    ['expo-build-properties', { android: { minSdkVersion: 26 } }],
+    'react-native-health-connect',
     [
       // Home-screen widget "Kubat Today" (src/features/widget; drawn from a snapshot the app writes).
       'react-native-android-widget',
