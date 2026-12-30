@@ -9,6 +9,15 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-30.5',
+    title: "Correct today's steps",
+    notes: [
+      'Health Connect only counts from the moment you connect it, so the first day can be too low',
+      "Tap the steps button on the calorie card, type the number from your health app and tap Correct today's steps",
+      'Steps you take after that are added on top, and the next day starts from zero again',
+    ],
+  },
+  {
     label: '2026-12-30.4',
     title: 'Steps stuck at 0',
     notes: [

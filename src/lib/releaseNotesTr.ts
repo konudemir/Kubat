@@ -5,6 +5,14 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-30.5': {
+    title: "Bugünün adımlarını düzelt",
+    notes: [
+      "Health Connect yalnızca bağladığın andan itibaren sayar, bu yüzden ilk gün düşük çıkabilir",
+      "Kalori kartındaki adım düğmesine dokun, sağlık uygulamandaki sayıyı yaz ve Bugünün adımlarını düzelt'e dokun",
+      "Sonra attığın adımlar üstüne eklenir, ertesi gün yine sıfırdan başlar",
+    ],
+  },
   '2026-12-30.4': {
     title: "0'da kalan adımlar",
     notes: [

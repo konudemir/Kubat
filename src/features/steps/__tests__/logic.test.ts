@@ -1,5 +1,5 @@
 import { fromDay } from '@/lib/dates';
-import { dayWindow, measuredSteps, stepsFromRecords } from '../logic';
+import { dayWindow, measuredSteps, stepsFixFor, stepsFromRecords } from '../logic';
 
 const at = (day: string, h: number) => {
   const d = fromDay(day);
@@ -38,5 +38,18 @@ describe('measuredSteps', () => {
   it('uses a real count and falls back when there is none', () => {
     expect(measuredSteps(6240)).toBe(6240);
     for (const n of [0, null, undefined, NaN, -5]) expect(measuredSteps(n)).toBeNull();
+  });
+});
+
+describe('stepsFixFor', () => {
+  it('matches the typed total and keeps growing, on that day only', () => {
+    const fix = stepsFixFor('2026-12-30', 8200, 700);
+    expect(measuredSteps(700, '2026-12-30', fix)).toBe(8200);
+    expect(measuredSteps(1000, '2026-12-30', fix)).toBe(8500);
+    expect(measuredSteps(1000, '2026-12-31', fix)).toBe(1000);
+  });
+  it('works without any count and can correct downwards', () => {
+    expect(measuredSteps(null, 'd', stepsFixFor('d', 5000, null))).toBe(5000);
+    expect(measuredSteps(900, 'd', stepsFixFor('d', 600, 900))).toBe(600);
   });
 });

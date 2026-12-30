@@ -6,10 +6,11 @@ import { MAX_STEPS } from '@/features/burn/logic/projection';
 import { t } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
 import { groupNumber, parseDecimal } from '@/lib/units';
+import { toast } from '@/lib/toast';
 import { spacing } from '@/theme';
 import { turnOnHealthSteps } from './connect';
 import { useToday } from '@/lib/useToday';
-import { measuredSteps } from './logic';
+import { measuredSteps, stepsFixFor } from './logic';
 import { openHealthConnect, STEPS_SUPPORTED } from './source';
 import { useStepCounts } from './store';
 
@@ -29,7 +30,7 @@ export function StepsSheet({ visible, steps, onClose, onSave }: { visible: boole
   };
   return (
     <Sheet visible={visible} onClose={close} title={t('Your usual steps')} subtitle={t('About how many steps you take on a normal day')}>
-      {STEPS_SUPPORTED ? <HealthPart connected={connected} onConnected={close} /> : null}
+      {STEPS_SUPPORTED ? <HealthPart connected={connected} onDone={close} /> : null}
       <NumberCell width="100%" decimal={false} value={text ?? String(steps)} placeholder="0" accessibilityLabel={t('Steps')} onChangeText={setText} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
         {STEP_CHOICES.map((n) => (
@@ -54,18 +55,19 @@ export function StepsSheet({ visible, steps, onClose, onSave }: { visible: boole
   );
 }
 
-function HealthPart({ connected, onConnected }: { connected: boolean; onConnected: () => void }) {
+function HealthPart({ connected, onDone }: { connected: boolean; onDone: () => void }) {
   const problem = useStepCounts((s) => s.problem);
   const today = useToday();
+  const fix = useSettings((s) => s.stepsFix);
   const count = useStepCounts((s) => s.byDay[today]);
-  const empty = count !== undefined && measuredSteps(count) === null;
+  const empty = count !== undefined && measuredSteps(count, today, fix) === null;
   const [busy, setBusy] = useState(false);
   const connect = async () => {
     if (busy) return;
     setBusy(true);
     const ok = await turnOnHealthSteps();
     setBusy(false);
-    if (ok) onConnected();
+    if (ok) onDone();
   };
   const working = connected && !problem;
   return (
@@ -80,7 +82,32 @@ function HealthPart({ connected, onConnected }: { connected: boolean; onConnecte
             ? t("Kubat can't read your steps right now, so your usual number is used.")
             : t('Kubat reads only your step count from Health Connect. It stays on this phone.')}
       </Text>
+      {working && count !== undefined ? <FixToday current={measuredSteps(count, today, fix)} onSave={(n) => {
+        // read the count again: it can grow while the sheet is open
+        useSettings.getState().set({ stepsFix: stepsFixFor(today, n, useStepCounts.getState().byDay[today]) });
+        toast.success(t('Today\'s steps corrected'));
+        onDone();
+      }} /> : null}
       {connected ? <Button title={t('Open Health Connect')} variant="ghost" onPress={openHealthConnect} /> : null}
+    </View>
+  );
+}
+
+/** Type today's total from another health app; steps counted from now on are added to it. */
+function FixToday({ current, onSave }: { current: number | null; onSave: (n: number) => void }) {
+  const [text, setText] = useState('');
+  const n = parseDecimal(text);
+  const valid = n !== null && n > 0 && n <= MAX_STEPS;
+  return (
+    <View style={{ gap: spacing.sm }}>
+      <Text size="sm" weight="semibold">
+        {t('Does your health app show a different number today?')}
+      </Text>
+      <Text size="xs" color="textSecondary">
+        {t('Type its number for today. Steps you take from now on are added to it.')}
+      </Text>
+      <NumberCell width="100%" decimal={false} value={text} placeholder={String(current ?? 0)} accessibilityLabel={t('Steps today')} onChangeText={setText} />
+      <Button title={t("Correct today's steps")} variant="secondary" disabled={!valid} onPress={() => (valid ? onSave(n) : undefined)} />
     </View>
   );
 }

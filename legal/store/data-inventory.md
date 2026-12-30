@@ -61,7 +61,8 @@ only) or location (Runs/GPS was removed; the APK has no location permissions). N
 The camera (since 2026-11-25.4) is used only live for the barcode scanner: no pictures are stored or uploaded; the barcode
 number alone is sent to Open Food Facts to look the product up, and nothing from the lookup is stored unless the user logs the food.
 Daily step counts (since 2026-12-30.3, Android, only after the user connects Health Connect, `READ_STEPS`) are read live for the
-calorie card and kept in memory only: never saved to the account, the queue or device storage, never sent anywhere.
+calorie card and kept in memory only: never saved to the account or the queue, never sent anywhere. A correction the user types for
+one day (`settings.stepsFix`) is kept on the device only.
 The login session is kept in the Android Keystore (expo-secure-store); app backups are off (`allowBackup: false`).
 
 ## Removal decisions

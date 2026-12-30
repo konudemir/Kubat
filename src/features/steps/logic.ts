@@ -36,7 +36,14 @@ export function stepsFromRecords(records: readonly StepRecord[], window: { start
   return byOrigin.size ? Math.round(Math.max(...byOrigin.values())) : null;
 }
 
+export type StepsFix = { day: string; offset: number } | null;
+
+/** The user typed the day's real total (from another app): remember what Health Connect missed. */
+export const stepsFixFor = (day: string, typed: number, count: number | null | undefined): StepsFix => ({ day, offset: Math.round(typed) - Math.round(count ?? 0) });
+
 /** The count to use, or null = no data, fall back to the usual steps (0 almost always means no app shared any). */
-export function measuredSteps(count: number | null | undefined): number | null {
-  return count && Number.isFinite(count) && count > 0 ? Math.round(count) : null;
+export function measuredSteps(count: number | null | undefined, day?: string, fix: StepsFix = null): number | null {
+  const base = count && Number.isFinite(count) && count > 0 ? count : 0;
+  const n = Math.round(base + (fix && fix.day === day ? fix.offset : 0));
+  return n > 0 ? n : null;
 }

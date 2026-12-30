@@ -105,6 +105,8 @@ export type SettingsState = {
   dailySteps: number | null;
   /** Use the real step count from Health Connect (Android). Device-only, like the permission. */
   healthSteps: boolean;
+  /** Steps Health Connect missed on one day (typed total minus its count then); new steps still add up. Device-only. */
+  stepsFix: { day: string; offset: number } | null;
   /** Last fasting goal picked (hours). Device-only. */
   fastingHours: number;
   /** Privacy Notice version last shown on this device (an updated notice is shown once). Device-only. */
@@ -155,6 +157,7 @@ const defaults = () => ({
   calorieView: 'burn' as 'burn' | 'left',
   dailySteps: null as number | null,
   healthSteps: false,
+  stepsFix: null as { day: string; offset: number } | null,
   fastingHours: 16,
   privacyNoticeSeen: null as string | null,
   hydratedForUser: null as string | null,

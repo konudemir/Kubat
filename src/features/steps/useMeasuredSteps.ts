@@ -25,6 +25,7 @@ async function refresh(day: string) {
 /** Real steps of `day`, or null when there are none to use. Today's count is read again while its screen is open. */
 export function useMeasuredSteps(day: string, today: string, enabled: boolean): number | null {
   const on = useSettings((s) => s.healthSteps) && STEPS_SUPPORTED;
+  const fix = useSettings((s) => s.stepsFix);
   const active = on && enabled;
   const focused = useFocused(active);
   const count = useStepCounts((s) => s.byDay[day]);
@@ -45,5 +46,5 @@ export function useMeasuredSteps(day: string, today: string, enabled: boolean): 
       if (timer) clearInterval(timer);
     };
   }, [active, focused, day, live]);
-  return on ? measuredSteps(count) : null;
+  return on ? measuredSteps(count, day, fix) : null;
 }
