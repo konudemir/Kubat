@@ -48,6 +48,7 @@ export const TODAY: Record<string, string> = {
   "Your real steps are now used": "Artık gerçek adımların kullanılıyor",
   "Health Connect is not available on this phone. Install or update it from Google Play.": "Health Connect bu telefonda kullanılamıyor. Google Play'den yükle ya da güncelle.",
   "Kubat has no permission to read steps. Allow it in Health Connect.": "Kubat'ın adımları okuma izni yok. Health Connect'ten izin ver.",
+  "No steps for today in Health Connect yet, so your usual number is used. On newer phones (Android 14+) counting starts after you connect: walk a little and check again. Otherwise allow your health app to share steps with Health Connect. Huawei Health may need a bridge app for this.": "Health Connect'te bugün için henüz adım yok, bu yüzden her zamanki sayın kullanılıyor. Yeni telefonlarda (Android 14+) sayım bağladıktan sonra başlar: biraz yürüyüp tekrar bak. Olmazsa sağlık uygulamanda adımları Health Connect ile paylaşmayı aç. Huawei Sağlık için aracı bir uygulama gerekebilir.",
   "Open Health Connect": "Health Connect'i aç",
   "Change your usual steps": "Günlük adım sayını değiştir",
   "Show calories left": "Kalan kaloriyi göster",

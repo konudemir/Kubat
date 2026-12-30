@@ -45,5 +45,5 @@ export function useMeasuredSteps(day: string, today: string, enabled: boolean): 
       if (timer) clearInterval(timer);
     };
   }, [active, focused, day, live]);
-  return on ? measuredSteps(count, live) : null;
+  return on ? measuredSteps(count) : null;
 }

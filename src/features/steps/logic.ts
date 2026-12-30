@@ -14,12 +14,29 @@ export function dayWindow(day: string, now: Date): { startTime: string; endTime:
   return end > start ? { startTime: start.toISOString(), endTime: end.toISOString() } : null;
 }
 
+export type StepRecord = { startTime: string; endTime: string; count: number; origin: string };
+
 /**
- * The count to use, or null = no data, fall back to the usual steps. Zero is a
- * real answer today (nobody walked yet); on a past day it means nothing was recorded.
+ * Steps from raw records, for when Health Connect's own total is 0 although an
+ * app did write steps. Phone and watch apps count the same walk, so the app with
+ * the most steps wins instead of adding them up. A record that crosses the
+ * window's edge counts for the part inside. Null = no records at all.
  */
-export function measuredSteps(count: number | undefined, isToday: boolean): number | null {
-  if (count === undefined || !Number.isFinite(count) || count < 0) return null;
-  const n = Math.round(count);
-  return n === 0 && !isToday ? null : n;
+export function stepsFromRecords(records: readonly StepRecord[], window: { startTime: string; endTime: string }): number | null {
+  const from = Date.parse(window.startTime);
+  const to = Date.parse(window.endTime);
+  const byOrigin = new Map<string, number>();
+  for (const r of records) {
+    const a = Date.parse(r.startTime);
+    const b = Date.parse(r.endTime);
+    const inside = Math.min(b, to) - Math.max(a, from);
+    const share = b > a ? Math.max(0, inside) / (b - a) : a >= from && a < to ? 1 : 0;
+    if (share > 0) byOrigin.set(r.origin, (byOrigin.get(r.origin) ?? 0) + r.count * share);
+  }
+  return byOrigin.size ? Math.round(Math.max(...byOrigin.values())) : null;
+}
+
+/** The count to use, or null = no data, fall back to the usual steps (0 almost always means no app shared any). */
+export function measuredSteps(count: number | null | undefined): number | null {
+  return count && Number.isFinite(count) && count > 0 ? Math.round(count) : null;
 }

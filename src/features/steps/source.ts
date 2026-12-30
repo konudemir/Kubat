@@ -7,7 +7,7 @@ export async function connectSteps(): Promise<ConnectResult> {
   return 'unavailable';
 }
 
-export async function readSteps(_window: { startTime: string; endTime: string }): Promise<number> {
+export async function readSteps(_window: { startTime: string; endTime: string }): Promise<number | null> {
   throw new Error('steps_unavailable');
 }
 

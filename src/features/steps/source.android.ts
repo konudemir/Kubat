@@ -1,4 +1,5 @@
 /** Health Connect (Android): reads the step total, nothing else, and never writes. */
+import { stepsFromRecords, type StepRecord } from './logic';
 import type { ConnectResult } from './source';
 
 export const STEPS_SUPPORTED: boolean = true;
@@ -33,11 +34,26 @@ export async function connectSteps(): Promise<ConnectResult> {
   }
 }
 
-/** Total steps in the window; Health Connect removes doubles between phone and watch. Throws without permission. */
-export async function readSteps(window: { startTime: string; endTime: string }): Promise<number> {
+const MAX_PAGES = 10;
+
+/**
+ * Total steps in the window, null when no app shared any. Health Connect's total
+ * removes doubles between phone and watch, but can leave out apps that are not in
+ * its priority list: when it is 0 the records are read directly. Throws without permission.
+ */
+export async function readSteps(window: { startTime: string; endTime: string }): Promise<number | null> {
   const hc = await client();
   const r = await hc.aggregateRecord({ recordType: 'Steps', timeRangeFilter: { operator: 'between', ...window } });
-  return r.COUNT_TOTAL;
+  if (r.COUNT_TOTAL > 0) return r.COUNT_TOTAL;
+  const records: StepRecord[] = [];
+  let pageToken: string | undefined;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const res = await hc.readRecords('Steps', { timeRangeFilter: { operator: 'between', ...window }, pageSize: 1000, ...(pageToken ? { pageToken } : {}) });
+    for (const x of res.records) records.push({ startTime: x.startTime, endTime: x.endTime, count: x.count, origin: x.metadata?.dataOrigin ?? '' });
+    pageToken = res.pageToken;
+    if (!pageToken) break;
+  }
+  return stepsFromRecords(records, window);
 }
 
 export function openHealthConnect(): void {

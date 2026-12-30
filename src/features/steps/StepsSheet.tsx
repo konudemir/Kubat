@@ -8,6 +8,8 @@ import { useSettings } from '@/lib/settings';
 import { groupNumber, parseDecimal } from '@/lib/units';
 import { spacing } from '@/theme';
 import { turnOnHealthSteps } from './connect';
+import { useToday } from '@/lib/useToday';
+import { measuredSteps } from './logic';
 import { openHealthConnect, STEPS_SUPPORTED } from './source';
 import { useStepCounts } from './store';
 
@@ -54,6 +56,9 @@ export function StepsSheet({ visible, steps, onClose, onSave }: { visible: boole
 
 function HealthPart({ connected, onConnected }: { connected: boolean; onConnected: () => void }) {
   const problem = useStepCounts((s) => s.problem);
+  const today = useToday();
+  const count = useStepCounts((s) => s.byDay[today]);
+  const empty = count !== undefined && measuredSteps(count) === null;
   const [busy, setBusy] = useState(false);
   const connect = async () => {
     if (busy) return;
@@ -67,7 +72,9 @@ function HealthPart({ connected, onConnected }: { connected: boolean; onConnecte
     <View style={{ gap: spacing.sm }}>
       {working ? <Text weight="semibold">{t('Connected to Health Connect')}</Text> : <Button title={t('Use my real steps')} icon="footprints" variant="secondary" loading={busy} onPress={() => void connect()} />}
       <Text size="xs" color="textSecondary">
-        {working
+        {working && empty
+          ? t("No steps for today in Health Connect yet, so your usual number is used. On newer phones (Android 14+) counting starts after you connect: walk a little and check again. Otherwise allow your health app to share steps with Health Connect. Huawei Health may need a bridge app for this.")
+          : working
           ? t("Today's number grows as you walk. The number below is only used for days without step data.")
           : connected
             ? t("Kubat can't read your steps right now, so your usual number is used.")

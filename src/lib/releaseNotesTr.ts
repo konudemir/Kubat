@@ -5,6 +5,14 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-30.4': {
+    title: "0'da kalan adımlar",
+    notes: [
+      "Kubat artık Health Connect'in kendi toplamına katmadığı adımları da buluyor",
+      "Hiçbir uygulama adım paylaşmadıysa kart 0 yerine her zamanki sayını kullanıyor",
+      "Neyin eksik olduğunu ve nasıl düzelteceğini görmek için kalori kartındaki adım düğmesine dokun",
+    ],
+  },
   '2026-12-30.3': {
     title: "Gerçek adımların",
     notes: [

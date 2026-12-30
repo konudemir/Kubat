@@ -406,7 +406,7 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
 - **Real steps from Health Connect** (2026-12-30.3, owner's request, `features/steps`, ⚠️ native: `react-native-health-connect`,
   `READ_STEPS`, minSdk 26 via `expo-build-properties`): calorie card steps button → `StepsSheet` → "Use my real steps", or Preferences switch
   (`settings.healthSteps`, device-only, default off). `useMeasuredSteps(day)` reads the day's total on focus / foreground and every 30 s for today;
-  today = steps so far (resting burn stays whole-day), past days = that day's steps, no data / no permission → usual steps. Counts live in memory
+  today = steps so far (resting burn stays whole-day), past days = that day's steps, no data (0 counts as none) / no permission → usual steps. When Health Connect's total is 0 the raw records are read (`stepsFromRecords`: its total skips apps outside its priority list). The owner uses Huawei Health, which seems to have no Health Connect sync (2026-12-30); Android 14+ counts phone steps itself once READ_STEPS is granted. Counts live in memory
   only (`store.ts`): never save, sync, export or send them (Privacy Notice says so). `source.ts` = stand-in for web/iOS, `source.android.ts` = the
   only file that imports the native module (lazily). Stay on 5.x until React Native ≥ 0.89 (6.x needs it).
 - **3D muscle map** (2026-12-05, `app/muscles.tsx`, Progress → Strength `MuscleMapCard` replaces the old "sets per muscle" card):

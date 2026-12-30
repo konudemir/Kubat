@@ -1,5 +1,5 @@
 import { fromDay } from '@/lib/dates';
-import { dayWindow, measuredSteps } from '../logic';
+import { dayWindow, measuredSteps, stepsFromRecords } from '../logic';
 
 const at = (day: string, h: number) => {
   const d = fromDay(day);
@@ -19,16 +19,24 @@ describe('dayWindow', () => {
   });
 });
 
-describe('measuredSteps', () => {
-  it('keeps a real count, and zero only today', () => {
-    expect(measuredSteps(6240, true)).toBe(6240);
-    expect(measuredSteps(6240, false)).toBe(6240);
-    expect(measuredSteps(0, true)).toBe(0);
-    expect(measuredSteps(0, false)).toBeNull();
+describe('stepsFromRecords', () => {
+  const window = { startTime: at('2026-12-30', 0).toISOString(), endTime: at('2026-12-30', 12).toISOString() };
+  const rec = (h1: number, h2: number, count: number, origin = 'phone') => ({ startTime: at('2026-12-30', h1).toISOString(), endTime: at('2026-12-30', h2).toISOString(), count, origin });
+  it('adds one app up and never adds two apps together', () => {
+    expect(stepsFromRecords([rec(8, 9, 1000), rec(9, 10, 500), rec(8, 10, 1400, 'watch')], window)).toBe(1500);
   });
-  it('is null when nothing usable was read', () => {
-    expect(measuredSteps(undefined, true)).toBeNull();
-    expect(measuredSteps(NaN, true)).toBeNull();
-    expect(measuredSteps(-5, true)).toBeNull();
+  it('counts only the part inside the window', () => {
+    expect(stepsFromRecords([rec(11, 13, 1000)], window)).toBe(500);
+    expect(stepsFromRecords([rec(13, 14, 1000)], window)).toBeNull();
+  });
+  it('is null without records', () => {
+    expect(stepsFromRecords([], window)).toBeNull();
+  });
+});
+
+describe('measuredSteps', () => {
+  it('uses a real count and falls back when there is none', () => {
+    expect(measuredSteps(6240)).toBe(6240);
+    for (const n of [0, null, undefined, NaN, -5]) expect(measuredSteps(n)).toBeNull();
   });
 });

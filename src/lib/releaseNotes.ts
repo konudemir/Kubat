@@ -9,6 +9,15 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-30.4',
+    title: 'Steps stuck at 0',
+    notes: [
+      'Kubat now also finds steps that Health Connect leaves out of its own total',
+      'If no app has shared steps, the card uses your usual number instead of 0',
+      'Tap the steps button on the calorie card to see what is missing and how to fix it',
+    ],
+  },
+  {
     label: '2026-12-30.3',
     title: 'Your real steps',
     notes: [
