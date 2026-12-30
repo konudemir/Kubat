@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { Button, Card, EmptyState, IconButton, Label, Row, Screen, SkeletonList, Text } from '@/components';
 import { deleteWorkout, saveTemplate, workoutToActive, workoutToEditable, workoutToTemplate } from '@/features/workouts/api/mutations';
+import { CoreWorkoutRow } from '@/features/workouts/components/CoreWorkoutRow';
 import { exerciseDisplayName, useExerciseLibrary } from '@/features/workouts/exercises';
 import { setLabel, setTypeTag } from '@/features/workouts/logic/tracking';
 import { useTemplates, useWorkoutExercises, useWorkouts, useWorkoutSets } from '@/features/workouts/api/queries';
@@ -21,6 +22,7 @@ import { router } from '@/lib/nav';
 export default function WorkoutDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const units = useSettings((s) => s.units);
+  const splitCore = useSettings((s) => s.splitCore);
   const unit = units.weight;
   const unitOf = useUnitOf();
   const { byId } = useExerciseLibrary();
@@ -68,6 +70,7 @@ export default function WorkoutDetail() {
           <Stat label={t('PRs')} value={String(w.pr_count)} />
         </Row>
         {w.notes ? <Text color="textSecondary">{w.notes}</Text> : null}
+        {splitCore ? <CoreWorkoutRow workout={w} sets={setRows} /> : null}
         {exRows.map((e) => (
           <Card key={e.id} style={{ gap: spacing.xs }}>
             {e.superset_group ? (

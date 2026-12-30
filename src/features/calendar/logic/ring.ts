@@ -3,7 +3,7 @@
  *
  * Every day from sign-up to today gets a ring split in three equal arcs (a third each):
  *   top          = workout done, split: left 2/9 of the circle = a normal workout,
- *                  right 1/9 = a core workout (> 80 % of its working sets train the abs)
+ *                  right 1/9 = a core workout (see workouts/logic/core.ts)
  *   bottom-left  = calories at or under the goal
  *   bottom-right = protein at or over 80 % of the goal
  * An arc is either HIT (solid, thick) or CLOSE (thin and faded; the closer,

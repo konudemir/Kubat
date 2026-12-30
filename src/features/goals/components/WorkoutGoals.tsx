@@ -52,7 +52,7 @@ export function WorkoutGoals() {
         <View style={{ flex: 1 }}>
           <Text>{t('Track core workouts separately')}</Text>
           <Text size="xs" color="textSecondary">
-            {t('A workout where more than 80 % of the sets train the abs counts as a core workout. On: its own weekly goal and its own piece of the calendar ring.')}
+            {t('A workout where more than half of the sets train the core, or one named Core or Abs, counts as a core workout. You can change it on the workout page. On: its own weekly goal and its own piece of the calendar ring.')}
           </Text>
         </View>
         <Switch

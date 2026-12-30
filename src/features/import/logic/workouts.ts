@@ -198,6 +198,7 @@ export function workoutImportRows(list: readonly ImportedWorkout[], userId: stri
       total_sets: total,
       total_volume_kg: Math.round(volume * 10) / 10,
       pr_count: 0,
+      is_core: null,
       created_at: nowIso,
       updated_at: nowIso,
     });

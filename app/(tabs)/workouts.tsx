@@ -12,7 +12,7 @@ import { latestIso } from '@/features/workouts/logic/templateSummary';
 import { startWorkout } from '@/features/workouts/start';
 import { useActiveWorkout } from '@/features/workouts/state/active';
 import { useCoreWorkoutIds } from '@/features/workouts/useCoreWorkouts';
-import { splitWorkoutCounts } from '@/features/burn/logic/strength';
+import { splitWorkoutCounts } from '@/features/workouts/logic/core';
 import { confirm } from '@/lib/confirm';
 import type { TemplateRow } from '@/lib/db-types';
 import { formatDateTime, formatDurationShort, startOfWeek, today } from '@/lib/dates';

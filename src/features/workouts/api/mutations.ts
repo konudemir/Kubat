@@ -130,6 +130,7 @@ export async function finishWorkout(w: ActiveWorkout, units: { weight: WeightUni
     total_volume_kg: volume,
     total_sets: setRows.length,
     pr_count: prs.length,
+    is_core: previous?.workout?.is_core ?? null,
     created_at: previous?.workout?.created_at ?? now(),
     updated_at: now(),
   };

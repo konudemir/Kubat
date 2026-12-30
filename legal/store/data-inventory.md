@@ -44,7 +44,7 @@ Health = treated as special-category (health) data. All server tables: `id`, `us
 | drink_logs | date, logged_at, kind caffeine / alcohol, name, volume_ml, abv_pct, caffeine_mg, alcohol_g, calories, meal_entry_id (link to the food-log entry for its calories) | yes (health); daily caffeine / alcohol totals and the on-device blood alcohol (promille) estimate |
 | exercises (custom only) | name, equipment, category, muscles, instructions, notes, tracking type | yes |
 | workout_templates, template_exercises | name, notes, position, archived_at, sets, rest, superset group, alternatives | yes |
-| workouts, workout_exercises, sets | times, totals, PR flags, weights, reps, duration, distance, set type, superset group, notes | yes |
+| workouts, workout_exercises, sets | times, totals, PR flags, weights, reps, duration, distance, set type, superset group, core workout yes/no, notes | yes |
 | runs | route polyline, GPS points, splits, pace, elevation | **feature removed** (2026-11-24): no code writes it any more; old rows stay (export + deletion) until the table is dropped |
 
 ## Legal / abuse prevention

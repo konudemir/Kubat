@@ -5,6 +5,15 @@
 import type { ReleaseNote } from './releaseNotes';
 
 export const RELEASE_NOTES_TR: Record<string, Pick<ReleaseNote, 'title' | 'notes'>> = {
+  '2026-12-30.1': {
+    title: "Karın antrenmanları doğru sayılıyor",
+    notes: [
+      "Setlerinin yarısından fazlası karın çalıştıran antrenman artık karın antrenmanı sayılıyor; kardiyo setleri hesaba katılmıyor",
+      "İçe aktardığın ya da kendin eklediğin karın hareketleri adından tanınıyor",
+      "Adı Karın olan antrenman her zaman karın antrenmanı sayılıyor",
+      "Tahmin yanlışsa antrenmanı aç ve Karın antrenmanı düğmesini değiştir (karın antrenmanlarını ayrı takip ediyorsan)",
+    ],
+  },
   '2026-12-28.2': {
     title: "İçe aktarma temizliği",
     notes: [

@@ -9,6 +9,16 @@ export type ReleaseNote = { label: string; title: string; notes: string[] };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    label: '2026-12-30.1',
+    title: 'Core workouts count as core',
+    notes: [
+      'A workout is now core when more than half of its sets train the core; cardio sets are left out',
+      'Core exercises you imported or added yourself are recognized by name, like Decline Crunch or Knee Raise',
+      'A workout named Core or Abs always counts as core',
+      'Wrong guess? Open the workout and switch Core workout on or off (when you track core separately)',
+    ],
+  },
+  {
     label: '2026-12-28.2',
     title: 'Import cleanup',
     notes: [

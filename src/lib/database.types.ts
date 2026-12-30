@@ -1012,6 +1012,7 @@ export type Database = {
           duration_seconds: number
           ended_at: string | null
           id: string
+          is_core: boolean | null
           name: string
           notes: string | null
           pr_count: number
@@ -1027,6 +1028,7 @@ export type Database = {
           duration_seconds?: number
           ended_at?: string | null
           id?: string
+          is_core?: boolean | null
           name: string
           notes?: string | null
           pr_count?: number
@@ -1042,6 +1044,7 @@ export type Database = {
           duration_seconds?: number
           ended_at?: string | null
           id?: string
+          is_core?: boolean | null
           name?: string
           notes?: string | null
           pr_count?: number

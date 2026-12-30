@@ -1,5 +1,5 @@
 import { entryBurn, type BurnProfile, type Entry } from '../logic/calc';
-import { coreWorkoutIds, isCoreWorkout, splitWorkoutCounts, massClass, setSeconds, strengthBurn, type BurnSet } from '../logic/strength';
+import { massClass, setSeconds, strengthBurn, type BurnSet } from '../logic/strength';
 
 const P: BurnProfile = { sex: 'male', age: 30, heightCm: 180, weightKg: 75 };
 const sets = (n: number, cls: BurnSet['cls'], reps = 10, setType = 'normal'): BurnSet[] =>
@@ -73,36 +73,5 @@ describe('entryBurn with logged sets', () => {
   });
   it('falls back to the MET when there are no sets', () => {
     expect(entryBurn(P, { ...base, sets: [] }).method).toBe('met');
-  });
-});
-
-describe('isCoreWorkout', () => {
-  const lib = new Map([
-    ['crunch', { id: 'crunch', primaryMuscles: ['abdominals'] }],
-    ['plank', { id: 'plank', primaryMuscles: ['abdominals'] }],
-    ['bench', { id: 'bench', primaryMuscles: ['chest'] }],
-  ]);
-  const look = (id: string) => lib.get(id);
-  const s = (exercise_id: string, set_type = 'normal') => ({ exercise_id, set_type, done: true });
-  it('is a core workout above 80 % core working sets', () => {
-    expect(isCoreWorkout([s('crunch'), s('crunch'), s('plank'), s('plank'), s('crunch'), s('bench')], look)).toBe(true); // 5/6
-    expect(isCoreWorkout([s('crunch'), s('crunch'), s('plank'), s('plank'), s('bench')], look)).toBe(false); // 4/5 = 80 %
-  });
-  it('ignores warm-ups and unfinished sets', () => {
-    expect(isCoreWorkout([s('crunch'), s('bench', 'warmup'), { exercise_id: 'bench', set_type: 'normal', done: false }], look)).toBe(true);
-    expect(isCoreWorkout([], look)).toBe(false);
-  });
-});
-
-describe('coreWorkoutIds / splitWorkoutCounts', () => {
-  const lib = new Map([
-    ['crunch', { id: 'crunch', primaryMuscles: ['abdominals'] }],
-    ['bench', { id: 'bench', primaryMuscles: ['chest'] }],
-  ]);
-  const s = (workout_id: string, exercise_id: string) => ({ workout_id, exercise_id, set_type: 'normal', done: true });
-  it('groups sets per workout and keeps the core ones', () => {
-    const ids = coreWorkoutIds([s('a', 'crunch'), s('a', 'crunch'), s('b', 'bench'), s('b', 'crunch')], (id) => lib.get(id));
-    expect([...ids]).toEqual(['a']);
-    expect(splitWorkoutCounts([{ id: 'a' }, { id: 'b' }, { id: 'c' }], ids)).toEqual({ gym: 2, core: 1 });
   });
 });

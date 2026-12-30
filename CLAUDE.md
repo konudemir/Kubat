@@ -560,8 +560,7 @@ In the app (`src/lib/updates.ts`): on launch and on every return to foreground i
   (`RING_ARCS.whole`) lights for any workout and there is one weekly goal; on (`RingSpec.split`, `ringSpec(r, show, split)` in
   `logic/ringSpec.ts`, tested) = top third split into workout (2/9, left) + core workout
   (1/9, right), and the weekly goal splits into gym (`workoutsPerWeek`) + core (`coreWorkoutsPerWeek` ↔ `core_workouts_per_week`;
-  Workouts tab shows both bars via `useCoreWorkoutIds` + `splitWorkoutCounts`; check-in / Strength chart use `totalWorkoutGoal`) (`isCoreWorkout` = > 80 % of working sets have `abdominals` as a primary muscle, from `useSetsBetween` in
-  `useCalendarData`), then calories / protein thirds — top = workout, bottom-left = calories ≤ goal, bottom-right = protein ≥ 80 % of goal (`features/calendar/logic/ring.ts`, tested). Hit = solid thick arc; close = thin arc at 0.15–0.45 opacity
+  Workouts tab shows both bars via `useCoreWorkoutIds` + `splitWorkoutCounts`; check-in / Strength chart use `totalWorkoutGoal`) (`workouts/logic/core.ts`, tested: `workouts.is_core` = the user's own answer, null = automatic → name "Core"/"Abs" → more than half of the working sets, cardio left out; custom exercises are recognized by name because imports have no muscles; switch on the workout page `CoreWorkoutRow`), then calories / protein thirds — top = workout, bottom-left = calories ≤ goal, bottom-right = protein ≥ 80 % of goal (`features/calendar/logic/ring.ts`, tested). Hit = solid thick arc; close = thin arc at 0.15–0.45 opacity
   (calories up to +25 % over, protein from 40 % of goal); partial days = empty diet arcs; small grey dot = weigh-in/measurement.
   Legend `RingLegend`; month tile "Diet goals" = days both hit. **Every calendar shows the rings**: `app/calendar.tsx`,
   `app/workout/calendar.tsx`, and every date picker uses `DayPickerSheet` (never `CalendarSheet` directly — it's the bare
