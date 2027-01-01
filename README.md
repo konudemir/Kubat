@@ -1,10 +1,10 @@
 # Kubat
 
-Personal all-in-one fitness app — **workouts** (Strong-style), **diet** (AI-prompt meal logging, macros, water, weight) and **progress** charts — built with Expo + Supabase.
+Kubat is a personal all-in-one fitness app — **workouts**, **diet** (AI-prompt meal logging, macros, water, weight) and **progress charts** — built and launched with Expo + Supabase.
 
 - Android APK via EAS Build, over-the-air updates via EAS Update (channel `preview`).
-- Every push to `main` or `claude/**` is checked and deployed automatically by `.github/workflows/deploy.yml`.
-- Contributor/AI guide: **[CLAUDE.md](CLAUDE.md)** · One-time setup & troubleshooting: **[SETUP.md](SETUP.md)**
+- Every push is checked and deployed automatically by `.github/workflows/deploy.yml`.
+- One-time setup & troubleshooting: **[SETUP.md](SETUP.md)**
 
 ## Run locally
 
